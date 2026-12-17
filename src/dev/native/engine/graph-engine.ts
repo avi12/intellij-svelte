@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { init, parse } from "es-module-lexer";
 
-import { ModuleFormat, moduleFormat } from "#src/dev/native/module-format.js";
+import * as moduleFormats from "#src/dev/native/module-format.js";
 import type { PushedModule, RuntimeMessage } from "#src/dev/native/protocol.js";
 
 import { codeOfCompiled, evaluateModule, importsOfFunctionModule } from "./evaluate/evaluate.ts";
@@ -94,7 +94,10 @@ function add({ context, module }: { context: GraphContext; module: PushedModule 
   const version: ModuleVersion = {
     id,
     url: `${pathToFileURL(id).href}${VERSION_QUERY}${state.versionCount}`,
-    imports: moduleFormat() === ModuleFormat.FUNCTION ? importsOfFunctionModule(code) : projectImportsOf(code),
+    imports:
+      moduleFormats.moduleFormat() === moduleFormats.ModuleFormat.FUNCTION
+        ? importsOfFunctionModule(code)
+        : projectImportsOf(code),
     accepts: [],
     dependencyAccepts: new Map(),
     disposes: [],
@@ -298,7 +301,7 @@ export async function loadModule({ context, id }: { context: GraphContext; id: s
     context,
     id
   });
-  if (moduleFormat() === ModuleFormat.FUNCTION) {
+  if (moduleFormats.moduleFormat() === moduleFormats.ModuleFormat.FUNCTION) {
     return evaluateModule({
       context: {
         state: context.state,

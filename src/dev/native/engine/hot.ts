@@ -1,4 +1,5 @@
-import { NativeMessageType, type RuntimeMessage } from "#src/dev/native/protocol.js";
+import * as protocol from "#src/dev/native/protocol.js";
+import type { RuntimeMessage } from "#src/dev/native/protocol.js";
 
 /** A callback of `import.meta.hot.accept`, given the new version of the module. */
 type AcceptCallback = (module: unknown) => unknown;
@@ -37,7 +38,7 @@ export function createHotContext({
     const callbacks = registrations.dependencyAccepts.get(dependency) ?? [];
     registrations.dependencyAccepts.set(dependency, [...callbacks, callback]);
     send({
-      type: NativeMessageType.ACCEPTS,
+      type: protocol.NativeMessageType.ACCEPTS,
       id,
       dependency
     });
@@ -71,7 +72,7 @@ export function createHotContext({
       registrations.accepts.push(target ?? callback);
 
       send({
-        type: NativeMessageType.ACCEPTS,
+        type: protocol.NativeMessageType.ACCEPTS,
         id
       });
     },
@@ -80,7 +81,7 @@ export function createHotContext({
     },
     invalidate() {
       send({
-        type: NativeMessageType.INVALIDATE,
+        type: protocol.NativeMessageType.INVALIDATE,
         id
       });
     }
