@@ -35,7 +35,20 @@ fn replay(kotlinc: &Kotlinc, case: &Case) -> Result<(), String> {
                 found.notes
             ))
         }
-        Outcome::Live | Outcome::Noted(_) => Err(format!("held for a restart: {:#?}", found.held)),
+        Outcome::Replayed if found.held.is_empty() => {
+            let unset: Vec<&String> = found
+                .notes
+                .iter()
+                .filter(|note| note.contains("null or zero"))
+                .collect();
+            unset
+                .is_empty()
+                .then_some(())
+                .ok_or(format!("living objects lack a first value: {unset:#?}"))
+        }
+        Outcome::Live | Outcome::Noted(_) | Outcome::Replayed => {
+            Err(format!("held for a restart: {:#?}", found.held))
+        }
     }
 }
 

@@ -10,6 +10,9 @@ pub(super) enum Outcome {
     Live,
     /// Every class swaps, and the planner tells the developer what living objects lack.
     Noted(&'static str),
+    /// Every class swaps, and living objects get every new field's first value: no field is left
+    /// at null or zero.
+    Replayed,
 }
 
 pub(super) struct Case {
@@ -124,6 +127,35 @@ fun use(d: D) = d.a + d.b.length")],
             "class Routes(private val ide: String, private val onFailure: (String) -> Unit) { fun f() = ide.also(onFailure) }",
         )],
         outcome: Outcome::Noted("comes under a new name"),
+    },
+    Case {
+        name: "a data class gains a primitive property with a constant default (Style.shrink)",
+        platform: &[],
+        before: &[("a.kt", "data class Style(val grow: Double = 0.0)
+fun use(style: Style) = style.grow")],
+        after: &[("a.kt", "data class Style(val grow: Double = 0.0, val shrink: Double = 1.0)
+fun use(style: Style) = style.grow + style.shrink")],
+        outcome: Outcome::Replayed,
+    },
+    Case {
+        name: "a class gains a reference property with a constant default",
+        platform: &[],
+        before: &[("a.kt", "class Segment(val text: String) { fun f() = text }")],
+        after: &[("a.kt", "class Segment(val text: String, val font: String = \"mono\") { fun f() = text + font }")],
+        outcome: Outcome::Replayed,
+    },
+    Case {
+        name: "a widget gains a nullable field and an init that sets a callback (ButtonWidget)",
+        platform: &[],
+        before: &[("a.kt", "class Button { var onClick: (() -> Unit)? = null }
+class ButtonWidget(val button: Button) { fun paint() = 1 }")],
+        after: &[("a.kt", "class Button { var onClick: (() -> Unit)? = null }
+class Style(val shrink: Double = 1.0)
+class ButtonWidget(val button: Button) {
+ var style: Style? = null
+ init { button.onClick = { paint() } }
+ fun paint() = style?.shrink ?: 0.0 }")],
+        outcome: Outcome::Replayed,
     },
     live(
         "a constructor property with a default is added",

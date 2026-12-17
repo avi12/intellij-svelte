@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item};
 use crate::jvm::classes::fields::bytecode::frames::{self, Frame, Type};
 use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code, Handler};
-use crate::jvm::classes::fields::initial::slice::Statement;
+use crate::jvm::classes::fields::initial::slice::{Source, Statement};
 use crate::jvm::classes::fields::initial::Wanted;
 use crate::jvm::classes::fields::names::GENERATED_MARK;
 
@@ -21,16 +21,21 @@ fn prologue(class: &mut ClassFile, statement: &Statement) -> Option<Vec<u8>> {
     let mut bytes = Vec::new();
     for restored in &statement.prologue {
         let descriptor = restored.descriptor.as_str();
-        bytes.push(opcodes::ALOAD_0);
-        bytes.extend(restored.read);
         let is_reference = descriptor.starts_with(['L', '[']);
-        if is_reference {
-            let name = descriptor
-                .strip_prefix('L')
-                .and_then(|found| found.strip_suffix(';'))
-                .unwrap_or(descriptor);
-            bytes.push(opcodes::CHECKCAST);
-            bytes.extend(class.pool.add_class(name)?.to_be_bytes());
+        match &restored.read {
+            Source::Default(push) => bytes.extend(push),
+            Source::Kept(read) => {
+                bytes.push(opcodes::ALOAD_0);
+                bytes.extend(read);
+                if is_reference {
+                    let name = descriptor
+                        .strip_prefix('L')
+                        .and_then(|found| found.strip_suffix(';'))
+                        .unwrap_or(descriptor);
+                    bytes.push(opcodes::CHECKCAST);
+                    bytes.extend(class.pool.add_class(name)?.to_be_bytes());
+                }
+            }
         }
         bytes.push(match descriptor {
             "J" => opcodes::LSTORE,

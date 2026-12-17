@@ -9,6 +9,7 @@ use crate::jvm::classes::fields::bytecode::frames::{self, Frame};
 use crate::jvm::classes::fields::bytecode::instructions::{
     decode, opcodes, parameters, width, Code, Instruction,
 };
+use crate::jvm::classes::fields::initial::defaults::constant_defaults;
 use crate::jvm::classes::fields::initial::{is_store, Wanted};
 
 /// The shorts of one `LocalVariableTable` entry.
@@ -19,10 +20,18 @@ const NEEDS_PARAMETER: &str = "needs the constructor parameter";
 /// The instructions that keep a parameter in a field.
 const KEPT_PATTERN: usize = 3;
 
+/// Where a parameter's value comes back from.
+pub(super) enum Source {
+    /// The field that kept it, read by the instruction that follows `aload_0`.
+    Kept([u8; 3]),
+    /// The constant Kotlin gives it when a caller leaves it out, as the instruction that pushes it.
+    Default(Vec<u8>),
+}
+
 /// A constructor parameter the statement reads, and how it is read back.
 pub(super) struct Restored {
     pub(super) local: u16,
-    pub(super) read: [u8; 3],
+    pub(super) read: Source,
     pub(super) descriptor: String,
 }
 
@@ -46,6 +55,8 @@ pub(super) struct Constructor<'a> {
     parameters: BTreeMap<u16, (String, String)>,
     /// The parameters a field keeps, with what reads each back.
     kept: BTreeMap<u16, [u8; 3]>,
+    /// The constant defaults of the parameters no field keeps, by local.
+    defaults: BTreeMap<u16, Vec<u8>>,
 }
 
 fn unreadable() -> String {
@@ -255,8 +266,12 @@ impl Constructor<'_> {
             let Some((descriptor, name)) = self.parameters.get(&local) else {
                 return Err("uses a local variable of its constructor".to_owned());
             };
-            let Some(read) = self.kept.get(&local).copied() else {
-                return Err(format!("{NEEDS_PARAMETER} {name}, which no field kept"));
+            let kept = self.kept.get(&local).copied().map(Source::Kept);
+            let default = || self.defaults.get(&local).cloned().map(Source::Default);
+            let Some(read) = kept.or_else(default) else {
+                return Err(format!(
+                    "{NEEDS_PARAMETER} {name}, which no field kept and which has no constant default"
+                ));
             };
             let restored = Restored {
                 local,
@@ -337,6 +352,11 @@ pub(super) fn constructor_of<'a>(
         depths: depths(wanted, &instructions, &frames).ok_or_else(unreadable)?,
         kept: kept_parameters(wanted, &instructions),
         parameters: parameter_locals(descriptor, &names).ok_or_else(unreadable)?,
+        defaults: if wanted.is_static {
+            BTreeMap::new()
+        } else {
+            constant_defaults(wanted.class, descriptor)
+        },
         is_static: wanted.is_static,
         instructions,
         code,
