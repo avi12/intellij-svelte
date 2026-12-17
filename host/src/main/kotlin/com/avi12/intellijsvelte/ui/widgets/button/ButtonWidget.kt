@@ -12,7 +12,6 @@ import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.ButtonPainter
-import com.avi12.intellijsvelte.ui.paint.PaintedButtonUI
 import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
@@ -43,7 +42,11 @@ internal class ButtonWidget(
           }
         )
 
+  private var style: Style? = null
+
   init {
+    // A theme change gives the button the theme's UI again: the stylesheet's look is put back on it
+    component.onUiReset = { style?.let(::paint) }
     component.addActionListener { context.emit(EventName.CLICK, JsonNull) }
   }
 
@@ -60,9 +63,12 @@ internal class ButtonWidget(
   override fun childHintsChanged(children: List<UiNode>) = flex.refresh()
 
   override fun styleChanged(style: Style) {
-    ButtonPainter.apply(component, BoxLook.from(style), style.color)
+    this.style = style
+    paint(style)
     flex.style = style
   }
+
+  private fun paint(style: Style) = ButtonPainter.apply(component, BoxLook.from(style), style.color)
 }
 
 /** A button's look and feel sizes it by its text and icon alone, so one with children asks its layout. */
@@ -70,13 +76,21 @@ internal class StyledButton :
   JButton(),
   SizedByStyle {
   private var sizes: Style? = null
+  var onUiReset: (() -> Unit)? = null
+  private var isResetting = false
 
-  // A theme change (or a redraw after a swap) asks every component for the theme's UI again: a button the
-  // stylesheet paints keeps its painted UI, which reads the theme's colors as it paints
   override fun updateUI() {
-    val painted = ui as? PaintedButtonUI
     super.updateUI()
-    painted?.let { setUI(it) }
+    val reset = onUiReset ?: return
+    if (isResetting) {
+      return
+    }
+    isResetting = true
+    try {
+      reset()
+    } finally {
+      isResetting = false
+    }
   }
 
   override fun sizeBy(style: Style) {

@@ -14,7 +14,6 @@ import javax.swing.AbstractButton
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.UIManager
-import javax.swing.plaf.ButtonUI
 import javax.swing.plaf.InsetsUIResource
 import javax.swing.plaf.basic.BasicButtonUI
 import javax.swing.plaf.basic.BasicGraphicsUtils
@@ -111,9 +110,8 @@ internal object ButtonPainter {
     val painted = button.ui as? PaintedButtonUI
     if (!box.isPainted) {
       val isRepainted = painted != null
-      // Not `updateUI`, which a styled button answers by keeping its painted UI
       if (isRepainted) {
-        button.setUI(UIManager.getUI(button) as ButtonUI)
+        button.updateUI()
       }
       BoxPainter.apply(button, box)
       return
