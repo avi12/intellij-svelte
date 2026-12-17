@@ -59,7 +59,7 @@ internal class ButtonWidget(
   override fun childHintsChanged(children: List<UiNode>) = flex.refresh()
 
   override fun styleChanged(style: Style) {
-    ButtonPainter.apply(component, BoxLook.from(style), style.color)
+    component.paint(BoxLook.from(style), style.color)
     flex.style = style
   }
 }
@@ -69,6 +69,25 @@ internal class StyledButton :
   JButton(),
   SizedByStyle {
   private var sizes: Style? = null
+
+  // What the stylesheet last asked, as one value; a theme change replaces the look and feel, so it is asked again
+  private var look: Pair<BoxLook, Int?>? = null
+
+  fun paint(
+    box: BoxLook,
+    color: Int?
+  ) {
+    look = box to color
+    ButtonPainter.apply(this, box, color)
+  }
+
+  // A theme change swaps every component's look and feel for the theme's own, which drops the painted look (a button
+  // of a stylesheet's fill and corners turned into the theme's wide, filled button, its icon squeezed out of view)
+  override fun updateUI() {
+    super.updateUI()
+    val (box, color) = look ?: return
+    ButtonPainter.apply(this, box, color)
+  }
 
   override fun sizeBy(style: Style) {
     sizes = style
