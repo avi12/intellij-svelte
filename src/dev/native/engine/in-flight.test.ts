@@ -122,3 +122,45 @@ test("a swap hands the old version's timers to the new code: each fires once, in
   assert.ok(box.seen.filter(entry => entry === "new:tick").length <= 6, box.seen.join());
   assert.equal(running, 1);
 });
+
+const SELF = path.resolve("in-flight-self.ts").replaceAll("\\", "/");
+
+/** A module of one version that starts a request and answers it with a function of its own, as the server sends it. */
+function selfOf(version: string) {
+  return `onDone = __vite_ssr_forward__("onDone", onDone);
+function onDone(value) { globalThis.inFlightBox.seen.push("${version}:" + value); }
+new Promise(resolve => { globalThis.inFlightBox.answer ??= resolve; }).then(value => onDone(value));`;
+}
+
+test("a request in flight answers into the new version of a handler of its own module", async () => {
+  const box: InFlight = { seen: [] };
+  Object.assign(globalThis, { inFlightBox: box });
+  const graph = await createModuleGraph({
+    async fetchCode() {
+      return selfOf("old");
+    },
+    send() {}
+  });
+  graph.supply([
+    {
+      id: SELF,
+      code: selfOf("old")
+    }
+  ]);
+  await graph.load(SELF);
+  await swapModules({
+    graph,
+    roots: [SELF],
+    invalidated: [SELF],
+    modules: [
+      {
+        id: SELF,
+        code: selfOf("new")
+      }
+    ]
+  });
+  box.answer?.("answer");
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.deepEqual(box.seen, ["new:answer"]);
+});

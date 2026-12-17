@@ -12,6 +12,8 @@
 //!   copies the exports of `export * from`, but `default`.
 //! - `__vite_ssr_import_meta__` stands for `import.meta`.
 //! - `__vite_ssr_exports__` is the module's exports object; the helpers above write to it.
+//! - `__vite_ssr_forward__(name, function)` answers what calls the newest version of a top-level
+//!   function (`forward.rs`).
 //!
 //! What it never does: resolve a specifier (they stay as the server wrote them), add a line, or
 //! change what a binding means. Every use of an imported name reads the import's namespace, so it
@@ -19,6 +21,8 @@
 //! nearer scope declares again is no use of the import. The exports are defined first, then the
 //! imports run in order, then the module's own code, so a module in a cycle finds the exports of
 //! one that has not finished. Evaluate the body as strict code.
+
+mod forward;
 
 use std::collections::HashMap;
 use std::fmt::Write;
@@ -408,7 +412,8 @@ pub(crate) fn to_function_format(id: &ModuleId, source: &str) -> Result<String> 
     let mut edits = converter.edits;
     edits.extend(specials.edits);
     let body = splice(source, edits).ok_or_else(|| failed("bad edit position"))?;
-    Ok(format!("{header}{body}"))
+    let forwarding = forward::forwarding(&parsed.program);
+    Ok(format!("{forwarding}{header}{body}"))
 }
 
 #[cfg(test)]

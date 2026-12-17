@@ -4,6 +4,7 @@ import { Script } from "node:vm";
 
 import { z } from "zod";
 
+import { forwardFunction } from "#src/dev/native/engine/evaluate/forward.js";
 import { liveNamespace } from "#src/dev/native/engine/evaluate/live-namespace.js";
 import {
   type GraphState,
@@ -28,7 +29,8 @@ const PARAMETERS = [
   "__vite_ssr_exports__",
   "__vite_ssr_exportName__",
   "__vite_ssr_exportAll__",
-  "__vite_ssr_import_meta__"
+  "__vite_ssr_import_meta__",
+  "__vite_ssr_forward__"
 ];
 /** What the module's code is wrapped in, as the compiled function's text starts. */
 const FUNCTION_HEAD = `async function (${PARAMETERS.join(", ")}) {"use strict";`;
@@ -278,7 +280,16 @@ async function execute({
           }
         }
       },
-      meta
+      meta,
+      (...forwarded: [string, unknown]) => {
+        const [name, latest] = forwarded;
+        return forwardFunction({
+          state,
+          id: version.id,
+          name,
+          latest
+        });
+      }
     );
   } finally {
     importing = [];
