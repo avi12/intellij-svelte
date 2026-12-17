@@ -111,8 +111,11 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
     }
 
     // Only now: what failed to load leaves the old versions running, their timers included
-    for (const { url } of dropped) {
-      settleTimers(url);
+    for (const { id, url } of dropped) {
+      settleTimers({
+        url,
+        owner: graph.current(id)?.timers
+      });
     }
 
     retire();

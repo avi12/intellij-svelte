@@ -70,22 +70,25 @@ export function offerTimers({ url, timers }: { url: string; timers: Set<NodeJS.T
 }
 
 /**
- * Ends the offer once the new version ran: an interval it did not take over is cleared, so old and new code never
- * both run; a pending timeout is work in flight and still fires, once.
+ * Ends the offer once the new version ran: a timer it did not take over goes on, owned by the new version, so a
+ * pending timeout still fires once and an interval keeps its schedule. What either calls by a top-level name runs the
+ * new code, through the module's forwarders.
  *
  * @example
- *   settleTimers(version.url);
+ *   settleTimers({ url: old.url, owner: current.timers });
  */
-export function settleTimers(url: string) {
+export function settleTimers({ url, owner }: { url: string; owner: Set<NodeJS.Timeout> | undefined }) {
   const left = offered.get(scriptOf(url)) ?? [];
   offered.delete(scriptOf(url));
   for (const timer of left) {
     const slot = slots.get(timer);
-    if (!slot?.isOnce) {
-      clearInterval(timer);
+    if (!slot || !owner) {
+      continue;
     }
 
-    slot?.owner.delete(timer);
+    slot.owner.delete(timer);
+    slot.owner = owner;
+    owner.add(timer);
   }
 }
 
