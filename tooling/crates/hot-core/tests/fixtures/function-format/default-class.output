@@ -1,1 +1,1 @@
-__vite_ssr_exportName__("default", () => Named);class Named {}
+__vite_ssr_exportName__("default", () => Named);class Named {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Named",false):undefined;static [Symbol.for("vscode-svelte.fields")](o){}};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Named", Named);

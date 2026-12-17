@@ -22,6 +22,7 @@
 //! imports run in order, then the module's own code, so a module in a cycle finds the exports of
 //! one that has not finished. Evaluate the body as strict code.
 
+mod classes;
 mod forward;
 
 use std::collections::HashMap;
@@ -411,6 +412,7 @@ pub(crate) fn to_function_format(id: &ModuleId, source: &str) -> Result<String> 
     let header = format!("{}{}", converter.exports, converter.imports);
     let mut edits = converter.edits;
     edits.extend(specials.edits);
+    edits.extend(classes::tracking(source, &parsed.program));
     let body = splice(source, edits).ok_or_else(|| failed("bad edit position"))?;
     let forwarding = forward::forwarding(&parsed.program);
     Ok(format!("{forwarding}{header}{body}"))
@@ -456,6 +458,33 @@ mod tests {
             checked += 1;
         }
         assert!(checked >= 10, "{checked}");
+    }
+
+    #[test]
+    fn a_top_level_class_tells_the_evaluator_of_its_instances_and_its_newest_version() {
+        let converted = convert(
+            "class Panel { #secret = 1; title = \"one\"; }
+class Plain { name = 1; }",
+        );
+        // Tracked as each instance is built, and flagged when it holds a #private member
+        assert!(
+            converted.contains("__vite_ssr_track__(this,\"Panel\",true)"),
+            "{converted}"
+        );
+        assert!(
+            converted.contains("__vite_ssr_track__(this,\"Plain\",false)"),
+            "{converted}"
+        );
+        // Its public field is filled in on an instance that lacks it, from its own initializer
+        assert!(converted
+            .contains("if(!(\"name\" in o)){o[\"name\"]=(function(){return (1);}).call(o);}"));
+        // And the newest class is told after its declaration
+        assert!(
+            converted.contains("__vite_ssr_class__(\"Panel\", Panel)"),
+            "{converted}"
+        );
+        // Asking `typeof` first, so an evaluator without the helpers sees no change
+        assert!(converted.contains("typeof __vite_ssr_class__===\"function\""));
     }
 
     #[test]

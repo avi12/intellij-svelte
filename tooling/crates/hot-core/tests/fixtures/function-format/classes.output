@@ -1,0 +1,15 @@
+__vite_ssr_exportName__("Panel", () => Panel);__vite_ssr_exportName__("default", () => Shell);const __vite_ssr_import_0__ = await __vite_ssr_import__("./base.js", {"importedNames":["base"]});
+class Panel {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Panel",false):undefined;static [Symbol.for("vscode-svelte.fields")](o){if(!("title" in o)){o["title"]=(function(){return ("one");}).call(o);}if(!("count" in o)){o["count"]=(function(){return (this.title.length);}).call(o);}}
+  title = "one";
+  count = this.title.length;
+  render() { return this.title; }
+};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Panel", Panel);
+class Derived extends __vite_ssr_import_0__.base {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Derived",true):undefined;static [Symbol.for("vscode-svelte.fields")](o){if(!("extra" in o)){o["extra"]=(function(){return (2);}).call(o);}}
+  #secret = 1;
+  extra = 2;
+  constructor() { super(); }
+};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Derived", Derived);
+class Shell {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Shell",false):undefined;static [Symbol.for("vscode-svelte.fields")](o){if(!("label" in o)){o["label"]=(function(){return (undefined);}).call(o);}}
+  label;
+};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Shell", Shell);
+const Anonymous = class {};

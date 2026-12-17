@@ -1,0 +1,15 @@
+import { base } from "./base.js";
+export class Panel {
+  title = "one";
+  count = this.title.length;
+  render() { return this.title; }
+}
+class Derived extends base {
+  #secret = 1;
+  extra = 2;
+  constructor() { super(); }
+}
+export default class Shell {
+  label;
+}
+const Anonymous = class {};
