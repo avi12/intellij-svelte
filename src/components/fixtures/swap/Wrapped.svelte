@@ -3,9 +3,9 @@
 
   // Passes its props through, as an app's own icon button does
   const { label, isEnabled = true, onclick }: {
-     label: string;
-     isEnabled?: boolean;
-     onclick: () => void 
+    label: string;
+    isEnabled?: boolean;
+    onclick: () => void 
   } = $props();
 </script>
 
