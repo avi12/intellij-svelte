@@ -127,3 +127,17 @@ test("matchMedia follows a change of the environment, and a repeat tells nobody"
   });
   assert.deepEqual(events, [true]);
 });
+
+test("a copy of the module imported again knows the theme the host reported to the copy before it", async () => {
+  const first = await import("#src/css/environment.js");
+  first.setDarkScheme(true);
+  try {
+    // A dev run imports the framework again after it changes, and the host does not tell the theme again
+    const fresh: unknown = await import(`${import.meta.resolve("#src/css/environment.js")}?copy=1`);
+    const isModule = typeof fresh === "object" && fresh !== null && "isDarkScheme" in fresh;
+    assert.ok(isModule && typeof fresh.isDarkScheme === "function");
+    assert.equal(fresh.isDarkScheme(), true);
+  } finally {
+    first.setDarkScheme(false);
+  }
+});

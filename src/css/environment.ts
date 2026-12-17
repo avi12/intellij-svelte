@@ -3,9 +3,39 @@ import type { HostEnvironment } from "#src/protocol/areas/platform/session.js";
 // What the IDE told: its theme and the user's setup. The style engine reads both, for the stylesheets' `@media`
 // and for `matchMedia`; what they mean is the engine's to say.
 
-let isDarkTheme = false;
-let features = "";
-let report: HostEnvironment | undefined;
+// What the host reported is kept on `globalThis`, not in this module: a dev run imports the framework again when it
+// changes (a rebuild, an entry that runs again), and the host tells the theme only when the link opens or the theme
+// changes, so a fresh copy of this module would otherwise style every `light-dark()` light in a dark IDE.
+const REPORTED_KEY = "intellij-svelte.environment";
+
+interface Reported {
+  isDark: boolean;
+  features: string;
+  report: HostEnvironment | undefined;
+}
+
+function isReported(value: unknown): value is Reported {
+  return typeof value === "object" && value !== null && "isDark" in value && "features" in value;
+}
+
+function reported() {
+  const kept: unknown = Object.getOwnPropertyDescriptor(globalThis, Symbol.for(REPORTED_KEY))?.value;
+  if (isReported(kept)) {
+    return kept;
+  }
+
+  const fresh: Reported = {
+    isDark: false,
+    features: "",
+    report: undefined
+  };
+  Object.defineProperty(globalThis, Symbol.for(REPORTED_KEY), {
+    value: fresh,
+    configurable: true
+  });
+  return fresh;
+}
+
 const listeners = new Set<() => void>();
 const warnedFeatures = new Set<string>();
 
@@ -21,7 +51,7 @@ function notifyListeners() {
  * @returns `true` for a dark theme.
  */
 export function isDarkScheme() {
-  return isDarkTheme;
+  return reported().isDark;
 }
 
 /**
@@ -31,8 +61,9 @@ export function isDarkScheme() {
  * @returns Whether the theme changed.
  */
 export function setDarkScheme(isDark: boolean) {
-  const hasChanged = isDark !== isDarkTheme;
-  isDarkTheme = isDark;
+  const state = reported();
+  const hasChanged = isDark !== state.isDark;
+  state.isDark = isDark;
 
   if (hasChanged) {
     notifyListeners();
@@ -59,7 +90,7 @@ export function onEnvironmentChange(listener: () => void) {
  *   const latest = hostReport();
  */
 export function hostReport() {
-  return report;
+  return reported().report;
 }
 
 /**
@@ -75,9 +106,10 @@ export function setHostEnvironment(environment: HostEnvironment) {
     ...environment,
     locale: ""
   });
-  const hasChanged = next !== features;
-  report = environment;
-  features = next;
+  const state = reported();
+  const hasChanged = next !== state.features;
+  state.report = environment;
+  state.features = next;
 
   if (hasChanged) {
     notifyListeners();
