@@ -44,6 +44,13 @@ impl BuildError {
         let is_lasting = now.saturating_duration_since(self.since) >= BUILD_ERROR_DELAY;
         is_lasting && self.shown.as_ref() != Some(&self.failure)
     }
+
+    /// When the balloon is due, if it is still to be raised or updated: the loop wakes then, so
+    /// a lasting error shows on time even when nothing else happens.
+    fn due(&self) -> Option<Instant> {
+        let is_shown = self.shown.as_ref() == Some(&self.failure);
+        (!is_shown).then(|| self.since + BUILD_ERROR_DELAY)
+    }
 }
 
 impl Session<'_> {
@@ -86,6 +93,11 @@ impl Session<'_> {
         notify(&self.report.exchange, notice, NOTICE_TIMING)?;
         self.standing = Some(failure.cause());
         Ok(())
+    }
+
+    /// When the build error's balloon is due, for the loop's wait.
+    pub(super) fn build_error_due(&self) -> Option<Instant> {
+        self.build_error.as_ref().and_then(BuildError::due)
     }
 
     /// Raises the balloon of a build error that has lasted, and updates it when the error changed.
@@ -174,5 +186,15 @@ mod tests {
         assert!(!error(Some(same), old).is_due(Instant::now()));
         let other = Failure::new(Reason::FrameworkBuildFailed, "b.ts:2:2 - error");
         assert!(error(Some(other), old).is_due(Instant::now()));
+    }
+
+    #[test]
+    fn the_loop_wakes_when_a_balloon_is_due_and_not_after_it_is_shown() {
+        let young = error(None, Duration::from_secs(1));
+        let due = young.due().unwrap();
+        assert!(due > Instant::now());
+        assert_eq!(due, young.since + BUILD_ERROR_DELAY);
+        let same = Failure::new(Reason::FrameworkBuildFailed, "a.ts:1:1 - error");
+        assert!(error(Some(same), Duration::ZERO).due().is_none());
     }
 }

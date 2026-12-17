@@ -301,6 +301,7 @@ impl<'a> Session<'a> {
             debouncer.deadline(),
             self.install_check,
             restart_check,
+            self.build_error_due(),
             Some(self.heartbeat_due()),
         ]
         .into_iter()
