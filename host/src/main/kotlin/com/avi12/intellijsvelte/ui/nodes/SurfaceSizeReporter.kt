@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.ops.Op
 import com.intellij.ui.scale.JBUIScale
 import java.awt.Dimension
 import java.awt.event.ComponentAdapter
@@ -27,6 +28,15 @@ internal class SurfaceSizeReporter(
   private val emit: (node: UiNode, name: String, payload: JsonValue) -> Unit
 ) {
   private val watched = mutableSetOf<Int>()
+
+  /** A surface's root and every container the app styles listen to `resize`: each gets its size reported. */
+  fun watchResized(
+    ops: List<Op>,
+    node: (Int) -> UiNode?
+  ) = ops
+    .filterIsInstance<Op.Listen>()
+    .filter { it.event == RESIZE_EVENT }
+    .forEach { listen -> node(listen.id)?.let(::watch) }
 
   fun watch(node: UiNode) {
     if (!watched.add(node.id)) {

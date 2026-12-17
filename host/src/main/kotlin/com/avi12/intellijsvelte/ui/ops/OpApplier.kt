@@ -29,6 +29,17 @@ internal class OpApplier(
 
   fun forgetPending() = pending.clear()
 
+  /**
+   * Gives every widget its style again, as Svelte's hot update renders a swapped component with the state it kept:
+   * a field a swap added to a widget or a style is filled from what the node already holds.
+   */
+  fun restyleAll() {
+    for (node in nodes.all.toList()) {
+      runCatching { common.paint(node) }
+        .onFailure { log("Could not restyle ${node.tag} ${node.id}: ${describeFailure(it)}") }
+    }
+  }
+
   fun apply(ops: List<Op>) {
     for (op in ops) {
       runCatching { applyOne(op) }.onFailure { log("Could not apply $op: ${describeFailure(it)}") }

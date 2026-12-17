@@ -7,10 +7,8 @@ import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.surface.SurfaceRegistry
 import com.avi12.intellijsvelte.ui.interaction.ControlEvents
 import com.avi12.intellijsvelte.ui.nodes.NodeRegistry
-import com.avi12.intellijsvelte.ui.nodes.RESIZE_EVENT
 import com.avi12.intellijsvelte.ui.nodes.SurfaceSizeReporter
 import com.avi12.intellijsvelte.ui.ops.Commit
-import com.avi12.intellijsvelte.ui.ops.Op
 import com.avi12.intellijsvelte.ui.ops.OpApplier
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
@@ -57,11 +55,17 @@ internal class UiHost(
     nodes.disposeAll()
   }
 
+  /** Classes were swapped in: every widget takes its style again, keeping its state, and nothing reaches the app. */
+  fun restyle() {
+    quietly { applier.restyleAll() }
+    nodes.commitApplied()
+  }
+
   fun apply(commit: Commit) {
     quietly { applier.apply(commit.ops) }
     nodes.commitApplied()
     awaitSwap()
-    watchSized(commit.ops)
+    sizes.watchResized(commit.ops, nodes::get)
     val root = commit.root ?: return
     surfaces.mountSoon(root.surface, root.id?.let(nodes::get)?.component)
   }
@@ -93,14 +97,6 @@ internal class UiHost(
     } finally {
       isApplying = false
     }
-  }
-
-  // A surface's root and every container the app styles listen to `resize`: each gets its size reported.
-  private fun watchSized(ops: List<Op>) {
-    ops
-      .filterIsInstance<Op.Listen>()
-      .filter { it.event == RESIZE_EVENT }
-      .forEach { listen -> nodes[listen.id]?.let(sizes::watch) }
   }
 
   private fun emit(

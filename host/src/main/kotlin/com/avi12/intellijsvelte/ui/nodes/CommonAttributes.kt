@@ -35,15 +35,18 @@ internal class CommonAttributes(
       Attribute.DRAG_DATA to { node, value -> node.interactions?.setDragData(value) },
       Attribute.DROP_ACCEPT to { node, value -> node.interactions?.setDropAccept(value) },
       Attribute.STYLE to { node, value ->
-        StyleMotions.set(node, Style.parse(value)) { painted ->
-          StyleApplier.apply(painted)
-          Tooltips.apply(painted)
-          painted.widget.styleChanged(painted.style)
-          TextBox.apply(painted)
-          onHintsChanged(painted)
-        }
+        StyleMotions.set(node, Style.parse(value), ::paint)
       }
     )
+
+  /** Gives a node's control its style, and its parent's layout the hints the style sets. */
+  fun paint(node: UiNode) {
+    StyleApplier.apply(node)
+    Tooltips.apply(node)
+    node.widget.styleChanged(node.style)
+    TextBox.apply(node)
+    onHintsChanged(node)
+  }
 
   fun set(
     node: UiNode,

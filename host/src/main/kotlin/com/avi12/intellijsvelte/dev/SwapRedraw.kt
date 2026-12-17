@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.dev
 
 import com.avi12.intellijsvelte.dev.lookup.refreshOpenLookups
+import com.avi12.intellijsvelte.process.HostService
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import java.awt.Window
@@ -33,10 +34,17 @@ internal object SwapRedraw {
     answered = written
     // Any modality, as Settings is a modal dialog; this only lays out and paints
     ApplicationManager.getApplication().invokeLater(
-      { redrawViews(Window.getWindows().asList()) { it.javaClass.classLoader === pluginLoader } },
+      {
+        restyleWidgets()
+        redrawViews(Window.getWindows().asList()) { it.javaClass.classLoader === pluginLoader }
+      },
       ModalityState.any()
     )
     rerunDaemons()
     refreshOpenLookups()
   }
+
+  // A tool window that is hidden is out of every window, so its widgets are reached through the projects' hosts
+  private fun restyleWidgets() =
+    openProjects().forEach { project -> project.getServiceIfCreated(HostService::class.java)?.ui?.restyle() }
 }

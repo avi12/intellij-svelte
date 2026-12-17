@@ -22,6 +22,9 @@ internal class NodeRegistry(
 
   operator fun get(id: Int): UiNode? = nodes[id]
 
+  /** Every node that lives, in no order. */
+  val all: Collection<UiNode> get() = nodes.values
+
   fun create(
     id: Int,
     tag: String
