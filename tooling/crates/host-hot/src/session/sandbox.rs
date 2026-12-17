@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use crate::build::process::{self, GradleTask, Priority};
+use crate::build::process::{self, GradleTask};
 use crate::error::{Error, Result};
 use crate::host::failure::Failure;
 use crate::host::live_apply::Changes;
@@ -54,7 +54,6 @@ impl Session<'_> {
             Entry::Start => self.start(&test_ide)?,
         };
         println!("The test IDE stays open when `dev` stops, and `dev --sandbox` joins it again");
-        self.priority = Priority::Background;
         Ok(entered)
     }
 

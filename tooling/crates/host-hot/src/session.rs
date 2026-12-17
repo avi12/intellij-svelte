@@ -417,16 +417,16 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     let mut session = Session::new(options, report, priority);
     let sandbox = match (is_sandbox, options.is_adopting) {
         (true, false) => session.enter_sandbox()?,
-        (true, true) => {
-            session.priority = Priority::Background;
-            Sandbox::Adopted
-        }
+        (true, true) => Sandbox::Adopted,
         (false, false) => {
             session.install()?;
             Sandbox::Absent
         }
         (false, true) => Sandbox::Absent,
     };
+    // An edit's build is what the developer waits on: it runs at normal priority, the first build
+    // beside the developer's own IDE alone yields the processor
+    session.priority = Priority::Normal;
     assets::sync_all(&session.report);
     let run = Run::new(sandbox, options.is_supervised);
     session.serve(&mut watching, &events, run)
