@@ -93,9 +93,11 @@ internal class StyledButton :
     return bounded(natural, sizes)
   }
 
+  // CSS's `min-width: auto`: a flex line short of room never shrinks a button below its content, whose text and icon
+  // do not wrap; a stylesheet's `min-width` still wins
   override fun getMinimumSize(): Dimension {
-    val natural = super.getMinimumSize()
-    val width = sizes?.minWidth ?: return natural
-    return Dimension(JBUI.scale(width), natural.height)
+    val content = preferredSize
+    val width = sizes?.minWidth ?: return content
+    return Dimension(JBUI.scale(width), content.height)
   }
 }
