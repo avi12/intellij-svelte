@@ -164,3 +164,41 @@ test("a request in flight answers into the new version of a handler of its own m
 
   assert.deepEqual(box.seen, ["new:answer"]);
 });
+
+const FAILING = path.resolve("in-flight-failing.ts").replaceAll("\\", "/");
+
+test("a swap that fails leaves an older version's calls of its own functions on the code that ran", async () => {
+  const box: InFlight = { seen: [] };
+  Object.assign(globalThis, { inFlightBox: box });
+  const broken = `${selfOf("new")}\nthrow new Error("the new version fails");`;
+  const graph = await createModuleGraph({
+    async fetchCode() {
+      return selfOf("old");
+    },
+    send() {}
+  });
+  graph.supply([
+    {
+      id: FAILING,
+      code: selfOf("old")
+    }
+  ]);
+  await graph.load(FAILING);
+  await assert.rejects(
+    swapModules({
+      graph,
+      roots: [FAILING],
+      invalidated: [FAILING],
+      modules: [
+        {
+          id: FAILING,
+          code: broken
+        }
+      ]
+    })
+  );
+  box.answer?.("answer");
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.deepEqual(box.seen, ["old:answer"]);
+});

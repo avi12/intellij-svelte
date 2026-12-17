@@ -1,3 +1,4 @@
+import { settleForwards } from "#src/dev/native/engine/evaluate/forward.js";
 import type { createModuleGraph, ModuleVersion } from "#src/dev/native/loading/module-graph.js";
 import * as timers from "#src/dev/native/loading/timers.js";
 import type { Boundary, PushedModule } from "#src/dev/native/protocol.js";
@@ -125,6 +126,9 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
       loaded.set(id, await graph.load(id));
     }
 
+    // Only now: older versions' calls of their own functions reach the new ones, and a swap that failed leaves them
+    // calling what ran
+    settleForwards(invalidated.map(id => graph.current(id)));
     // Only now: what failed to load leaves the old versions running, their timers included
     for (const { id, url } of CAN_HAND_OVER ? dropped : []) {
       timers.settleTimers({

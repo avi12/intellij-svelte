@@ -285,7 +285,7 @@ async function execute({
         const [name, latest] = forwarded;
         return forwardFunction({
           state,
-          id: version.id,
+          version,
           name,
           latest
         });
