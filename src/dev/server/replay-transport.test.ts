@@ -7,6 +7,7 @@ import type { Frame } from "#src/messaging/frame.js";
 import { defineMessaging } from "#src/messaging/messaging.js";
 import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 import { embedSurfaceId } from "#src/protocol/areas/editor/embeds.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
@@ -148,4 +149,50 @@ test("a run that stops with a request in flight still gets its answer, after the
   });
   assert.equal(await loading, "intro loaded");
   assert.equal(await loadingAgain, "outro loaded");
+});
+
+test("a second run is told the IDE's last theme and environment, which the IDE says only once", async () => {
+  const [ideEnd, pluginEnd] = MemoryEnd.pair<Frame>();
+  const transport = createReplayTransport({
+    link: pluginEnd,
+    onClosed() {}
+  });
+  const stopFirst = transport.listen(surfacesToldTo([]));
+  const told = [
+    {
+      type: SessionMessageType.THEME_CHANGED,
+      data: {
+        isDark: false
+      }
+    },
+    {
+      type: SessionMessageType.THEME_CHANGED,
+      data: {
+        isDark: true
+      }
+    },
+    {
+      type: SessionMessageType.ENVIRONMENT_CHANGED,
+      data: {
+        locale: "en"
+      }
+    }
+  ];
+  for (const [id, message] of told.entries()) {
+    ideEnd.send({
+      id,
+      ...message,
+      timestamp: 0
+    });
+  }
+
+  await delay(0);
+  stopFirst();
+
+  const second: unknown[] = [];
+  transport.listen(surfacesToldTo(second));
+  await delay(0);
+  assert.equal(second.length, 2);
+  assert.partialDeepStrictEqual(second[0], told[1]);
+  assert.partialDeepStrictEqual(second[1], told[2]);
 });
