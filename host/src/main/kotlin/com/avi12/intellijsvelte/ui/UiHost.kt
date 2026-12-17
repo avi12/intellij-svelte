@@ -60,6 +60,7 @@ internal class UiHost(
   fun apply(commit: Commit) {
     quietly { applier.apply(commit.ops) }
     nodes.commitApplied()
+    repaintTouched(commit.ops, nodes::get)
     awaitSwap()
     watchSized(commit.ops)
     val root = commit.root ?: return
@@ -122,4 +123,16 @@ internal class UiHost(
     /** Five minutes: a slow build of the host takes less. */
     const val RETRIES = 600
   }
+}
+
+// Swing repaints a component for some changes alone (a UI that is swapped, a size that changes): one whose look changed
+// otherwise would show its first paint until something else, a hover, drew it again
+private fun repaintTouched(
+  ops: List<Op>,
+  nodeOf: (Int) -> UiNode?
+) {
+  ops
+    .mapTo(HashSet()) { it.id }
+    .mapNotNull(nodeOf)
+    .forEach { it.widget.component.repaint() }
 }
