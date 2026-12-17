@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui
 
+import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.access.AccessibleSources
 import com.avi12.intellijsvelte.ui.interaction.Interactions
 import com.avi12.intellijsvelte.ui.style.Look
@@ -14,6 +15,9 @@ internal class UiNode(
   var parent: UiNode? = null
   var children: List<UiNode> = emptyList()
   var style = Style()
+
+  /** Every attribute the app set and has not unset, in the order it set them, for a swap to hand the widget again. */
+  val attributes = LinkedHashMap<String, JsonValue>()
 
   /** The `tooltip` attribute as the app wrote it; the control shows it wrapped. */
   var tooltip: String? = null

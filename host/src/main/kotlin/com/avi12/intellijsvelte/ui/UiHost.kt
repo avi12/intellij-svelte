@@ -55,9 +55,9 @@ internal class UiHost(
     nodes.disposeAll()
   }
 
-  /** Classes were swapped in: every widget takes its style again, keeping its state, and nothing reaches the app. */
-  fun restyle() {
-    quietly { applier.restyleAll() }
+  /** Classes were swapped in: every widget takes its attributes and style again, keeping its state, quietly. */
+  fun renew() {
+    quietly { applier.renewAll() }
     nodes.commitApplied()
   }
 

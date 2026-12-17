@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.ops
 
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.access.Accessibility
 import com.avi12.intellijsvelte.ui.nodes.CommonAttributes
@@ -30,13 +31,13 @@ internal class OpApplier(
   fun forgetPending() = pending.clear()
 
   /**
-   * Gives every widget its style again, as Svelte's hot update renders a swapped component with the state it kept:
-   * a field a swap added to a widget or a style is filled from what the node already holds.
+   * Gives every widget its attributes and style again, as Svelte's hot update renders a swapped component with the
+   * state it kept: a field a swap added to a widget or a style is filled from what the node already holds.
    */
-  fun restyleAll() {
+  fun renewAll() {
     for (node in nodes.all.toList()) {
-      runCatching { common.paint(node) }
-        .onFailure { log("Could not restyle ${node.tag} ${node.id}: ${describeFailure(it)}") }
+      runCatching { renew(node) }
+        .onFailure { log("Could not renew ${node.tag} ${node.id}: ${describeFailure(it)}") }
     }
   }
 
@@ -71,11 +72,25 @@ internal class OpApplier(
     action(node)
   }
 
+  // The style is painted from the node's own, without the transition setting it again would start
+  private fun renew(node: UiNode) {
+    node.attributes
+      .filterKeys { it != Attribute.STYLE }
+      .forEach { (name, value) -> take(node, name, value) }
+    common.paint(node)
+  }
+
   private fun setAttribute(
     node: UiNode,
     name: String,
     value: JsonValue
   ) {
+    val isUnset = value == JsonNull
+    if (isUnset) {
+      node.attributes.remove(name)
+    } else {
+      node.attributes[name] = value
+    }
     val isKnown = take(node, name, value)
     pending.note(node.id, name, value, isKnown)
     val isFirstReport = !isKnown && reportedAttributes.add("${node.tag}.$name")
