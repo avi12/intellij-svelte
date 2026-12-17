@@ -4,6 +4,7 @@ import { Script } from "node:vm";
 
 import { z } from "zod";
 
+import { liveNamespace } from "#src/dev/native/engine/evaluate/live-namespace.js";
 import {
   type GraphState,
   type ModuleExports,
@@ -233,7 +234,13 @@ async function execute({
           context,
           id: specifier,
           chain: importing
-        })
+        }).then(first =>
+          liveNamespace({
+            state,
+            id: specifier,
+            first
+          })
+        )
       : importNative({
           specifier,
           attributes: attributesOf(importMeta)
