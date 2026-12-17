@@ -1,12 +1,26 @@
 import type { createModuleGraph, ModuleVersion } from "#src/dev/native/loading/module-graph.js";
-import { offerTimers, settleTimers, withdrawTimers } from "#src/dev/native/loading/timers.js";
+import * as timers from "#src/dev/native/loading/timers.js";
 import type { Boundary, PushedModule } from "#src/dev/native/protocol.js";
-import { countHotTeardown } from "#src/ide/editor/embeds/left-behind.js";
-import { SETTLE_KEY } from "#src/vite/settle-key.js";
+import * as leftBehind from "#src/ide/editor/embeds/left-behind.js";
+import * as settleKey from "#src/vite/settle-key.js";
 
 type ModuleGraph = Awaited<ReturnType<typeof createModuleGraph>>;
 
 const DISPOSE_LIMIT_MS = 5000;
+
+// The engine is imported again after a rebuild, but what it imports from outside its folder is not: the runtime keeps
+// the copy it started with. So those modules are reached through their namespace, which links even when the running
+// copy is older than the engine, and a function the copy does not have yet is looked for before it is called.
+// A runtime that started before timers were handed over clears the old version's timers, as it did then.
+const CAN_HAND_OVER = typeof Object.getOwnPropertyDescriptor(timers, "offerTimers")?.value === "function";
+
+function clearTimers({ timers: owned }: ModuleVersion) {
+  for (const timer of owned) {
+    clearTimeout(timer);
+  }
+
+  owned.clear();
+}
 
 // The new code is already here: an old version that fails to let go, or never finishes doing so, must not keep it
 // out, on this edit and every later one
@@ -49,7 +63,7 @@ async function deliver(deliveries: readonly Delivery[]) {
   }
 
   // Svelte draws later by itself, after the server heard that all is well
-  const settle: unknown = Object.getOwnPropertyDescriptor(globalThis, Symbol.for(SETTLE_KEY))?.value;
+  const settle: unknown = Object.getOwnPropertyDescriptor(globalThis, Symbol.for(settleKey.SETTLE_KEY))?.value;
   const failedDraw: unknown = typeof settle === "function" ? settle() : undefined;
   if (failedDraw !== undefined) {
     failures.push(failedDraw);
@@ -63,7 +77,7 @@ async function deliver(deliveries: readonly Delivery[]) {
 async function disposeAll({ graph, versions }: { graph: ModuleGraph; versions: ModuleVersion[] }) {
   const isTearingDown = versions.some(({ disposes }) => disposes.length > 0);
   if (isTearingDown) {
-    countHotTeardown();
+    leftBehind.countHotTeardown();
   }
 
   for (const { id, disposes } of versions) {
@@ -98,11 +112,12 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
       graph,
       versions: dropped
     });
-    for (const { url, timers } of dropped) {
-      offerTimers({
-        url,
-        timers
-      });
+    for (const version of dropped) {
+      if (CAN_HAND_OVER) {
+        timers.offerTimers(version);
+      } else {
+        clearTimers(version);
+      }
     }
 
     const loaded = new Map<string, unknown>();
@@ -111,8 +126,8 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
     }
 
     // Only now: what failed to load leaves the old versions running, their timers included
-    for (const { id, url } of dropped) {
-      settleTimers({
+    for (const { id, url } of CAN_HAND_OVER ? dropped : []) {
+      timers.settleTimers({
         url,
         owner: graph.current(id)?.timers
       });
@@ -124,8 +139,8 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
       loaded
     };
   } catch (error) {
-    for (const { url } of dropped) {
-      withdrawTimers(url);
+    for (const { url } of CAN_HAND_OVER ? dropped : []) {
+      timers.withdrawTimers(url);
     }
 
     restore();
