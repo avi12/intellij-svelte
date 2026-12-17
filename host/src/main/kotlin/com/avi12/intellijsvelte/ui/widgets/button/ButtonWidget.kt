@@ -42,11 +42,7 @@ internal class ButtonWidget(
           }
         )
 
-  private var style: Style? = null
-
   init {
-    // A theme change gives the button the theme's UI again: the stylesheet's look is put back on it
-    component.onUiReset = { style?.let(::paint) }
     component.addActionListener { context.emit(EventName.CLICK, JsonNull) }
   }
 
@@ -63,12 +59,9 @@ internal class ButtonWidget(
   override fun childHintsChanged(children: List<UiNode>) = flex.refresh()
 
   override fun styleChanged(style: Style) {
-    this.style = style
-    paint(style)
+    ButtonPainter.apply(component, BoxLook.from(style), style.color)
     flex.style = style
   }
-
-  private fun paint(style: Style) = ButtonPainter.apply(component, BoxLook.from(style), style.color)
 }
 
 /** A button's look and feel sizes it by its text and icon alone, so one with children asks its layout. */
@@ -76,22 +69,6 @@ internal class StyledButton :
   JButton(),
   SizedByStyle {
   private var sizes: Style? = null
-  var onUiReset: (() -> Unit)? = null
-  private var isResetting = false
-
-  override fun updateUI() {
-    super.updateUI()
-    val reset = onUiReset ?: return
-    if (isResetting) {
-      return
-    }
-    isResetting = true
-    try {
-      reset()
-    } finally {
-      isResetting = false
-    }
-  }
 
   override fun sizeBy(style: Style) {
     sizes = style
