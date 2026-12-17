@@ -70,13 +70,13 @@ internal object StyleApplier {
     val foreground = style.color?.let { Color(it, true) }
     val shouldSetForeground = foreground != null || look.isForegroundStyled
     if (shouldSetForeground) {
-      control.foreground = foreground ?: look.foreground
+      control.foreground = foreground ?: look.restoredForeground()
       look.isForegroundStyled = foreground != null
     }
     val background = style.backgroundColor?.let { Color(it, true) }
     val shouldSetBackground = background != null || look.isBackgroundStyled
     if (shouldSetBackground) {
-      control.background = background ?: look.background
+      control.background = background ?: look.restoredBackground()
       control.isOpaque = background != null || look.isOpaque
       look.isBackgroundStyled = background != null
     }
