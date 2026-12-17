@@ -72,6 +72,21 @@ pub(crate) fn prepare_failure(output: &str) -> String {
     kept.join("\n").trim().to_owned()
 }
 
+/// What Kotlin's incremental compiler prints when a cache it keeps between builds went missing
+/// under it (two Gradle runs, or a run cut short): a fresh compile of the same sources passes.
+const STALE_KOTLIN_CACHE: [&str; 2] = ["classpath-snapshot", "does not exist"];
+
+/// The folder of the host's build that holds Kotlin's incremental caches.
+pub(crate) const KOTLIN_CACHES: &str = "build/kotlin";
+
+/// Whether a Gradle run failed only on a stale incremental Kotlin cache, which clearing
+/// `KOTLIN_CACHES` and running again fixes.
+pub(crate) fn is_stale_kotlin_cache(output: &str) -> bool {
+    output
+        .lines()
+        .any(|line| STALE_KOTLIN_CACHE.iter().all(|part| line.contains(part)))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::build::output::*;
@@ -99,5 +114,15 @@ mod tests {
     fn a_failure_without_compile_errors_says_what_went_wrong() {
         let output = "x\n* What went wrong:\nBoom\n\n* Try:\ny";
         assert_eq!(gradle_failure(output), "Boom");
+    }
+
+    #[test]
+    fn a_missing_kotlin_classpath_snapshot_is_a_stale_cache() {
+        let output = "e: java.io.FileNotFoundException: C:/h/build/kotlin/compileKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin does not exist";
+        assert!(is_stale_kotlin_cache(output));
+        assert!(!is_stale_kotlin_cache(
+            "e: Foo.kt:3:1 Unresolved reference: bar"
+        ));
+        assert!(!is_stale_kotlin_cache("Foo.kt does not exist"));
     }
 }

@@ -5,7 +5,7 @@ use problem_feed::{Applied, Kind};
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use crate::build::output::gradle_failure;
+use crate::build::output::{gradle_failure, is_stale_kotlin_cache, KOTLIN_CACHES};
 use crate::build::process::{self, GradleTask};
 use crate::build::timing::Phases;
 use crate::error::Result;
@@ -62,7 +62,23 @@ fn build_failed(output: &str) -> Failure {
 }
 
 impl Session<'_> {
+    /// Runs a Gradle task, once more after clearing Kotlin's incremental caches when only a stale
+    /// one failed it, so that failure never reaches the developer.
     fn gradle(&self, task: GradleTask) -> (bool, String) {
+        let (is_ok, output) = self.gradle_once(task);
+        let is_retry_needed = !is_ok && is_stale_kotlin_cache(&output);
+        if !is_retry_needed {
+            return (is_ok, output);
+        }
+        let caches = self.report.host_directory.join(KOTLIN_CACHES);
+        println!("  Kotlin's incremental cache was stale: cleared, building again");
+        if let Err(error) = std::fs::remove_dir_all(&caches) {
+            eprintln!("  {} could not be cleared: {error}", caches.display());
+        }
+        self.gradle_once(task)
+    }
+
+    fn gradle_once(&self, task: GradleTask) -> (bool, String) {
         let started = Instant::now();
         let built = process::capture(process::gradle(&self.report, task, self.priority));
         println!(
