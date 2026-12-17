@@ -9,7 +9,7 @@ use crate::jvm::classes::fields::bytecode::frames::{self, Frame};
 use crate::jvm::classes::fields::bytecode::instructions::{
     decode, opcodes, parameters, width, Code, Instruction,
 };
-use crate::jvm::classes::fields::initial::defaults::constant_defaults;
+use crate::jvm::classes::fields::initial::defaults::{defaults, Default};
 use crate::jvm::classes::fields::initial::{is_store, Wanted};
 
 /// The shorts of one `LocalVariableTable` entry.
@@ -24,8 +24,8 @@ const KEPT_PATTERN: usize = 3;
 pub(super) enum Source {
     /// The field that kept it, read by the instruction that follows `aload_0`.
     Kept([u8; 3]),
-    /// The constant Kotlin gives it when a caller leaves it out, as the instruction that pushes it.
-    Default(Vec<u8>),
+    /// The default Kotlin gives it when a caller leaves it out.
+    Default(Default),
 }
 
 /// A constructor parameter the statement reads, and how it is read back.
@@ -55,8 +55,8 @@ pub(super) struct Constructor<'a> {
     parameters: BTreeMap<u16, (String, String)>,
     /// The parameters a field keeps, with what reads each back.
     kept: BTreeMap<u16, [u8; 3]>,
-    /// The constant defaults of the parameters no field keeps, by local.
-    defaults: BTreeMap<u16, Vec<u8>>,
+    /// The defaults of the parameters no field keeps, by local.
+    defaults: BTreeMap<u16, Default>,
 }
 
 fn unreadable() -> String {
@@ -246,7 +246,21 @@ impl Constructor<'_> {
         Ok(())
     }
 
-    /// The parameters the instructions read, which must all be kept.
+    /// How a parameter's value comes back: the field that kept it, or else its default.
+    fn restore(&self, local: u16, descriptor: &str, name: &str) -> Result<Restored, String> {
+        let kept = self.kept.get(&local).copied().map(Source::Kept);
+        let default = || self.defaults.get(&local).cloned().map(Source::Default);
+        let read = kept.or_else(default).ok_or_else(|| {
+            format!("{NEEDS_PARAMETER} {name}, which no field kept and whose default reads other values")
+        })?;
+        Ok(Restored {
+            local,
+            read,
+            descriptor: descriptor.to_owned(),
+        })
+    }
+
+    /// The parameters the instructions read, which must all be kept or have a default.
     pub(super) fn restored(
         &self,
         instructions: &[Instruction<'_>],
@@ -266,18 +280,21 @@ impl Constructor<'_> {
             let Some((descriptor, name)) = self.parameters.get(&local) else {
                 return Err("uses a local variable of its constructor".to_owned());
             };
-            let kept = self.kept.get(&local).copied().map(Source::Kept);
-            let default = || self.defaults.get(&local).cloned().map(Source::Default);
-            let Some(read) = kept.or_else(default) else {
-                return Err(format!(
-                    "{NEEDS_PARAMETER} {name}, which no field kept and which has no constant default"
-                ));
-            };
-            let restored = Restored {
-                local,
-                read,
-                descriptor: descriptor.clone(),
-            };
+            let restored = self.restore(local, descriptor, name)?;
+            if let Source::Default(default) = &restored.read {
+                for &read in &default.reads {
+                    let (descriptor, name) = self.parameters.get(&read).ok_or_else(unreadable)?;
+                    let earlier = self.restore(read, descriptor, name)?;
+                    let is_chained =
+                        matches!(&earlier.read, Source::Default(inner) if !inner.reads.is_empty());
+                    if is_chained {
+                        return Err(format!(
+                            "{NEEDS_PARAMETER} {name}, whose default reads another"
+                        ));
+                    }
+                    needed.insert(read, earlier);
+                }
+            }
             needed.insert(local, restored);
         }
         Ok(needed.into_values().collect())
@@ -355,7 +372,7 @@ pub(super) fn constructor_of<'a>(
         defaults: if wanted.is_static {
             BTreeMap::new()
         } else {
-            constant_defaults(wanted.class, descriptor)
+            defaults(wanted.class, descriptor)
         },
         is_static: wanted.is_static,
         instructions,

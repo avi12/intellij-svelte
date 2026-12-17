@@ -138,6 +138,22 @@ fun use(style: Style) = style.grow + style.shrink")],
         outcome: Outcome::Replayed,
     },
     Case {
+        name: "a class gains properties whose defaults call a constructor and a function",
+        platform: &[],
+        before: &[("a.kt", "class Inner(val size: Int = 4)
+class Segment(val text: String) { fun f() = text }")],
+        after: &[("a.kt", "class Inner(val size: Int = 4)
+class Segment(val text: String, val inner: Inner = Inner(), val tags: List<String> = emptyList()) { fun f() = text + inner.size + tags.size }")],
+        outcome: Outcome::Replayed,
+    },
+    Case {
+        name: "a property whose default reads a kept parameter is added",
+        platform: &[],
+        before: &[("a.kt", "class Segment(val text: String) { fun f() = text }")],
+        after: &[("a.kt", "class Segment(val text: String, val width: Int = text.length) { fun f() = text + width }")],
+        outcome: Outcome::Replayed,
+    },
+    Case {
         name: "a class gains a reference property with a constant default",
         platform: &[],
         before: &[("a.kt", "class Segment(val text: String) { fun f() = text }")],

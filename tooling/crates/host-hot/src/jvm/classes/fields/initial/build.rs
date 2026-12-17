@@ -23,7 +23,7 @@ fn prologue(class: &mut ClassFile, statement: &Statement) -> Option<Vec<u8>> {
         let descriptor = restored.descriptor.as_str();
         let is_reference = descriptor.starts_with(['L', '[']);
         match &restored.read {
-            Source::Default(push) => bytes.extend(push),
+            Source::Default(default) => bytes.extend(&default.push),
             Source::Kept(read) => {
                 bytes.push(opcodes::ALOAD_0);
                 bytes.extend(read);
@@ -179,7 +179,14 @@ fn code_of(
         });
     }
     Some(Code {
-        max_stack: code.max_stack.max(2),
+        max_stack: statement
+            .prologue
+            .iter()
+            .filter_map(|restored| match &restored.read {
+                Source::Default(default) => Some(default.max_stack),
+                Source::Kept(_) => None,
+            })
+            .fold(code.max_stack.max(2), u16::max),
         // The owner is the first argument, which a class initializer has no room for
         max_locals: code.max_locals.max(1),
         bytes,
