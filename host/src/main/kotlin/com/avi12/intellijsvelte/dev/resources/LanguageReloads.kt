@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.dev.resources
 
-import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.pluginLoader
+import com.avi12.intellijsvelte.projects.openProjects
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project

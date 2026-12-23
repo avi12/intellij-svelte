@@ -6,12 +6,12 @@ import com.avi12.intellijsvelte.dev.compat.addOrUndo
 import com.avi12.intellijsvelte.dev.contributions.Contribution
 import com.avi12.intellijsvelte.dev.contributions.ContributionChange
 import com.avi12.intellijsvelte.dev.contributions.ContributionKind
-import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.register.registrars.PROJECT_AREA
 import com.avi12.intellijsvelte.dev.register.registrars.ServicePoint
 import com.avi12.intellijsvelte.dev.register.registrars.registerAction
 import com.avi12.intellijsvelte.dev.register.registrars.registerExtension
 import com.avi12.intellijsvelte.dev.register.registrars.subscribeListener
+import com.avi12.intellijsvelte.projects.openProjects
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.extensions.PluginDescriptor
 import com.intellij.openapi.project.Project

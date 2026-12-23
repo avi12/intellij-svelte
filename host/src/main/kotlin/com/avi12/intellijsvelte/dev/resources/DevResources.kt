@@ -2,10 +2,10 @@ package com.avi12.intellijsvelte.dev.resources
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.dev.exchange.DevProperties
-import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.language.documents.askProvidersAgain
 import com.avi12.intellijsvelte.language.providers.ProviderChanges
+import com.avi12.intellijsvelte.projects.openProjects
 import com.intellij.ide.projectView.ProjectView
 import com.intellij.ide.ui.UISettings
 import com.intellij.openapi.application.ApplicationManager

@@ -1,14 +1,13 @@
 package com.avi12.intellijsvelte.web.tabs
 
+import com.avi12.intellijsvelte.projects.openProjects
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.vfs.VirtualFile
 import java.util.WeakHashMap
 
 /** The projects that have a window. */
-internal fun windowProjects(): List<Project> =
-  ProjectManager.getInstance().openProjects.filterNot { it.isDisposed || it.isDefault }
+internal fun windowProjects(): List<Project> = openProjects().filterNot { it.isDefault }
 
 /**
  * The numbers `chrome.tabs` and `chrome.windows` name things by, the same for every project's host. A window is an

@@ -6,7 +6,6 @@ import com.avi12.intellijsvelte.dev.compat.SwapFailureReason
 import com.avi12.intellijsvelte.dev.compat.isPresent
 import com.avi12.intellijsvelte.dev.compat.probe
 import com.avi12.intellijsvelte.dev.exchange.DevField
-import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.dev.pluginLoading
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
@@ -23,6 +22,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
+import com.avi12.intellijsvelte.projects.openProjects
 import com.avi12.intellijsvelte.themes.keepingShownTheme
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.extensions.PluginId

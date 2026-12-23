@@ -1,8 +1,8 @@
 package com.avi12.intellijsvelte.dev.resources
 
-import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.language.grammar.isGrammarChange
+import com.avi12.intellijsvelte.projects.openProjects
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.components.service

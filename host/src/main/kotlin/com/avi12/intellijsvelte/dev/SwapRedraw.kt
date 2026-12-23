@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.dev
 
 import com.avi12.intellijsvelte.dev.lookup.refreshOpenLookups
 import com.avi12.intellijsvelte.process.HostService
+import com.avi12.intellijsvelte.projects.openProjects
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import java.awt.Window
