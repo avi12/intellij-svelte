@@ -32,7 +32,8 @@ export function readThemeColors() {
 /**
  * The files a file refers to (its imports, the classes and assets it names), as the IDE's own code insight resolves
  * them, which takes the project's index. While there is none it waits for one, up to a minute unless `options` says
- * otherwise; a provider does not wait. An empty answer means the file refers to nothing.
+ * otherwise; a provider does not wait. An empty answer means the file refers to nothing: a file the IDE needs over five
+ * seconds for rejects, which happens to a large one while the user types, as each edit starts it again.
  *
  * @example
  * const imported = await resolveReferences("C:/app/src/main.ts");
