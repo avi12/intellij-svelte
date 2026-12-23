@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.widgets.dialog
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.projects.projectOfCall
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
@@ -10,7 +11,7 @@ import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
-import com.intellij.ide.impl.ProjectUtil
+import com.intellij.openapi.project.Project
 import java.awt.Dimension
 import javax.swing.JComponent
 import javax.swing.JPanel
@@ -92,11 +93,14 @@ internal class DialogWidget(
 
   private fun open() {
     val body = content ?: return
-    val opened = HostDialog(ProjectUtil.getProjectForComponent(component), body, ::finished) { dialog = null }
+    val opened = HostDialog(owner(), body, ::finished) { dialog = null }
     dialog = opened
     update(opened)
     opened.show()
   }
+
+  // A wizard's page runs in the default project, which has no window: its dialog belongs to the one the page is in
+  private fun owner(): Project? = context.project.takeUnless { it.isDefault } ?: projectOfCall(listOf(component))
 
   private fun update(shown: HostDialog) {
     shown.setTexts(title, okText, cancelText)

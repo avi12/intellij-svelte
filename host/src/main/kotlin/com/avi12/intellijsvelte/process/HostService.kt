@@ -75,7 +75,7 @@ class HostService(
   private var toApp: Consumer<String>? = null
 
   internal val surfaces = SurfaceRegistry(::send)
-  internal val ui = UiHost(surfaces, ::send, log::warn)
+  internal val ui = UiHost(project, surfaces, ::send, log::warn)
   private val ideQueue = IdeQueue(coroutineScope)
   private val routes =
     HostRoutes(

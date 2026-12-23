@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.projects.projectOfCall
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.windows.TabsField
 import com.avi12.intellijsvelte.wire.web.windows.WindowStateName
@@ -13,7 +14,6 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.openapi.wm.IdeFocusManager
 import com.intellij.openapi.wm.WindowManager
 import java.awt.Frame
 import java.awt.KeyboardFocusManager
@@ -66,14 +66,17 @@ private fun stateOf(frame: Frame?): WindowStateName {
   }
 }
 
-/** The project whose frame holds the active window (a dialog counts for its frame), if the IDE has the focus. */
+/** The project the active window shows (a dialog counts for its frame), if the IDE has the focus. */
 private fun focusedProject(projects: List<Project>): Project? {
-  val active = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
+  val active = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow ?: return null
   val owners = generateSequence(active) { it.owner }.toSet<Window?>()
-  return projects.firstOrNull { project ->
-    val frame: Window? = WindowManager.getInstance().getFrame(project)
-    frame in owners
-  }
+  val shown =
+    projects.filter { project ->
+      val frame: Window? = WindowManager.getInstance().getFrame(project)
+      frame in owners
+    }
+  // One window can hold several projects, and only one of them is worked in
+  return shown.singleOrNull() ?: projectOfCall(listOf(active))?.takeIf { it in shown }
 }
 
 private fun windowOf(
@@ -102,12 +105,7 @@ internal fun browserSnapshot(current: Project): JsonValue {
   val ids = service<BrowserIds>()
   val projects = windowProjects()
   val focused = focusedProject(projects)
-  val lastFocused =
-    IdeFocusManager
-      .getGlobalInstance()
-      .lastFocusedFrame
-      ?.project
-      ?.takeIf { it in projects }
+  val lastFocused = projectOfCall()?.takeIf { it in projects }
   return jsonObject(
     TabsField.WINDOWS to JsonArray(projects.map { windowOf(ids, it, it === focused) }),
     TabsField.CURRENT_WINDOW_ID to ids.windowId(current).toJson(),

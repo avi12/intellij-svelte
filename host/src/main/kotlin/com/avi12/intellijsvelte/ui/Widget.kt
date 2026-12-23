@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.interaction.ItemTargets
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.style.Style
+import com.intellij.openapi.project.Project
 import javax.swing.JComponent
 
 /** Applies one attribute; `JsonNull` means the attribute was removed and its default comes back. */
@@ -11,6 +12,8 @@ internal typealias AttributeSetter = (JsonValue) -> Unit
 
 /** What a widget can tell the tree: an event happened, or something its parent lays it out by changed. */
 internal class WidgetContext(
+  /** The project whose app made the widget; the default one for a page of the New Project wizard. */
+  val project: Project,
   val emit: (name: String, payload: JsonValue) -> Unit,
   val notifyParent: () -> Unit
 )

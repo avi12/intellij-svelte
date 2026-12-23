@@ -12,9 +12,11 @@ import com.avi12.intellijsvelte.ui.style.cursor.DisabledCursor
 import com.avi12.intellijsvelte.ui.tooltips.Tooltips
 import com.avi12.intellijsvelte.ui.widgets.PressForwarding
 import com.avi12.intellijsvelte.ui.widgets.WidgetFactory
+import com.intellij.openapi.project.Project
 
 /** Every live node by id, and the one place where parents and children are kept in step. */
 internal class NodeRegistry(
+  private val project: Project,
   private val emit: (node: UiNode, name: String, payload: JsonValue) -> Unit
 ) {
   private val nodes = HashMap<Int, UiNode>()
@@ -31,6 +33,7 @@ internal class NodeRegistry(
   ) {
     val context =
       WidgetContext(
+        project = project,
         emit = { name, payload -> nodes[id]?.let { emit(it, name, payload) } },
         notifyParent = { nodes[id]?.let(::hintsChanged) }
       )

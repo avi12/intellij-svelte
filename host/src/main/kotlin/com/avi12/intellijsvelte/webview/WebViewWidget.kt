@@ -20,7 +20,6 @@ import com.avi12.intellijsvelte.webview.page.PageViewOpening
 import com.avi12.intellijsvelte.webview.page.PageViewRequest
 import com.avi12.intellijsvelte.webview.page.requestPageView
 import com.avi12.intellijsvelte.wire.Field
-import com.intellij.ide.impl.ProjectUtil
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.service
@@ -117,7 +116,7 @@ internal class WebViewWidget(
     view = opened
     panel.show(opened.component)
     // The browser must not outlive the project, even when the app never disposes this element.
-    ProjectUtil.getProjectForComponent(panel)?.let { Disposer.register(it.service<HostService>(), opened) }
+    Disposer.register(context.project.service<HostService>(), opened)
   }
 
   /** Called on a browser thread: the tree and the layout are the UI thread's. */

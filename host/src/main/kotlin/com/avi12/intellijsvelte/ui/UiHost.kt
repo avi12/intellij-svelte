@@ -12,6 +12,7 @@ import com.avi12.intellijsvelte.ui.ops.Commit
 import com.avi12.intellijsvelte.ui.ops.OpApplier
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
+import com.intellij.openapi.project.Project
 import javax.swing.Timer
 
 /**
@@ -19,11 +20,12 @@ import javax.swing.Timer
  * event leaves, so a value the app sets never comes back to it as if the user had typed it.
  */
 internal class UiHost(
+  project: Project,
   private val surfaces: SurfaceRegistry,
   private val send: (type: String, data: JsonValue) -> Unit,
   log: (String) -> Unit
 ) {
-  private val nodes = NodeRegistry(::emit)
+  private val nodes = NodeRegistry(project, ::emit)
   private val applier = OpApplier(nodes, log)
   private val sizes = SurfaceSizeReporter(::emit)
   private var isApplying = false

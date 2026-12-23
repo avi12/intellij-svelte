@@ -3,10 +3,9 @@ package com.avi12.intellijsvelte.errors
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.projects.projectOfCall
 import com.avi12.intellijsvelte.wire.MessageType
 import com.avi12.intellijsvelte.wire.describeFailure
-import com.intellij.ide.DataManager
-import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.diagnostic.ErrorReportSubmitter
@@ -15,8 +14,6 @@ import com.intellij.openapi.diagnostic.SubmittedReportInfo
 import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.Task
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.ui.Messages
 import com.intellij.util.Consumer
 import java.awt.Component
@@ -33,7 +30,8 @@ private object Reporter {
 
 /**
  * The IDE's report button for errors of this plugin: each error is sent to the app's `submit` in the background with
- * progress, and what it returns becomes the link the error list shows. It needs an open project, whose app sends it.
+ * progress, and what it returns becomes the link the error list shows. It needs an open project, whose app sends it:
+ * the one the error dialog belongs to.
  */
 class HostErrorReportSubmitter : ErrorReportSubmitter() {
   override fun getReportActionText(): String =
@@ -47,7 +45,7 @@ class HostErrorReportSubmitter : ErrorReportSubmitter() {
     parentComponent: Component,
     consumer: Consumer<in SubmittedReportInfo>
   ): Boolean {
-    val project = projectOf(parentComponent) ?: return false
+    val project = projectOfCall(listOf(parentComponent)) ?: return false
     val reports = events.map { reportOf(it, additionalInfo) }
     object : Task.Backgroundable(project, TITLE, true) {
       override fun run(indicator: ProgressIndicator) {
@@ -87,10 +85,6 @@ class HostErrorReportSubmitter : ErrorReportSubmitter() {
         }
     }
   }
-
-  private fun projectOf(component: Component): Project? =
-    CommonDataKeys.PROJECT.getData(DataManager.getInstance().getDataContext(component))
-      ?: ProjectManager.getInstance().openProjects.firstOrNull()
 
   private fun reportOf(
     event: IdeaLoggingEvent,

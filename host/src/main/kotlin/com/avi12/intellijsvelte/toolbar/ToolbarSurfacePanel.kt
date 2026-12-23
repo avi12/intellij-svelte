@@ -2,15 +2,15 @@ package com.avi12.intellijsvelte.toolbar
 
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.process.HostService
+import com.avi12.intellijsvelte.projects.projectOfCall
 import com.avi12.intellijsvelte.surface.SurfaceView
-import com.intellij.ide.impl.ProjectUtil
 import com.intellij.openapi.components.service
 import java.awt.BorderLayout
 import javax.swing.JPanel
 
 /**
- * The place of one toolbar widget: the surface is open while the toolbar shows it, in the project of the window it is
- * in, and closed as the toolbar drops it (when the window closes or the toolbar is rebuilt).
+ * The place of one toolbar widget: the surface is open while the toolbar shows it, in the project that window
+ * shows, and closed as the toolbar drops it (when the window closes or the toolbar is rebuilt).
  */
 internal class ToolbarSurfacePanel(
   private val surface: String,
@@ -30,7 +30,7 @@ internal class ToolbarSurfacePanel(
 
   override fun addNotify() {
     super.addNotify()
-    val project = ProjectUtil.getProjectForComponent(this) ?: return
+    val project = projectOfCall(listOf(this)) ?: return
     val isActive = !project.isDisposed && project.service<ProjectGateService>().isActive
     val isShowable = isActive && surface.isNotEmpty()
     if (!isShowable) {

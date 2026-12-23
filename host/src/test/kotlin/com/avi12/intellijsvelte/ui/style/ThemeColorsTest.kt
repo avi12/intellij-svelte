@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.projects.projectNamed
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.nodes.NodeRegistry
@@ -36,7 +37,7 @@ class ThemeColorsTest {
   @Test
   fun `a panel's background follows the theme from dark to light to dark, styled and unstyled`() {
     theme(DARK)
-    val nodes = NodeRegistry { _, _, _ -> }
+    val nodes = NodeRegistry(projectNamed("web")) { _, _, _ -> }
     val applier = OpApplier(nodes) { error(it) }
     applier.apply(listOf(Op.Create(1, Tag.PANEL)))
     val panel = checkNotNull(nodes[1]).widget.control
