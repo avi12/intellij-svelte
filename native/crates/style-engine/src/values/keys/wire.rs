@@ -108,6 +108,40 @@ pub const CAPTION_SIDE: &str = "captionSide";
 pub const EMPTY_CELLS: &str = "emptyCells";
 /// `tableLayout`.
 pub const TABLE_LAYOUT: &str = "tableLayout";
+/// `objectFit`.
+pub const OBJECT_FIT: &str = "objectFit";
+/// `objectPosition`.
+pub const OBJECT_POSITION: &str = "objectPosition";
+/// `objectViewBox`.
+pub const OBJECT_VIEW_BOX: &str = "objectViewBox";
+/// `imageRendering`.
+pub const IMAGE_RENDERING: &str = "imageRendering";
+/// `imageOrientation`.
+pub const IMAGE_ORIENTATION: &str = "imageOrientation";
+/// `fill`.
+pub const FILL: &str = "fill";
+/// `fillOpacity`.
+pub const FILL_OPACITY: &str = "fillOpacity";
+/// `fillRule`.
+pub const FILL_RULE: &str = "fillRule";
+/// `stroke`.
+pub const STROKE: &str = "stroke";
+/// `strokeOpacity`.
+pub const STROKE_OPACITY: &str = "strokeOpacity";
+/// `strokeWidth`.
+pub const STROKE_WIDTH: &str = "strokeWidth";
+/// `strokeLinecap`.
+pub const STROKE_LINECAP: &str = "strokeLinecap";
+/// `strokeLinejoin`.
+pub const STROKE_LINEJOIN: &str = "strokeLinejoin";
+/// `strokeMiterlimit`.
+pub const STROKE_MITERLIMIT: &str = "strokeMiterlimit";
+/// `strokeDasharray`.
+pub const STROKE_DASHARRAY: &str = "strokeDasharray";
+/// `strokeDashoffset`.
+pub const STROKE_DASHOFFSET: &str = "strokeDashoffset";
+/// `paintOrder`.
+pub const PAINT_ORDER: &str = "paintOrder";
 /// `gridColumns`.
 pub const GRID_COLUMNS: &str = "gridColumns";
 /// `gridRows`.
@@ -150,32 +184,82 @@ pub const BACKGROUND_IMAGE: &str = "backgroundImage";
 pub const BACKGROUND_SIZE: &str = "backgroundSize";
 /// `backgroundPosition`.
 pub const BACKGROUND_POSITION: &str = "backgroundPosition";
+/// `backgroundPositionX`.
+pub const BACKGROUND_POSITION_X: &str = "backgroundPositionX";
+/// `backgroundPositionY`.
+pub const BACKGROUND_POSITION_Y: &str = "backgroundPositionY";
 /// `backgroundRepeat`.
 pub const BACKGROUND_REPEAT: &str = "backgroundRepeat";
+/// `backgroundAttachment`.
+pub const BACKGROUND_ATTACHMENT: &str = "backgroundAttachment";
+/// `backgroundOrigin`.
+pub const BACKGROUND_ORIGIN: &str = "backgroundOrigin";
+/// `backgroundClip`.
+pub const BACKGROUND_CLIP: &str = "backgroundClip";
+/// `backgroundBlendMode`.
+pub const BACKGROUND_BLEND_MODE: &str = "backgroundBlendMode";
 /// `boxShadow`.
 pub const BOX_SHADOW: &str = "boxShadow";
 /// `borderWidth`.
 pub const BORDER_WIDTH: &str = "borderWidth";
+/// `borderStyle`.
+pub const BORDER_STYLE: &str = "borderStyle";
 /// `borderColor`.
 pub const BORDER_COLOR: &str = "borderColor";
 /// `borderRadius`.
 pub const BORDER_RADIUS: &str = "borderRadius";
 /// `borderTopWidth`.
 pub const BORDER_TOP_WIDTH: &str = "borderTopWidth";
+/// `borderTopStyle`.
+pub const BORDER_TOP_STYLE: &str = "borderTopStyle";
 /// `borderTopColor`.
 pub const BORDER_TOP_COLOR: &str = "borderTopColor";
 /// `borderRightWidth`.
 pub const BORDER_RIGHT_WIDTH: &str = "borderRightWidth";
+/// `borderRightStyle`.
+pub const BORDER_RIGHT_STYLE: &str = "borderRightStyle";
 /// `borderRightColor`.
 pub const BORDER_RIGHT_COLOR: &str = "borderRightColor";
 /// `borderBottomWidth`.
 pub const BORDER_BOTTOM_WIDTH: &str = "borderBottomWidth";
+/// `borderBottomStyle`.
+pub const BORDER_BOTTOM_STYLE: &str = "borderBottomStyle";
 /// `borderBottomColor`.
 pub const BORDER_BOTTOM_COLOR: &str = "borderBottomColor";
 /// `borderLeftWidth`.
 pub const BORDER_LEFT_WIDTH: &str = "borderLeftWidth";
+/// `borderLeftStyle`.
+pub const BORDER_LEFT_STYLE: &str = "borderLeftStyle";
 /// `borderLeftColor`.
 pub const BORDER_LEFT_COLOR: &str = "borderLeftColor";
+/// `borderTopLeftRadius`.
+pub const BORDER_TOP_LEFT_RADIUS: &str = "borderTopLeftRadius";
+/// `borderTopRightRadius`.
+pub const BORDER_TOP_RIGHT_RADIUS: &str = "borderTopRightRadius";
+/// `borderBottomRightRadius`.
+pub const BORDER_BOTTOM_RIGHT_RADIUS: &str = "borderBottomRightRadius";
+/// `borderBottomLeftRadius`.
+pub const BORDER_BOTTOM_LEFT_RADIUS: &str = "borderBottomLeftRadius";
+/// `cornerTopLeftShape`.
+pub const CORNER_TOP_LEFT_SHAPE: &str = "cornerTopLeftShape";
+/// `cornerTopRightShape`.
+pub const CORNER_TOP_RIGHT_SHAPE: &str = "cornerTopRightShape";
+/// `cornerBottomRightShape`.
+pub const CORNER_BOTTOM_RIGHT_SHAPE: &str = "cornerBottomRightShape";
+/// `cornerBottomLeftShape`.
+pub const CORNER_BOTTOM_LEFT_SHAPE: &str = "cornerBottomLeftShape";
+/// `borderShape`.
+pub const BORDER_SHAPE: &str = "borderShape";
+/// `borderImageSource`.
+pub const BORDER_IMAGE_SOURCE: &str = "borderImageSource";
+/// `borderImageSlice`.
+pub const BORDER_IMAGE_SLICE: &str = "borderImageSlice";
+/// `borderImageWidth`.
+pub const BORDER_IMAGE_WIDTH: &str = "borderImageWidth";
+/// `borderImageOutset`.
+pub const BORDER_IMAGE_OUTSET: &str = "borderImageOutset";
+/// `borderImageRepeat`.
+pub const BORDER_IMAGE_REPEAT: &str = "borderImageRepeat";
 /// `outlineWidth`.
 pub const OUTLINE_WIDTH: &str = "outlineWidth";
 /// `outlineStyle`.
@@ -194,10 +278,58 @@ pub const ROTATE: &str = "rotate";
 pub const SCALE: &str = "scale";
 /// `transformOrigin`.
 pub const TRANSFORM_ORIGIN: &str = "transformOrigin";
+/// `transformBox`.
+pub const TRANSFORM_BOX: &str = "transformBox";
+/// `transformStyle`.
+pub const TRANSFORM_STYLE: &str = "transformStyle";
+/// `perspective`.
+pub const PERSPECTIVE: &str = "perspective";
+/// `perspectiveOrigin`.
+pub const PERSPECTIVE_ORIGIN: &str = "perspectiveOrigin";
+/// `backfaceVisibility`.
+pub const BACKFACE_VISIBILITY: &str = "backfaceVisibility";
 /// `filter`.
 pub const FILTER: &str = "filter";
+/// `backdropFilter`.
+pub const BACKDROP_FILTER: &str = "backdropFilter";
 /// `opacity`.
 pub const OPACITY: &str = "opacity";
+/// `mixBlendMode`.
+pub const MIX_BLEND_MODE: &str = "mixBlendMode";
+/// `isolation`.
+pub const ISOLATION: &str = "isolation";
+/// `clip`.
+pub const CLIP: &str = "clip";
+/// `clipPath`.
+pub const CLIP_PATH: &str = "clipPath";
+/// `maskImage`.
+pub const MASK_IMAGE: &str = "maskImage";
+/// `maskSize`.
+pub const MASK_SIZE: &str = "maskSize";
+/// `maskPosition`.
+pub const MASK_POSITION: &str = "maskPosition";
+/// `maskRepeat`.
+pub const MASK_REPEAT: &str = "maskRepeat";
+/// `maskOrigin`.
+pub const MASK_ORIGIN: &str = "maskOrigin";
+/// `maskClip`.
+pub const MASK_CLIP: &str = "maskClip";
+/// `maskComposite`.
+pub const MASK_COMPOSITE: &str = "maskComposite";
+/// `maskMode`.
+pub const MASK_MODE: &str = "maskMode";
+/// `maskBorderSource`.
+pub const MASK_BORDER_SOURCE: &str = "maskBorderSource";
+/// `maskBorderSlice`.
+pub const MASK_BORDER_SLICE: &str = "maskBorderSlice";
+/// `maskBorderWidth`.
+pub const MASK_BORDER_WIDTH: &str = "maskBorderWidth";
+/// `maskBorderOutset`.
+pub const MASK_BORDER_OUTSET: &str = "maskBorderOutset";
+/// `maskBorderRepeat`.
+pub const MASK_BORDER_REPEAT: &str = "maskBorderRepeat";
+/// `maskBorderMode`.
+pub const MASK_BORDER_MODE: &str = "maskBorderMode";
 /// `color`.
 pub const COLOR: &str = "color";
 /// `fontWeight`.
@@ -382,19 +514,127 @@ pub const ANIMATION_ITERATIONS: &str = "animationIterations";
 pub const ANIMATION_DIRECTION: &str = "animationDirection";
 /// `animationFill`.
 pub const ANIMATION_FILL: &str = "animationFill";
+/// `animationNames`.
+pub const ANIMATION_NAMES: &str = "animationNames";
+/// `animationPlayState`.
+pub const ANIMATION_PLAY_STATE: &str = "animationPlayState";
+/// `animationComposition`.
+pub const ANIMATION_COMPOSITION: &str = "animationComposition";
+/// `animationTimeline`.
+pub const ANIMATION_TIMELINE: &str = "animationTimeline";
+/// `animationRangeStart`.
+pub const ANIMATION_RANGE_START: &str = "animationRangeStart";
+/// `animationRangeEnd`.
+pub const ANIMATION_RANGE_END: &str = "animationRangeEnd";
+/// `animationTrigger`.
+pub const ANIMATION_TRIGGER: &str = "animationTrigger";
+/// `scrollTimelineName`.
+pub const SCROLL_TIMELINE_NAME: &str = "scrollTimelineName";
+/// `scrollTimelineAxis`.
+pub const SCROLL_TIMELINE_AXIS: &str = "scrollTimelineAxis";
+/// `viewTimelineName`.
+pub const VIEW_TIMELINE_NAME: &str = "viewTimelineName";
+/// `viewTimelineAxis`.
+pub const VIEW_TIMELINE_AXIS: &str = "viewTimelineAxis";
+/// `viewTimelineInset`.
+pub const VIEW_TIMELINE_INSET: &str = "viewTimelineInset";
+/// `timelineScope`.
+pub const TIMELINE_SCOPE: &str = "timelineScope";
+/// `timelineTriggerName`.
+pub const TIMELINE_TRIGGER_NAME: &str = "timelineTriggerName";
+/// `timelineTriggerSource`.
+pub const TIMELINE_TRIGGER_SOURCE: &str = "timelineTriggerSource";
+/// `timelineTriggerActivationRangeStart`.
+pub const TIMELINE_TRIGGER_ACTIVATION_RANGE_START: &str = "timelineTriggerActivationRangeStart";
+/// `timelineTriggerActivationRangeEnd`.
+pub const TIMELINE_TRIGGER_ACTIVATION_RANGE_END: &str = "timelineTriggerActivationRangeEnd";
+/// `timelineTriggerActiveRangeStart`.
+pub const TIMELINE_TRIGGER_ACTIVE_RANGE_START: &str = "timelineTriggerActiveRangeStart";
+/// `timelineTriggerActiveRangeEnd`.
+pub const TIMELINE_TRIGGER_ACTIVE_RANGE_END: &str = "timelineTriggerActiveRangeEnd";
+/// `triggerScope`.
+pub const TRIGGER_SCOPE: &str = "triggerScope";
 /// `keyframes`.
 pub const KEYFRAMES: &str = "keyframes";
+/// `paths`.
+pub const PATHS: &str = "paths";
+/// `oklabColors`.
+pub const OKLAB_COLORS: &str = "oklabColors";
+/// `interpolateSize`.
+pub const INTERPOLATE_SIZE: &str = "interpolateSize";
 /// `accentColor`.
 pub const ACCENT_COLOR: &str = "accentColor";
+/// `appearance`.
+pub const APPEARANCE: &str = "appearance";
 /// `caretColor`.
 pub const CARET_COLOR: &str = "caretColor";
+/// `caretShape`.
+pub const CARET_SHAPE: &str = "caretShape";
+/// `caretAnimation`.
+pub const CARET_ANIMATION: &str = "caretAnimation";
+/// `colorScheme`.
+pub const COLOR_SCHEME: &str = "colorScheme";
+/// `cursor`.
+pub const CURSOR: &str = "cursor";
+/// `imeMode`.
+pub const IME_MODE: &str = "imeMode";
+/// `interactivity`.
+pub const INTERACTIVITY: &str = "interactivity";
+/// `interestDelayStart`.
+pub const INTEREST_DELAY_START: &str = "interestDelayStart";
+/// `interestDelayEnd`.
+pub const INTEREST_DELAY_END: &str = "interestDelayEnd";
+/// `overscrollX`.
+pub const OVERSCROLL_X: &str = "overscrollX";
+/// `overscrollY`.
+pub const OVERSCROLL_Y: &str = "overscrollY";
+/// `pointerEvents`.
+pub const POINTER_EVENTS: &str = "pointerEvents";
+/// `resize`.
+pub const RESIZE: &str = "resize";
+/// `scrollAxisLock`.
+pub const SCROLL_AXIS_LOCK: &str = "scrollAxisLock";
+/// `scrollBehavior`.
+pub const SCROLL_BEHAVIOR: &str = "scrollBehavior";
+/// `scrollInitialTarget`.
+pub const SCROLL_INITIAL_TARGET: &str = "scrollInitialTarget";
+/// `scrollMarginTop`.
+pub const SCROLL_MARGIN_TOP: &str = "scrollMarginTop";
+/// `scrollMarginRight`.
+pub const SCROLL_MARGIN_RIGHT: &str = "scrollMarginRight";
+/// `scrollMarginBottom`.
+pub const SCROLL_MARGIN_BOTTOM: &str = "scrollMarginBottom";
+/// `scrollMarginLeft`.
+pub const SCROLL_MARGIN_LEFT: &str = "scrollMarginLeft";
+/// `scrollPaddingTop`.
+pub const SCROLL_PADDING_TOP: &str = "scrollPaddingTop";
+/// `scrollPaddingRight`.
+pub const SCROLL_PADDING_RIGHT: &str = "scrollPaddingRight";
+/// `scrollPaddingBottom`.
+pub const SCROLL_PADDING_BOTTOM: &str = "scrollPaddingBottom";
+/// `scrollPaddingLeft`.
+pub const SCROLL_PADDING_LEFT: &str = "scrollPaddingLeft";
+/// `scrollSnapAlign`.
+pub const SCROLL_SNAP_ALIGN: &str = "scrollSnapAlign";
+/// `scrollSnapStop`.
+pub const SCROLL_SNAP_STOP: &str = "scrollSnapStop";
+/// `scrollSnapType`.
+pub const SCROLL_SNAP_TYPE: &str = "scrollSnapType";
+/// `scrollbarGutter`.
+pub const SCROLLBAR_GUTTER: &str = "scrollbarGutter";
 /// `scrollbarThumb`.
 pub const SCROLLBAR_THUMB: &str = "scrollbarThumb";
 /// `scrollbarTrack`.
 pub const SCROLLBAR_TRACK: &str = "scrollbarTrack";
 /// `scrollbarWidth`.
 pub const SCROLLBAR_WIDTH: &str = "scrollbarWidth";
-/// `cursor`.
-pub const CURSOR: &str = "cursor";
+/// `speakAs`.
+pub const SPEAK_AS: &str = "speakAs";
+/// `touchAction`.
+pub const TOUCH_ACTION: &str = "touchAction";
+/// `userSelect`.
+pub const USER_SELECT: &str = "userSelect";
+/// `windowDrag`.
+pub const WINDOW_DRAG: &str = "windowDrag";
 /// `parts`.
 pub const PARTS: &str = "parts";

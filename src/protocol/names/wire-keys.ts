@@ -7,12 +7,14 @@ import { EFFECTS_KEYS } from "./style-keys/effects.ts";
 import { INTERACTION_KEYS } from "./style-keys/interaction.ts";
 import { LAYOUT_KEYS } from "./style-keys/layout.ts";
 import { MOTION_KEYS } from "./style-keys/motion.ts";
+import { PICTURES_KEYS } from "./style-keys/pictures.ts";
 import { PLACEMENT_KEYS } from "./style-keys/placement.ts";
 import { TEXT_KEYS } from "./style-keys/text.ts";
 
 /** The keys of the `style` attribute's object; `null` takes a key back out. */
 export const WireKey = {
   ...LAYOUT_KEYS,
+  ...PICTURES_KEYS,
   ...PLACEMENT_KEYS,
   ...BACKGROUNDS_KEYS,
   ...BORDERS_KEYS,

@@ -1,10 +1,34 @@
-/** Opacity, transforms and filters: the keys of the `style` attribute's object that carry them. */
+/** What is done to an element's picture, from its opacity to its masks: the keys of the `style` attribute's object that carry it. */
 export const EFFECTS_KEYS = {
   TRANSFORM: "transform",
   TRANSLATE: "translate",
   ROTATE: "rotate",
   SCALE: "scale",
   TRANSFORM_ORIGIN: "transformOrigin",
+  TRANSFORM_BOX: "transformBox",
+  TRANSFORM_STYLE: "transformStyle",
+  PERSPECTIVE: "perspective",
+  PERSPECTIVE_ORIGIN: "perspectiveOrigin",
+  BACKFACE_VISIBILITY: "backfaceVisibility",
   FILTER: "filter",
-  OPACITY: "opacity"
+  BACKDROP_FILTER: "backdropFilter",
+  OPACITY: "opacity",
+  MIX_BLEND_MODE: "mixBlendMode",
+  ISOLATION: "isolation",
+  CLIP: "clip",
+  CLIP_PATH: "clipPath",
+  MASK_IMAGE: "maskImage",
+  MASK_SIZE: "maskSize",
+  MASK_POSITION: "maskPosition",
+  MASK_REPEAT: "maskRepeat",
+  MASK_ORIGIN: "maskOrigin",
+  MASK_CLIP: "maskClip",
+  MASK_COMPOSITE: "maskComposite",
+  MASK_MODE: "maskMode",
+  MASK_BORDER_SOURCE: "maskBorderSource",
+  MASK_BORDER_SLICE: "maskBorderSlice",
+  MASK_BORDER_WIDTH: "maskBorderWidth",
+  MASK_BORDER_OUTSET: "maskBorderOutset",
+  MASK_BORDER_REPEAT: "maskBorderRepeat",
+  MASK_BORDER_MODE: "maskBorderMode"
 } as const;
