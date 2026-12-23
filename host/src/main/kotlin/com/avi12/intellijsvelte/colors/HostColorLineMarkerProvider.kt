@@ -5,6 +5,7 @@ import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.util.ui.ColorIcon
@@ -13,7 +14,9 @@ import com.intellij.util.ui.ColorIcon
  * A square of each color a colors provider found, in the gutter of its line; a click opens the IDE's color picker.
  * The app's colors are stretches of text, so each is marked on the leaf element its first character is in.
  */
-class HostColorLineMarkerProvider : LineMarkerProvider {
+class HostColorLineMarkerProvider :
+  LineMarkerProvider,
+  DumbAware {
   override fun getLineMarkerInfo(element: PsiElement): LineMarkerInfo<*>? = null
 
   override fun collectSlowLineMarkers(

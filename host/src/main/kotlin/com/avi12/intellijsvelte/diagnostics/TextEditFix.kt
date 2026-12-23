@@ -7,6 +7,7 @@ import com.intellij.codeInspection.ProblemDescriptor
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 
@@ -20,7 +21,8 @@ internal class TextEditFix(
   private val fix: DiagnosticFix,
   private val version: Long
 ) : IntentionAction,
-  LocalQuickFix {
+  LocalQuickFix,
+  DumbAware {
   override fun getText(): String = fix.title
 
   override fun getName(): String = fix.title

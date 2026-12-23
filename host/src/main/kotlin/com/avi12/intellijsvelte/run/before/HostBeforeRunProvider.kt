@@ -18,6 +18,7 @@ import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
 import com.intellij.notification.Notifications
 import com.intellij.openapi.actionSystem.DataContext
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import java.util.concurrent.ConcurrentHashMap
@@ -32,7 +33,8 @@ class HostBeforeRunTask internal constructor(
 open class HostBeforeRunProvider(
   private val project: Project,
   private val provider: String
-) : BeforeRunTaskProvider<HostBeforeRunTask>() {
+) : BeforeRunTaskProvider<HostBeforeRunTask>(),
+  DumbAware {
   private val settings
     get() =
       LanguageKind.BEFORE_RUN.providers

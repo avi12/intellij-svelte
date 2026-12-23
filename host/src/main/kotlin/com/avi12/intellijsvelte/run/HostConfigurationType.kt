@@ -6,6 +6,7 @@ import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.ConfigurationType
 import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.icons.AllIcons
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import javax.swing.Icon
 
@@ -22,6 +23,7 @@ private object RunSettings {
 internal class RunSpecHandle(
   private val type: String
 ) {
+  @Volatile
   private var last: RunSpec? = null
 
   val spec: RunSpec
@@ -45,7 +47,8 @@ internal fun configurationTypeOf(type: String): HostConfigurationType =
  */
 open class HostConfigurationType(
   internal val type: String
-) : ConfigurationType {
+) : ConfigurationType,
+  DumbAware {
   private val factory = HostConfigurationFactory(this)
 
   private val handle = RunSpecHandle(type)
@@ -67,6 +70,9 @@ internal class HostConfigurationFactory(
   private val configurationType: HostConfigurationType
 ) : ConfigurationFactory(configurationType) {
   override fun getId(): String = configurationType.id
+
+  // The IDE locks the settings of a configuration that says no for as long as the project has no index
+  override fun isEditableInDumbMode(): Boolean = true
 
   override fun createTemplateConfiguration(project: Project): RunConfiguration =
     HostRunConfiguration(project, this, configurationType.type)

@@ -9,6 +9,7 @@ import com.intellij.lang.annotation.ExternalAnnotator
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.colors.EditorColorsManager
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiFile
@@ -31,7 +32,9 @@ internal class HighlightingResult(
  * the UI thread (cancelled when the text changes again) and paints. Each stretch takes its style's color scheme key,
  * or the style's own look while the user has not recolored the key (see [ownLookOf]).
  */
-internal class HostHighlightingAnnotator : ExternalAnnotator<HighlightingRequest, HighlightingResult>() {
+internal class HostHighlightingAnnotator :
+  ExternalAnnotator<HighlightingRequest, HighlightingResult>(),
+  DumbAware {
   override fun collectInformation(
     file: PsiFile,
     editor: Editor,

@@ -17,6 +17,7 @@ import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Ref
 import com.intellij.openapi.vfs.VirtualFile
@@ -73,7 +74,8 @@ internal class RunProductions(
 /** The producer of one type: the build writes a subclass per type with a `producer`, which only names it. */
 open class HostRunProducer(
   private val type: String
-) : LazyRunConfigurationProducer<RunConfiguration>() {
+) : LazyRunConfigurationProducer<RunConfiguration>(),
+  DumbAware {
   override fun getConfigurationFactory(): ConfigurationFactory =
     configurationTypeOf(type).configurationFactories.single()
 

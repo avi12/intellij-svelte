@@ -18,13 +18,16 @@ import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.InsertionContext
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
+import com.intellij.openapi.project.DumbAware
 
 /**
  * The app's suggestions. Completion already runs off the UI thread and is cancelled by the next keystroke, so this
  * asks every provider that covers the file at once and waits for each no longer than the provider's `timeoutMs`,
  * checking for that cancel as it waits; a provider that is late adds nothing this time.
  */
-class HostCompletionContributor : CompletionContributor() {
+class HostCompletionContributor :
+  CompletionContributor(),
+  DumbAware {
   override fun fillCompletionVariants(
     parameters: CompletionParameters,
     result: CompletionResultSet

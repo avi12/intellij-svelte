@@ -13,6 +13,7 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vfs.LocalFileSystem
@@ -45,7 +46,9 @@ internal class DiagnosticsResult(
  * action, the second asks the app off the UI thread and is cancelled when the text changes again, the third draws.
  * Each provider is an inspection (see [HostInspection]), so the user's profile says whether it runs and at what level.
  */
-internal class HostExternalAnnotator : ExternalAnnotator<DiagnosticsRequest, DiagnosticsResult>() {
+internal class HostExternalAnnotator :
+  ExternalAnnotator<DiagnosticsRequest, DiagnosticsResult>(),
+  DumbAware {
   override fun collectInformation(
     file: PsiFile,
     editor: Editor,

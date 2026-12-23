@@ -204,7 +204,7 @@ test("diagnostics declares the annotator once and one inspection per provider, n
   });
   assert.deepEqual(pluginXml.extensions, [
     `<externalAnnotator language="" implementationClass="${EXTERNAL_ANNOTATOR_CLASS}"/>`,
-    `<localInspection shortName="ComExampleNotesTodoLines" displayName="Todo lines" groupName="Notes" enabledByDefault="true" level="WARNING" implementationClass="${INSPECTION_CLASS}"/>`
+    `<localInspection shortName="ComExampleNotesTodoLines" displayName="Todo lines" groupName="Notes" enabledByDefault="true" level="WARNING" dumbAware="true" implementationClass="${INSPECTION_CLASS}"/>`
   ]);
   assert.deepEqual(JSON.parse(hostProperties[DIAGNOSTICS_PROPERTY] ?? ""), [
     {
@@ -232,7 +232,7 @@ test("diagnostics takes the inspection's names, level and state from the options
   });
   assert.equal(
     pluginXml.extensions?.[1],
-    `<localInspection shortName="TodoLine" displayName="A &quot;todo&quot; is left" groupName="Notes" enabledByDefault="false" level="WEAK WARNING" implementationClass="${INSPECTION_CLASS}"/>`
+    `<localInspection shortName="TodoLine" displayName="A &quot;todo&quot; is left" groupName="Notes" enabledByDefault="false" level="WEAK WARNING" dumbAware="true" implementationClass="${INSPECTION_CLASS}"/>`
   );
   await assert.rejects(
     plan({

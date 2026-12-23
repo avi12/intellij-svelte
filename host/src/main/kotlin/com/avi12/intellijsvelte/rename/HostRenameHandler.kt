@@ -15,6 +15,7 @@ import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.VirtualFile
@@ -128,7 +129,8 @@ private fun askNewName(
  */
 class HostRenameHandler :
   RenameHandler,
-  TitledHandler {
+  TitledHandler,
+  DumbAware {
   override fun getActionTitle(): String = "Rename (intellij-svelte)"
 
   override fun isAvailableOnDataContext(dataContext: DataContext): Boolean {

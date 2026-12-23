@@ -5,6 +5,7 @@ import com.intellij.codeInspection.ProblemDescriptor
 import com.intellij.codeInspection.ProblemDescriptorBase
 import com.intellij.codeInspection.SuppressQuickFix
 import com.intellij.lang.LanguageCommenters
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
@@ -24,7 +25,8 @@ private fun commentOf(file: PsiFile): Pair<String, String> {
 internal class SuppressDiagnostic(
   private val shortName: String,
   private val isWholeFile: Boolean
-) : SuppressQuickFix {
+) : SuppressQuickFix,
+  DumbAware {
   override fun getName(): String =
     if (isWholeFile) {
       "Suppress for file"

@@ -15,6 +15,7 @@ import com.intellij.codeInsight.hints.declarative.OwnBypassCollector
 import com.intellij.codeInsight.hints.declarative.StringInlayActionPayload
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiFile
 
 /**
@@ -22,7 +23,9 @@ import com.intellij.psi.PsiFile
  * under the plugin's name and a hint's menu turns them off. The hints are the inlays providers' latest answers,
  * which [TextHints] keeps; the pass only reads them and never waits for the app.
  */
-class HostHintsProvider : InlayHintsProvider {
+class HostHintsProvider :
+  InlayHintsProvider,
+  DumbAware {
   override fun createCollector(
     file: PsiFile,
     editor: Editor

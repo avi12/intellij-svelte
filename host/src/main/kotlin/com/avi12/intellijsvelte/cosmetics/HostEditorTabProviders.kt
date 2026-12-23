@@ -2,13 +2,16 @@ package com.avi12.intellijsvelte.cosmetics
 
 import com.intellij.openapi.fileEditor.impl.EditorTabColorProvider
 import com.intellij.openapi.fileEditor.impl.EditorTabTitleProvider
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.text.HtmlChunk
 import com.intellij.openapi.vfs.VirtualFile
 import java.awt.Color
 
 /** The colour of the tab of a file whose name a `<name>.tabs.ts` pattern matches. */
-class HostEditorTabColorProvider : EditorTabColorProvider {
+class HostEditorTabColorProvider :
+  EditorTabColorProvider,
+  DumbAware {
   override fun getEditorTabColor(
     project: Project,
     file: VirtualFile

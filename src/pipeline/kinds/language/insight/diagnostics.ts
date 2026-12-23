@@ -125,6 +125,8 @@ function inspectionElement({ shortName, displayName, groupName, level, isEnabled
       groupName,
       enabledByDefault: String(isEnabledByDefault),
       level: INSPECTION_LEVELS[level],
+      // Asks the app, so it runs in a project that has no index; the IDE reads this before it makes the class
+      dumbAware: "true",
       implementationClass: INSPECTION_CLASS
     }
   });

@@ -19,6 +19,7 @@ import com.intellij.codeInspection.options.OptPane
 import com.intellij.codeInspection.options.OptionController
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.components.service
+import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -33,7 +34,8 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class HostInspection :
   LocalInspectionTool(),
-  ExternalAnnotatorBatchInspection {
+  ExternalAnnotatorBatchInspection,
+  DumbAware {
   private val spec
     get() = LanguageKind.DIAGNOSTICS.providers.firstOrNull { it.shortName == shortName }
 
