@@ -3,7 +3,6 @@
 import type { WebViewPermission } from "#src/components/widget/props/display.js";
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { errorMessage } from "#src/lib/errors.js";
 import { OffscreenMessageType } from "#src/protocol/areas/web/windows/offscreen.js";
 
 import { OffscreenReason } from "./enums.ts";
@@ -41,7 +40,7 @@ export const offscreen = {
   Reason: OffscreenReason,
   /**
    * Opens the document; rejects when one is open already, and with a
-   * `NotSupportedError` `DOMException` when the page cannot be shown (Android Studio has no built-in browser).
+   * `CapabilityUnavailableError` in an IDE that has no built-in browser, such as Android Studio.
    *
    * @example
    *   await offscreen.createDocument({ url: "o.html", reasons: ["USER_MEDIA"], justification: "Scan", allow: "camera" });
@@ -84,7 +83,7 @@ export const offscreen = {
       await load();
     } catch (error) {
       close();
-      throw new DOMException(errorMessage(error), "NotSupportedError");
+      throw error;
     }
   },
   /**

@@ -9,7 +9,12 @@ export function offscreenFake({ host, settle }: FakeAreaContext) {
   }[] = [];
   const postedToDocument: unknown[] = [];
   const closedDocuments: true[] = [];
+  let failure: Error | null = null;
   host.onMessage(OffscreenMessageType.OPEN_OFFSCREEN_DOCUMENT, ({ data }) => {
+    if (failure) {
+      throw failure;
+    }
+
     loadedDocuments.push(data);
   });
   host.onMessage(OffscreenMessageType.CLOSE_OFFSCREEN_DOCUMENT, () => {
@@ -26,6 +31,13 @@ export function offscreenFake({ host, settle }: FakeAreaContext) {
     postedToDocument,
     /** One entry for each time the document was closed. */
     closedDocuments,
+    /**
+     * What opening a document fails with from now on, such as a `CapabilityUnavailableError` for an IDE without a
+     * browser; `null` lets it open.
+     */
+    failDocument(next: Error | null) {
+      failure = next;
+    },
     /** The document posts this: `{ id, request }` to ask, `{ id, response }` to answer. */
     async sendFromDocument(message: Record<string, string | number>) {
       await host.sendMessage(OffscreenMessageType.OFFSCREEN_MESSAGE, { message });

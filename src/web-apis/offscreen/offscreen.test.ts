@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { createReleaseScope } from "#src/ide/session.js";
+import { CapabilityUnavailableError } from "#src/messaging/capability-error.js";
+import { Capability } from "#src/protocol/names/capability.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { publicFolder } from "#src/testing/public-folder.js";
 import { runtime } from "#src/web-apis/runtime/runtime.js";
@@ -52,5 +54,24 @@ test("a replaced part of the plugin closes its document, so the new code opens i
 
   await offscreen.createDocument(DOCUMENT);
   await offscreen.closeDocument();
+  await folder.remove();
+});
+
+test("a document that did not open rejects with the reason as it came, and leaves none open", async () => {
+  const folder = await publicFolder();
+  const ide = await createFakeIde();
+  ide.failDocument(new CapabilityUnavailableError({ capability: Capability.BROWSER }));
+  await assert.rejects(offscreen.createDocument(DOCUMENT), error => {
+    assert(error instanceof CapabilityUnavailableError);
+    assert.equal(error.capability, "browser");
+    return true;
+  });
+  assert.equal(await offscreen.hasDocument(), false);
+
+  ide.failDocument(new Error("the page did not load"));
+  await assert.rejects(offscreen.createDocument(DOCUMENT), {
+    name: "MessagingError",
+    message: /the page did not load/u
+  });
   await folder.remove();
 });

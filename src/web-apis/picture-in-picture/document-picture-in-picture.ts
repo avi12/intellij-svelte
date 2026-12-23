@@ -3,7 +3,6 @@
 import type { WebViewPermission } from "#src/components/widget/props/display.js";
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { errorMessage } from "#src/lib/errors.js";
 import { PictureInPictureMessageType } from "#src/protocol/areas/web/windows/picture-in-picture.js";
 import { pageSource, reloadOnEdit } from "#src/web-apis/offscreen/page-source.js";
 
@@ -42,7 +41,8 @@ class DocumentPictureInPicture extends EventTarget {
   }
 
   /**
-   * Opens the always-on-top window, closing an open one first. Under `dev`, an edit of the page loads it again.
+   * Opens the always-on-top window, closing an open one first. Under `dev`, an edit of the page loads it again. Rejects
+   * with a `CapabilityUnavailableError` in an IDE that has no built-in browser, such as Android Studio.
    *
    * @example
    *   const pip = await documentPictureInPicture.requestWindow({ url: "timer.html", width: 240, height: 120 });
@@ -86,7 +86,7 @@ class DocumentPictureInPicture extends EventTarget {
       await load();
     } catch (error) {
       opened.close();
-      throw new DOMException(errorMessage(error), "NotSupportedError");
+      throw error;
     }
 
     const event = new DocumentPictureInPictureEvent(opened);

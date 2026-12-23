@@ -10,7 +10,12 @@ export function pictureInPictureFake({ host, settle }: FakeAreaContext) {
     height: number;
   }[] = [];
   const closedWindows: true[] = [];
+  let failure: Error | null = null;
   host.onMessage(PictureInPictureMessageType.OPEN_PICTURE_IN_PICTURE, ({ data }) => {
+    if (failure) {
+      throw failure;
+    }
+
     loadedWindows.push(data);
   });
   host.onMessage(PictureInPictureMessageType.CLOSE_PICTURE_IN_PICTURE, () => {
@@ -23,6 +28,13 @@ export function pictureInPictureFake({ host, settle }: FakeAreaContext) {
     loadedWindows,
     /** One entry for each time the plugin closed the window. */
     closedWindows,
+    /**
+     * What opening the window fails with from now on, such as a `CapabilityUnavailableError` for an IDE without a
+     * browser; `null` lets it open.
+     */
+    failWindow(next: Error | null) {
+      failure = next;
+    },
     /** The user closes the window. */
     async closeWindowByHand() {
       await host.sendMessage(PictureInPictureMessageType.PICTURE_IN_PICTURE_EVENT, {
