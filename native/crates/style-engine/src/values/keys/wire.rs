@@ -164,6 +164,60 @@ pub const GRID_ROW_END: &str = "gridRowEnd";
 pub const GRID_COLUMN_START: &str = "gridColumnStart";
 /// `gridColumnEnd`.
 pub const GRID_COLUMN_END: &str = "gridColumnEnd";
+/// `columnCount`.
+pub const COLUMN_COUNT: &str = "columnCount";
+/// `columnWidth`.
+pub const COLUMN_WIDTH: &str = "columnWidth";
+/// `columnHeight`.
+pub const COLUMN_HEIGHT: &str = "columnHeight";
+/// `columnWrap`.
+pub const COLUMN_WRAP: &str = "columnWrap";
+/// `columnFill`.
+pub const COLUMN_FILL: &str = "columnFill";
+/// `columnSpan`.
+pub const COLUMN_SPAN: &str = "columnSpan";
+/// `float`.
+pub const FLOAT: &str = "float";
+/// `clear`.
+pub const CLEAR: &str = "clear";
+/// `columnRuleWidth`.
+pub const COLUMN_RULE_WIDTH: &str = "columnRuleWidth";
+/// `columnRuleStyle`.
+pub const COLUMN_RULE_STYLE: &str = "columnRuleStyle";
+/// `columnRuleColor`.
+pub const COLUMN_RULE_COLOR: &str = "columnRuleColor";
+/// `columnRuleBreak`.
+pub const COLUMN_RULE_BREAK: &str = "columnRuleBreak";
+/// `columnRuleVisibility`.
+pub const COLUMN_RULE_VISIBILITY: &str = "columnRuleVisibility";
+/// `columnRuleInsetCapStart`.
+pub const COLUMN_RULE_INSET_CAP_START: &str = "columnRuleInsetCapStart";
+/// `columnRuleInsetCapEnd`.
+pub const COLUMN_RULE_INSET_CAP_END: &str = "columnRuleInsetCapEnd";
+/// `columnRuleInsetJunctionStart`.
+pub const COLUMN_RULE_INSET_JUNCTION_START: &str = "columnRuleInsetJunctionStart";
+/// `columnRuleInsetJunctionEnd`.
+pub const COLUMN_RULE_INSET_JUNCTION_END: &str = "columnRuleInsetJunctionEnd";
+/// `rowRuleWidth`.
+pub const ROW_RULE_WIDTH: &str = "rowRuleWidth";
+/// `rowRuleStyle`.
+pub const ROW_RULE_STYLE: &str = "rowRuleStyle";
+/// `rowRuleColor`.
+pub const ROW_RULE_COLOR: &str = "rowRuleColor";
+/// `rowRuleBreak`.
+pub const ROW_RULE_BREAK: &str = "rowRuleBreak";
+/// `rowRuleVisibility`.
+pub const ROW_RULE_VISIBILITY: &str = "rowRuleVisibility";
+/// `rowRuleInsetCapStart`.
+pub const ROW_RULE_INSET_CAP_START: &str = "rowRuleInsetCapStart";
+/// `rowRuleInsetCapEnd`.
+pub const ROW_RULE_INSET_CAP_END: &str = "rowRuleInsetCapEnd";
+/// `rowRuleInsetJunctionStart`.
+pub const ROW_RULE_INSET_JUNCTION_START: &str = "rowRuleInsetJunctionStart";
+/// `rowRuleInsetJunctionEnd`.
+pub const ROW_RULE_INSET_JUNCTION_END: &str = "rowRuleInsetJunctionEnd";
+/// `ruleOverlap`.
+pub const RULE_OVERLAP: &str = "ruleOverlap";
 /// `position`.
 pub const POSITION: &str = "position";
 /// `top`.
@@ -176,6 +230,20 @@ pub const BOTTOM: &str = "bottom";
 pub const LEFT: &str = "left";
 /// `zIndex`.
 pub const Z_INDEX: &str = "zIndex";
+/// `anchorName`.
+pub const ANCHOR_NAME: &str = "anchorName";
+/// `anchorScope`.
+pub const ANCHOR_SCOPE: &str = "anchorScope";
+/// `positionAnchor`.
+pub const POSITION_ANCHOR: &str = "positionAnchor";
+/// `positionArea`.
+pub const POSITION_AREA: &str = "positionArea";
+/// `positionTry`.
+pub const POSITION_TRY: &str = "positionTry";
+/// `positionTryOrder`.
+pub const POSITION_TRY_ORDER: &str = "positionTryOrder";
+/// `positionVisibility`.
+pub const POSITION_VISIBILITY: &str = "positionVisibility";
 /// `backgroundColor`.
 pub const BACKGROUND_COLOR: &str = "backgroundColor";
 /// `backgroundImage`.
