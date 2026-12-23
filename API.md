@@ -530,6 +530,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `GutterTextOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Handle`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Handle`                               | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `hasIndex`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HexColor`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `hid`                                  | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `HIDConnectionEvent`                   | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -606,6 +607,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IndexOccurrence`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `IndexOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `IndexReadOptions`                     | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `IndexUnavailableError`                | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `InjectionOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `InlayHintsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -756,6 +759,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `OnClickData`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onDocumentChanged`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `onEditorClosed`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onIndexStateChanged`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `OnInstalledReason`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `OnInstalledReason`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `OnShownData`                          | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -1633,7 +1637,7 @@ A change another open project makes to an application-level object reaches `subs
 event does between tabs)
 
 It is a Svelte store too: `<CheckBox bind:isSelected={$settings.isShowingDone}>`
-A page of the IDE's settings (not project-level) is shown by the plugin of the project whose window has the focus
+A page of the IDE's settings (not project-level) is shown by the plugin of the project last worked in
 While the Settings dialog is open, calls that need the IDE's main window (`openFile`, `alert`) wait for it to close
 
 ## Styling
@@ -2143,7 +2147,7 @@ export const extension = defineExtension("com.intellij.checkinHandlerFactory", {
 function defineExtension<Name extends PointName>(
   point: Name, // every point an extension can be written for, completed from the IDE's metadata
   implementation: ExtensionImplementation<Name>, // the base type's methods: abstract ones required
-  options?: { id?: string; attributes?: Attributes<Name>; waits?: { [method]?: WaitOverride } }
+  options?: { id?: string; attributes?: Attributes<Name>; waits?: { [method]?: WaitOverride }; needsIndex?: boolean }
 ): ExtensionDefinition<Name>;
 
 type WaitOverride = { wait?: "wait-cancellable" | "wait-edt-bounded" | "cached"; timeoutMs?: number };
@@ -2159,6 +2163,8 @@ type WaitOverride = { wait?: "wait-cancellable" | "wait-edt-bounded" | "cached";
 - While the IDE waits for the answer, calls on those objects run on the waiting thread, under its locks. Under a read
   lock nothing can be written: answer first, then write
 - A `void` method is told and not waited for, unless it takes a holder, sink, collector or other object it fills
+- The IDE calls an extension in a project that has no index too (while it indexes, or where it never does), unless the
+  options say `needsIndex: true`: see [Projects without an index](docs/no-index-and-workspaces.md)
 - `attributes` fills the other XML attributes of a point's element (a tool window's `id`); the class attribute is the build's
 - Only methods the file gives are overridden; a mistake fails the build naming the file, the point and the fix: an
   unknown point lists the nearest names, an `@ApiStatus.Internal` point needs `extensions: { allowInternal: true }`,
@@ -6054,6 +6060,7 @@ interface ExtensionOptions<Name extends PointName> {
   id?: string; // The id of the extension in logs and `plugin.xml`; by default the file's name.
   attributes?: AttributesOf<Name>; // XML attributes of the point's element, such as a tool window's `id`.
   waits?: MethodWaits<Name>;
+  needsIndex?: boolean; // Whether the methods cannot answer without the IDE's index: they search the project by name, resolve a reference or call `queryIndex`. Left out or `false`, the IDE may also call the extension in a project that has no index, which is one the IDE is still indexing, or one that never gets an index. With `true`, a point that looks at this leaves the extension out there, so give it only when the methods have nothing useful to say without an index; a method that merely does better with one asks `hasIndex()` instead. A point whose base type always runs without an index refuses `true`.
 }
 ```
 
@@ -10316,16 +10323,17 @@ type AddHighlighters = {
 
 ### `allIndexKeys`
 
-function. Every key the index of `<name>.index.ts` found in the project's files, each once, sorted.
+function. Every key the index of `<name>.index.ts` found in the project's files, each once, sorted. While there is no index it waits for one, up to a minute unless `options` says otherwise.
 
 ```ts
-function allIndexKeys(name: string): Promise<string[]>;
+function allIndexKeys(name: string, options?: IndexReadOptions): Promise<string[]>;
 ```
 
 Example:
 
 ```ts
 const headings = await allIndexKeys("headings");
+const rightNow = await allIndexKeys("headings", { timeoutMs: 0 });
 console.error(headings.join(", "));
 ```
 
@@ -10636,6 +10644,20 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `hasIndex`
+
+function. Whether the project has an index now. While the IDE builds one there is none, and a project may stay without one for as long as it is open, so what works without an index should not wait for it.
+
+```ts
+function hasIndex(): Promise<boolean>;
+```
+
+Example:
+
+```ts
+if (!(await hasIndex())) return searchOpenFiles(text);
+```
+
 ### `hideCoverage`
 
 function. Takes away the coverage `showCoverage` painted.
@@ -10762,6 +10784,37 @@ type IndexOccurrence = {
   start: number;
   end: number;
 };
+```
+
+### `IndexReadOptions`
+
+interface. How long `queryIndex` and `allIndexKeys` wait for an index, and what ends the wait early. Nothing is required.
+
+```ts
+interface IndexReadOptions {
+  timeoutMs?: number | undefined; // How long to wait for an index, in milliseconds (`60_000` when left out): `0` reads what there is now, `Infinity` waits for as long as it takes. An index that is there is read whole, however long that takes.
+  signal?: AbortSignal | undefined; // Ends the wait when it aborts: the call rejects with the signal's reason, as an aborted `fetch` does.
+}
+```
+
+### `IndexUnavailableError`
+
+class. What `queryIndex` and `allIndexKeys` reject with when the project has no index: the IDE is still building it, or builds none for this project. Nothing was searched, so it does not mean there are no matches. Do without the index, or ask again when `onIndexStateChanged` says there is one.
+
+```ts
+class IndexUnavailableError extends Error {
+  readonly name: string;
+  readonly indexName: string;
+  constructor(indexName: string);
+}
+```
+
+Example:
+
+```ts
+const headings = await allIndexKeys("headings").catch(error => {
+  if (!(error instanceof IndexUnavailableError)) throw error; // `headings` is undefined: there is no index
+});
 ```
 
 ### `insertAfterNode`
@@ -10995,6 +11048,21 @@ Example:
 
 ```ts
 const stop = onEditorClosed(({ path }) => console.log(`closed ${path}`));
+stop();
+```
+
+### `onIndexStateChanged`
+
+function. Hears the project getting its index, or losing it while the IDE builds it again. For what is true already, ask `hasIndex` after calling this, so no change falls between the two.
+
+```ts
+function onIndexStateChanged(listener: (hasIndex: boolean) => void): () => void;
+```
+
+Example:
+
+```ts
+const stop = onIndexStateChanged(hasIndex => setStatusBarMessage(hasIndex ? "Search is ready" : "Indexing"));
 stop();
 ```
 
@@ -11243,12 +11311,13 @@ const ProviderKind = {
 
 ### `queryIndex`
 
-function. Where a key occurs in the project's files, as the index of `<name>.index.ts` holds it. It reads the IDE's index storage, so it opens no file, and it waits while the IDE is indexing.
+function. Where a key occurs in the project's files, as the index of `<name>.index.ts` holds it. It reads the IDE's index storage, so it opens no file. While there is no index it waits for one, up to a minute unless `options` says otherwise.
 
 ```ts
 function queryIndex(
   name: string,
-  key?: string
+  key?: string,
+  options?: IndexReadOptions
 ): Promise<
   {
     key: string;
@@ -11263,7 +11332,8 @@ Example:
 
 ```ts
 const uses = await queryIndex("headings", "Setup");
-for (const { path, start, end } of uses) console.error(path, start, end);
+const rightNow = await queryIndex("headings", "Setup", { timeoutMs: 0 });
+const everyKey = await queryIndex("headings", undefined, { signal });
 ```
 
 ### `querySelector`

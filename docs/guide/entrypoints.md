@@ -32,7 +32,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.structure.ts`            | Structure view and breadcrumbs from ranges: `defineStructure({ filePatterns, languages?, run })`                                                         |
 | `<name>.colors.ts`               | Gutter swatches that open the color picker: `defineColors({ filePatterns, run, present? })`                                                              |
 | `<name>.symbols.ts`              | Names for Go to Class, Symbol and File: `defineSymbols({ run })`                                                                                         |
-| `<name>.index.ts`                | An index of your own: `defineIndex({ filePatterns, entries })`, read with `queryIndex` and `allIndexKeys`                                                |
+| `<name>.index.ts`                | An index of your own: `defineIndex({ filePatterns, entries })`, read with `queryIndex` and `allIndexKeys`, which reject when the project has no index    |
 | `<name>.search.ts`               | A tab of Search Everywhere, one per file: `defineSearch({ title?, run? })`                                                                               |
 | `<name>.status-bar.ts`           | A status bar widget, live from Node: `export default defineStatusBarItem({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.file-icons.ts`           | The icon of the files whose name matches a pattern: `export default defineFileIcons({ "*.toy": "icons/toy.svg" })`                                       |

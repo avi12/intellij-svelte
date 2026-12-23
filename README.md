@@ -114,6 +114,7 @@ Events and IDE calls travel the same link, typed by one protocol map and checked
 | [Web APIs and IDE APIs](docs/guide/web-apis.md)                  | `fetch`, storage, canvas, WebGPU, projects, commits, builds, web view pages        |
 | [Editor features and languages](docs/guide/editor-features.md)   | completion, hover, diagnostics, parsers, run configurations                        |
 | [Reaching the platform](docs/guide/platform-access.md)           | an API for other plugins, extension points, IDE classes, Java and Kotlin libraries |
+| [Projects without an index](docs/no-index-and-workspaces.md)     | what works with no index, several projects in one window                           |
 | [Testing, the dev server and publishing](docs/guide/workflow.md) | tests, live `dev`, the test IDE, publishing                                        |
 | [Contributing](docs/guide/contributing.md)                       | extending and developing this package, releasing                                   |
 

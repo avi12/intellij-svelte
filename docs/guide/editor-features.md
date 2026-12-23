@@ -104,6 +104,11 @@ An index (`<name>.index.ts`) keeps every match of its patterns under the text of
 IDE as it indexes, so the build rewrites them for Java and refuses what Java reads differently (backreferences, a
 lookbehind with no longest length, escaped letters).
 
+A project may have no index yet, or never get one. `queryIndex` and `allIndexKeys` wait a minute for it, or as long as
+`{ timeoutMs }` says (`0` reads what there is now) or until `{ signal }` aborts, then reject with `IndexUnavailableError`.
+`hasIndex()` and `onIndexStateChanged(listener)` say how it stands. What else works without an index is in
+[Projects without an index](../no-index-and-workspaces.md).
+
 A tree decorator (`<name>.file-decorations.ts`) answers `{ badge, color, tooltip, icon, isHidden }` for a file or folder of the
 project view. The IDE draws without waiting and redraws as answers arrive; a file is asked about again once its
 content changes, and `refreshProviders("tree")` asks about all of them.

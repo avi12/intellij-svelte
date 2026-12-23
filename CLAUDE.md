@@ -46,6 +46,14 @@ The same lint stack as `winui-svelte/ide/webstorm`: ktlint 1.8.0 and detekt 1.23
 - Threading as in `docs/intellij-surface.md`: never block the UI thread or typing on Node; reads in read actions off the UI thread; writes through one undoable command; no `@ApiStatus.Internal` API (`verifyPlugin` gates it), except in `dev/internal`, which only a development run compiles
 - No `@Suppress`; a rule that is wrong is fixed in `lint-config`, never worked around
 
+# No index, several projects (`docs/no-index-and-workspaces.md`)
+
+- A project may never get an index, and one window can hold several projects: ask "is there an index?" (`ProjectIndex`) and "which project is this?" (`projectOfCall`), never which product it is
+- Every class a kind registers is `DumbAware`, or is listed with its reason in `src/pipeline/host/dumb-aware.test.ts`; nothing waits for an index without a limit
+- A project is chosen only by `projectOfCall` (`projects/`), which gives null rather than guess between several; code that belongs to a `HostService` uses its project
+- Extension instances and `object`s are shared by all projects and threads, so they hold no state: it lives in a project service, as an immutable value swapped atomically or in a map with atomic compound operations. What a method with no arguments answers for goes through `ThreadAnswers`
+- A handler that may wait long is one of `concurrentHandlers`, outside the IDE queue
+
 # Linting
 
 After each change run `bun run lint` and `bun run test`; after anything that removes or rewires code run `bunx fallow dead-code --root .`
