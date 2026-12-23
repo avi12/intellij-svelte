@@ -6,16 +6,16 @@ import com.avi12.intellijsvelte.ui.layout.position.anchorNames
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.style.effects.TextBox
+import com.avi12.intellijsvelte.ui.style.font.TextFonts
+import com.avi12.intellijsvelte.ui.style.text.TextDirection
 import com.avi12.intellijsvelte.ui.widgets.button.StyledButton
-import com.intellij.util.ui.JBUI
+import com.intellij.DynamicBundle
 import java.awt.Color
+import java.awt.ComponentOrientation
 import java.awt.Cursor
-import java.awt.Font
 import javax.swing.JComponent
 import javax.swing.JTextField
 import javax.swing.SwingUtilities
-
-internal const val BOLD_FROM = 600
 
 /** Paints a node with what the stylesheets resolved for it: color, font, size and whether it shows. */
 internal object StyleApplier {
@@ -33,6 +33,7 @@ internal object StyleApplier {
     }
     font(control, look, style)
     sizes(node.component, look, style)
+    direction(control, node.component, style)
     ElementStyle.apply(node)
     applyCursor(node)
   }
@@ -104,22 +105,28 @@ internal object StyleApplier {
     if (isFontUntouched) {
       return
     }
-    control.font = derive(look.font, style).takeIf { isStyled } ?: look.font
+    control.font = TextFonts.derive(look.font, style).takeIf { isStyled } ?: look.font
     look.isFontStyled = isStyled
   }
 
-  private fun derive(
-    base: Font,
+  private fun direction(
+    control: JComponent,
+    component: JComponent,
     style: Style
-  ): Font {
-    val isBold = style.fontWeight?.let { it >= BOLD_FROM } ?: base.isBold
-    val isItalic = style.isItalic ?: base.isItalic
-    val flags = Font.BOLD.takeIf { isBold }.orPlain() or Font.ITALIC.takeIf { isItalic }.orPlain()
-    val size = style.fontSize?.let { JBUI.scaleFontSize(it.toFloat()).toFloat() } ?: base.size2D
-    val family = EditorFont.familyOf(style.fontFamily) ?: base.family
-    val own = style.fontFile?.let(FontFiles::load)?.deriveFont(flags, size)
-    val font = own ?: Font(family, flags, base.size).deriveFont(size)
-    return FontAttributes.apply(font, style.appearance)
+  ) {
+    val own = ComponentOrientation.getOrientation(DynamicBundle.getLocale())
+    val asked =
+      when (style.text.direction) {
+        TextDirection.LTR -> ComponentOrientation.LEFT_TO_RIGHT
+        TextDirection.RTL -> ComponentOrientation.RIGHT_TO_LEFT
+        null -> own
+      }
+    for (target in setOf(control, component)) {
+      val isOther = target.componentOrientation.isLeftToRight != asked.isLeftToRight
+      if (isOther) {
+        target.componentOrientation = asked
+      }
+    }
   }
 
   private fun sizes(
@@ -160,6 +167,4 @@ internal object StyleApplier {
     component.maximumSize = resized(component.maximumSize, style.maxWidth, style.maxHeight)
     component.isSizedByStyle = style.hasSize
   }
-
-  private fun Int?.orPlain() = this ?: Font.PLAIN
 }

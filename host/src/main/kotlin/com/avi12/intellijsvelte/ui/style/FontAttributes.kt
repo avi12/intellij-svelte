@@ -8,9 +8,10 @@ import java.awt.font.TextAttribute
 internal object FontAttributes {
   fun apply(
     font: Font,
-    appearance: Appearance
+    appearance: Appearance,
+    own: Map<TextAttribute, Any> = emptyMap()
   ): Font {
-    val attributes = HashMap<TextAttribute, Any>()
+    val attributes = HashMap(own)
     val isUnderlined = appearance.isUnderlined == true
     if (isUnderlined) {
       attributes[TextAttribute.UNDERLINE] = TextAttribute.UNDERLINE_ON

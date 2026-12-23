@@ -12,10 +12,11 @@ import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.style.effects.Effects
 import com.avi12.intellijsvelte.ui.style.grid.GridStyle
 import com.avi12.intellijsvelte.ui.style.motion.transition.Transitions
+import com.avi12.intellijsvelte.ui.style.text.TextStyle
 import kotlin.math.roundToInt
 
 internal enum class Display(
-  val wireName: String,
+  val wireName: String
 ) {
   BLOCK("block"),
   FLEX("flex"),
@@ -35,7 +36,7 @@ internal enum class Display(
 }
 
 internal enum class Direction(
-  val wireName: String,
+  val wireName: String
 ) {
   ROW("row"),
   COLUMN("column"),
@@ -51,7 +52,7 @@ internal enum class Direction(
 }
 
 internal enum class Alignment(
-  val wireName: String,
+  val wireName: String
 ) {
   START("start"),
   CENTER("center"),
@@ -64,7 +65,7 @@ internal data class Edges(
   val top: Int = 0,
   val right: Int = 0,
   val bottom: Int = 0,
-  val left: Int = 0,
+  val left: Int = 0
 )
 
 /** What the stylesheets resolved for one element, as the `style` attribute carries it; sizes are CSS pixels. */
@@ -106,10 +107,11 @@ internal data class Style(
   val interaction: Interaction = Interaction(),
   /** The font file of an `@font-face` that names the family. */
   val fontFile: String? = null,
+  val text: TextStyle = TextStyle(),
   /** The text a `::before` or `::after` generates. */
   val content: String? = null,
   val transitions: Transitions = Transitions(),
-  val parts: Map<Part, Style> = emptyMap(),
+  val parts: Map<Part, Style> = emptyMap()
 ) {
   /** What the stylesheets resolved for one part of the component, the default style when none did. */
   fun part(part: Part): Style = parts[part] ?: Style()
@@ -119,7 +121,8 @@ internal data class Style(
 
   val hasFont: Boolean
     get() =
-      listOf(fontWeight, fontSize, isItalic, fontFamily).any { it != null } || appearance.hasFontAttributes
+      listOf(fontWeight, fontSize, isItalic, fontFamily).any { it != null } || appearance.hasFontAttributes ||
+        text.font.isSet
 
   val hasSize: Boolean
     get() = listOf(width, height, minWidth, minHeight, maxWidth, maxHeight).any { it != null } || hasWidthShare
@@ -139,14 +142,14 @@ internal data class Style(
           int("${prefix}Top") ?: 0,
           int("${prefix}Right") ?: 0,
           int("${prefix}Bottom") ?: 0,
-          int("${prefix}Left") ?: 0,
+          int("${prefix}Left") ?: 0
         )
 
       fun <T> keyword(
         key: String,
         values: Iterable<T>,
         name: (T) -> String,
-        default: T,
+        default: T
       ): T = values.firstOrNull { name(it) == json.member(key).stringOrNull() } ?: default
 
       return Style(
@@ -186,14 +189,15 @@ internal data class Style(
         interaction = Interaction.parse(json),
         content = json.member(StyleKey.CONTENT).stringOrNull(),
         fontFile = json.member(StyleKey.FONT_FILE).stringOrNull(),
+        text = TextStyle.parse(json),
         transitions = Transitions.parse(json),
-        parts = Part.entries.mapNotNull { part -> partOf(json, part) }.toMap(),
+        parts = Part.entries.mapNotNull { part -> partOf(json, part) }.toMap()
       )
     }
 
     private fun partOf(
       json: JsonValue,
-      part: Part,
+      part: Part
     ): Pair<Part, Style>? {
       val own = json.member(StyleKey.PARTS).member(part.wireName)
       if (own !is JsonObject) {
@@ -219,5 +223,5 @@ internal data class Style(
 
 private fun JsonValue.numberOr(
   key: String,
-  default: Double,
+  default: Double
 ) = member(key).doubleOrNull() ?: default

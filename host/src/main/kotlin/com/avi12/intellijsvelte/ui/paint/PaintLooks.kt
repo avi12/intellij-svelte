@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.ui.paint
 
-import com.avi12.intellijsvelte.ui.style.BOLD_FROM
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.ScrollbarWidth
 import com.avi12.intellijsvelte.ui.style.SideBorders
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.font.BOLD_FROM
 
 // What each painter needs of a resolved style, in plain values: no Swing here, so the mapping is tested alone.
 // A null color means the platform's own; a look that is `isDefault` leaves the native component untouched.

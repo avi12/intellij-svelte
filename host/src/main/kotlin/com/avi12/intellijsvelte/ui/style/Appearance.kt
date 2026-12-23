@@ -11,7 +11,7 @@ internal enum class ScrollbarWidth(
 ) {
   AUTO("auto"),
   THIN("thin"),
-  NONE("none")
+  NONE("none"),
 }
 
 /** `text-align`: where one line of text sits; `left` and `right` hold in a right-to-left locale too. */
@@ -22,7 +22,7 @@ internal enum class TextAlign(
   CENTER("center"),
   END("end"),
   LEFT("left"),
-  RIGHT("right")
+  RIGHT("right"),
 }
 
 private val UNWRAPPED = setOf("pre", "nowrap")
@@ -37,7 +37,10 @@ internal enum class Part(
   FILL("fill"),
   TOOLTIP("tooltip"),
   BEFORE("before"),
-  AFTER("after")
+  AFTER("after"),
+  MARKER("marker"),
+  FIRST_LETTER("first-letter"),
+  FIRST_LINE("first-line")
 }
 
 /** What one side of a box says of its own border; null leaves it to `border`. */
