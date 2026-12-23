@@ -11,10 +11,11 @@ use crate::output::Output;
 const MESSAGE_TYPE_FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/wire/MessageType.kt";
 const WEB_MESSAGES_FILE: &str =
     "host/src/main/kotlin/com/avi12/intellijsvelte/wire/web/WebMessages.kt";
+const CAPABILITY_FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/wire/Capability.kt";
 const TAG_FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/ui/Tag.kt";
 const STYLE_KEY_FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/ui/style/StyleKey.kt";
 
-pub(crate) fn outputs(root: &Path) -> Result<[Output; 4]> {
+pub(crate) fn outputs(root: &Path) -> Result<[Output; 5]> {
     let names = source::load(root)?;
     Ok([
         Output {
@@ -24,6 +25,10 @@ pub(crate) fn outputs(root: &Path) -> Result<[Output; 4]> {
         Output {
             path: WEB_MESSAGES_FILE,
             text: render::web_messages(&names.areas)?,
+        },
+        Output {
+            path: CAPABILITY_FILE,
+            text: render::capability(&names.capabilities)?,
         },
         Output {
             path: TAG_FILE,

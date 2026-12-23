@@ -1,5 +1,6 @@
 import type { Transport } from "#src/transport/transport.js";
 
+import { CapabilityUnavailableError } from "./capability-error.ts";
 import type { Frame, RequestFrame, ResponseFrame } from "./frame.ts";
 import { requestFrameSchema, responseFrameSchema } from "./frame.ts";
 import type { Json, WireValue } from "./json.ts";
@@ -60,6 +61,12 @@ export interface MessagingOptions {
    * one, so an answer meant for one never settles another's request.
    */
   nextId?(): number;
+
+  /**
+   * The message that tells the other end to stop working on a request, sent with `{ requestId }` when the signal of its
+   * `sendMessage` aborts. When absent, the other end works on and its answer is dropped.
+   */
+  cancelMessage?: string;
 }
 
 /** One end of a link: the link's transport, and how that end reacts. */
@@ -70,8 +77,8 @@ export interface MessagingSetup extends MessagingOptions {
 /** One end of a typed link, as `defineMessaging` returns it. */
 export interface Messaging<TProtocolMap> {
   /**
-   * Sends a message and resolves with what the other end's handler returns.
-   * Rejects with what that handler threw, with a timeout, or when the link closes.
+   * Sends a message and resolves with what the other end's handler returns. Rejects with what that handler threw, with
+   * a timeout, when the link closes, or when the signal of its options aborts.
    */
   sendMessage<TType extends keyof TProtocolMap & string>(
     ...parameters: SendArguments<TProtocolMap, TType>
@@ -110,11 +117,22 @@ export interface Messaging<TProtocolMap> {
 interface Pending {
   resolve(value: WireValue): void;
   reject(error: Error): void;
-  timer: ReturnType<typeof setTimeout> | null;
+  /** Lets go of the timer and the signal that would end the wait. */
+  release(): void;
 }
 
 /** What a link not yet listened to stops. */
 function doNothing() {}
+
+/** Why a request failed, from its answer: what the project lacks when the answer names it, else the text. */
+function failureOf({ error, missing }: { error: string; missing?: ResponseFrame["missing"] }) {
+  return missing === undefined
+    ? new MessagingError(error)
+    : new CapabilityUnavailableError({
+        capability: missing,
+        message: error
+      });
+}
 
 /**
  * `defineExtensionMessaging` from webext-core for any link the state
@@ -133,7 +151,8 @@ export function defineMessaging<TProtocolMap>({
   onUnhandled = () => {},
   onClosed = () => {},
   timeoutMilliseconds,
-  nextId
+  nextId,
+  cancelMessage
 }: MessagingSetup) {
   const pending = new Map<number, Pending>();
   const handlers = new Map<string, (frame: RequestFrame) => WireValue | Promise<WireValue>>();
@@ -141,6 +160,11 @@ export function defineMessaging<TProtocolMap>({
   let isClosed = false;
   let isDraining = false;
   let stopListening: () => void = doNothing;
+
+  function newId() {
+    nextIdentifier += 1;
+    return nextId?.() ?? nextIdentifier;
+  }
 
   function forget(id: number) {
     pending.delete(id);
@@ -178,16 +202,11 @@ export function defineMessaging<TProtocolMap>({
       onError(failure);
       respond({
         id: request.id,
-        error: failure.message
+        error: failure.message,
+        ...(failure instanceof CapabilityUnavailableError && {
+          missing: failure.capability
+        })
       });
-    }
-  }
-
-  function clearTimer(waiting: Pending) {
-    const { timer } = waiting;
-    const isTimed = timer !== null;
-    if (isTimed) {
-      clearTimeout(timer);
     }
   }
 
@@ -199,12 +218,17 @@ export function defineMessaging<TProtocolMap>({
     }
 
     forget(frame.id);
-    clearTimer(waiting);
+    waiting.release();
 
-    const { error } = frame;
+    const { error, missing } = frame;
     const hasError = typeof error === "string";
     if (hasError) {
-      waiting.reject(new MessagingError(error));
+      waiting.reject(
+        failureOf({
+          error,
+          missing
+        })
+      );
     } else {
       waiting.resolve(frame.response);
     }
@@ -212,10 +236,26 @@ export function defineMessaging<TProtocolMap>({
 
   function rejectAll(error: Error) {
     for (const waiting of pending.values()) {
-      clearTimer(waiting);
+      waiting.release();
       waiting.reject(error);
     }
     pending.clear();
+  }
+
+  /** Tells the other end to stop. Straight over the transport, so an end that drains says it too. */
+  function cancel(requestId: number) {
+    if (cancelMessage === undefined) {
+      return;
+    }
+
+    transport.send({
+      id: newId(),
+      type: cancelMessage,
+      data: {
+        requestId
+      },
+      timestamp: now()
+    });
   }
 
   const stop = transport.listen({
@@ -247,27 +287,54 @@ export function defineMessaging<TProtocolMap>({
 
   const messaging: Messaging<TProtocolMap> = {
     sendMessage(...parameters) {
-      const [type, data] = parameters;
+      const [type, data, { signal, onLateAnswer = doNothing } = {}] = parameters;
       if (isClosed) {
         return Promise.reject(new MessagingClosedError());
       }
 
-      nextIdentifier += 1;
-      const id = nextId?.() ?? nextIdentifier;
+      const id = newId();
       return new Promise((resolve, reject) => {
+        signal?.throwIfAborted();
         const timer =
           timeoutMilliseconds === undefined
-            ? null
+            ? undefined
             : setTimeout(() => {
                 forget(id);
+                release();
                 reject(new MessagingError(`no answer to message "${type}" in ${timeoutMilliseconds} ms`));
               }, timeoutMilliseconds);
+
+        function release() {
+          clearTimeout(timer);
+          signal?.removeEventListener("abort", abort);
+        }
+
+        function abort() {
+          release();
+          // The answer is still owed: the other end says how the work ended, and may have been done before it heard
+          pending.set(id, {
+            resolve(answer) {
+              try {
+                // The same trust as below
+                onLateAnswer(answer as Parameters<typeof onLateAnswer>[0]);
+              } catch (error) {
+                onError(asError(error));
+              }
+            },
+            reject: doNothing,
+            release: doNothing
+          });
+          cancel(id);
+          reject(signal?.reason);
+        }
+
+        signal?.addEventListener("abort", abort, { once: true });
         pending.set(id, {
           // The same trust as onMessage below: the answer is taken to be its
           // message's declared return type.
           resolve: answer => resolve(answer as Parameters<typeof resolve>[0]),
           reject,
-          timer
+          release
         });
         transport.send({
           id,

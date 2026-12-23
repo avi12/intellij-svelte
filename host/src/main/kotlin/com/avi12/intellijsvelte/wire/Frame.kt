@@ -14,11 +14,18 @@ internal data class RequestFrame(
   val timestamp: Double? = null
 ) : Frame
 
+/** The answer to the request of the same [id]: what it returned, or the [failure] it ended with. */
 internal data class ResponseFrame(
   override val id: Int,
   val response: JsonValue = JsonNull,
-  val error: String? = null
+  val failure: Failure? = null
 ) : Frame
+
+/** Why a request has no answer: in words, and when it is because the project lacks something, which [Capability]. */
+internal data class Failure(
+  val reason: String,
+  val missing: String? = null
+)
 
 internal class FrameException(
   message: String

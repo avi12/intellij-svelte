@@ -1,17 +1,29 @@
 import type { Frame } from "#src/messaging/frame.js";
 import { asError, defineMessaging, MessagingClosedError, MessagingError } from "#src/messaging/messaging.js";
 import type { MessagingOptions } from "#src/messaging/messaging.js";
-import type { GetReturnType, MessageHandler, RemoveListener, SendArguments } from "#src/messaging/protocol-map.js";
+import type {
+  GetReturnType,
+  MessageHandler,
+  RemoveListener,
+  SendArguments,
+  SendOptions
+} from "#src/messaging/protocol-map.js";
 import type { Transport } from "#src/transport/transport.js";
 
+import { SessionMessageType } from "./areas/platform/session.ts";
 import type { IdeProtocolMap } from "./protocol-map.ts";
 import { MESSAGE_SCHEMAS } from "./schemas/schemas.ts";
 
 type MessageName = keyof IdeProtocolMap;
-type RawSend = (type: MessageName, data?: unknown) => Promise<unknown>;
+type RawSend = (type: MessageName, data?: unknown, options?: SendOptions<unknown>) => Promise<unknown>;
 
 /** One end of the conversation with the host, every message checked against `MESSAGE_SCHEMAS`. */
 export interface IdeLink {
+  /**
+   * Asks the other end and resolves with its answer. Rejects with a `CapabilityUnavailableError` when the project lacks
+   * something the message takes, whichever message it is, and with the signal's reason once that aborts: the host then
+   * ends the work, unless it runs in the queue of the IDE's messages, which finishes what it started.
+   */
   sendMessage<TType extends MessageName>(
     ...parameters: SendArguments<IdeProtocolMap, TType>
   ): Promise<GetReturnType<IdeProtocolMap[TType]>>;
@@ -52,7 +64,8 @@ function parseWire({ type, part, value }: { type: MessageName; part: "data" | "r
 /**
  * Typed messaging over a transport, with the wire checked: what arrives for a
  * handler and what an answer carries are parsed by the message's schema, and a
- * mismatch rejects instead of reaching the app.
+ * mismatch rejects instead of reaching the app. A request whose signal aborts is
+ * given up with `cancelRequest`.
  *
  * @param options - The transport and how the link reacts to errors and a close.
  * @returns The link, typed by `IdeProtocolMap`.
@@ -61,22 +74,32 @@ export function createIdeLink({ transport, ...options }: MessagingOptions & { tr
   const messaging = defineMessaging<IdeProtocolMap>({
     transport,
     nextId: nextRequestId,
+    cancelMessage: SessionMessageType.CANCEL_REQUEST,
     ...options
   });
   const link: IdeLink = {
     async sendMessage(...parameters) {
-      const [type, data] = parameters;
-      // The overload set is typed by the map; the schemas below are what check it at run time.
-      const answer = await (messaging.sendMessage as RawSend)(type, data);
+      const [type, data, { signal, onLateAnswer } = {}] = parameters;
+
       // The schema is this message's own, so what it parses is the message's declared return type.
-      return parseWire({
-        type,
-        part: "returns",
-        value: answer
-      }) as Awaited<ReturnType<typeof link.sendMessage>>;
+      function parseAnswer(value: unknown) {
+        return parseWire({
+          type,
+          part: "returns",
+          value
+        }) as Awaited<ReturnType<typeof link.sendMessage>>;
+      }
+
+      // The overload set is typed by the map; the schemas are what check it at run time.
+      return parseAnswer(
+        await (messaging.sendMessage as RawSend)(type, data, {
+          signal,
+          onLateAnswer: value => onLateAnswer?.(parseAnswer(value) as Parameters<typeof onLateAnswer>[0])
+        })
+      );
     },
     notify(...parameters) {
-      void (link.sendMessage as RawSend)(...(parameters as [MessageName, unknown])).catch((error: unknown) => {
+      void (link.sendMessage as RawSend)(...(parameters as Parameters<RawSend>)).catch((error: unknown) => {
         // A link that closed first leaves nobody to tell: the other end is gone.
         const isLinkClosed = error instanceof MessagingClosedError;
         if (isLinkClosed) {

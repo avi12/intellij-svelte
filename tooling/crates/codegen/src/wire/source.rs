@@ -8,6 +8,7 @@ use crate::error::{Error, Result};
 use crate::typescript::{Constant, Member, Module};
 
 const AGGREGATOR: &str = "src/protocol/names/message-type.ts";
+const CAPABILITY_SOURCE: &str = "src/protocol/names/capability.ts";
 const TAG_SOURCE: &str = "src/protocol/names/tag.ts";
 const WIRE_KEY_SOURCE: &str = "src/protocol/names/wire-keys.ts";
 const AREA_PREFIX: &str = "#src/protocol/areas/";
@@ -26,6 +27,7 @@ pub(crate) struct WireNames {
     /// In the order the aggregator spreads them.
     pub(crate) areas: Vec<Area>,
     pub(crate) version: u32,
+    pub(crate) capabilities: Vec<Constant>,
     pub(crate) tags: Vec<Constant>,
     pub(crate) keys: Vec<Constant>,
 }
@@ -81,6 +83,7 @@ pub(crate) fn load(root: &Path) -> Result<WireNames> {
     Ok(WireNames {
         areas,
         version,
+        capabilities: constants(root, CAPABILITY_SOURCE, "Capability")?,
         tags: constants(root, TAG_SOURCE, "Tag")?,
         keys: constants(root, WIRE_KEY_SOURCE, "WireKey")?,
     })

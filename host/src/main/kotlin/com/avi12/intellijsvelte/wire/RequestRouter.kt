@@ -10,7 +10,7 @@ internal class RequestRouter(
     val route = routes[request.type]
     val isUnknownType = route == null
     if (isUnknownType) {
-      reply.fail("Unknown message type: ${request.type}")
+      reply.fail(Failure("Unknown message type: ${request.type}"))
       return
     }
     route.handle(request, reply)

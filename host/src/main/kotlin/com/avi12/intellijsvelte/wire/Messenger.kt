@@ -1,5 +1,7 @@
 package com.avi12.intellijsvelte.wire
 
+import com.avi12.intellijsvelte.capabilities.failureOf
+import com.avi12.intellijsvelte.capabilities.toException
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
 import java.util.concurrent.CompletableFuture
@@ -7,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Answers one request, once: later calls are ignored. */
+/** Answers one request, once: later calls are ignored. Each says whether its answer is the one that was sent. */
 internal class Reply(
   private val id: Int,
   private val sendFrame: (Frame) -> Unit
@@ -16,12 +18,17 @@ internal class Reply(
 
   fun succeed(value: JsonValue = JsonNull) = answer(ResponseFrame(id, response = value))
 
-  fun fail(reason: String) = answer(ResponseFrame(id, error = reason))
+  fun fail(failure: Failure) = answer(ResponseFrame(id, failure = failure))
 
-  private fun answer(frame: ResponseFrame) {
-    if (isAnswered.compareAndSet(false, true)) {
+  /** Whoever asked is gone: whatever comes of the request, nothing is sent, as the next one may use the same id. */
+  fun withdraw() = isAnswered.set(true)
+
+  private fun answer(frame: ResponseFrame): Boolean {
+    val isFirst = isAnswered.compareAndSet(false, true)
+    if (isFirst) {
       sendFrame(frame)
     }
+    return isFirst
   }
 }
 
@@ -118,16 +125,16 @@ internal class Messenger(
 
   private fun settle(response: ResponseFrame) {
     val answer = answers.remove(response.id)
-    val error = response.error
+    val failure = response.failure
     when {
-      answer == null -> error?.let { log("Request ${response.id} was answered with an error: $it") }
-      error == null -> answer.complete(response.response)
-      else -> answer.completeExceptionally(IllegalStateException(error))
+      answer == null -> failure?.let { log("Request ${response.id} was answered with an error: ${it.reason}") }
+      failure == null -> answer.complete(response.response)
+      else -> answer.completeExceptionally(failure.toException())
     }
   }
 
   private fun dispatch(request: RequestFrame) {
     val reply = Reply(request.id) { sendLine(FrameCodec.encode(it)) }
-    runCatching { handler.handle(request, reply) }.onFailure { reply.fail(describeFailure(it)) }
+    runCatching { handler.handle(request, reply) }.onFailure { reply.fail(failureOf(it)) }
   }
 }

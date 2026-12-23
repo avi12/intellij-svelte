@@ -165,7 +165,6 @@ internal object Field {
   const val ROLE = "role"
   const val USAGE_TYPE = "usageType"
 
-  const val CALL_ID = "callId"
   const val INVOCATION_ID = "invocationId"
   const val CALL = "call"
   const val CALLS = "calls"
@@ -442,6 +441,7 @@ internal object Field {
   const val REQUIRED = "required"
   const val DEFINITIONS = "definitions"
 
-  const val HAS_INDEX = "hasIndex"
-  const val OCCURRENCES = "occurrences"
+  const val CAPABILITY = "capability"
+  const val IS_AVAILABLE = "isAvailable"
+  const val MISSING = "missing"
 }

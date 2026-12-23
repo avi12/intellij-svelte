@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.wire
 
+import com.avi12.intellijsvelte.capabilities.failureOf
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.toJson
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -36,6 +37,14 @@ class MessengerRequestTest {
     val failure = assertThrows(ExecutionException::class.java) { answer.get() }
     assertEquals("no provider", failure.cause?.message)
     assertTrue(logged.isEmpty())
+  }
+
+  @Test
+  fun `an error answer that names a capability fails the request naming it`() {
+    val answer = messenger.request("diagnose", JsonNull)
+    messenger.receive("""{"id":${idOf(0)},"error":"no index now","missing":"index"}""")
+    val failure = assertThrows(ExecutionException::class.java) { answer.get() }
+    assertEquals(Failure("no index now", Capability.INDEX), failureOf(checkNotNull(failure.cause)))
   }
 
   @Test

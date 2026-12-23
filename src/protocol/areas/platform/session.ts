@@ -1,14 +1,19 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { nothingSchema } from "#src/protocol/schemas/message-schemas.js";
+import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** The life of the link: the handshake, the IDE's look (the host sends `themeChanged`) and the goodbye. */
+/**
+ * The life of the link: the handshake, the IDE's look (the host sends `themeChanged`), giving up a request, and the
+ * goodbye.
+ */
 export const SessionMessageType = {
   HELLO: "hello",
   THEME_CHANGED: "themeChanged",
   ENVIRONMENT_CHANGED: "environmentChanged",
+  /** The app no longer wants the answer to one of its requests: the host ends the work on it. */
+  CANCEL_REQUEST: "cancelRequest",
   SHUTDOWN: "shutdown"
 } as const;
 
@@ -45,6 +50,9 @@ const environmentSchema = z.object({
   colorBits: z.int().nonnegative().nullable()
 });
 
+/** The id of the request that is given up, as its frame carries it. */
+const cancelRequestSchema = z.object({ requestId: nonNegativeSchema });
+
 /** The payload of the handshake: the protocol version the sender speaks. */
 type Hello = z.infer<typeof helloSchema>;
 /** The payload of a theme change: whether the look is dark, and what the IDE calls it. */
@@ -58,6 +66,7 @@ export interface SessionProtocolMap {
   [SessionMessageType.HELLO]: ProtocolWithReturn<Hello, Hello>;
   [SessionMessageType.THEME_CHANGED]: ProtocolWithReturn<Theme, void>;
   [SessionMessageType.ENVIRONMENT_CHANGED]: ProtocolWithReturn<HostEnvironment, void>;
+  [SessionMessageType.CANCEL_REQUEST]: ProtocolWithReturn<z.infer<typeof cancelRequestSchema>, void>;
   [SessionMessageType.SHUTDOWN]: ProtocolWithReturn<void, void>;
 }
 
@@ -72,6 +81,10 @@ export const SESSION_SCHEMAS = {
   },
   [SessionMessageType.ENVIRONMENT_CHANGED]: {
     data: environmentSchema,
+    returns: nothingSchema
+  },
+  [SessionMessageType.CANCEL_REQUEST]: {
+    data: cancelRequestSchema,
     returns: nothingSchema
   },
   [SessionMessageType.SHUTDOWN]: {

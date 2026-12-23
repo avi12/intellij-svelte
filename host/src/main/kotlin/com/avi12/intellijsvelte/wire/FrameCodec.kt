@@ -22,7 +22,9 @@ internal object FrameCodec {
     val type = json.member(Field.TYPE).stringOrNull()
     val isResponse = type == null
     if (isResponse) {
-      return ResponseFrame(id, json.member(Field.RESPONSE), json.member(Field.ERROR).stringOrNull())
+      val error = json.member(Field.ERROR).stringOrNull()
+      val missing = json.member(Field.MISSING).stringOrNull()
+      return ResponseFrame(id, json.member(Field.RESPONSE), error?.let { Failure(it, missing) })
     }
     return RequestFrame(id, type, json.member(Field.DATA), json.member(Field.TIMESTAMP).doubleOrNull())
   }
@@ -37,12 +39,13 @@ internal object FrameCodec {
       }
 
       is ResponseFrame -> {
-        val error = frame.error
-        val isSuccess = error == null
+        val failure = frame.failure
+        val isSuccess = failure == null
         if (isSuccess) {
           members[Field.RESPONSE] = frame.response
         } else {
-          members[Field.ERROR] = error.toJson()
+          members[Field.ERROR] = failure.reason.toJson()
+          failure.missing?.let { members[Field.MISSING] = it.toJson() }
         }
       }
     }

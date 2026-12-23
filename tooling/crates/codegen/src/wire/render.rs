@@ -102,6 +102,16 @@ fn single_object(package: &str, doc: &str, name: &str, entries: &[Constant]) -> 
     Ok(file(package, &body))
 }
 
+/// `wire/Capability.kt`: everything a project may lack.
+pub(crate) fn capability(capabilities: &[Constant]) -> Result<String> {
+    single_object(
+        "com.avi12.intellijsvelte.wire",
+        "Every capability of `src/protocol/names/capability.ts`: what a project may not have right now.",
+        "Capability",
+        capabilities,
+    )
+}
+
 /// `ui/Tag.kt`: every widget tag.
 pub(crate) fn tag(tags: &[Constant]) -> Result<String> {
     single_object(

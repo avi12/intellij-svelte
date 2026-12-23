@@ -23,7 +23,7 @@ class FrameCodecTest {
   @Test
   fun `a frame without a type is a response`() {
     assertEquals(ResponseFrame(4, "text".toJson(), null), FrameCodec.decode("""{"id":4,"response":"text"}"""))
-    assertEquals(ResponseFrame(5, JsonNull, "boom"), FrameCodec.decode("""{"id":5,"error":"boom"}"""))
+    assertEquals(ResponseFrame(5, failure = Failure("boom")), FrameCodec.decode("""{"id":5,"error":"boom"}"""))
     assertEquals(ResponseFrame(6, JsonNull, null), FrameCodec.decode("""{"id":6,"response":null,"error":null}"""))
   }
 
@@ -31,7 +31,15 @@ class FrameCodecTest {
   fun `writes each kind on one line`() {
     assertEquals("""{"id":1,"type":"event","data":null}""", FrameCodec.encode(RequestFrame(1, "event")))
     assertEquals("""{"id":2,"response":null}""", FrameCodec.encode(ResponseFrame(2)))
-    assertEquals("""{"id":2,"error":"a\nb"}""", FrameCodec.encode(ResponseFrame(2, error = "a\nb")))
+    assertEquals("""{"id":2,"error":"a\nb"}""", FrameCodec.encode(ResponseFrame(2, failure = Failure("a\nb"))))
+  }
+
+  @Test
+  fun `a failure names what the project lacks beside its text`() {
+    val line = """{"id":6,"error":"no index","missing":"index"}"""
+    val frame = ResponseFrame(6, failure = Failure("no index", Capability.INDEX))
+    assertEquals(frame, FrameCodec.decode(line))
+    assertEquals(line, FrameCodec.encode(frame))
   }
 
   @Test

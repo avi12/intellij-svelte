@@ -56,12 +56,28 @@ export type MessageHandler<TProtocolMap, TType extends keyof TProtocolMap> = (
 /** Removes the handler `onMessage` registered. */
 export type RemoveListener = () => void;
 
+/** What ends a `sendMessage` before it is answered. Nothing is required. */
+export interface SendOptions<TAnswer> {
+  /**
+   * Gives the message up when it aborts: `sendMessage` rejects with the
+   * signal's reason, as an aborted `fetch` does, and the other end is told to
+   * stop working on it.
+   */
+  signal?: AbortSignal | undefined;
+  /**
+   * Gets an answer that was already on its way when the signal aborted, to
+   * let go of what it holds. Without this it is dropped.
+   */
+  onLateAnswer?: ((answer: TAnswer) => void) | undefined;
+}
+
 /**
  * `sendMessage("refresh")` for a message with no data, `sendMessage("greet",
- * data)` for one with.
+ * data)` for one with, and `sendMessage("greet", data, { signal })` for one
+ * that can be given up.
  */
 export type SendArguments<TProtocolMap, TType extends keyof TProtocolMap> = [GetDataType<TProtocolMap[TType]>] extends [
   void | undefined
 ]
-  ? [type: TType, data?: undefined]
-  : [type: TType, data: GetDataType<TProtocolMap[TType]>];
+  ? [type: TType, data?: undefined, options?: SendOptions<GetReturnType<TProtocolMap[TType]>>]
+  : [type: TType, data: GetDataType<TProtocolMap[TType]>, options?: SendOptions<GetReturnType<TProtocolMap[TType]>>];

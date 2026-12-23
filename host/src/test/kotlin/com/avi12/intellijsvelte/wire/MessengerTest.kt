@@ -32,7 +32,7 @@ class MessengerTest {
   fun `a handler that throws answers with the reason`() {
     val messenger = messenger { _, _ -> error("no editor") }
     messenger.receive("""{"id":7,"type":"readEditor"}""")
-    assertEquals(listOf<Frame>(ResponseFrame(7, error = "no editor")), sent)
+    assertEquals(listOf<Frame>(ResponseFrame(7, failure = Failure("no editor"))), sent)
   }
 
   @Test
@@ -40,7 +40,7 @@ class MessengerTest {
     val messenger =
       messenger { _, reply ->
         reply.succeed()
-        reply.fail("late")
+        reply.fail(Failure("late"))
       }
     messenger.receive("""{"id":1,"type":"notify"}""")
     assertEquals(listOf<Frame>(ResponseFrame(1)), sent)
@@ -52,7 +52,8 @@ class MessengerTest {
     val messenger = messenger(router)
     messenger.receive("""{"id":1,"type":"known"}""")
     messenger.receive("""{"id":2,"type":"other"}""")
-    assertEquals(listOf<Frame>(ResponseFrame(1), ResponseFrame(2, error = "Unknown message type: other")), sent)
+    val refusal = ResponseFrame(2, failure = Failure("Unknown message type: other"))
+    assertEquals(listOf<Frame>(ResponseFrame(1), refusal), sent)
   }
 
   @Test
