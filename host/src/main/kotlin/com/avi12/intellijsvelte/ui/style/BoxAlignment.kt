@@ -17,6 +17,9 @@ internal enum class AlignKeyword(
   FLEX_END("flex-end"),
   SELF_START("self-start"),
   SELF_END("self-end"),
+
+  /** Over the middle of the element a positioned one is placed by. */
+  ANCHOR_CENTER("anchor-center"),
   LEFT("left"),
   RIGHT("right"),
   BASELINE("baseline"),

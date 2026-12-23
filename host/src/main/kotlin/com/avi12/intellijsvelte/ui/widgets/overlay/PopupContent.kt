@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.overlay
 
+import com.avi12.intellijsvelte.ui.layout.position.surface.SurfacePanel
 import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.Point
@@ -18,7 +19,7 @@ internal class ContentHolder(
 
   fun show(content: JComponent) {
     removeAll()
-    add(content, BorderLayout.CENTER)
+    add(SurfacePanel().also { it.content = content }, BorderLayout.CENTER)
     revalidate()
     repaint()
   }

@@ -5,13 +5,18 @@ import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.grid.GridSpotStyle
+import com.avi12.intellijsvelte.ui.style.position.AnchorNames
+import com.avi12.intellijsvelte.ui.style.position.AnchorStyle
+import com.avi12.intellijsvelte.ui.style.position.Insets
 
 internal enum class Position(
   val wireName: String
 ) {
   STATIC("static"),
   RELATIVE("relative"),
-  ABSOLUTE("absolute")
+  ABSOLUTE("absolute"),
+  FIXED("fixed"),
+  STICKY("sticky")
 }
 
 internal enum class Wrap(
@@ -31,27 +36,22 @@ internal enum class Wrap(
     get() = this == BALANCE || this == BALANCE_REVERSE
 }
 
-/** The offsets of a positioned element, CSS pixels; null is `auto`. */
-internal data class Offsets(
-  val top: Int? = null,
-  val right: Int? = null,
-  val bottom: Int? = null,
-  val left: Int? = null
-)
-
-/** Where a child goes among its siblings: its `order`, its `position` and offsets, its `z-index` and its grid lines. */
+/** Where a child goes among its siblings: its `order`, its `position` and insets, its `z-index`,
+ * its grid lines and the elements it is placed by.. */
 internal data class Placement(
   val order: Int = 0,
   val position: Position = Position.STATIC,
-  val offsets: Offsets = Offsets(),
+  val insets: Insets = Insets(),
   val zIndex: Int? = null,
-  val gridSpot: GridSpotStyle = GridSpotStyle()
+  val gridSpot: GridSpotStyle = GridSpotStyle(),
+  val anchorNames: AnchorNames = AnchorNames(),
+  val anchoring: AnchorStyle = AnchorStyle()
 ) {
   val isPositioned: Boolean
     get() = position != Position.STATIC
 
   val isOutOfFlow: Boolean
-    get() = position == Position.ABSOLUTE
+    get() = position == Position.ABSOLUTE || position == Position.FIXED
 
   companion object {
     fun parse(json: JsonValue): Placement {
@@ -60,9 +60,11 @@ internal data class Placement(
       return Placement(
         order = int(StyleKey.ORDER) ?: 0,
         position = Position.entries.firstOrNull { it.wireName == position } ?: Position.STATIC,
-        offsets = Offsets(int(StyleKey.TOP), int(StyleKey.RIGHT), int(StyleKey.BOTTOM), int(StyleKey.LEFT)),
+        insets = Insets.parse(json),
         zIndex = int(StyleKey.Z_INDEX),
-        gridSpot = GridSpotStyle.parse(json)
+        gridSpot = GridSpotStyle.parse(json),
+        anchorNames = AnchorNames.parse(json),
+        anchoring = AnchorStyle.parse(json)
       )
     }
 

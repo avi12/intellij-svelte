@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.dialog
 
+import com.avi12.intellijsvelte.ui.layout.position.surface.SurfacePanel
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.ui.ValidationInfo
@@ -38,7 +39,7 @@ internal class HostDialog(
   /** Ends the dialog without reporting a result: the app asked for it. */
   fun closeByApp() = close(CANCEL_EXIT_CODE)
 
-  override fun createCenterPanel(): JComponent = content
+  override fun createCenterPanel(): JComponent = SurfacePanel().also { it.content = content }
 
   override fun doValidate(): ValidationInfo? = error?.let { ValidationInfo(it) }
 

@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.widgets.layout
 
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.layout.position.implicitAnchor
 import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleApplier
@@ -58,6 +59,7 @@ internal class GeneratedContent(
     }
     val node = boxes.getOrPut(part) { UiNode(GENERATED_ID, Tag.LABEL, LabelWidget()) }
     node.style = own
+    node.component.implicitAnchor = container
     (node.component as? JLabel)?.text = text
     StyleApplier.apply(node)
     return node

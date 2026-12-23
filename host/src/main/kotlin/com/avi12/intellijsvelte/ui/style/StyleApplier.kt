@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.layout.position.anchorNames
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.style.effects.TextBox
@@ -21,6 +22,7 @@ internal object StyleApplier {
   fun apply(node: UiNode) {
     val style = node.style
     updateVisibility(node)
+    node.component.anchorNames = style.placement.anchorNames
     TextBox.strip(node.component)
     val control = node.widget.control
     val look = node.look

@@ -19,6 +19,7 @@ internal class FlexChildren(
   private var children = emptyList<UiNode>()
   private var isReordered = false
   private val generated = GeneratedContent(container)
+  private val seating = Seating(container)
 
   fun change(
     edits: List<ChildEdit<UiNode>>,
@@ -31,12 +32,12 @@ internal class FlexChildren(
     // Edits name markup positions, which generated content and a paint order may have moved
     generated.detach()
     if (isReordered) {
-      children.forEachIndexed { index, child -> container.setComponentZOrder(child.component, index) }
+      children.forEachIndexed { index, child -> container.setComponentZOrder(seating.standIn(child), index) }
       isReordered = false
     }
     for (edit in edits) {
       when (edit) {
-        is ChildEdit.Remove -> container.remove(edit.index)
+        is ChildEdit.Remove -> seating.remove(edit.index)
         is ChildEdit.Insert -> container.add(edit.item.component, null, edit.index)
       }
     }
@@ -46,10 +47,11 @@ internal class FlexChildren(
 
   fun refresh() {
     val layout = container.layout as? FlexLayout ?: return
+    seating.update(style, children)
     val shown = generated.attach(style, children)
     val styles = shown.map { it.style }
     layout.panel = style
-    shown.forEach { layout.setStyle(it.component, it.style) }
+    shown.forEach { layout.setStyle(seating.standIn(it), it.style) }
     stack(shown, styles)
     container.revalidate()
     container.repaint()
@@ -60,13 +62,14 @@ internal class FlexChildren(
     shown: List<UiNode>,
     styles: List<Style>
   ) {
-    val isStacked = PaintOrder.isReordered(styles)
+    val paintOrder = PaintOrder(style, styles)
+    val isStacked = paintOrder.isReordered
     val isMetDifferent = !isStacked && !isReordered
     if (isMetDifferent) {
       return
     }
-    val order = PaintOrder.bottomToTop(styles).reversed().takeIf { isStacked } ?: styles.indices.toList()
-    order.forEachIndexed { position, index -> container.setComponentZOrder(shown[index].component, position) }
+    val order = paintOrder.bottomToTop().reversed().takeIf { isStacked } ?: styles.indices.toList()
+    order.forEachIndexed { position, index -> container.setComponentZOrder(seating.standIn(shown[index]), position) }
     isReordered = isStacked
   }
 }

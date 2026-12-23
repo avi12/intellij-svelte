@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.layout
 
+import com.avi12.intellijsvelte.ui.layout.position.Positioned
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.hasNegativeMargin
 import java.awt.Component
