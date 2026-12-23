@@ -6,12 +6,11 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** The fonts a plugin ships (`@font-face`), each read once: the file's name is the hash of its bytes. */
 internal object FontFiles {
-  private val loaded by lazy { ConcurrentHashMap<String, Font>() }
+  private val loaded by lazy { ConcurrentHashMap<String, Font?>() }
 
   /** The font of the file at [path], or null when it is not a TrueType or OpenType font. */
   fun load(path: String): Font? =
-    loaded[path]
-      ?: runCatching { Font.createFont(Font.TRUETYPE_FONT, File(path)) }
-        .getOrNull()
-        ?.also { loaded[path] = it }
+    loaded.computeIfAbsent(path) {
+      runCatching { Font.createFont(Font.TRUETYPE_FONT, File(it)) }.getOrNull()
+    }
 }
