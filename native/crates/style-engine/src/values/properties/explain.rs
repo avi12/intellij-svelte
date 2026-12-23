@@ -1,12 +1,18 @@
 //! Why a declaration does nothing.
 
+use std::sync::LazyLock;
+
 use crate::cascade::has_substitution;
-use crate::values::evaluate::evaluate_value;
+use crate::values::color::{takes_color, text_of, Palette, SystemColors};
+use crate::values::evaluate::{evaluate_fitted, evaluate_value, Context};
 use crate::values::properties::property_of;
 use crate::values::properties::table::impossible;
 use crate::values::properties::wide::WideKeyword;
 use crate::values::translate::impossible_value;
 use crate::values::units::{resolve_units, Units};
+
+// The colors of the IDE's own themes, when no host has said what they are.
+static UNTHEMED: LazyLock<SystemColors> = LazyLock::new(SystemColors::default);
 
 /// Whether no value could work, so a stylesheet that has it is warned about and still builds.
 pub(crate) fn cannot_work(property: &str, value: &str) -> bool {
@@ -46,7 +52,17 @@ pub fn explain_declaration(property: &str, value: &str) -> Option<String> {
     }
 
     // Relative units are read at the default sizes; the message names the value as written.
-    let fixed = resolve_units(value, &Units::default());
-    definition.translate(&evaluate_value(&fixed, false)).err()?;
+    let units = Units::default();
+    let context = Context {
+        units: Some(&units),
+        palette: takes_color(property).then_some(Palette {
+            current: None,
+            text: text_of(""),
+            system: &UNTHEMED,
+        }),
+        ..Context::default()
+    };
+    let translate = |text: &str| definition.translate(&resolve_units(text, &units));
+    evaluate_fitted(value, &context, translate).err()?;
     definition.translate(&evaluate_value(value, false)).err()
 }

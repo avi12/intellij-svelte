@@ -6,20 +6,21 @@ mod evaluate;
 pub mod keys;
 pub(crate) mod motion;
 pub(crate) mod properties;
+pub mod read;
 mod registry;
 mod translate;
 pub mod units;
 mod value;
 
-pub use evaluate::evaluate_value;
+pub use color::{Palette, SystemColors};
 pub(crate) use evaluate::top_level_arguments;
+pub use evaluate::{evaluate, evaluate_value, Context, Draws, Fit};
 pub(crate) use properties::cannot_work;
 pub(crate) use properties::limit_of;
 pub use properties::{explain_declaration, property_of, unsupported_reason, Property};
 pub use registry::{registry, PropertyEntry, PseudoClassEntry, PseudoElementEntry, Registry};
 pub(crate) use translate::border_sides::{SIDE_COLORS, SIDE_WIDTHS};
-pub(crate) use value::channels_of;
-pub use value::{parse_color, parse_length, split_value};
+pub use value::{channels_of, parse_color, parse_length, split_value};
 
 use crate::javascript::object::JsObject;
 

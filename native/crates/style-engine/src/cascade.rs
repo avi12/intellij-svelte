@@ -20,7 +20,7 @@ use crate::model::tree::Tree;
 use crate::stylesheet::{best_face, FontFace};
 use crate::values::keys::{engine, wire as keys};
 use crate::values::properties::is_engine_key;
-use crate::values::units::{Extent, Units, DEFAULT_FONT_SIZE};
+use crate::values::units::{Extent, FontUnits, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use containers::own_container;
 use matching::Phase;
@@ -179,6 +179,8 @@ fn units_of(input: &Input<'_>, ancestors: &[ContainerRef]) -> Units {
     Units {
         font_size,
         root_font_size,
+        font: FontUnits::default(),
+        root_font: FontUnits::default(),
         viewport: Extent {
             width: finite_or_zero(input.environment.width),
             height: finite_or_zero(input.environment.height),

@@ -1,129 +1,86 @@
 //! Relative colors, `rgb(from red r g b / 50%)`: the origin's channels, named, in a new color.
 
-use std::fmt::Write;
+use crate::javascript::number::js_trim;
+use crate::values::color::parse::{
+    color_of, from_channels, function_space, named_space, words, Written,
+};
+use crate::values::color::space::Space;
+use crate::values::color::{Color, BYTE};
 
-use crate::values::color::function::function_color;
-use crate::values::color::space::{from_srgb, space_of, Space};
-use crate::values::{channels_of, evaluate_value, split_value};
-
-const ORIGIN: &str = "from";
 const ALPHA: &str = "alpha";
-const BYTE: f64 = 255.0;
 const PERCENT: f64 = 100.0;
 
-// The names a function gives the three channels, and what a value of 1 in sRGB's own terms is in
-// the numbers the function takes.
-fn channels(space: Space, origin: [f64; 3]) -> [(&'static str, f64); 3] {
-    let [first, second, third] = from_srgb(space, origin);
+// The names a space gives its channels, and what a channel of 1 is in the numbers the function takes.
+fn names_of(space: Space, is_bytes: bool) -> [(&'static str, f64); 3] {
     match space {
-        Space::Hsl => [
-            ("h", first),
-            ("s", second * PERCENT),
-            ("l", third * PERCENT),
-        ],
-        Space::Hwb => [
-            ("h", first),
-            ("w", second * PERCENT),
-            ("b", third * PERCENT),
-        ],
-        Space::Lab | Space::Oklab => [("l", first), ("a", second), ("b", third)],
-        Space::Lch | Space::Oklch => [("l", first), ("c", second), ("h", third)],
-        Space::Srgb | Space::SrgbLinear | Space::DisplayP3 => {
-            [("r", first), ("g", second), ("b", third)]
-        }
+        Space::Hsl => [("h", 1.0), ("s", PERCENT), ("l", PERCENT)],
+        Space::Hwb => [("h", 1.0), ("w", PERCENT), ("b", PERCENT)],
+        Space::Lab | Space::Oklab => [("l", 1.0), ("a", 1.0), ("b", 1.0)],
+        Space::Lch | Space::Oklch => [("l", 1.0), ("c", 1.0), ("h", 1.0)],
+        Space::XyzD50 | Space::XyzD65 => [("x", 1.0), ("y", 1.0), ("z", 1.0)],
+        _ if is_bytes => [("r", BYTE), ("g", BYTE), ("b", BYTE)],
+        _ => [("r", 1.0), ("g", 1.0), ("b", 1.0)],
     }
 }
 
-// The word with each channel name written as its number, then worked out.
-fn filled(word: &str, names: &[(&str, f64)]) -> String {
-    let mut out = String::with_capacity(word.len());
-    let mut name = String::new();
-    // The space after the last character flushes the last name.
-    for character in word.chars().chain([' ']) {
-        let is_character_character_name =
-            character.is_ascii_alphabetic() || (character == '-' && !name.is_empty());
-        if is_character_character_name {
-            name.push(character);
-            continue;
-        }
-
-        match names.iter().find(|(found, _)| *found == name) {
-            Some((_, number)) => {
-                // Writing to a String cannot fail.
-                if write!(out, "{number:.5}").is_err() {
-                    break;
-                }
-            }
-            None => out.push_str(&name),
-        }
-
-        name.clear();
-        out.push(character);
-    }
-
-    out.pop();
-    evaluate_value(&out, false)
-}
-
-/// The sRGB and the alpha (0 to 1) of a lower case color function written with `from`, `None` when
-/// it is not one or cannot be read.
-pub(crate) fn relative_color(value: &str) -> Option<([f64; 3], f64)> {
-    let (function, rest) = value.split_once('(')?;
-    let words = split_value(rest.strip_suffix(')')?);
-    let mut words = words.iter().map(String::as_str);
-    let is_words_next_origin_unmatched = words.next()? != ORIGIN;
-    if is_words_next_origin_unmatched {
-        return None;
-    }
-
-    let [red, green, blue, opacity] = channels_of(words.next()?)?;
-    let (space, written) = match function {
-        "rgb" | "rgba" => (Space::Srgb, None),
-        "color" => {
-            let name = words.next()?;
-            (space_of(name)?, Some(name))
-        }
-        "hsla" => (Space::Hsl, None),
-        other => (space_of(other)?, None),
-    };
-    let is_bytes = matches!(function, "rgb" | "rgba");
-    let scale = if is_bytes { BYTE } else { 1.0 };
-    let origin = [red, green, blue].map(|channel| channel / BYTE);
-    let mut names = channels(space, origin)
-        .map(|(name, number)| (name, number * scale))
-        .to_vec();
-    let alpha = opacity / BYTE;
+fn made(origin: Color, space: Space, is_bytes: bool, body: &str) -> Option<Color> {
+    let origin = origin.converted(space);
+    let alpha = origin.alpha.unwrap_or_default();
+    let mut names: Vec<(&str, f64)> = names_of(space, is_bytes)
+        .into_iter()
+        .zip(origin.values())
+        .map(|((name, whole), channel)| (name, channel * whole))
+        .collect();
     names.push((ALPHA, alpha));
-    let rest: Vec<&str> = words.filter(|word| *word != "/").collect();
-    let (first, second, third, given) = match rest.as_slice() {
-        [first, second, third] => (first, second, third, None),
-        [first, second, third, given] => (first, second, third, Some(given)),
-        _ => return None,
-    };
-    let channels = [first, second, third].map(|word| filled(word, &names));
-    let given = given.map_or_else(|| format!("{alpha:.5}"), |word| filled(word, &names));
-    let body = channels.join(" ");
-    if is_bytes {
-        let parsed = channels.map(|channel| match channel.strip_suffix('%') {
-            Some(share) => share.parse::<f64>().ok().map(|share| share / PERCENT),
-            None => channel.parse::<f64>().ok().map(|byte| byte / BYTE),
-        });
-        let [Some(red), Some(green), Some(blue)] = parsed else {
-            return None;
-        };
+    let written = Written::read(body)?;
+    let is_kept = written.alpha.is_none();
+    let color = from_channels(space, is_bytes, &written, &names)?;
+    Some(if is_kept {
+        color.with_alpha(origin.alpha)
+    } else {
+        color
+    })
+}
 
-        let (_, alpha) = function_color(&format!("color(srgb 0 0 0 / {given})"))?;
-        return Some((
-            [red, green, blue].map(|channel| channel.clamp(0.0, 1.0)),
-            alpha,
-        ));
+// The origin, and what is written after it.
+fn origin_of(text: &str) -> Option<(Color, &str)> {
+    let first = words(text).into_iter().next()?;
+    let start = text.find(first)?;
+    Some((color_of(first)?, text.get(start + first.len()..)?))
+}
+
+/// The color of a function (lower case) written with `from`; `text` is what follows that word.
+pub(super) fn relative_color(function: &str, text: &str) -> Option<Color> {
+    let (origin, rest) = origin_of(text)?;
+    let is_named = function == "color";
+    if is_named {
+        let space = words(rest).into_iter().next()?;
+        let start = rest.find(space)?;
+        return made(
+            origin,
+            named_space(space)?,
+            false,
+            rest.get(start + space.len()..)?,
+        );
     }
 
-    let name = written.map_or_else(|| function.to_owned(), |space| format!("color({space}"));
-    let call = if written.is_some() {
-        format!("{name} {body} / {given})")
-    } else {
-        format!("{name}({body} / {given})")
+    let (space, is_bytes) = function_space(function)?;
+    made(origin, space, is_bytes, rest)
+}
+
+/// `alpha(from <color> / <alpha>)`: the color with another alpha.
+pub(super) fn relative_alpha(text: &str) -> Option<Color> {
+    let (origin, rest) = origin_of(text)?;
+    let rest = js_trim(rest);
+    if rest.is_empty() {
+        return Some(origin);
+    }
+
+    let written = Written {
+        channels: ["0"; 3],
+        alpha: Some(js_trim(rest.strip_prefix('/')?)),
     };
-    function_color(&call)
+    let names = [(ALPHA, origin.alpha.unwrap_or_default())];
+    let read = from_channels(Space::Srgb, true, &written, &names)?;
+    Some(origin.with_alpha(read.alpha))
 }

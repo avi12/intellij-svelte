@@ -2,7 +2,13 @@
 //! fixed ratios, font units read the element's and the root's font size, viewport units the
 //! surface's size and container units the nearest container's.
 
+mod font;
+
+pub use font::{FontMeasures, FontUnits, Fonts};
+
 use crate::javascript::number::{format_number, js_round};
+use crate::values::evaluate::math::kind::Base;
+use crate::values::read::length_in;
 
 /// The IDE's default UI font size in CSS px: what `em` and `rem` stand for when no `font-size` is set.
 pub const DEFAULT_FONT_SIZE: f64 = 13.0;
@@ -13,13 +19,11 @@ const MILLIMETERS_PER_INCH: f64 = 25.4;
 const QUARTERS_PER_INCH: f64 = 101.6;
 const POINTS_PER_INCH: f64 = 72.0;
 const PICAS_PER_INCH: f64 = 6.0;
+const DEGREES_PER_TURN: f64 = 360.0;
+const GRADIANS_PER_TURN: f64 = 400.0;
+const THOUSAND: f64 = 1000.0;
 const PERCENT: f64 = 100.0;
 const PRECISION: f64 = 1000.0;
-// The spec's fallbacks where the font's own metrics are not known: `ex` and `ch` are half an em,
-// `cap` about seven tenths, `lh` the usual normal line height.
-const HALF_EM: f64 = 0.5;
-const CAP_EM: f64 = 0.7;
-const LINE_EM: f64 = 1.2;
 // `svw`, `lvw` and `dvw` are `vw`: an IDE surface has no browser chrome that comes and goes.
 const VIEWPORT_PREFIXES: [char; 3] = ['s', 'l', 'd'];
 
@@ -39,6 +43,10 @@ pub struct Units {
     pub font_size: f64,
     /// The root element's font size.
     pub root_font_size: f64,
+    /// The rest of what the element's font is.
+    pub font: FontUnits,
+    /// The rest of what the root element's font is.
+    pub root_font: FontUnits,
     /// The surface (tool window, dialog, editor) the element is in.
     pub viewport: Extent,
     /// The nearest container's width, when one is sized; the viewport's otherwise.
@@ -52,6 +60,8 @@ impl Default for Units {
         Self {
             font_size: DEFAULT_FONT_SIZE,
             root_font_size: DEFAULT_FONT_SIZE,
+            font: FontUnits::default(),
+            root_font: FontUnits::default(),
             viewport: Extent::default(),
             container_width: None,
             container_height: None,
@@ -73,18 +83,11 @@ fn fixed_pixels(unit: &str) -> Option<f64> {
     })
 }
 
-fn font_pixels(unit: &str, font: f64, root: f64) -> Option<f64> {
-    let (size, rest) = unit
-        .strip_prefix('r')
-        .map_or((font, unit), |rest| (root, rest));
-    let factor = match rest {
-        "em" | "ic" => 1.0,
-        "ex" | "ch" => HALF_EM,
-        "cap" => CAP_EM,
-        "lh" => LINE_EM,
-        _ => return None,
-    };
-    Some(size * factor)
+fn font_pixels(unit: &str, units: &Units) -> Option<f64> {
+    match unit.strip_prefix('r') {
+        Some(rest) => units.root_font.pixels(rest, units.root_font_size),
+        None => units.font.pixels(unit, units.font_size),
+    }
 }
 
 fn box_pixels(unit: &str, width: f64, height: f64) -> Option<f64> {
@@ -105,7 +108,7 @@ impl Units {
             return Some(found);
         }
 
-        if let Some(found) = font_pixels(unit, self.font_size, self.root_font_size) {
+        if let Some(found) = font_pixels(unit, self) {
             return Some(found);
         }
 
@@ -124,34 +127,58 @@ impl Units {
     }
 }
 
-/// A length a query or a fixed value can be read in without an element: px, the absolute units,
-/// and the font units at the default font size.
-pub fn absolute_length(text: &str) -> Option<f64> {
-    let lower = text.trim().to_lowercase();
-    let is_lower = lower == "0";
-    if is_lower {
-        return Some(0.0);
-    }
-
-    let (amount, unit) = split_number(&lower)?;
-    let units = Units::default();
-    let is_absolute = fixed_pixels(unit).is_some()
-        || font_pixels(unit, DEFAULT_FONT_SIZE, DEFAULT_FONT_SIZE).is_some();
-    is_absolute
-        .then(|| units.pixels_per(unit))
-        .flatten()
-        .map(|factor| amount * factor)
+// What one of a unit that is not a length is, in the unit its base is worked out in.
+fn plain_unit(unit: &str) -> Option<(Base, f64)> {
+    Some(match unit {
+        "%" => (Base::Percent, 1.0),
+        "deg" => (Base::Angle, 1.0),
+        "grad" => (Base::Angle, DEGREES_PER_TURN / GRADIANS_PER_TURN),
+        "rad" => (Base::Angle, 1.0_f64.to_degrees()),
+        "turn" => (Base::Angle, DEGREES_PER_TURN),
+        "s" => (Base::Time, 1.0),
+        "ms" => (Base::Time, 1.0 / THOUSAND),
+        "hz" => (Base::Frequency, 1.0),
+        "khz" => (Base::Frequency, THOUSAND),
+        "dppx" | "x" => (Base::Resolution, 1.0),
+        "dpi" => (Base::Resolution, 1.0 / PIXELS_PER_INCH),
+        "dpcm" => (Base::Resolution, CENTIMETERS_PER_INCH / PIXELS_PER_INCH),
+        "fr" => (Base::Flex, 1.0),
+        _ => return None,
+    })
 }
 
-// `12.5em` into 12.5 and `em`; `None` when it does not start with a number or has no unit.
-fn split_number(text: &str) -> Option<(f64, &str)> {
+/// What one of `unit` (lower case) counts in, and how much of it. Without `units`, a length that
+/// depends on the element is not known.
+pub(crate) fn unit_of(unit: &str, units: Option<&Units>) -> Option<(Base, f64)> {
+    if let Some(found) = plain_unit(unit) {
+        return Some(found);
+    }
+
+    let pixels = match units {
+        Some(units) => units.pixels_per(unit),
+        None => fixed_pixels(unit),
+    };
+    pixels.map(|factor| (Base::Length, factor))
+}
+
+/// The number a text starts with and where it ends, `None` when it starts with something else.
+pub(crate) fn leading_number(text: &str) -> Option<(f64, usize)> {
     let end = number_end(text.as_bytes(), 0)?;
-    let (number, unit) = (text.get(..end)?, text.get(end..)?);
-    let is_unit = !unit.is_empty() && unit.bytes().all(|byte| byte.is_ascii_alphabetic());
-    is_unit
-        .then(|| number.parse::<f64>().ok())
-        .flatten()
-        .map(|amount| (amount, unit))
+    let amount = text.get(..end)?.parse().ok()?;
+    Some((amount, end))
+}
+
+/// A length a query or a fixed value can be read in without an element: px, the absolute units,
+/// and the font units at the default font size. A share of a surface is not known there.
+pub fn absolute_length(text: &str) -> Option<f64> {
+    let units = Units {
+        viewport: Extent {
+            width: f64::NAN,
+            height: f64::NAN,
+        },
+        ..Units::default()
+    };
+    length_in(text, &units).filter(|pixels| !pixels.is_nan())
 }
 
 fn digits_from(bytes: &[u8], from: usize) -> usize {
@@ -319,7 +346,7 @@ mod tests {
                 height: VIEWPORT_HEIGHT,
             },
             container_width: Some(CONTAINER_WIDTH),
-            container_height: None,
+            ..Units::default()
         }
     }
 

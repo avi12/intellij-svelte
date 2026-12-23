@@ -3,8 +3,9 @@
 
 use crate::javascript::number::{is_decimal, js_trim};
 use crate::javascript::object::WireValue;
-use crate::values::color::{argb, degrees};
+use crate::values::color::argb;
 use crate::values::evaluate::top_level_arguments;
+use crate::values::read::angle as degrees;
 use crate::values::translate::background::{length_percent, position};
 use crate::values::translate::shapes::{measure, object, point, tagged, Entries};
 use crate::values::value::{parse_color, split_value};

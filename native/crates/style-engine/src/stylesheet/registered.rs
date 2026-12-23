@@ -1,17 +1,15 @@
 //! `@property`: a custom property with a type, a value of its own and a say on inheriting.
 
-use crate::javascript::number::{is_decimal, js_trim};
+use crate::javascript::number::js_trim;
 use crate::stylesheet::declarations::parse_declarations;
 use crate::syntax::split_top;
-use crate::values::{parse_color, parse_length, split_value};
+use crate::values::{parse_color, read, split_value};
 
 const ANY_SYNTAX: &str = "*";
 const ALTERNATIVE: char = '|';
 const SPACE_LIST: char = '+';
 const COMMA_LIST: char = '#';
 const CUSTOM_PREFIX: &str = "--";
-const ANGLE_UNITS: [&str; 4] = ["deg", "grad", "rad", "turn"];
-const TIME_UNITS: [&str; 2] = ["ms", "s"];
 
 /// What `@property` says of one custom property.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,26 +22,18 @@ pub struct Registered {
     pub initial: Option<String>,
 }
 
-fn has_unit(text: &str, units: &[&str]) -> bool {
-    units.iter().any(|unit| {
-        text.strip_suffix(unit)
-            .is_some_and(|amount| is_decimal(amount.trim_start_matches('-'), true))
-    })
-}
-
 // Whether one value is of one component of a syntax. Lengths arrive in px, units resolved.
 fn is_of(component: &str, value: &str) -> bool {
-    let number = || is_decimal(value.trim_start_matches('-'), true);
-    let percentage = || has_unit(value, &["%"]);
     match component {
-        "<length>" => parse_length(value).is_some(),
-        "<number>" => number(),
-        "<integer>" => value.parse::<i64>().is_ok(),
-        "<percentage>" => percentage(),
-        "<length-percentage>" => parse_length(value).is_some() || percentage(),
+        "<length>" => read::length(value).is_some(),
+        "<number>" => read::number(value).is_some(),
+        "<integer>" => read::integer(value).is_some(),
+        "<percentage>" => read::percentage(value).is_some(),
+        "<length-percentage>" => read::length_percentage(value).is_some(),
         "<color>" => parse_color(value).is_some(),
-        "<angle>" => has_unit(value, &ANGLE_UNITS),
-        "<time>" => has_unit(value, &TIME_UNITS),
+        "<angle>" => read::angle(value).is_some(),
+        "<time>" => read::time(value).is_some(),
+        "<resolution>" => read::resolution(value).is_some(),
         // The other types (`<url>`, `<image>`, ...) are taken as written.
         other if other.starts_with('<') => true,
         keyword => keyword == value,

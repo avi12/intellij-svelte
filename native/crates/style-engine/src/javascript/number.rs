@@ -102,69 +102,6 @@ pub fn js_number(text: &str) -> f64 {
     trimmed.parse().unwrap_or(f64::NAN)
 }
 
-/// `parseFloat(text)`: the longest number at the start of the text, `NaN` when there is none.
-pub(crate) fn parse_float(text: &str) -> f64 {
-    let trimmed = text.trim_start_matches(is_js_space);
-    let bytes = trimmed.as_bytes();
-    let mut end = 0;
-    let mut best = None;
-    if matches!(bytes.first(), Some(b'+' | b'-')) {
-        end = 1;
-    }
-
-    let sign_end = end;
-    if trimmed
-        .get(sign_end..)
-        .is_some_and(|rest| rest.starts_with("Infinity"))
-    {
-        return if trimmed.starts_with('-') {
-            f64::NEG_INFINITY
-        } else {
-            f64::INFINITY
-        };
-    }
-
-    while bytes.get(end).is_some_and(u8::is_ascii_digit) {
-        end += 1;
-        best = Some(end);
-    }
-
-    let has_point = bytes.get(end) == Some(&b'.');
-    if has_point {
-        end += 1;
-        while bytes.get(end).is_some_and(u8::is_ascii_digit) {
-            end += 1;
-            best = Some(end);
-        }
-    }
-
-    let Some(mantissa_end) = best else {
-        return f64::NAN;
-    };
-    let mut whole_end = mantissa_end;
-    if matches!(bytes.get(mantissa_end), Some(b'e' | b'E')) {
-        let mut cursor = mantissa_end + 1;
-        if matches!(bytes.get(cursor), Some(b'+' | b'-')) {
-            cursor += 1;
-        }
-
-        let digits_start = cursor;
-        while bytes.get(cursor).is_some_and(u8::is_ascii_digit) {
-            cursor += 1;
-        }
-
-        let has_digits = cursor > digits_start;
-        if has_digits {
-            whole_end = cursor;
-        }
-    }
-
-    trimmed
-        .get(..whole_end)
-        .and_then(|number| number.parse().ok())
-        .unwrap_or(f64::NAN)
-}
-
 /// `Math.round(value)`: to the nearest integer, a half up.
 pub fn js_round(value: f64) -> f64 {
     if !value.is_finite() {
@@ -301,9 +238,6 @@ mod tests {
         assert_eq!(js_number("0x10"), 16.0);
         assert!(js_number("1px").is_nan());
         assert!(js_number("inf").is_nan());
-        assert_eq!(parse_float("12.5%"), 12.5);
-        assert_eq!(parse_float("1e3px"), 1000.0);
-        assert!(parse_float("px").is_nan());
         assert_eq!(js_round(2.5), 3.0);
         assert_eq!(js_round(-2.5), -2.0);
     }

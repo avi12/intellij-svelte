@@ -1,172 +1,214 @@
-//! `calc()`, `min()`, `max()`, `clamp()`, `light-dark()` and `color-mix()`: the functions of a value
-//! the engine works out before a property reads it.
+//! The functions of a value the engine works out before a property reads it: the math functions,
+//! `light-dark()`, `color-mix()`, `random-item()` and `ident()`.
 
-mod color_mix;
-mod expression;
+mod ident;
+pub(crate) mod math;
+mod random;
+pub(crate) mod shares;
+mod text;
 
-use crate::javascript::number::js_extreme;
-use crate::javascript::number::js_trim;
-use crate::values::evaluate::color_mix::color_mix;
-use crate::values::evaluate::expression::format_quantity;
-use crate::values::evaluate::expression::quantity_of;
-use crate::values::evaluate::expression::Quantity;
+pub use crate::values::evaluate::math::Fit;
+pub use crate::values::evaluate::random::Draws;
+pub(crate) use crate::values::evaluate::text::top_level_arguments;
+pub(crate) use crate::values::evaluate::text::{close_paren_of, name_end, string_end};
 
-const CALLS: [&str; 6] = ["calc", "min", "max", "clamp", "light-dark", "color-mix"];
+use crate::values::color::Palette;
+use crate::values::evaluate::math::{is_math, read_call, text_of, Scope};
+use crate::values::evaluate::random::random_item;
+use crate::values::units::Units;
+use crate::values::value::parse_color;
 
-const HELD: char = '\u{1}';
+const URL: &str = "url";
 
-const PRECISION: f64 = 1000.0;
-
-const HALF: f64 = 50.0;
-
-const FULL_PERCENT: f64 = 100.0;
-
-const BYTE: f64 = 255.0;
-
-const CLAMP_ARGUMENTS: usize = 3;
-
-const PIXEL_UNIT: &str = "px";
-
-/// The index of the `)` that closes the `(` at `open`, or the text's length.
-pub(crate) fn close_paren_of(text: &str, open: usize) -> usize {
-    let mut depth = 0_i32;
-    for (index, byte) in text.bytes().enumerate().skip(open) {
-        let is_open = byte == b'(';
-        if is_open {
-            depth += 1;
-        }
-
-        let is_close = byte == b')';
-        if is_close {
-            depth -= 1;
-        }
-
-        let is_balanced = depth == 0;
-        if is_balanced {
-            return index;
-        }
-    }
-
-    text.len()
+/// What the functions of a value read of the element it is for.
+#[derive(Debug, Clone)]
+pub struct Context<'a> {
+    /// Whether the IDE's theme is dark.
+    pub is_dark: bool,
+    /// What the relative units stand for; `None` leaves what is written in them as it is.
+    pub units: Option<&'a Units>,
+    /// The size of a device pixel in CSS pixels.
+    pub device_pixel: f64,
+    /// What `currentcolor` and the system colors stand for; `None` where a value has no color, so a
+    /// name an author chose is never taken for one.
+    pub palette: Option<Palette<'a>>,
+    /// Who draws the numbers of `random()`.
+    pub draws: Draws<'a>,
+    /// How a result is brought into what a property takes.
+    pub fit: Fit,
 }
 
-/// Splits at the commas outside parentheses, each part trimmed, empty parts kept.
-pub(crate) fn top_level_arguments(text: &str) -> Vec<&str> {
-    let mut parts = Vec::new();
-    let mut depth = 0_i32;
-    let mut start = 0;
-    for (i_byte, byte) in text.bytes().enumerate() {
-        let is_open = byte == b'(';
-        if is_open {
-            depth += 1;
-        }
-
-        let is_close = byte == b')';
-        if is_close {
-            depth -= 1;
-        }
-
-        let is_separator = byte == b',' && depth == 0;
-        if is_separator {
-            parts.push(js_trim(text.get(start..i_byte).unwrap_or("")));
-            start = i_byte + 1;
+impl Default for Context<'_> {
+    fn default() -> Self {
+        Self {
+            is_dark: false,
+            units: None,
+            device_pixel: 1.0,
+            palette: None,
+            draws: Draws::default(),
+            fit: Fit::Exact,
         }
     }
-
-    parts.push(js_trim(text.get(start..).unwrap_or("")));
-    parts
 }
 
-fn call_result(name: &str, inner: &str, is_dark: bool) -> Option<String> {
-    let parts = top_level_arguments(inner);
+fn math_result(name: &str, inner: &str, context: &Context<'_>) -> Option<String> {
+    let scope = Scope {
+        context,
+        names: &[],
+        asks: None,
+    };
+    text_of(&read_call(name, inner, scope)?, context.fit)
+}
+
+// What stands in a function's place, `None` to keep it as written.
+fn call_result(name: &str, inner: &str, context: &Context<'_>) -> Option<String> {
+    if is_math(name) {
+        return math_result(name, inner, context);
+    }
+
     match name {
         "light-dark" => {
-            return parts
-                .get(usize::from(is_dark))
-                .map(|part| (*part).to_owned())
+            let parts = top_level_arguments(inner);
+            let [light, dark] = parts.as_slice() else {
+                return None;
+            };
+            Some(written(if context.is_dark { dark } else { light }, context))
         }
-        "color-mix" => return color_mix(&parts),
-        "calc" => return quantity_of(inner).map(|quantity| format_quantity(&quantity)),
-        _ => {}
-    }
-
-    let quantities = parts
-        .iter()
-        .map(|part| quantity_of(part))
-        .collect::<Option<Vec<_>>>()?;
-    let first = quantities.first()?;
-    let is_same_unit = quantities
-        .iter()
-        .all(|quantity| quantity.unit == first.unit);
-    let is_unusable = !is_same_unit || (name == "clamp" && quantities.len() != CLAMP_ARGUMENTS);
-    if is_unusable {
-        return None;
-    }
-
-    let amounts: Vec<f64> = quantities.iter().map(|quantity| quantity.amount).collect();
-    let amount = match amounts.as_slice() {
-        [low, preferred, high] if name == "clamp" => {
-            js_extreme(&[*low, js_extreme(&[*preferred, *high], false)], true)
+        "ident" => ident::joined(&written(inner, context)),
+        "random-item" => random_item(inner, context).map(|item| written(item, context)),
+        "color-mix" | "contrast-color" => {
+            parse_color(&format!("{name}({})", written(inner, context)))
         }
-        _ => js_extreme(&amounts, name != "min"),
-    };
-    Some(format_quantity(&Quantity {
-        amount,
-        unit: first.unit.clone(),
-    }))
+        _ => None,
+    }
 }
 
-// The last call in the text (the innermost of nested ones): its start, name and the `(` it opens.
-fn last_call(text: &str) -> Option<(usize, &'static str)> {
-    let bytes = text.as_bytes();
-    let mut found = None;
-    let mut index = 0;
-    loop {
-        let is_inside = index < bytes.len();
-        if !is_inside {
-            break;
-        }
-
-        let is_start = index == 0
-            || bytes.get(index - 1).is_none_or(|before| {
-                !(before.is_ascii_alphanumeric() || *before == b'_' || *before == b'-')
-            });
-        let name = is_start
-            .then(|| {
-                let rest = text.get(index..)?;
-                CALLS.iter().find(|name| {
-                    rest.strip_prefix(**name)
-                        .is_some_and(|after| after.starts_with('('))
-                })
-            })
-            .flatten();
-        if let Some(name) = name {
-            found = Some((index, *name));
-            index += name.len() + 1;
+// The value with every function in it worked out that can be.
+fn written(value: &str, context: &Context<'_>) -> String {
+    let bytes = value.as_bytes();
+    let mut out = String::with_capacity(value.len());
+    let mut cursor = 0;
+    while let Some(rest) = value.get(cursor..).filter(|rest| !rest.is_empty()) {
+        if let Some(end) = string_end(rest) {
+            out.push_str(rest.get(..end).unwrap_or_default());
+            cursor += end;
             continue;
         }
 
-        index += 1;
+        let length = name_end(rest);
+        let is_other = length == 0;
+        if is_other {
+            let next = rest.chars().next().map_or(1, char::len_utf8);
+            out.push_str(rest.get(..next).unwrap_or_default());
+            cursor += next;
+            continue;
+        }
+
+        let open = cursor + length;
+        let name = rest.get(..length).unwrap_or_default();
+        let is_call = bytes.get(open) == Some(&b'(');
+        if !is_call {
+            let color = context
+                .palette
+                .as_ref()
+                .and_then(|palette| palette.color(name, context.is_dark));
+            out.push_str(color.unwrap_or(name));
+            cursor = open;
+            continue;
+        }
+
+        let close = close_paren_of(value, open);
+        let after = (close + 1).min(value.len());
+        let lower = name.to_ascii_lowercase();
+        let is_url = lower == URL;
+        let inner = value.get(open + 1..close).unwrap_or_default();
+        let result = if is_url {
+            value.get(cursor..after).map(str::to_owned)
+        } else {
+            call_result(&lower, inner, context)
+        };
+        if let Some(result) = result {
+            out.push_str(&result);
+            cursor = after;
+            continue;
+        }
+
+        // Kept as written, with what is inside it worked out.
+        out.push_str(name);
+        out.push('(');
+        cursor = open + 1;
     }
 
-    found
+    out
 }
 
-/// Evaluates the functions of a value the engine can: `calc()`, `min()`, `max()` and `clamp()` over
-/// px and numbers, `light-dark()` for the theme, and `color-mix()`; anything else is left as written.
-pub fn evaluate_value(value: &str, is_dark: bool) -> String {
-    let mut text = value.to_owned();
-    while let Some((start, name)) = last_call(&text) {
-        let open = start + name.len();
-        let close = close_paren_of(&text, open);
-        let inner = text.get(open + 1..close).unwrap_or("").to_owned();
-        let result =
-            call_result(name, &inner, is_dark).unwrap_or_else(|| format!("{name}{HELD}({inner})"));
-        let after = text.get(close + 1..).unwrap_or("");
-        text = format!("{}{result}{after}", text.get(..start).unwrap_or(""));
+/// Works out the functions of a value for an element; what the engine cannot work out is left as
+/// written, and a calculation with percentages as the shorter calculation it comes to.
+pub fn evaluate(value: &str, context: &Context<'_>) -> String {
+    let is_plain = context.palette.is_none() && !value.contains('(');
+    if is_plain {
+        return value.to_owned();
     }
 
-    text.replace(HELD, "")
+    context.draws.restart();
+    written(value, context)
+}
+
+/// Works out a value and hands it to `translate`. As on the web, a calculation is never out of a
+/// property's range: one it refuses is tried again rounded, and with nothing below zero.
+pub(crate) fn evaluate_fitted<T, E>(
+    value: &str,
+    context: &Context<'_>,
+    translate: impl Fn(&str) -> Result<T, E>,
+) -> Result<T, E> {
+    let exact = evaluate(value, context);
+    translate(&exact).or_else(|refused| {
+        let translate = |text: &str| translate(text).ok();
+        refitted(value, context, translate).ok_or(refused)
+    })
+}
+
+/// What `translate` makes of a value whose calculations are moved into the property's range, once
+/// it has refused them as they are.
+pub(crate) fn refitted<T>(
+    value: &str,
+    context: &Context<'_>,
+    translate: impl Fn(&str) -> Option<T>,
+) -> Option<T> {
+    let has_functions = value.contains('(');
+    if !has_functions {
+        return None;
+    }
+
+    let exact = evaluate(value, context);
+    for fit in [Fit::Whole, Fit::Positive, Fit::Count] {
+        let moved = evaluate(
+            value,
+            &Context {
+                fit,
+                ..context.clone()
+            },
+        );
+        let has_moved = moved != exact;
+        if !has_moved {
+            continue;
+        }
+
+        if let Some(found) = translate(&moved) {
+            return Some(found);
+        }
+    }
+
+    None
+}
+
+/// Works out the functions of a value that depend on no element, `light-dark()` by the theme.
+pub fn evaluate_value(value: &str, is_dark: bool) -> String {
+    let context = Context {
+        is_dark,
+        ..Context::default()
+    };
+    evaluate(value, &context)
 }
 
 #[cfg(test)]

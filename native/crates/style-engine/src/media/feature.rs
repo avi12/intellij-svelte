@@ -3,10 +3,9 @@
 use crate::environment::Environment;
 use crate::javascript::number::js_trim;
 use crate::values::evaluate_value;
+use crate::values::read::{number, ratio, resolution};
 use crate::values::units::{absolute_length, resolve_units, Extent, Units};
 
-const DPI: f64 = 96.0;
-const DPCM: f64 = 37.795_275_59;
 const FEATURE_COUNT: usize = 35;
 // Any two sides tell a length that is measured from one that is not.
 const ANY_SIDE: f64 = 100.0;
@@ -60,9 +59,9 @@ impl Kind {
         let value = js_trim(text).to_lowercase();
         match self {
             Self::Length => absolute_length(&value),
-            Self::Ratio => ratio_of(&value),
-            Self::Resolution => resolution_of(&value),
-            Self::Number | Self::Keyword => number(&value).filter(|_| !value.is_empty()),
+            Self::Ratio => ratio(&value).filter(|ratio| !ratio.is_nan()),
+            Self::Resolution => resolution(&value),
+            Self::Number | Self::Keyword => number(&value),
         }
     }
 
@@ -85,52 +84,6 @@ fn is_same_everywhere(text: &str) -> bool {
         resolve_units(text, &units)
     };
     sized(ANY_SIDE) == sized(ANY_SIDE + ANY_SIDE)
-}
-
-// `Number(text)`: the empty text is zero, anything else a decimal number or nothing.
-fn number(text: &str) -> Option<f64> {
-    let trimmed = js_trim(text);
-    if trimmed.is_empty() {
-        return Some(0.0);
-    }
-
-    // Rust reads `nan`, `inf` and `INFINITY`; JavaScript reads only `Infinity`.
-    let is_foreign_word = trimmed.contains("nan") || trimmed.contains("inf");
-    if is_foreign_word {
-        return None;
-    }
-
-    trimmed.parse::<f64>().ok()
-}
-
-fn ratio_of(value: &str) -> Option<f64> {
-    let mut parts = value.split('/');
-    let top = parts.next().map_or(Some(0.0), number)?;
-    let bottom = parts.next().map_or(Some(1.0), number)?;
-    let ratio = top / bottom;
-    Some(ratio).filter(|found| !found.is_nan())
-}
-
-fn resolution_of(value: &str) -> Option<f64> {
-    let units = [
-        ("dppx", 1.0),
-        ("dpcm", 1.0 / DPCM),
-        ("dpi", 1.0 / DPI),
-        ("x", 1.0),
-    ];
-    let (digits, factor) = units
-        .iter()
-        .find_map(|(unit, factor)| value.strip_suffix(unit).map(|digits| (digits, *factor)))?;
-    let is_plain = digits
-        .chars()
-        .all(|found| found.is_ascii_digit() || found == '.');
-    let is_ending_in_digit = digits.ends_with(|found: char| found.is_ascii_digit());
-    let is_number = is_plain && is_ending_in_digit;
-    if !is_number {
-        return None;
-    }
-
-    digits.parse::<f64>().ok().map(|found| found * factor)
 }
 
 /// What a feature reads from the environment.
