@@ -441,4 +441,7 @@ internal object Field {
   const val PROPERTIES = "properties"
   const val REQUIRED = "required"
   const val DEFINITIONS = "definitions"
+
+  const val HAS_INDEX = "hasIndex"
+  const val OCCURRENCES = "occurrences"
 }

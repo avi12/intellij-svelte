@@ -1,9 +1,9 @@
 package com.avi12.intellijsvelte.workspace
 
-import com.intellij.openapi.application.smartReadAction
+import com.avi12.intellijsvelte.indexes.presence.ProjectIndex
+import com.intellij.openapi.components.service
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.project.waitForSmartMode
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
@@ -12,7 +12,6 @@ import com.intellij.psi.PsiManager
 import com.intellij.psi.PsiPolyVariantReference
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
 import com.intellij.psi.PsiReference
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
@@ -57,16 +56,22 @@ private fun referencedPaths(
 }
 
 /**
- * The files a file refers to, as the IDE's code insight resolves them. It waits for indexing, then walks the file in a
- * read action a write can interrupt, so typing is never held up. The time limit is one the walk checks itself: cancelling
- * from outside would cut off a language service call a reference makes, which the IDE reports as the plugin's error.
+ * The files a file refers to, as the IDE's code insight resolves them; none when the project gets no index in time. It
+ * walks the file in a read action a write can interrupt, so typing is never held up. The time limit is one the walk checks
+ * itself: cancelling from outside would cut off a language service call a reference makes, which the IDE reports as the
+ * plugin's error.
  */
 internal suspend fun resolveReferences(
   project: Project,
   path: String
 ): List<String> {
   val file = LocalFileSystem.getInstance().refreshAndFindFileByPath(path) ?: error("No such file: $path")
-  withTimeoutOrNull(TIMEOUT) { project.waitForSmartMode() } ?: return emptyList()
-  val deadline = TimeSource.Monotonic.markNow() + TIMEOUT
-  return smartReadAction(project) { referencedPaths(project, file, deadline) }
+  val index: ProjectIndex = project.service()
+  val paths =
+    index.readWithin(TIMEOUT) {
+      // Set outside the read action, so the walks that writes restart share one limit
+      val deadline = TimeSource.Monotonic.markNow() + TIMEOUT
+      index.readNow { referencedPaths(project, file, deadline) }
+    }
+  return paths.orEmpty()
 }

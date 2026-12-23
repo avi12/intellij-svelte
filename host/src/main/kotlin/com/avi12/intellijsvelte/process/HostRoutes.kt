@@ -3,8 +3,11 @@ package com.avi12.intellijsvelte.process
 import com.avi12.intellijsvelte.bridge.bridgeRoutes
 import com.avi12.intellijsvelte.dev.exchange.DevProblemSource
 import com.avi12.intellijsvelte.dev.isDevelopmentRun
+import com.avi12.intellijsvelte.ide.ConcurrentCalls
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeQueue
+import com.avi12.intellijsvelte.ide.SessionResources
+import com.avi12.intellijsvelte.ide.concurrentHandlers
 import com.avi12.intellijsvelte.ide.ideHandlers
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.jsonObject
@@ -20,6 +23,7 @@ import com.avi12.intellijsvelte.wire.RequestHandler
 import com.avi12.intellijsvelte.wire.describeFailure
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 
 /** Runs [action] on the UI thread, whatever dialog is open, unless the project is closed by then. */
@@ -37,8 +41,15 @@ internal class HostRoutes(
   private val onFailure: (String, DevProblemSource) -> Unit,
   private val onShutdown: () -> Unit
 ) {
+  private val calls = ConcurrentCalls(ide.scope)
+
+  init {
+    ide.project.service<SessionResources>().onEnd(calls::cancelRunning)
+  }
+
   fun table(): Map<String, RequestHandler> =
     ideHandlers(ide).mapValues { ideQueue.route(it.value) } +
+      concurrentHandlers(ide).mapValues { calls.route(it.value) } +
       bridgeRoutes(ide) +
       mapOf(
         MessageType.HELLO to RequestHandler(::greet),

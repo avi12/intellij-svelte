@@ -16,6 +16,7 @@ import com.avi12.intellijsvelte.gate.trustHandlers
 import com.avi12.intellijsvelte.harness.ideTestHandlers
 import com.avi12.intellijsvelte.icons.iconHandlers
 import com.avi12.intellijsvelte.indexes.indexHandlers
+import com.avi12.intellijsvelte.indexes.indexQueryHandlers
 import com.avi12.intellijsvelte.language.providers.providerHandlers
 import com.avi12.intellijsvelte.licensing.licensingHandlers
 import com.avi12.intellijsvelte.notifications.notificationHandlers
@@ -44,6 +45,7 @@ import com.avi12.intellijsvelte.web.screens.screensHandlers
 import com.avi12.intellijsvelte.web.storage.storageHandlers
 import com.avi12.intellijsvelte.web.tabs.tabsHandlers
 import com.avi12.intellijsvelte.webview.webViewHandlers
+import com.avi12.intellijsvelte.workspace.referenceHandlers
 import com.avi12.intellijsvelte.workspace.workspaceHandlers
 
 /** Every IDE message the app can send, by type: each area's handlers come from its own package. A new area is one line. */
@@ -64,7 +66,7 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     secretHandlers(),
     progressHandlers(context),
     statusBarHandlers(context),
-    workspaceHandlers(context),
+    workspaceHandlers(),
     providerHandlers(context),
     iconHandlers(),
     audioHandlers(context),
@@ -95,3 +97,10 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     context.panelsHandlers(),
     context.terminalHandlers()
   ).fold(emptyMap()) { handlers, area -> handlers + area }
+
+/**
+ * The IDE messages that may wait long for an index, answered side by side instead of in the queue: in a project with no
+ * index they take their whole limit, which would hold up every other call of the app. They end with the app that asked.
+ */
+internal fun concurrentHandlers(context: IdeContext): Map<String, IdeHandler> =
+  indexQueryHandlers(context) + referenceHandlers(context)

@@ -7,7 +7,7 @@ package com.avi12.intellijsvelte.wire
  * `<Area>Message` objects in `wire/web/WebMessages.kt`.
  */
 internal object MessageType {
-  val PROTOCOL_VERSION: Int get() = 49
+  val PROTOCOL_VERSION: Int get() = 50
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -233,6 +233,8 @@ internal object MessageType {
 
   const val QUERY_INDEX = "queryIndex"
   const val ALL_INDEX_KEYS = "allIndexKeys"
+  const val READ_INDEX_STATE = "readIndexState"
+  const val INDEX_STATE_CHANGED = "indexStateChanged"
 
   const val TREE_DECORATIONS = "treeDecorations"
 

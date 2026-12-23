@@ -1,6 +1,6 @@
 import { defineCompletion } from "intellij-svelte/entrypoints";
-import { allIndexKeys } from "intellij-svelte/ide";
 
+import { documentedKeys } from "./shared/documented.ts";
 import { envAccessAt } from "./shared/dotenv.ts";
 import { CODE_FILE_PATTERNS } from "./shared/env-files.ts";
 
@@ -19,7 +19,7 @@ export default defineCompletion({
       return [];
     }
 
-    const keys = await allIndexKeys("env-keys");
+    const keys = await documentedKeys();
     return keys.map(key => ({
       label: key,
       detail: ".env.example",

@@ -81,14 +81,19 @@ private fun openInBrowser(data: JsonValue): JsonValue {
   return JsonNull
 }
 
-/** What the workspace has: fonts, the theme's colours, a file's references, the keyboard, the browser. */
-internal fun workspaceHandlers(context: IdeContext): Map<String, IdeHandler> =
+/** The files a file refers to, which takes an index to find. */
+internal fun referenceHandlers(context: IdeContext): Map<String, IdeHandler> =
+  mapOf(
+    MessageType.RESOLVE_REFERENCES to { data ->
+      strings(resolveReferences(context.project, data.requireString(Field.PATH)))
+    }
+  )
+
+/** What the workspace has: fonts, the theme's colours, the keyboard, the browser. */
+internal fun workspaceHandlers(): Map<String, IdeHandler> =
   mapOf(
     MessageType.LIST_FONTS to { listFonts() },
     MessageType.READ_THEME_COLORS to { readThemeColors() },
-    MessageType.RESOLVE_REFERENCES to { data ->
-      strings(resolveReferences(context.project, data.requireString(Field.PATH)))
-    },
     MessageType.SEND_KEYS to { data -> sendKeys(data) },
     MessageType.OPEN_IN_BROWSER to { data -> openInBrowser(data) }
   )
