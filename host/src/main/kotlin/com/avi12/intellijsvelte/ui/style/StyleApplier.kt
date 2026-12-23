@@ -10,6 +10,7 @@ import com.intellij.util.ui.JBUI
 import java.awt.Color
 import java.awt.Font
 import javax.swing.JComponent
+import javax.swing.JTextField
 import javax.swing.SwingUtilities
 
 internal const val BOLD_FROM = 600
@@ -136,6 +137,9 @@ internal object StyleApplier {
     if (component is SizedByStyle) {
       component.sizeBy(style)
       return
+    }
+    if (component is JTextField) {
+      TextColumns.yieldTo(style, component)
     }
     component.preferredSize = null
     component.minimumSize = null

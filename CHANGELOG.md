@@ -35,6 +35,7 @@ All notable changes to this project are documented in this file. The format foll
   Apply button
 - An extension's cached answer and a log column's commits stay in their own project
 - A cancelled build-system sync shows as cancelled
+- A `TextField` or `PasswordField` takes the `width` of its style; its count of columns won over it
 - In `dev`, code a swap left running still reaches a method of the host that now returns something else; the app's calls
   failed with a `NoSuchMethodError`
 - `dev` in your own IDE: the plugin's app comes back by itself after a host swap it did not survive, such as one that
