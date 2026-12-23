@@ -29,7 +29,8 @@ private fun probePlatform(): EnvironmentFeatures {
       scale = JBUIScale.sysScale().toDouble(),
       displayBitDepth = displayBitDepth(),
       locale = DynamicBundle.getLocale().toLanguageTag(),
-      systemColors = SystemColor.inTheme()
+      systemColors = SystemColor.inTheme(),
+      fonts = FontMeasures.ofIde()
     )
   )
 }

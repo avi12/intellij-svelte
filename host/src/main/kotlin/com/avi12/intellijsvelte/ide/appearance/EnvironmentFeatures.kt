@@ -21,7 +21,9 @@ internal data class PlatformFacts(
   /** The IDE's UI language as a BCP 47 tag. */
   val locale: String,
   /** The system colors of CSS in the IDE's theme, as hex by name. */
-  val systemColors: Map<String, String> = emptyMap()
+  val systemColors: Map<String, String> = emptyMap(),
+  /** How large the parts of the IDE's fonts are, by family. */
+  val fonts: Map<String, FontMeasures> = emptyMap()
 )
 
 /**
@@ -41,7 +43,8 @@ internal data class EnvironmentFeatures(
   val displayMode: String,
   val colorBits: Int?,
   val locale: String,
-  val systemColors: Map<String, String>
+  val systemColors: Map<String, String>,
+  val fonts: Map<String, FontMeasures>
 ) {
   fun toJson(): JsonValue =
     jsonObject(
@@ -59,7 +62,8 @@ internal data class EnvironmentFeatures(
       Field.DISPLAY_MODE to displayMode.toJson(),
       Field.COLOR_BITS to (colorBits?.toJson() ?: JsonNull),
       Field.LOCALE to locale.toJson(),
-      Field.SYSTEM_COLORS to JsonObject(systemColors.mapValues { it.value.toJson() })
+      Field.SYSTEM_COLORS to JsonObject(systemColors.mapValues { it.value.toJson() }),
+      Field.FONTS to JsonObject(fonts.mapValues { it.value.toJson() })
     )
 
   companion object {
@@ -88,7 +92,8 @@ internal data class EnvironmentFeatures(
         displayMode = "standalone",
         colorBits = colorBitsOf(facts.displayBitDepth),
         locale = facts.locale,
-        systemColors = facts.systemColors
+        systemColors = facts.systemColors,
+        fonts = facts.fonts
       )
     }
 

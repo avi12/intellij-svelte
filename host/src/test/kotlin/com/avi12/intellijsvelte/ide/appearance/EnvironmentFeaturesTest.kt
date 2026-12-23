@@ -67,14 +67,19 @@ class EnvironmentFeaturesTest {
 
   @Test
   fun `the wire carries every feature, null for the unknown ones`() {
-    val facts = desktop.copy(mouseButtons = null, systemColors = mapOf("canvas" to "#f7f8fa"))
+    val facts = desktop.copy(mouseButtons = null, systemColors = mapOf("canvas" to "#f7f8fa"), fonts = FONTS)
     val text = JsonWriter.write(EnvironmentFeatures.of(facts).toJson())
     assertEquals(
       """{"reducedMotion":null,"contrast":"no-preference","reducedTransparency":null,"forcedColors":"none",""" +
         """"scale":1.5,"hover":null,"anyHover":null,"pointer":null,"anyPointer":null,"update":"fast",""" +
         """"scripting":"enabled","displayMode":"standalone","colorBits":8,"locale":"en-US",""" +
-        """"systemColors":{"canvas":"#f7f8fa"}}""",
+        """"systemColors":{"canvas":"#f7f8fa"},"fonts":{"Inter":{"exHeight":0.5,"zeroWidth":0.6,""" +
+        """"capHeight":0.7,"ideographWidth":1,"lineHeight":1.2}}}""",
       text
     )
+  }
+
+  private companion object {
+    val FONTS = mapOf("Inter" to FontMeasures(0.5, 0.6, 0.7, 1.0, 1.2))
   }
 }

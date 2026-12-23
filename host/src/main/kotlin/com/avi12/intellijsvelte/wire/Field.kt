@@ -218,6 +218,12 @@ internal object Field {
   const val DISPLAY_MODE = "displayMode"
   const val COLOR_BITS = "colorBits"
   const val SYSTEM_COLORS = "systemColors"
+  const val FONTS = "fonts"
+  const val EX_HEIGHT = "exHeight"
+  const val ZERO_WIDTH = "zeroWidth"
+  const val CAP_HEIGHT = "capHeight"
+  const val IDEOGRAPH_WIDTH = "ideographWidth"
+  const val LINE_HEIGHT = "lineHeight"
   const val LOCALE = "locale"
   const val IS_EXPANDED = "isExpanded"
 
