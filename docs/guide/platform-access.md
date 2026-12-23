@@ -52,8 +52,8 @@ The points that work, how each method waits for the app and what cannot be done 
 and points of the bundled JavaScript and Markdown plugins. A point of any bundled plugin works the same way: the build
 depends on that plugin optionally and compiles against it
 
-The IDE also calls an extension in a project that has no index, unless its options say `needsIndex: true`: see
-[Projects without an index](../no-index-and-workspaces.md#your-own-extensions-needsindex)
+The IDE also calls an extension in a project that has no index, unless its options say `needs: ["index"]`: see
+[What a project may lack](../capabilities-and-projects.md#your-own-extensions-needs)
 
 ## Any IDE class
 

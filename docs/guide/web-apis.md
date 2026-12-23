@@ -85,6 +85,7 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 | Quick pick             | `pickValues({ items: [{ value, label, description?, detail? }], canPickMany? })`, `pickValue(...)`                      |
 | Providers, lifecycle   | `refreshProviders(kind?)`, `addEventListener("pagehide", listener)` (from `intellij-svelte/web-apis`)                   |
 | Workspace              | `readThemeColors`, `resolveReferences`, `sendKeys`                                                                      |
+| What a project has now | `hasCapability("index")`, `onCapabilityChanged`: see [What a project may lack](../capabilities-and-projects.md)         |
 | Icons and images       | `readIcon({ name, size })`, `readImage({ source, width, height })`: a PNG or SVG of any icon, for inlays and completion |
 | Static files           | `runtime.getURL("page/index.html")`: the `file:` URL of a file of `<project>/public/`                                   |
 

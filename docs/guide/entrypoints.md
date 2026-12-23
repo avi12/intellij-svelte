@@ -150,7 +150,7 @@ How a component looks and where it sits is [CSS](styling.md), not props
 `<Icon name="AllIcons.Actions.Copy" />` draws an icon of the IDE, and `Button`, `Label`, `Link` and `Tab` take `icon` (a name, completed from the IDE's own catalogue) or `iconSrc` (an `.svg` or `.png` path); see [Icons](../../API.md#icons)
 A `WebView` shows a page in the IDE's browser; using it is all the plugin does, the build adds the browser dependency
 The dependency is optional: in an IDE with no built-in browser, such as Android Studio, the plugin still loads, the view
-says why it is empty, and `onunavailable` reports a `WebViewUnavailableReason`; `offscreen.createDocument` and
+says why it is empty, and `onunavailable` hears `missing: "browser"` and the message; `offscreen.createDocument` and
 `documentPictureInPicture.requestWindow` reject there with a `NotSupportedError`
 
 ## Declarative contributions

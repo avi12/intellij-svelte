@@ -143,6 +143,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CanvasTextRendering`                  | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasView`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasWheelEvent`                     | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Capability`                           | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Capability`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `CapabilityUnavailableError`           | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `CapabilityUnavailableError`           | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `CapabilityWaitOptions`                | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Catalog`                              | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `Catalogs`                             | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `catalogSchema`                        | const     | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
@@ -530,7 +535,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `GutterTextOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Handle`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Handle`                               | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `hasIndex`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `hasCapability`                        | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HexColor`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `hid`                                  | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `HIDConnectionEvent`                   | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -607,8 +612,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IndexOccurrence`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `IndexOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `IndexReadOptions`                     | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `IndexUnavailableError`                | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `InjectionOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `InlayHintsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -756,10 +759,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `offsetAt`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `omnibox`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onAddonSwap`                          | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `onCapabilityChanged`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `OnClickData`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onDocumentChanged`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `onEditorClosed`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `onIndexStateChanged`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `OnInstalledReason`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `OnInstalledReason`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `OnShownData`                          | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -963,6 +966,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SelectionReferenceFormat`             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SendArguments`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `sendKeys`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SendOptions`                          | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `SendTextOptions`                      | interface | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
 | `SentMessage`                          | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `Separator`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -1228,7 +1232,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewUnavailableEvent`              | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `WebViewUnavailableReason`             | enum      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WellKnownDirectory`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `WellKnownDirectory`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `whenProjectTrusted`                   | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -1303,7 +1306,7 @@ prebuilt for it), so install [Rust](https://rustup.rs). It is built only when mi
 instead; agents never run them without it or `--attach <scratch folder>`); to verify a change without an IDE, write a test with
 [`intellij-svelte/testing`](#testing), or pass `--dry-run` to `bun run example`
 
-**Rules for the framework itself** are in `CLAUDE.md`; adding a capability is [Extending](docs/guide/contributing.md#extending), and the
+**Rules for the framework itself** are in `CLAUDE.md`; adding a feature is [Extending](docs/guide/contributing.md#extending), and the
 dev server's contract is `tooling/PROTOCOL.md`
 
 **Pitfalls**
@@ -1766,11 +1769,18 @@ place it next to a built-in widget. `setStatusBarMessage(text)` sets the status 
 Installed fonts are `queryLocalFonts()` and file changes `FileSystemObserver`, both from `intellij-svelte/web-apis`.
 From `intellij-svelte/ide`:
 
-| Call                         | What it does                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------------------------------- |
-| `readThemeColors()`          | The colours of the IDE now, as `#rrggbb` (`#rrggbbaa` when not opaque), under the keys below |
-| `resolveReferences(path)`    | The files a file refers to, as the IDE resolves them; empty when indexing takes too long     |
-| `sendKeys("control C", ...)` | Types keystrokes; it injects input at the level of the operating system (`java.awt.Robot`)   |
+| Call                                    | What it does                                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `readThemeColors()`                     | The colours of the IDE now, as `#rrggbb` (`#rrggbbaa` when not opaque), under the keys below |
+| `resolveReferences(path, options?)`     | The files a file refers to, as the IDE resolves them; it waits for the index                 |
+| `sendKeys("control C", ...)`            | Types keystrokes; it injects input at the level of the operating system (`java.awt.Robot`)   |
+| `hasCapability("index")`                | Whether the project has it now: its `"index"`, the IDE's `"browser"` or its `"terminal"`     |
+| `onCapabilityChanged("index", changed)` | Calls `changed(isAvailable)` when the project gets it or loses it                            |
+
+A call that takes what the project lacks rejects with `CapabilityUnavailableError`, whose `capability` names it: "could
+not look" is never an empty answer. `queryIndex`, `allIndexKeys` and `resolveReferences` wait for the index up to a
+minute, or as `{ timeoutMs, signal }` say, and not at all inside a provider: see
+[What a project may lack](docs/capabilities-and-projects.md)
 
 From `intellij-svelte/web-apis`:
 
@@ -2147,7 +2157,7 @@ export const extension = defineExtension("com.intellij.checkinHandlerFactory", {
 function defineExtension<Name extends PointName>(
   point: Name, // every point an extension can be written for, completed from the IDE's metadata
   implementation: ExtensionImplementation<Name>, // the base type's methods: abstract ones required
-  options?: { id?: string; attributes?: Attributes<Name>; waits?: { [method]?: WaitOverride }; needsIndex?: boolean }
+  options?: { id?: string; attributes?: Attributes<Name>; waits?: { [method]?: WaitOverride }; needs?: "index"[] }
 ): ExtensionDefinition<Name>;
 
 type WaitOverride = { wait?: "wait-cancellable" | "wait-edt-bounded" | "cached"; timeoutMs?: number };
@@ -2164,7 +2174,7 @@ type WaitOverride = { wait?: "wait-cancellable" | "wait-edt-bounded" | "cached";
   lock nothing can be written: answer first, then write
 - A `void` method is told and not waited for, unless it takes a holder, sink, collector or other object it fills
 - The IDE calls an extension in a project that has no index too (while it indexes, or where it never does), unless the
-  options say `needsIndex: true`: see [Projects without an index](docs/no-index-and-workspaces.md)
+  options say `needs: ["index"]`: see [What a project may lack](docs/capabilities-and-projects.md)
 - `attributes` fills the other XML attributes of a point's element (a tool window's `id`); the class attribute is the build's
 - Only methods the file gives are overridden; a mistake fails the build naming the file, the point and the fix: an
   unknown point lists the nearest names, an `@ApiStatus.Internal` point needs `extensions: { allowInternal: true }`,
@@ -6060,7 +6070,7 @@ interface ExtensionOptions<Name extends PointName> {
   id?: string; // The id of the extension in logs and `plugin.xml`; by default the file's name.
   attributes?: AttributesOf<Name>; // XML attributes of the point's element, such as a tool window's `id`.
   waits?: MethodWaits<Name>;
-  needsIndex?: boolean; // Whether the methods cannot answer without the IDE's index: they search the project by name, resolve a reference or call `queryIndex`. Left out or `false`, the IDE may also call the extension in a project that has no index, which is one the IDE is still indexing, or one that never gets an index. With `true`, a point that looks at this leaves the extension out there, so give it only when the methods have nothing useful to say without an index; a method that merely does better with one asks `hasIndex()` instead. A point whose base type always runs without an index refuses `true`.
+  needs?: readonly ExtensionNeed[]; // What the methods have nothing useful to say without: `["index"]` when they search the project by name, resolve a reference or call `queryIndex`. The names are those of `hasCapability`. Without it the IDE may also call the extension in a project that has no index, because the IDE is still building it or never will. With it, a point that looks at this leaves the extension out there. A method that merely does better with an index asks `hasCapability("index")` instead. A point whose base type always runs without an index refuses `["index"]`.
 }
 ```
 
@@ -10189,25 +10199,13 @@ interface WebViewProps extends WidgetProps {
 
 ### `WebViewUnavailableEvent`
 
-type. The payload of a web view's `onunavailable`: the reason, and the sentence the view shows.
+type. The payload of a web view's `onunavailable`: the sentence the view shows, and `missing`, the capability the project lacks (`"browser"`: the IDE has none, or runs with it off), or null when its browser is there and did not start.
 
 ```ts
 type WebViewUnavailableEvent = {
-  reason: "failed" | "noBrowser" | "browserDisabled";
   message: string;
+  missing: "index" | "browser" | "terminal" | null;
 };
-```
-
-### `WebViewUnavailableReason`
-
-enum. Why a `WebView` shows no page: the IDE has no built-in browser, has it turned off, or it could not start.
-
-```ts
-const WebViewUnavailableReason = {
-  NO_BROWSER: "noBrowser",
-  BROWSER_DISABLED: "browserDisabled",
-  FAILED: "failed"
-} as const;
 ```
 
 ### `WidgetProps`
@@ -10323,10 +10321,10 @@ type AddHighlighters = {
 
 ### `allIndexKeys`
 
-function. Every key the index of `<name>.index.ts` found in the project's files, each once, sorted. While there is no index it waits for one, up to a minute unless `options` says otherwise.
+function. Every key the index of `<name>.index.ts` found in the project's files, each once, sorted. While there is no index it waits for one, up to a minute unless `options` says otherwise; a provider does not wait.
 
 ```ts
-function allIndexKeys(name: string, options?: IndexReadOptions): Promise<string[]>;
+function allIndexKeys(name: string, options?: CapabilityWaitOptions): Promise<string[]>;
 ```
 
 Example:
@@ -10379,6 +10377,50 @@ Example:
 
 ```ts
 atReference({ path: "/w/src/a.ts", relativePath: "src/a.ts", startLine: 4, endLine: 9, text: "..." }); // "@src/a.ts#L4-9"
+```
+
+### `Capability`
+
+enum. What a project may not have right now, in any IDE. Code asks "does this project have it now?", never which product it runs in. A new capability is one row here and one source in the host's `capabilities/CapabilitySource.kt`. One of the {@link Capability} names; the plain string, such as `"index"`, is as good.
+
+```ts
+const Capability = {
+  INDEX: "index",
+  BROWSER: "browser",
+  TERMINAL: "terminal"
+} as const;
+```
+
+### `CapabilityUnavailableError`
+
+class. What a call rejects with when the project lacks a capability it takes: the index is still being built or never will be, or this IDE has no browser or no terminal. The call did not run, so it says nothing about what there is to find. Do the work another way, or call again when `onCapabilityChanged` says the project has it.
+
+```ts
+class CapabilityUnavailableError extends Error {
+  readonly name: string;
+  readonly capability: Capability;
+  constructor({ capability, message }: { capability: Capability; message?: string });
+  static [Symbol.hasInstance](value: unknown): value is CapabilityUnavailableError;
+}
+```
+
+Example:
+
+```ts
+const headings = await allIndexKeys("headings").catch(error => {
+  if (!(error instanceof CapabilityUnavailableError)) throw error; // `headings` is undefined: there is no index
+});
+```
+
+### `CapabilityWaitOptions`
+
+interface. How long a call waits for what the project lacks now, and what ends it early. Nothing is required.
+
+```ts
+interface CapabilityWaitOptions {
+  timeoutMs?: number | undefined; // How long to wait for it, in milliseconds: `0` takes what there is now, `Infinity` waits for as long as it takes. `60_000` when left out, and `0` inside a provider (a completion, a hover), which answers while the user types. Only the waiting is cut off: work that has what it takes is finished, however long that is.
+  signal?: AbortSignal | undefined; // Ends the call when it aborts, in the IDE too: it rejects with the signal's reason, as an aborted `fetch` does.
+}
 ```
 
 ### `changedFiles`
@@ -10644,18 +10686,19 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
-### `hasIndex`
+### `hasCapability`
 
-function. Whether the project has an index now. While the IDE builds one there is none, and a project may stay without one for as long as it is open, so what works without an index should not wait for it.
+function. Whether the project has something now: its `"index"`, the IDE's `"browser"` or its `"terminal"`. An IDE may come without one, and a project may stay without an index for as long as it is open, so what works without it should not wait for it.
 
 ```ts
-function hasIndex(): Promise<boolean>;
+function hasCapability(capability: Capability): Promise<boolean>;
 ```
 
 Example:
 
 ```ts
-if (!(await hasIndex())) return searchOpenFiles(text);
+if (!(await hasCapability("index"))) return searchOpenFiles(text);
+const canShowPage = await hasCapability(Capability.BROWSER);
 ```
 
 ### `hideCoverage`
@@ -10784,37 +10827,6 @@ type IndexOccurrence = {
   start: number;
   end: number;
 };
-```
-
-### `IndexReadOptions`
-
-interface. How long `queryIndex` and `allIndexKeys` wait for an index, and what ends the wait early. Nothing is required.
-
-```ts
-interface IndexReadOptions {
-  timeoutMs?: number | undefined; // How long to wait for an index, in milliseconds (`60_000` when left out): `0` reads what there is now, `Infinity` waits for as long as it takes. An index that is there is read whole, however long that takes.
-  signal?: AbortSignal | undefined; // Ends the wait when it aborts: the call rejects with the signal's reason, as an aborted `fetch` does.
-}
-```
-
-### `IndexUnavailableError`
-
-class. What `queryIndex` and `allIndexKeys` reject with when the project has no index: the IDE is still building it, or builds none for this project. Nothing was searched, so it does not mean there are no matches. Do without the index, or ask again when `onIndexStateChanged` says there is one.
-
-```ts
-class IndexUnavailableError extends Error {
-  readonly name: string;
-  readonly indexName: string;
-  constructor(indexName: string);
-}
-```
-
-Example:
-
-```ts
-const headings = await allIndexKeys("headings").catch(error => {
-  if (!(error instanceof IndexUnavailableError)) throw error; // `headings` is undefined: there is no index
-});
 ```
 
 ### `insertAfterNode`
@@ -11021,6 +11033,21 @@ await offerFrameworkSupport({
 });
 ```
 
+### `onCapabilityChanged`
+
+function. Hears the project getting a capability or losing it, such as its index while the IDE builds it again. For what is true already, ask `hasCapability` after calling this, so no change falls between the two.
+
+```ts
+function onCapabilityChanged(capability: Capability, listener: (isAvailable: boolean) => void): () => void;
+```
+
+Example:
+
+```ts
+const stop = onCapabilityChanged("index", isReady => setStatusBarMessage(isReady ? "Search is ready" : "Indexing"));
+stop();
+```
+
 ### `onDocumentChanged`
 
 function. Hears every change to a document's text, typed or made by a command.
@@ -11048,21 +11075,6 @@ Example:
 
 ```ts
 const stop = onEditorClosed(({ path }) => console.log(`closed ${path}`));
-stop();
-```
-
-### `onIndexStateChanged`
-
-function. Hears the project getting its index, or losing it while the IDE builds it again. For what is true already, ask `hasIndex` after calling this, so no change falls between the two.
-
-```ts
-function onIndexStateChanged(listener: (hasIndex: boolean) => void): () => void;
-```
-
-Example:
-
-```ts
-const stop = onIndexStateChanged(hasIndex => setStatusBarMessage(hasIndex ? "Search is ready" : "Indexing"));
 stop();
 ```
 
@@ -11311,13 +11323,13 @@ const ProviderKind = {
 
 ### `queryIndex`
 
-function. Where a key occurs in the project's files, as the index of `<name>.index.ts` holds it. It reads the IDE's index storage, so it opens no file. While there is no index it waits for one, up to a minute unless `options` says otherwise.
+function. Where a key occurs in the project's files, as the index of `<name>.index.ts` holds it. It reads the IDE's index storage, so it opens no file. While there is no index it waits for one, up to a minute unless `options` says otherwise; a provider does not wait, and one that lets the error through answers nothing.
 
 ```ts
 function queryIndex(
   name: string,
   key?: string,
-  options?: IndexReadOptions
+  options?: CapabilityWaitOptions
 ): Promise<
   {
     key: string;
@@ -11645,16 +11657,17 @@ await replaceSelection("// TODO: ");
 
 ### `resolveReferences`
 
-function. The files a file refers to (its imports, the classes and assets it names), as the IDE's own code insight resolves them. It waits for indexing; when that takes too long the answer is empty.
+function. The files a file refers to (its imports, the classes and assets it names), as the IDE's own code insight resolves them, which takes the project's index. While there is none it waits for one, up to a minute unless `options` says otherwise; a provider does not wait. An empty answer means the file refers to nothing.
 
 ```ts
-function resolveReferences(path: string): Promise<string[]>;
+function resolveReferences(path: string, options?: CapabilityWaitOptions): Promise<string[]>;
 ```
 
 Example:
 
 ```ts
 const imported = await resolveReferences("C:/app/src/main.ts");
+const rightNow = await resolveReferences("C:/app/src/main.ts", { timeoutMs: 0 });
 ```
 
 ### `runForPluginLifetime`
@@ -12062,6 +12075,10 @@ const BookmarkMnemonic = {
   LETTER_Z: "Z"
 } as const;
 ```
+
+### `Capability`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
 
 ### `ClipboardMimeType`
 
@@ -19344,6 +19361,10 @@ type Substitutions = string | readonly string[];
 
 ## Reference `intellij-svelte/messaging`
 
+### `CapabilityUnavailableError`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
 ### `defineMessaging`
 
 function. `defineExtensionMessaging` from webext-core for any link the state channel's transports provide (stdio, a worker's MessagePort, memory): `sendMessage(type, data)` resolves with what the other end's `onMessage(type, handler)` returns, and rejects with what it threw.
@@ -19356,7 +19377,8 @@ function defineMessaging<TProtocolMap>({
   onUnhandled,
   onClosed,
   timeoutMilliseconds,
-  nextId
+  nextId,
+  cancelMessage
 }: MessagingSetup): Messaging<TProtocolMap>;
 ```
 
@@ -19422,7 +19444,7 @@ interface. One end of a typed link, as `defineMessaging` returns it.
 interface Messaging<TProtocolMap> {
   sendMessage: <TType extends keyof TProtocolMap & string>(
     ...parameters: SendArguments<TProtocolMap, TType>
-  ) => Promise<GetReturnType<TProtocolMap[TType]>>; // Sends a message and resolves with what the other end's handler returns. Rejects with what that handler threw, with a timeout, or when the link closes.
+  ) => Promise<GetReturnType<TProtocolMap[TType]>>; // Sends a message and resolves with what the other end's handler returns. Rejects with what that handler threw, with a timeout, when the link closes, or when the signal of its options aborts.
   onMessage: <TType extends keyof TProtocolMap & string>(
     type: TType,
     handler: MessageHandler<TProtocolMap, TType>
@@ -19467,6 +19489,7 @@ interface MessagingOptions {
   now?: () => number; // The current time for a request's timestamp.
   onClosed?: () => void; // The link closed: nothing more arrives, and what was waiting has been rejected.
   nextId?: () => number; // The id of the next request; a counter of this end's own when absent. Ends that take turns on one transport share one, so an answer meant for one never settles another's request.
+  cancelMessage?: string; // The message that tells the other end to stop working on a request, sent with `{ requestId }` when the signal of its `sendMessage` aborts. When absent, the other end works on and its answer is dropped.
 }
 ```
 
@@ -19527,14 +19550,25 @@ type RequestFrame = {
 
 ### `SendArguments`
 
-type. `sendMessage("refresh")` for a message with no data, `sendMessage("greet", data)` for one with.
+type. `sendMessage("refresh")` for a message with no data, `sendMessage("greet", data)` for one with, and `sendMessage("greet", data, { signal })` for one that can be given up.
 
 ```ts
 type SendArguments<TProtocolMap, TType extends keyof TProtocolMap> = [GetDataType<TProtocolMap[TType]>] extends [
   void | undefined
 ]
-  ? [type: TType, data?: undefined]
-  : [type: TType, data: GetDataType<TProtocolMap[TType]>];
+  ? [type: TType, data?: undefined, options?: SendOptions<GetReturnType<TProtocolMap[TType]>>]
+  : [type: TType, data: GetDataType<TProtocolMap[TType]>, options?: SendOptions<GetReturnType<TProtocolMap[TType]>>];
+```
+
+### `SendOptions`
+
+interface. What ends a `sendMessage` before it is answered. Nothing is required.
+
+```ts
+interface SendOptions<TAnswer> {
+  signal?: AbortSignal | undefined; // Gives the message up when it aborts: `sendMessage` rejects with the signal's reason, as an aborted `fetch` does, and the other end is told to stop working on it.
+  onLateAnswer?: ((answer: TAnswer) => void) | undefined; // Gets an answer that was already on its way when the signal aborted, to let go of what it holds. Without this it is dropped.
+}
 ```
 
 ## Reference `intellij-svelte/extensions`
@@ -21744,12 +21778,13 @@ type ResponseFrame = {
   type?: never;
   response?: string | number | boolean | z.core.util.JSONType[] | { [key: string]: z.core.util.JSONType };
   error?: string;
+  missing?: "index" | "browser" | "terminal";
 };
 ```
 
 ### `responseFrameSchema`
 
-const. The answer to the request with the same `id`: `{ id, response }` or `{ id, error }`. A frame without a `type` is a response.
+const. The answer to the request with the same `id`: `{ id, response }`, `{ id, error }`, or `{ id, error, missing }` when it failed because the project lacks a capability. A frame without a `type` is a response.
 
 ```ts
 const responseFrameSchema: ZodObject;
