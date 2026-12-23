@@ -38,7 +38,7 @@ written in Svelte and TypeScript, shown as native Swing components, with no Kotl
 
 ## Quick start
 
-You need Node 24 or newer, [Bun](https://bun.sh) and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...). No Rust:
+You need Node 24.5 or newer, [Bun](https://bun.sh) and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...). No Rust:
 the dev servers and Node addons come prebuilt for Windows, macOS and Linux on x64 and arm64, and a built plugin carries
 the addons of all six, so it runs for users on any of them. Only another platform, or a clone of this repository, builds
 them with [Rust](https://rustup.rs)

@@ -203,6 +203,8 @@
     "gen:css-value-types": "node scripts/css-keywords/gen-css-value-types.ts",
     "gen:css-support": "node --import ./scripts/test/register.ts scripts/css-support/gen-css-support.ts",
     "gen:html-attributes": "node scripts/html-attributes/gen-html-attributes.ts",
+    "gen:javascript-features": "node --import ./scripts/test/register.ts scripts/javascript-support/features/gen-features.ts",
+    "gen:javascript-support": "node --import ./scripts/test/register.ts scripts/javascript-support/gen-javascript-support.ts",
     "gen:icons": "cargo run --quiet -p codegen -- icons",
     "gen:manifest": "cargo run --quiet -p codegen -- manifest",
     "gen:theme": "cargo run --quiet -p codegen -- theme",
@@ -267,7 +269,7 @@
     "vite": "^8.4.2"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24.5"
   },
   "packageManager": "bun@1.4.5",
   "trustedDependencies": [

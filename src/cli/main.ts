@@ -2,11 +2,17 @@
 import { fileURLToPath } from "node:url";
 
 import { Command, readArguments, USAGE } from "./arguments.ts";
+import { nodeProblem } from "./node-version.ts";
 
 // Little is imported here on purpose: during `dev` this process only waits for the native loop, so
 // what it loads is the memory it holds for the whole run.
 
 async function main() {
+  const problem = nodeProblem(process.versions.node);
+  if (problem !== undefined) {
+    throw new Error(problem);
+  }
+
   const parsed = readArguments();
   if (parsed === undefined) {
     return;
