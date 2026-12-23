@@ -18,12 +18,19 @@ class ProjectOrderTest {
   }
 
   @Test
-  fun `a file several projects hold belongs to the one last worked in, when that one holds it`() {
+  fun `a file several projects hold belongs to the one last worked in, and to none when that one does not hold it`() {
     val owners = sequenceOf(listOf("web", "api"))
     val open = listOf("web", "api", "docs")
     assertEquals("api", orderOf(open, lastWorkedIn = "api").choose(emptySequence(), owners))
-    assertEquals("web", orderOf(open, lastWorkedIn = "docs").choose(emptySequence(), owners))
-    assertEquals("web", orderOf(open, lastWorkedIn = null).choose(emptySequence(), owners))
+    assertNull(orderOf(open, lastWorkedIn = "docs").choose(emptySequence(), owners))
+    assertNull(orderOf(open, lastWorkedIn = null).choose(emptySequence(), owners))
+  }
+
+  @Test
+  fun `what else the call is about tells the projects that hold one file apart`() {
+    val order = orderOf(open = listOf("web", "api", "docs"), lastWorkedIn = "docs")
+    assertEquals("api", order.choose(emptySequence(), sequenceOf(listOf("web", "api"), listOf("api"))))
+    assertNull(order.choose(emptySequence(), sequenceOf(listOf("web", "api"), emptyList())))
   }
 
   @Test
