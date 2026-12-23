@@ -6,6 +6,36 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- One build runs in the IDEs of today and in windows with several projects or projects without an index, as JetBrains
+  Focus will have. `hasCapability("index" | "browser" | "terminal")` and `onCapabilityChanged` say what a project has now,
+  and a call that lacks it rejects with `CapabilityUnavailableError`
+  ([docs](docs/capabilities-and-projects.md))
+- `queryIndex`, `allIndexKeys` and `resolveReferences` take `{ timeoutMs, signal }`, and an aborted call ends in the IDE
+  too
+- `defineExtension` takes `needs: ["index"]`, for an extension with nothing to say without one
+
+### Changed
+
+- **Breaking:** `resolveReferences` rejects when the project has no index or the search runs out of time; it answered an
+  empty list. It waits for the index up to a minute (was 5 seconds) unless `timeoutMs` says otherwise
+- **Breaking:** a web view's `onunavailable` gets `missing` (`"browser"` or null) instead of `reason`, and
+  `WebViewUnavailableReason` is gone
+- **Breaking:** `offscreen.createDocument` and `documentPictureInPicture.requestWindow` reject with
+  `CapabilityUnavailableError` in an IDE without a browser; it was a `NotSupportedError`
+- Completion, hover, diagnostics, intentions, run configurations and the other features that need no index work while the
+  IDE indexes. A class `defineExtension` writes is called then too, unless it says `needs: ["index"]`
+- With several projects open, a settings page, a link or an error report goes to the project it is about, or else to the
+  one last worked in, never to the first of the list. A settings page and a link ask when nothing tells them apart
+
+### Fixed
+
+- Two editors asked at once no longer swap their quick fixes, and two Settings windows no longer switch each other's
+  Apply button
+- An extension's cached answer and a log column's commits stay in their own project
+- A cancelled build-system sync shows as cancelled
+
 ## [0.0.3]
 
 ### Added
