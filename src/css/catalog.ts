@@ -6,14 +6,35 @@ import { Tag } from "#src/protocol/names/tag.js";
 
 const KEYWORD_PATTERN = /^[a-z][a-z-]*$/u;
 const FUNCTION_PATTERN = /^[a-z-]+\(\)$/u;
+// The word itself: `preserve-parent-color` is a keyword of its own
+const COLOR_WORD = /(?<![\w-])colors?(?![\w-])/u;
 const NOT_KEYWORDS: ReadonlySet<string> = new Set(["px", "number", "color", "fr", "a family name"]);
 const CUSTOM_VALUES = ["var()"];
-const COLOR_VALUES = ["light-dark()"];
+const COLOR_VALUES = [
+  "light-dark()",
+  "color-mix()",
+  "contrast-color()",
+  "alpha()",
+  "rgb()",
+  "hsl()",
+  "hwb()",
+  "lab()",
+  "lch()",
+  "oklab()",
+  "oklch()",
+  "color()",
+  "currentcolor",
+  "transparent",
+  "Canvas",
+  "CanvasText",
+  "AccentColor",
+  "AccentColorText"
+];
 const UPPER_CASE = /[A-Z]/gu;
 
 /**
- * The values a property takes, from the description of what it accepts: its keywords, its functions, `light-dark()`
- * for a color, and `var()` for every property.
+ * The values a property takes, from the description of what it accepts: its keywords, its functions, the ways to write a
+ * color where it takes one, and `var()` for every property.
  *
  * @example
  *   const values = acceptedValues("none | block | flex");
@@ -24,7 +45,7 @@ export function acceptedValues(accepts: string) {
   const parts = accepts.split(",").map(part => part.trim());
   const functions = parts.filter(part => FUNCTION_PATTERN.test(part));
   const keywords = parts.filter(part => KEYWORD_PATTERN.test(part) && !NOT_KEYWORDS.has(part));
-  const color = accepts.includes("color") ? COLOR_VALUES : [];
+  const color = COLOR_WORD.test(accepts) ? COLOR_VALUES : [];
   return [...new Set([...keywords, ...functions, ...color, ...CUSTOM_VALUES])];
 }
 
