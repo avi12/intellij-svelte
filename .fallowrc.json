@@ -85,6 +85,8 @@
     // Build data: scripts/css-keywords reads them to generate the CSS keyword table, which ships; the packages never do
     "@vscode/web-custom-data",
     "mdn-data",
+    // scripts/css-support holds the engine against its list of CSS features
+    "web-features",
     "pade-ide-bridge",
     "@ast-grep/cli",
     "lint-config",

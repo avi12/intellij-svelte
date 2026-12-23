@@ -133,17 +133,9 @@ A rule that matches no instance still warns `css_unused_selector`
 | `gap` | px (one or two) | the space between children |
 | `row-gap` | px | the space between rows |
 | `column-gap` | px | the space between columns |
-| `grid-template-columns` | fr, auto, repeat() | the columns of a grid, by their share of the width |
-| `grid-template-rows` | fr, auto, repeat() | the rows of a grid, by their share of the height |
-| `grid-template-areas` | quoted rows of names, none | names the cells of a grid; a name over several cells makes one area |
-| `grid-area` | a name, auto | puts this child on the area of that name, across all its cells |
 | `flex-wrap` | nowrap, wrap, wrap-reverse | lets a flex panel break its children onto more lines (reverse stacks them from the far side) |
 | `flex-flow` | a direction and a wrap | flex-direction and flex-wrap in one |
 | `order` | integer | lays children out by it, lowest first, then in markup order |
-| `position` | static, relative, absolute | relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel |
-| `top`, `right`, `bottom`, `left`, `inset-inline-start`, `inset-inline-end`, `inset-block-start`, `inset-block-end` | px (may be negative), auto | the offset from that side, for a positioned element |
-| `inset`, `inset-inline`, `inset-block` | px (one to four), auto | several offsets at once |
-| `z-index` | integer, auto | which elements paint on top; positioned elements paint over the rest |
 | `overflow`, `overflow-x`, `overflow-y` | hidden, clip | content past the edge is cut, which Swing always does |
 | `align-items` | start, center, end, stretch | where children sit across a flex panel |
 | `align-self` | auto, start, center, end, stretch | where this child sits across its parent's flex direction, instead of the parent's `align-items` |
@@ -156,40 +148,30 @@ A rule that matches no instance still warns `css_unused_selector`
 | `margin-inline`, `margin-block` | px (one or two) | margin on both sides of an axis |
 | `inline-size`, `min-inline-size`, `max-inline-size`, `width`, `min-width`, `max-width` | px, %, auto | the preferred, minimum or maximum size |
 | `block-size`, `min-block-size`, `max-block-size`, `height`, `min-height`, `max-height` | px, auto | the preferred, minimum or maximum size |
-| `color` | color | the text color |
+| `container-type` | normal, size, inline-size | makes the element a container that its descendants' `@container` rules measure |
+| `container-name` | names, none | names the container, for `@container name (...)` |
+| `container` | name / type | the name and the type of a container in one |
+| `aspect-ratio` | ratio, auto | sizes the other side from a width or a height in px (a box with neither is warned) |
+| `grid-template-columns` | fr, auto, repeat() | the columns of a grid, by their share of the width |
+| `grid-template-rows` | fr, auto, repeat() | the rows of a grid, by their share of the height |
+| `grid-template-areas` | quoted rows of names, none | names the cells of a grid; a name over several cells makes one area |
+| `grid-area` | a name, auto | puts this child on the area of that name, across all its cells |
+| `position` | static, relative, absolute | relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel |
+| `top`, `right`, `bottom`, `left`, `inset-inline-start`, `inset-inline-end`, `inset-block-start`, `inset-block-end` | px (may be negative), auto | the offset from that side, for a positioned element |
+| `inset`, `inset-inline`, `inset-block` | px (one to four), auto | several offsets at once |
+| `z-index` | integer, auto | which elements paint on top; positioned elements paint over the rest |
 | `background-color` | color | the background, painted opaque |
 | `background` | color, image, position / size, repeat, ... | the color and the picture layers in one |
 | `background-image` | none, linear-gradient(), radial-gradient(), conic-gradient(), repeating-*, url() | gradients and pictures behind the element, the first on top |
 | `background-size` | cover, contain, px, %, auto | the size of each picture |
 | `background-position` | px, %, left, center, right, top, bottom | where each picture sits |
 | `background-repeat` | repeat, repeat-x, repeat-y, no-repeat | how each picture tiles |
-| `transform` | none, translate(), scale(), rotate(), skew(), matrix() | moves, sizes and turns what is painted; the layout and clicks stay where the element is |
-| `translate` | none, <x> [y] | moves what is painted |
-| `rotate` | none, angle | turns what is painted |
-| `scale` | none, <x> [y] | grows or shrinks what is painted |
-| `transform-origin` | px, %, left, center, right, top, bottom | the point a transform holds still; the center when unset |
-| `filter` | none, blur(), brightness(), contrast(), drop-shadow(), grayscale(), hue-rotate(), invert(), opacity(), saturate(), sepia() | changes the picture of the element and everything in it |
-| `font-weight` | normal, bold, number | bold from 600 |
-| `font-size` | px | the text size |
-| `font-style` | normal, italic | italic text |
-| `font-family` | a family name | the first family listed |
-| `font` | [italic] [weight] <size>px <family> | the style, weight, size and family in one |
-| `letter-spacing` | normal, px | the space between letters |
-| `line-height` | normal, number, %, px | the height of a line of text, on labels, links, buttons, check boxes and the text inputs |
-| `opacity` | 0 to 1, % | fades the element and everything in it |
-| `text-transform` | none, uppercase, lowercase, capitalize | the case the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written |
-| `content` | strings, attr(name), open-quote, close-quote, none | the generated text of a `::before` or `::after` |
-| `word-spacing` | normal, px | extra space between words, on the same components as `text-transform` |
-| `text-indent` | px | the space before the text of a one-line component |
-| `text-shadow` | none, <x> <y> [blur] [color], ... | shadows behind the text of a label, a link, a check box or a radio |
 | `box-shadow` | none, [inset] <x> <y> [blur] [spread] [color], ... | shadows around or inside the box |
 | `outline` | <width> <style> <color>, none | a line around the box that takes no room |
 | `outline-width` | px | the width of the outline |
 | `outline-style` | none, solid, dashed, dotted | how the outline is drawn |
 | `outline-color` | color | the color of the outline; the text color when unset |
 | `outline-offset` | px | the space between the box and its outline |
-| `text-align` | start, center, end, left, right | where one line of text sits in a label, a link, a button, a check box or a one-line input |
-| `white-space` | normal, pre-wrap, pre, nowrap | pre and nowrap stop a text area wrapping its lines |
 | `border` | px, solid, none, color | the width and color of the outline, as `1px solid #888` |
 | `border-width` | px | the outline's width |
 | `border-color` | color | the outline's color, the line of a separator |
@@ -197,10 +179,29 @@ A rule that matches no instance still warns `css_unused_selector`
 | `border-top-width`, `border-block-start-width`, `border-right-width`, `border-inline-end-width`, `border-bottom-width`, `border-block-end-width`, `border-left-width`, `border-inline-start-width` | px | the width of one side of the border |
 | `border-top-color`, `border-block-start-color`, `border-right-color`, `border-inline-end-color`, `border-bottom-color`, `border-block-end-color`, `border-left-color`, `border-inline-start-color` | color | the color of one side of the border |
 | `border-radius` | px | the corner radius of the outline and the background |
-| `accent-color` | color | the fill of a progress bar, the mark of a check box, the selected row of a combo box |
-| `caret-color` | color | the text cursor of a text input |
-| `scrollbar-color` | auto, color | the thumb and the track of the scroll bars, as `<thumb> <track>` |
-| `scrollbar-width` | auto, thin, none | thin makes the scroll bars narrow, none hides them |
+| `transform` | none, translate(), scale(), rotate(), skew(), matrix() | moves, sizes and turns what is painted; the layout and clicks stay where the element is |
+| `translate` | none, <x> [y] | moves what is painted |
+| `rotate` | none, angle | turns what is painted |
+| `scale` | none, <x> [y] | grows or shrinks what is painted |
+| `transform-origin` | px, %, left, center, right, top, bottom | the point a transform holds still; the center when unset |
+| `filter` | none, blur(), brightness(), contrast(), drop-shadow(), grayscale(), hue-rotate(), invert(), opacity(), saturate(), sepia() | changes the picture of the element and everything in it |
+| `opacity` | 0 to 1, % | fades the element and everything in it |
+| `color` | color | the text color |
+| `font-weight` | normal, bold, number | bold from 600 |
+| `font-size` | px | the text size |
+| `font-style` | normal, italic | italic text |
+| `font-family` | a family name | the first family listed |
+| `font` | [italic] [weight] <size>px <family> | the style, weight, size and family in one |
+| `letter-spacing` | normal, px | the space between letters |
+| `line-height` | normal, number, %, px | the height of a line of text, on labels, links, buttons, check boxes and the text inputs |
+| `text-transform` | none, uppercase, lowercase, capitalize | the case the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written |
+| `content` | strings, attr(name), open-quote, close-quote, none | the generated text of a `::before` or `::after` |
+| `word-spacing` | normal, px | extra space between words, on the same components as `text-transform` |
+| `text-indent` | px | the space before the text of a one-line component |
+| `text-shadow` | none, <x> <y> [blur] [color], ... | shadows behind the text of a label, a link, a check box or a radio |
+| `text-align` | start, center, end, left, right | where one line of text sits in a label, a link, a button, a check box or a one-line input |
+| `white-space` | normal, pre-wrap, pre, nowrap | pre and nowrap stop a text area wrapping its lines |
+| `text-decoration` | none, underline, line-through | a line under or through the text of a link, a label, a button, a check box or a text input |
 | `transition` | <property> <time> [easing] [delay], ..., none | moves a change of a size, margin, padding, color, font size, opacity, transform, filter or background over the time, run by the host; a reveal opens and closes by its height |
 | `animation` | <name> <time> [easing] [delay] [count] [direction] [fill] | runs the `@keyframes` rule of that name, run by the host |
 | `animation-name` | a `@keyframes` name, none | the name of the animation |
@@ -210,11 +211,10 @@ A rule that matches no instance still warns `css_unused_selector`
 | `animation-iteration-count` | number, infinite | the count of the animation |
 | `animation-direction` | normal, reverse, alternate, alternate-reverse | the direction of the animation |
 | `animation-fill-mode` | none, forwards, backwards, both | the fill of the animation |
-| `container-type` | normal, size, inline-size | makes the element a container that its descendants' `@container` rules measure |
-| `container-name` | names, none | names the container, for `@container name (...)` |
-| `container` | name / type | the name and the type of a container in one |
-| `aspect-ratio` | ratio, auto | sizes the other side from a width or a height in px (a box with neither is warned) |
-| `text-decoration` | none, underline, line-through | a line under or through the text of a link, a label, a button, a check box or a text input |
+| `accent-color` | color | the fill of a progress bar, the mark of a check box, the selected row of a combo box |
+| `caret-color` | color | the text cursor of a text input |
+| `scrollbar-color` | auto, color | the thumb and the track of the scroll bars, as `<thumb> <track>` |
+| `scrollbar-width` | auto, thin, none | thin makes the scroll bars narrow, none hides them |
 | `cursor` | auto, default, pointer, text, wait, progress, not-allowed, crosshair, move, grab, grabbing, inherit | the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link) |
 <!-- css-properties:end -->
 <!-- prettier-ignore-end -->
