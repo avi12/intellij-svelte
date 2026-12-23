@@ -38,6 +38,9 @@ All notable changes to this project are documented in this file. The format foll
 - An extension's cached answer and a log column's commits stay in their own project
 - A cancelled build-system sync shows as cancelled
 - A `TextField` or `PasswordField` takes the `width` of its style; its count of columns won over it
+- In a `Tree`, a click counts on the whole row its highlight covers, not on its text alone, and activates the row that was
+  clicked even when the app selects another one meanwhile. A double click below the last row no longer activates the
+  selected node
 - A `change` listener of `matchMedia(...)` goes on hearing the theme change when nothing else keeps the list; a garbage
   collection silenced it. A device that is listened to with `once` is no longer asked for changes after the event
 - In `dev`, code a swap left running still reaches a method of the host that now returns something else; the app's calls

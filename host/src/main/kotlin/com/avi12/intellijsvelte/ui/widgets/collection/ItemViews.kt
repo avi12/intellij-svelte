@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.ui.interaction.ItemTargets
 import com.avi12.intellijsvelte.ui.interaction.ItemsSelected
 import com.avi12.intellijsvelte.ui.widgets.collection.tree.treeSpecOf
 import com.avi12.intellijsvelte.ui.widgets.input.NO_SELECTION
+import com.intellij.util.ui.tree.TreeUtil
 import java.awt.Point
 import java.awt.Rectangle
 import javax.swing.JList
@@ -65,13 +66,9 @@ internal class TreeItems(
   private val tree: JTree
 ) : ItemTargets {
   override fun itemAt(point: Point): ItemHit {
-    val row = tree.getClosestRowForLocation(point.x, point.y)
-    val bounds = tree.getRowBounds(row)
-    val isOnRow = bounds != null && point.y >= bounds.y && point.y < bounds.y + bounds.height
-    if (!isOnRow) {
-      return ItemHit()
-    }
-    val id = treeSpecOf(tree.getPathForRow(row).lastPathComponent)?.id
+    val path = TreeUtil.getPathForLocation(tree, point.x, point.y) ?: return ItemHit()
+    val bounds = tree.getPathBounds(path) ?: return ItemHit()
+    val id = treeSpecOf(path.lastPathComponent)?.id
     return ItemHit(id = id, bounds = Rectangle(0, bounds.y, tree.width, bounds.height))
   }
 
@@ -79,10 +76,9 @@ internal class TreeItems(
     ItemsSelected(ids = tree.selectionPaths.orEmpty().mapNotNull { treeSpecOf(it.lastPathComponent)?.id })
 
   override fun selectForMenu(point: Point) {
-    val bounds = itemAt(point).bounds ?: return
-    val row = tree.getClosestRowForLocation(point.x, bounds.y)
-    if (!tree.isRowSelected(row)) {
-      tree.setSelectionRow(row)
+    val path = TreeUtil.getPathForLocation(tree, point.x, point.y) ?: return
+    if (!tree.isPathSelected(path)) {
+      tree.selectionPath = path
     }
   }
 }

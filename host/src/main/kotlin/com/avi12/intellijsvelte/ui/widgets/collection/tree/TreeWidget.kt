@@ -96,11 +96,15 @@ internal class TreeWidget(
     tree.selectionModel.selectionMode = TreeSelectionModel.SINGLE_TREE_SELECTION
     tree.cellRenderer = TreeNodeRenderer(cells, frame)
     tree.addTreeSelectionListener { report() }
-    tree.registerKeyboardAction({ activate() }, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_FOCUSED)
+    tree.registerKeyboardAction(
+      { selectedId()?.let(::activate) },
+      KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0),
+      JComponent.WHEN_FOCUSED
+    )
     object : DoubleClickListener() {
       override fun onDoubleClick(event: MouseEvent): Boolean {
         if (!isSingleClickActivated) {
-          activate()
+          treeSpecOf(tree.pathAt(event)?.lastPathComponent)?.id?.let(::activate)
         }
         return true
       }
@@ -184,10 +188,7 @@ internal class TreeWidget(
     context.emit(EventName.SELECT, nodesPayload(current.first, current.second))
   }
 
-  private fun activate() {
-    val id = selectedId() ?: return
-    context.emit(EventName.ACTIVATE, nodesPayload(id, items.selectedItems().ids))
-  }
+  private fun activate(id: String) = context.emit(EventName.ACTIVATE, nodesPayload(id, items.selectedItems().ids))
 }
 
 private fun nodesPayload(
