@@ -5,6 +5,7 @@ mod index;
 mod keyframes;
 mod matching;
 mod variables;
+mod wide;
 
 use std::collections::HashMap;
 
@@ -13,10 +14,11 @@ use crate::javascript::object::{JsObject, WireValue};
 use crate::model::tree::Tree;
 use crate::stylesheet::{best_face, FontFace};
 use crate::values::keys::{engine, wire as keys};
-use crate::values::properties::{is_engine_key, is_inherited_key};
+use crate::values::properties::is_engine_key;
 use crate::values::units::{Extent, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use matching::Phase;
+use wide::Heritage;
 
 pub use index::RuleSet;
 
@@ -53,6 +55,8 @@ pub struct ComputedStyle {
     pub custom: HashMap<String, String>,
     /// The `style` object.
     pub wire: JsObject,
+    /// The keys only the engine reads, for a child that asks to inherit one.
+    pub engine_keys: JsObject,
     /// The containers above and including the element, nearest first.
     pub containers: Vec<ContainerRef>,
     /// The root element's font size, what `rem` reads; `None` is the IDE's default.
@@ -171,8 +175,11 @@ fn finite_or_zero(size: f64) -> f64 {
 }
 
 // What the element's relative units stand for before its own `font-size` is read.
-fn units_of(input: &Input<'_>, ancestors: &[ContainerRef], inherited: &JsObject) -> Units {
-    let font_size = match inherited.get(keys::FONT_SIZE) {
+fn units_of(input: &Input<'_>, ancestors: &[ContainerRef]) -> Units {
+    let inherited = input
+        .parent
+        .and_then(|parent| parent.wire.get(keys::FONT_SIZE));
+    let font_size = match inherited {
         Some(WireValue::Number(size)) => *size,
         _ => DEFAULT_FONT_SIZE,
     };
@@ -239,17 +246,24 @@ fn whole_weight(weight: f64) -> u16 {
 
 // What the `@starting-style` rules make of the element, when any picks it. Its problems are
 // those of the shown style, so they are not named again.
-fn starting_style(input: &Input<'_>, inherited: &JsObject, units: Units) -> Option<JsObject> {
+fn starting_style(input: &Input<'_>, units: Units) -> Option<JsObject> {
     let ancestors = input.parent.map_or(&[][..], |parent| &parent.containers);
     let matches = matching::collect(input, Phase::Starting, ancestors, &mut Vec::new());
     if !matches.iter().any(|found| found.is_starting) {
         return None;
     }
 
-    let mut wire = inherited.clone();
-    application_of(input, units).apply(&matches, None, &mut wire);
+    let mut wire = application_of(input, units).apply(&matches, None, heritage_of(input));
     wire.retain(|key, value| !is_engine_key(key) && *value != WireValue::Null);
     Some(wire)
+}
+
+fn heritage_of<'a>(input: &Input<'a>) -> Heritage<'a> {
+    Heritage {
+        wire: input.parent.map(|parent| &parent.wire),
+        engine_keys: input.parent.map(|parent| &parent.engine_keys),
+        takes: None,
+    }
 }
 
 fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
@@ -263,6 +277,7 @@ fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
             input.parent.map(|parent| &parent.custom),
             input.rules.registered(),
         ),
+        custom_above: input.parent.map(|parent| &parent.custom),
         registered: input.rules.registered(),
         problems: Vec::new(),
     }
@@ -273,24 +288,15 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     let ancestors = input.parent.map_or(&[][..], |parent| &parent.containers);
     let mut unanswered = Vec::new();
     let matches = matching::collect(&input, Phase::Shown, ancestors, &mut unanswered);
-    let mut wire = JsObject::new();
-    if let Some(parent) = input.parent {
-        for (key, value) in parent.wire.iter() {
-            if is_inherited_key(key) {
-                wire.insert(key.to_string(), value.clone());
-            }
-        }
-    }
-
     let tag = input.tree.tag(input.id).unwrap_or_default();
-    let units = units_of(&input, ancestors, &wire);
+    let units = units_of(&input, ancestors);
     let starting = input
         .rules
         .has_starting_styles()
-        .then(|| starting_style(&input, &wire, units))
+        .then(|| starting_style(&input, units))
         .flatten();
     let mut application = application_of(&input, units);
-    application.apply(&matches, None, &mut wire);
+    let mut wire = application.apply(&matches, None, heritage_of(&input));
     let parts = application.parts(&matches, &wire);
     let Application {
         custom,
@@ -328,6 +334,7 @@ pub fn compute_style(input: Input<'_>) -> Computation {
         style: ComputedStyle {
             custom,
             wire,
+            engine_keys,
             containers,
             root_font_size: Some(
                 input

@@ -19,3 +19,4 @@ mod support;
 mod typography;
 mod units;
 mod values;
+mod wide;

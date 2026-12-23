@@ -3,6 +3,7 @@
 use crate::values::evaluate::evaluate_value;
 use crate::values::properties::property_of;
 use crate::values::properties::table::impossible;
+use crate::values::properties::wide::WideKeyword;
 use crate::values::translate::impossible_value;
 use crate::values::units::{resolve_units, Units};
 
@@ -38,7 +39,8 @@ pub fn explain_declaration(property: &str, value: &str) -> Option<String> {
     let Some(definition) = property_of(property) else {
         return Some(unsupported_reason(property));
     };
-    if value.contains("var(") {
+    let is_read_later = value.contains("var(") || WideKeyword::of_value(value).is_some();
+    if is_read_later {
         return None;
     }
 

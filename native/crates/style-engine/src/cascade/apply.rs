@@ -6,14 +6,16 @@ use serde_json::Value;
 
 use crate::cascade::matching::{Match, Source};
 use crate::cascade::variables::resolve_value;
+use crate::cascade::wide::{overruled_by, Heritage};
 use crate::javascript::js_string;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::selectors::parts::Part;
 use crate::stylesheet::Registered;
+use crate::values::expand_attribute;
 use crate::values::keys::wire::{CONTENT, FONT_SIZE};
-use crate::values::properties::is_inherited_key;
+use crate::values::properties::table::cascade::ALL;
+use crate::values::properties::wide::WideKeyword;
 use crate::values::units::Units;
-use crate::values::{expand_attribute, SIDE_COLORS, SIDE_WIDTHS};
 use crate::values::{limit_of, property_of, unsupported_reason};
 
 const CUSTOM_PREFIX: &str = "--";
@@ -30,6 +32,8 @@ pub(crate) struct Application<'a> {
     /// The parent's font size, what `em` in `font-size` and `font` reads.
     pub(crate) inherited_font_size: f64,
     pub(crate) custom: HashMap<String, String>,
+    /// The parent's custom properties, what `inherit` gives.
+    pub(crate) custom_above: Option<&'a HashMap<String, String>>,
     /// `@property`, which says what a custom property may hold.
     pub(crate) registered: &'a HashMap<String, Registered>,
     pub(crate) problems: Vec<String>,
@@ -67,30 +71,40 @@ fn ignored_reason(
     ))
 }
 
-// A later `border`, `border-width` or `border-color` writes over what single sides said.
-fn overrule_sides(property: &str, wire: &mut JsObject) {
-    let (widths, colors) = match property {
-        "border" => (true, true),
-        "border-width" => (true, false),
-        "border-color" => (false, true),
-        _ => return,
-    };
-    wire.retain(|key, _| {
-        let is_width = widths && SIDE_WIDTHS.contains(&key);
-        let is_color = colors && SIDE_COLORS.contains(&key);
-        !is_width && !is_color
-    });
+/// One box's declarations, weakest first, and what the box starts from.
+pub(crate) struct Run<'r, 'm> {
+    pub(crate) own: Vec<&'r Match<'m>>,
+    /// The part they style, `None` for the element itself.
+    pub(crate) part: Option<Part>,
+    pub(crate) heritage: Heritage<'r>,
+}
+
+/// What a declaration writes.
+enum Written {
+    Keys(JsObject),
+    Wide(WideKeyword),
 }
 
 impl Application<'_> {
-    // A value its `@property` syntax does not allow is dropped, so the one before stays.
-    fn set_custom(&mut self, found: &Match<'_>, property: &str, value: &str) {
+    /// Sets a custom property. A value its `@property` syntax does not allow is dropped, so the
+    /// one before stays.
+    pub(crate) fn set_custom(&mut self, run: &Run<'_, '_>, i_found: usize) {
+        let Some(found) = run.own.get(i_found) else {
+            return;
+        };
+
+        let (property, value) = (&found.declaration.property, &found.declaration.value);
+        if let Some(keyword) = WideKeyword::of_value(value) {
+            self.set_custom_wide(run, i_found, keyword);
+            return;
+        }
+
         let refused = self.registered.get(property).filter(|registered| {
             resolve_value(value, &self.custom, self.is_dark, &self.units)
                 .is_some_and(|resolved| !registered.allows(&resolved))
         });
         let Some(registered) = refused else {
-            self.custom.insert(property.to_owned(), value.to_owned());
+            self.custom.insert(property.clone(), value.clone());
             return;
         };
 
@@ -101,12 +115,17 @@ impl Application<'_> {
         ));
     }
 
-    fn apply_one(&mut self, found: &Match<'_>, part: Option<Part>, wire: &mut JsObject) {
+    /// Applies one declaration of a run.
+    pub(crate) fn apply_one(&mut self, run: &Run<'_, '_>, i_found: usize, wire: &mut JsObject) {
+        let Some(found) = run.own.get(i_found) else {
+            return;
+        };
+
         let property = found.declaration.property.as_str();
         let value = found.declaration.value.as_str();
         if property.starts_with(CUSTOM_PREFIX) {
-            if part.is_none() {
-                self.set_custom(found, property, value);
+            if run.part.is_none() {
+                self.set_custom(run, i_found);
             }
 
             return;
@@ -137,8 +156,12 @@ impl Application<'_> {
         } else {
             resolved
         };
-        let definition = property_of(property);
-        let translated = definition.map(|definition| (definition, definition.translate(&resolved)));
+        let translated = property_of(property).map(|definition| {
+            let keyword =
+                WideKeyword::of_value(&resolved).map(|keyword| Ok(Written::Wide(keyword)));
+            let written = || definition.translate(&resolved).map(Written::Keys);
+            (definition, keyword.unwrap_or_else(written))
+        });
         let (definition, translation) = match translated {
             Some((definition, Ok(translation))) => (definition, translation),
             failed => {
@@ -157,35 +180,57 @@ impl Application<'_> {
             }
         };
 
-        let ignored = ignored_reason(definition.keys, definition.applies_to, self.tag, part)
+        let is_everything = property == ALL;
+        let ignored = ignored_reason(definition.keys, definition.applies_to, self.tag, run.part)
             .or_else(|| {
                 limit_of(property, self.tag)
                     .map(|reason| format!("<{}> cannot: {reason}", self.tag))
-            });
-        let Some(ignored) = ignored else {
-            overrule_sides(property, wire);
-            wire.assign(&translation);
-            return;
-        };
+            })
+            .filter(|_| !is_everything);
+        if let Some(ignored) = ignored {
+            if !found.is_broad {
+                self.problems
+                    .push(format!("{} does nothing: {ignored}", written()));
+            }
 
-        if !found.is_broad {
-            self.problems
-                .push(format!("{} does nothing: {ignored}", written()));
+            return;
+        }
+
+        match translation {
+            Written::Wide(keyword) => self.apply_wide(run, i_found, keyword, wire),
+            Written::Keys(keys) => {
+                let sides = overruled_by(property);
+                wire.retain(|key, _| !sides.iter().any(|side| side.contains(&key)));
+                wire.assign(&keys);
+            }
         }
     }
 
-    /// Applies the declarations that style the element (`part` of `None`) or one of its parts.
-    pub(crate) fn apply(&mut self, matches: &[Match<'_>], part: Option<Part>, wire: &mut JsObject) {
-        let own = || matches.iter().filter(move |found| found.part == part);
+    /// Applies the declarations that style the element (`part` of `None`) or one of its parts, and
+    /// returns its style.
+    pub(crate) fn apply(
+        &mut self,
+        matches: &[Match<'_>],
+        part: Option<Part>,
+        heritage: Heritage<'_>,
+    ) -> JsObject {
+        let run = Run {
+            own: matches.iter().filter(|found| found.part == part).collect(),
+            part,
+            heritage,
+        };
         let element_units = self.units;
-        let sizes_font =
-            own().any(|found| FONT_SIZING.contains(&found.declaration.property.as_str()));
+        let mut wire = heritage.start();
+        let sizes_font = run
+            .own
+            .iter()
+            .any(|found| FONT_SIZING.contains(&found.declaration.property.as_str()));
         if sizes_font {
             // A dry run finds the font size `em` reads; its problems are named by the real one.
             let (custom, problems) = (self.custom.clone(), self.problems.len());
             let mut scratch = wire.clone();
-            for found in own() {
-                self.apply_one(found, part, &mut scratch);
+            for i_found in 0..run.own.len() {
+                self.apply_one(&run, i_found, &mut scratch);
             }
 
             if let Some(WireValue::Number(size)) = scratch.get(FONT_SIZE) {
@@ -197,18 +242,21 @@ impl Application<'_> {
         }
 
         // As on the web, `var()` reads the element's own custom properties, wherever they are set.
-        let is_custom = |found: &&Match<'_>| found.declaration.property.starts_with(CUSTOM_PREFIX);
-        for found in own().filter(is_custom) {
-            self.apply_one(found, part, wire);
-        }
-
-        for found in own().filter(|found| !is_custom(found)) {
-            self.apply_one(found, part, wire);
+        for is_custom_turn in [true, false] {
+            for (i_found, found) in run.own.iter().enumerate() {
+                let is_custom = found.declaration.property.starts_with(CUSTOM_PREFIX);
+                let is_turn = is_custom == is_custom_turn;
+                if is_turn {
+                    self.apply_one(&run, i_found, &mut wire);
+                }
+            }
         }
 
         if part.is_some() {
             self.units = element_units;
         }
+
+        wire
     }
 
     /// The `parts` object: what the rules on pseudo-elements write. A generated one starts from
@@ -240,21 +288,17 @@ impl Application<'_> {
                 continue;
             }
 
-            let mut wire = JsObject::new();
-            if part.is_generated() {
-                for (key, value) in element.iter() {
-                    let is_taken = part
-                        .keys_on(self.tag)
-                        .iter()
-                        .any(|read| *read == key.as_ref());
-                    let is_key = is_inherited_key(key) && is_taken;
-                    if is_key {
-                        wire.insert(key.to_string(), value.clone());
-                    }
-                }
-            }
-
-            self.apply(matches, Some(part), &mut wire);
+            let taken = if part.is_generated() {
+                part.keys_on(self.tag)
+            } else {
+                &[]
+            };
+            let heritage = Heritage {
+                wire: Some(element),
+                engine_keys: None,
+                takes: Some(taken),
+            };
+            let mut wire = self.apply(matches, Some(part), heritage);
             wire.retain(|_, value| *value != WireValue::Null);
             // Without `content` there is no box at all, as on the web.
             let is_absent = part.is_generated() && wire.get(CONTENT).is_none();

@@ -32,6 +32,22 @@ impl Source<'_> {
     }
 }
 
+impl Match<'_> {
+    fn is_inline(&self) -> bool {
+        matches!(self.source, Source::Inline(_))
+    }
+
+    /// Whether both are in one cascade layer; the `style` attribute is a layer of its own.
+    pub(crate) fn is_of_layer(&self, other: &Self) -> bool {
+        self.is_inline() == other.is_inline() && self.layer == other.layer
+    }
+
+    /// Whether both are of one rule; the `style` attribute is a rule of its own.
+    pub(crate) fn is_of_rule(&self, other: &Self) -> bool {
+        self.is_inline() == other.is_inline() && (self.is_inline() || self.order == other.order)
+    }
+}
+
 pub(crate) struct Match<'a> {
     pub(crate) declaration: Cow<'a, Declaration>,
     specificity: u64,
@@ -167,8 +183,10 @@ fn by_precedence(left: &Match<'_>, right: &Match<'_>) -> Ordering {
     } else {
         left.layer.cmp(&right.layer)
     };
+    // What is written on the element itself wins whatever the layers and the selectors say.
     is_important
         .cmp(&right.declaration.is_important)
+        .then(left.is_inline().cmp(&right.is_inline()))
         .then(layers)
         .then(left.specificity.cmp(&right.specificity))
         .then(left.order.cmp(&right.order))

@@ -24,6 +24,7 @@ macro_rules! longhand {
 
 mod backgrounds;
 mod borders;
+pub(crate) mod cascade;
 mod effects;
 mod interaction;
 mod layout;
@@ -52,6 +53,7 @@ pub(crate) static PROPERTIES: LazyLock<HashMap<&'static str, Property>> = LazyLo
         text::ROWS,
         motion::ROWS,
         interaction::ROWS,
+        cascade::ROWS,
     ]
     .into_iter()
     .flatten()
@@ -70,6 +72,7 @@ pub(crate) fn docs() -> impl Iterator<Item = &'static DocRow> {
         text::DOCS,
         motion::DOCS,
         interaction::DOCS,
+        cascade::DOCS,
     ]
     .into_iter()
     .flatten()

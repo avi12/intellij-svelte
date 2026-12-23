@@ -4,6 +4,7 @@
 mod explain;
 mod limits;
 pub(crate) mod table;
+pub(crate) mod wide;
 
 use crate::values::keys::engine;
 use crate::values::keys::wire;
@@ -221,6 +222,22 @@ static INHERITED_KEYS: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
 /// The property of a name (lower case), `None` for one the engine does not translate.
 pub fn property_of(name: &str) -> Option<&'static Property> {
     PROPERTIES.get(name)
+}
+
+/// Every style key an element with this tag reads: what `all` decides.
+pub(crate) fn keys_read_by(tag: &str) -> Vec<&'static str> {
+    let mut keys: Vec<&'static str> = PROPERTIES
+        .iter()
+        .filter(|(name, property)| {
+            let is_read = property.applies_to.is_none_or(|tags| tags.contains(&tag));
+            is_read && limit_of(name, tag).is_none()
+        })
+        .flat_map(|(_, property)| property.keys.iter().copied())
+        .filter(|key| *key != wire::CONTENT)
+        .collect();
+    keys.sort_unstable();
+    keys.dedup();
+    keys
 }
 
 /// Whether a style key passes from a parent to its children.

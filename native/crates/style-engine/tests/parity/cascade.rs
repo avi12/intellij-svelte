@@ -95,7 +95,7 @@ fn cascades() {
                         is_inline_only: entry["isInlineOnly"].as_bool().unwrap(),
                     })
                     .collect(),
-                root_font_size: None,
+                ..cascade::ComputedStyle::default()
             });
         let result = cascade::compute_style(cascade::Input {
             tree: &tree,
