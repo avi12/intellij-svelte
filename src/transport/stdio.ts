@@ -1,10 +1,10 @@
-import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 
 import { errorMessage } from "#src/lib/errors.js";
 import type { Frame as MessagingFrame } from "#src/messaging/frame.js";
 import { jsonSchema } from "#src/messaging/json.js";
 
+import { readLines } from "./lines.ts";
 import type { Transport, TransportListener } from "./transport.ts";
 
 // JSON lines on a process's stdin and stdout: one message per line each way.
@@ -32,21 +32,22 @@ export function createStdioTransport<Frame = MessagingFrame>(
       streams.output.write(`${JSON.stringify(frame)}\n`);
     },
     listen(listener: TransportListener) {
-      const lines = createInterface({ input: streams.input });
-      lines.on("line", line => {
-        const isBlank = line.trim().length === 0;
-        if (isBlank) {
-          return;
-        }
+      return readLines({
+        input: streams.input,
+        onLine(line) {
+          const isBlank = line.trim().length === 0;
+          if (isBlank) {
+            return;
+          }
 
-        try {
-          listener.message(jsonSchema.parse(JSON.parse(line)));
-        } catch (error) {
-          listener.malformed(errorMessage(error));
-        }
+          try {
+            listener.message(jsonSchema.parse(JSON.parse(line)));
+          } catch (error) {
+            listener.malformed(errorMessage(error));
+          }
+        },
+        onClosed: () => listener.closed()
       });
-      lines.on("close", () => listener.closed());
-      return () => lines.close();
     }
   };
   return transport;
