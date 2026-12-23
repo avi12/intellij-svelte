@@ -6,15 +6,14 @@ import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.wire.Field
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.project.ProjectLocator
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.ui.ColoredTableCellRenderer
 import com.intellij.vcs.log.data.LoadingDetails
 import com.intellij.vcs.log.ui.table.GraphTableModel
 import com.intellij.vcs.log.ui.table.VcsLogGraphTable
 import com.intellij.vcs.log.ui.table.column.VcsLogCustomColumn
-import java.lang.ref.WeakReference
 import javax.swing.JTable
 import javax.swing.table.TableCellRenderer
 
@@ -22,9 +21,6 @@ import javax.swing.table.TableCellRenderer
 open class HostLogColumn(
   private val provider: String
 ) : VcsLogCustomColumn<String> {
-  private val tables = mutableListOf<WeakReference<JTable>>()
-  private val cells = ColumnCells(provider) { tables.forEach { it.get()?.repaint() } }
-
   private val spec: ProviderSpec?
     get() = LanguageKind.COLUMN.providers.firstOrNull { it.provider == provider }
 
@@ -51,15 +47,15 @@ open class HostLogColumn(
     if (isLoading) {
       return ""
     }
-    val project = ProjectLocator.getInstance().guessProjectForFile(commit.root) ?: return ""
-    return cells.of(project, commit)
+    val columns = model.logData.project.service<LogColumns>()
+    return columns.cellsOf(provider).of(commit)
   }
 
   override fun getStubValue(model: GraphTableModel): String = ""
 
   override fun createTableCellRenderer(table: VcsLogGraphTable): TableCellRenderer {
-    tables.removeAll { it.get() == null }
-    tables.add(WeakReference(table))
+    val columns = table.logData.project.service<LogColumns>()
+    columns.watch(table)
     return object : ColoredTableCellRenderer() {
       override fun customizeCellRenderer(
         table: JTable,

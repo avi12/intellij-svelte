@@ -28,10 +28,11 @@ private fun VcsCommitMetadata.toRequest() =
   )
 
 /**
- * The cells of one column: those asked while a table paints go to the app together, once, and [onAnswer] repaints.
- * A refresh of the providers forgets them. On the UI thread only.
+ * The cells of one column in one project: those asked while a table paints go to the project's app together, once, and
+ * [onAnswer] repaints. A refresh of the providers forgets them. On the UI thread only.
  */
 internal class ColumnCells(
+  private val project: Project,
   private val provider: String,
   private val onAnswer: () -> Unit
 ) {
@@ -40,10 +41,7 @@ internal class ColumnCells(
   private val asked = HashSet<String>()
   private var generation = 0
 
-  fun of(
-    project: Project,
-    commit: VcsCommitMetadata
-  ): String {
+  fun of(commit: VcsCommitMetadata): String {
     forgetRefreshed()
     val hash = commit.id.asString()
     values[hash]?.let { return it }
@@ -53,7 +51,7 @@ internal class ColumnCells(
       asked.add(hash)
       waiting[hash] = commit
       if (isFirst) {
-        ApplicationManager.getApplication().invokeLater({ ask(project) }, project.disposed)
+        ApplicationManager.getApplication().invokeLater(::ask, project.disposed)
       }
     }
     return ""
@@ -71,7 +69,7 @@ internal class ColumnCells(
     asked.clear()
   }
 
-  private fun ask(project: Project) {
+  private fun ask() {
     val commits = waiting.values.toList()
     waiting.clear()
     val request =
