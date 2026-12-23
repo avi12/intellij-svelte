@@ -11,6 +11,44 @@ use oxc::span::{GetSpan, Span};
 
 use crate::code::transform::{Edit, Rewrite};
 use crate::error::Error;
+use crate::module_id::Query;
+
+/// What the `type` attribute of an import asks for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Asked {
+    Json,
+    Text,
+}
+
+impl Asked {
+    const ALL: [(&str, Self); 2] = [("json", Self::Json), ("text", Self::Text)];
+
+    fn named(name: &str) -> Option<Self> {
+        let found = Self::ALL.into_iter().find(|(known, _)| *known == name);
+        found.map(|(_, asked)| asked)
+    }
+
+    fn of_clause(clause: &WithClause<'_>) -> Option<Self> {
+        let is_type = |key: Option<&str>| key == Some("type");
+        let mut entries = clause.with_entries.iter();
+        let kind = entries.find(|entry| is_type(entry.key.as_js_str().as_str()))?;
+        kind.value.value.as_str().and_then(Self::named)
+    }
+
+    /// What the options of a dynamic import ask for: `{ with: { type: "json" } }`.
+    fn of_options(options: &Expression<'_>) -> Option<Self> {
+        let Expression::ObjectExpression(options) = options else {
+            return None;
+        };
+        let Some(Expression::ObjectExpression(attributes)) = property(options, "with") else {
+            return None;
+        };
+        let Some(Expression::StringLiteral(kind)) = property(attributes, "type") else {
+            return None;
+        };
+        kind.value.as_str().and_then(Self::named)
+    }
+}
 
 /// Passes every static specifier, every literal dynamic one and every dependency of
 /// `import.meta.hot.accept` through a [`Rewrite`], noting each literal that was replaced.
@@ -24,7 +62,9 @@ pub(super) struct Rewriter<'a, 'r, 'f> {
 }
 
 impl<'a> Rewriter<'a, '_, '_> {
-    fn replace(&mut self, literal: &mut StringLiteral<'a>) {
+    /// `asked` is what the import's `type` says: the text of a file is a module of its own, which
+    /// the file's `?text` names.
+    fn replace(&mut self, literal: &mut StringLiteral<'a>, asked: Option<Asked>) {
         if self.failure.is_some() {
             return;
         }
@@ -32,7 +72,11 @@ impl<'a> Rewriter<'a, '_, '_> {
         let Some(specifier) = literal.value.as_str() else {
             return;
         };
-        match (self.rewrite)(specifier) {
+        let wanted = match asked {
+            Some(Asked::Text) => Query::Text.asked_of(specifier),
+            Some(Asked::Json) | None => specifier.to_owned(),
+        };
+        match (self.rewrite)(&wanted) {
             Ok(replacement) => {
                 match serde_json::to_string(&replacement) {
                     Ok(quoted) => self.edits.push((literal.span, quoted)),
@@ -47,51 +91,32 @@ impl<'a> Rewriter<'a, '_, '_> {
 }
 
 impl<'a> Rewriter<'a, '_, '_> {
-    fn drop_json_clause(
+    /// Whether the attribute goes with the literal: text is always a module of `JavaScript` here,
+    /// JSON is where the server answers it as one.
+    fn is_answered(&self, asked: Option<Asked>) -> bool {
+        match asked {
+            Some(Asked::Text) => true,
+            Some(Asked::Json) => self.is_dropping_json_type,
+            None => false,
+        }
+    }
+
+    fn import(
         &mut self,
-        source_end: u32,
+        source: &mut StringLiteral<'a>,
         clause: &mut Option<oxc::allocator::Box<'a, WithClause<'a>>>,
     ) {
-        let is_json = self.is_dropping_json_type
-            && clause.as_ref().is_some_and(|clause| {
-                clause.with_entries.iter().any(|entry| {
-                    entry.key.as_js_str().as_str() == Some("type") && entry.value.value == "json"
-                })
-            });
-        if !is_json {
+        let asked = clause.as_deref().and_then(Asked::of_clause);
+        self.replace(source, asked);
+        if !self.is_answered(asked) {
             return;
         }
         if let Some(clause) = clause.take() {
             // The clause's span starts at its brace: the cut starts at the specifier, for `with`
-            let span = Span::new(source_end, clause.span.end);
+            let span = Span::new(source.span.end, clause.span.end);
             self.edits.push((span, String::new()));
         }
     }
-
-    fn drop_json_options(&mut self, expression: &mut ImportExpression<'a>) {
-        let is_json =
-            self.is_dropping_json_type && expression.options.as_ref().is_some_and(is_json_options);
-        if !is_json {
-            return;
-        }
-        let source_end = expression.source.span().end;
-        if let Some(options) = expression.options.take() {
-            // The comma between the two arguments goes with the second
-            let span = Span::new(source_end, options.span().end);
-            self.edits.push((span, String::new()));
-        }
-    }
-}
-
-/// Whether the options of a dynamic import are `{ with: { type: "json" } }`.
-fn is_json_options(options: &Expression<'_>) -> bool {
-    let Expression::ObjectExpression(options) = options else {
-        return false;
-    };
-    let Some(Expression::ObjectExpression(attributes)) = property(options, "with") else {
-        return false;
-    };
-    matches!(property(attributes, "type"), Some(Expression::StringLiteral(kind)) if kind.value == "json")
 }
 
 fn property<'o, 'a>(object: &'o ObjectExpression<'a>, name: &str) -> Option<&'o Expression<'a>> {
@@ -110,28 +135,25 @@ fn property<'o, 'a>(object: &'o ObjectExpression<'a>, name: &str) -> Option<&'o 
 
 impl<'a> VisitMut<'a> for Rewriter<'a, '_, '_> {
     fn visit_import_declaration(&mut self, declaration: &mut ImportDeclaration<'a>) {
-        self.replace(&mut declaration.source);
-        self.drop_json_clause(declaration.source.span.end, &mut declaration.with_clause);
+        self.import(&mut declaration.source, &mut declaration.with_clause);
     }
 
     fn visit_export_all_declaration(&mut self, declaration: &mut ExportAllDeclaration<'a>) {
-        self.replace(&mut declaration.source);
-        self.drop_json_clause(declaration.source.span.end, &mut declaration.with_clause);
+        self.import(&mut declaration.source, &mut declaration.with_clause);
     }
 
     fn visit_export_from_declaration(&mut self, declaration: &mut ExportFromDeclaration<'a>) {
-        self.replace(&mut declaration.source);
-        self.drop_json_clause(declaration.source.span.end, &mut declaration.with_clause);
+        self.import(&mut declaration.source, &mut declaration.with_clause);
     }
 
     fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {
         if is_hot_accept(&call.callee) {
             match call.arguments.first_mut() {
-                Some(Argument::StringLiteral(dependency)) => self.replace(dependency),
+                Some(Argument::StringLiteral(dependency)) => self.replace(dependency, None),
                 Some(Argument::ArrayExpression(list)) => {
                     for element in &mut list.elements {
                         if let ArrayExpressionElement::StringLiteral(dependency) = element {
-                            self.replace(dependency);
+                            self.replace(dependency, None);
                         }
                     }
                 }
@@ -142,10 +164,20 @@ impl<'a> VisitMut<'a> for Rewriter<'a, '_, '_> {
     }
 
     fn visit_import_expression(&mut self, expression: &mut ImportExpression<'a>) {
+        let asked = expression.options.as_ref().and_then(Asked::of_options);
+        let mut is_rewritten = false;
         if let Expression::StringLiteral(source) = &mut expression.source {
-            self.replace(source);
+            self.replace(source, asked);
+            is_rewritten = true;
         }
-        self.drop_json_options(expression);
+        // The host reads what a computed specifier asks for: only its text is not known here
+        let is_answered = self.is_answered(asked) && (is_rewritten || asked == Some(Asked::Json));
+        let source_end = expression.source.span().end;
+        if let Some(options) = expression.options.take_if(|_| is_answered) {
+            // The comma between the two arguments goes with the second
+            let span = Span::new(source_end, options.span().end);
+            self.edits.push((span, String::new()));
+        }
         walk_mut::walk_import_expression(self, expression);
     }
 }

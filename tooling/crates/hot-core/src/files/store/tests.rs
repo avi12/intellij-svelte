@@ -101,6 +101,35 @@ fn queries_answer_with_the_text_or_the_place_of_a_file() {
 }
 
 #[test]
+fn the_text_attribute_reads_any_file_as_its_text() {
+    let project = Project::new(&[
+        (
+            "main.ts",
+            "import a from \"./a.txt\" with { type: \"text\" };\n\
+             import b from \"./b.ts\" with { type: \"text\" };\n\
+             import { c } from \"./b.ts\"; export { a, b, c };",
+        ),
+        ("a.txt", "\u{feff}say \"hi\"\u{2028}"),
+        ("b.ts", "export const c: number = 1;"),
+    ]);
+    let mut store = ModuleStore::new(&project.config());
+    let main = project.id("main.ts");
+    load(&mut store, &main).unwrap();
+    let imports = store.module(&main).unwrap().imports.clone();
+    assert_eq!(imports.len(), 3, "{imports:?}");
+    let codes: Vec<String> = imports
+        .iter()
+        .map(|id| {
+            load(&mut store, id).unwrap();
+            store.module(id).unwrap().code.to_owned()
+        })
+        .collect();
+    assert_eq!(codes[0], "export default \"say \\\"hi\\\"\u{2028}\";");
+    assert!(codes[1].starts_with("export const c = 1;"), "{}", codes[1]);
+    assert_eq!(codes[2], "export default \"export const c: number = 1;\";");
+}
+
+#[test]
 fn a_query_answer_takes_the_function_format_the_host_asked_for() {
     let project = Project::new(&[
         ("main.ts", "import a from \"./a.txt?raw\"; export { a };"),

@@ -17,18 +17,31 @@ const TYPESCRIPT: [&str; 3] = ["ts", "mts", "tsx"];
 pub(crate) enum Query {
     /// `?raw`: the file's text.
     Raw,
+    /// `?text`: the file's text as `with { type: "text" }` reads it.
+    Text,
     /// `?url`: where the file is.
     Url,
 }
 
 impl Query {
-    const ALL: [Self; 2] = [Self::Raw, Self::Url];
+    const ALL: [Self; 3] = [Self::Raw, Self::Text, Self::Url];
 
     const fn name(self) -> &'static str {
         match self {
             Self::Raw => "raw",
+            Self::Text => "text",
             Self::Url => "url",
         }
+    }
+
+    /// `specifier` asking this of its file, after what it asks already.
+    pub(crate) fn asked_of(self, specifier: &str) -> String {
+        let separator = if specifier.contains(QUERY_START) {
+            '&'
+        } else {
+            QUERY_START
+        };
+        format!("{specifier}{separator}{}", self.name())
     }
 
     /// The query the server answers itself among the `&` separated parts of `text`, which may start
@@ -40,7 +53,7 @@ impl Query {
 }
 
 /// An absolute file path written with forward slashes, with the import's query after it, if it
-/// had one: `?raw` and `?url` are the server's to answer, any other is the host's compiler's.
+/// had one: `?raw`, `?text` and `?url` are the server's to answer, any other is the host's compiler's.
 /// The text is shared, so a clone of an id costs no copy of it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct ModuleId(Arc<str>);

@@ -21,6 +21,7 @@ mod inputs;
 mod kind;
 
 const EXTERNAL_PREFIX: &str = "external:";
+const BYTE_ORDER_MARK: char = '\u{feff}';
 
 /// A text whose replacements depend on more than the module itself, kept to tell when they differ.
 struct Expansion {
@@ -347,6 +348,11 @@ impl ModuleStore {
     fn answer(&mut self, pending: Pending, query: Query, source: String) -> Result<bool> {
         let value = match query {
             Query::Raw => source,
+            // As a browser decodes it: a byte order mark is no part of the text
+            Query::Text => match source.strip_prefix(BYTE_ORDER_MARK) {
+                Some(text) => text.to_owned(),
+                None => source,
+            },
             Query::Url => ModuleId::from_path(pending.id.as_path())?
                 .as_str()
                 .to_owned(),

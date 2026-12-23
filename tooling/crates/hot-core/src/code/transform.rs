@@ -45,7 +45,9 @@ pub(crate) type Rewrite<'r> = dyn FnMut(&str) -> Result<String> + 'r;
 
 /// Returns `source` as JavaScript, with every static specifier, every literal dynamic one and
 /// every dependency of `import.meta.hot.accept` passed through `rewrite` when there is one.
-/// `JavaScript` keeps its text but for those literals, so its source map still holds; `TypeScript`
+/// An import with `type: "text"` asks for the specifier's `?text`, without the attribute, and a
+/// hashbang is left out of what is served.
+/// `JavaScript` keeps its text but for those edits, so its source map still holds; `TypeScript`
 /// is printed again, with a source map when it is served, and so is `JavaScript` that `defines`
 /// changed. The text is parsed once.
 pub(crate) fn transform(
@@ -114,6 +116,10 @@ pub(crate) fn transform(
             return Err(error);
         }
         edits = rewriter.edits;
+        // The code is served with more before it, or as a function's body: no first line of a file
+        if let Some(hashbang) = program.hashbang.take() {
+            edits.push((hashbang.span, String::new()));
+        }
     }
     let is_source_unchanged = !is_typescript && !is_defined;
     if is_source_unchanged {
@@ -295,6 +301,45 @@ mod tests {
             );
             assert!(
                 code.contains("import(\"./d.json\")") && code.contains("import(name)"),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn text_is_a_module_of_its_own_and_a_hashbang_is_no_first_line() {
+        let source = r#"#!/usr/bin/env node
+import note from "./a.txt" with { type: "text" };
+export { default as b } from './b.sql?v=1' with { type: 'text', };
+export const lazy = async (name) => [
+    await import("./c.html", { with: { type: "text" } }),
+    await import(name, { with: { type: "text" } }),
+    note,
+    data,
+];
+import data from "./d.json" with { type: "json" };
+"#;
+        for language in [
+            Language::JavaScript,
+            Language::JavaScriptByUrl,
+            Language::TypeScript,
+        ] {
+            let mut keep = |specifier: &str| Ok(specifier.to_owned());
+            let defines = Defines::default();
+            let code = transform(&id(), source, language, &defines, Some(&mut keep)).unwrap();
+            assert!(!code.contains("#!"), "{code}");
+            assert!(code.contains("from \"./a.txt?text\";"), "{code}");
+            assert!(code.contains("from \"./b.sql?v=1&text\";"), "{code}");
+            assert!(code.contains("import(\"./c.html?text\")"), "{code}");
+            // What a computed specifier names is the host's to ask for
+            assert!(
+                code.contains("import(name, { with: { type: \"text\" } })"),
+                "{code}"
+            );
+            let is_json_kept = code.contains("\"./d.json\" with");
+            assert_eq!(
+                is_json_kept,
+                language != Language::JavaScriptByUrl,
                 "{code}"
             );
         }
