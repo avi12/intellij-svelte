@@ -1,387 +1,302 @@
-//! Parses selectors the tree can answer: tags, classes, ids, `*`, the state pseudo-classes,
-//! `[attribute]` tests, the parts' pseudo-elements, `:is()`, `:where()`, `:not()`, `:has()` and the
-//! descendant, child and sibling combinators. A selector it cannot answer is an error that names the reason,
-//! word for word as the frozen fixtures record it.
+//! Reads selectors: compounds and combinators, the pseudo-classes and pseudo-elements the tree can
+//! answer, `&` and `:scope`, and Svelte's `:global`. What it cannot read is an error that names the
+//! reason; what it can read and nothing here can match is a note.
+
+mod attribute;
+mod compound;
+mod functional;
+
+use std::sync::Arc;
 
 use crate::javascript::number::js_trim;
-use crate::selectors::list::{collapse, split_list, strip_globals};
-use crate::selectors::parts::PSEUDO_ELEMENTS;
-use crate::selectors::selector::{
-    AttributeTest, Combinator, ComplexSelector, Compound, Group, Nth, NTH_PSEUDOS, SIMPLE_PSEUDOS,
-};
+use crate::selectors::namespaces::Namespaces;
+use crate::selectors::pseudo::SimplePseudo;
+use crate::selectors::selector::{Combinator, ComplexSelector, Compound, Group};
+use crate::syntax::{closing, split_top};
 
 type Read<T> = Result<T, String>;
 
-const PSEUDO_ELEMENT_PREFIX: usize = 2;
-const ATTRIBUTE_OPERATORS: &[u8] = b"~|^$*";
+const GLOBAL: &str = ":global";
 
-fn is_name_byte(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
+/// What the selectors of a rule are read in.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct SelectorContext {
+    /// The class every element of the component carries, for a component's `<style>`.
+    pub(crate) scope_class: Option<Arc<str>>,
+    /// What `&` stands for: the selectors of the rule around this one.
+    pub(crate) parents: Option<Arc<[ComplexSelector]>>,
+    /// Inside `@scope`: a selector with neither `&` nor `:scope` hangs from the root.
+    pub(crate) is_rooted: bool,
+    /// Inside `:global { ... }`: no selector asks for the class of the component.
+    pub(crate) is_global: bool,
+    /// The `@namespace` rules.
+    pub(crate) namespaces: Arc<Namespaces>,
 }
 
-// `/^-?[_a-z][\w-]*/iu`: the length of the identifier position the start of the text.
-fn identifier_length(text: &str) -> Option<usize> {
-    let bytes = text.as_bytes();
-    let sign = usize::from(bytes.first() == Some(&b'-'));
-    let first = bytes.get(sign)?;
-    let is_start = first.is_ascii_alphabetic() || *first == b'_';
-    if !is_start {
-        return None;
-    }
-
-    let rest = bytes.get(sign + 1..).unwrap_or(&[]);
-    Some(sign + 1 + rest.iter().take_while(|byte| is_name_byte(**byte)).count())
+/// Selectors read, and what is worth saying about them.
+#[derive(Debug, Default)]
+pub(crate) struct Selectors {
+    /// Those that can match something.
+    pub(crate) selectors: Vec<ComplexSelector>,
+    /// Why one that is left out can never match.
+    pub(crate) notes: Vec<String>,
 }
 
-fn read_name(text: &str, position: usize) -> Read<&str> {
-    let rest = text.get(position..).unwrap_or("");
-    identifier_length(rest)
-        .and_then(|length| rest.get(..length))
-        .ok_or_else(|| format!("cannot read \"{rest}\""))
+struct SelectorReader<'c> {
+    context: &'c SelectorContext,
+    notes: Vec<String>,
+    is_global: bool,
+    /// Inside `:not()`, where what never matches is no loss.
+    is_negating: bool,
+    seen: Seen,
 }
 
-// The index of the `)` that closes the `(` just before `start`.
-fn group_end(text: &str, start: usize) -> Read<usize> {
-    let mut depth = 1_i32;
-    for (i_byte, byte) in text.bytes().enumerate().skip(start) {
-        match byte {
-            b'(' => depth += 1,
-            b')' => depth -= 1,
-            _ => continue,
-        }
-
-        let is_closed = depth == 0;
-        if is_closed {
-            return Ok(i_byte);
-        }
-    }
-
-    Err(format!("\"{text}\" has a \"(\" that is never closed"))
+/// What says where the selector being read hangs.
+#[derive(Clone, Copy, Default)]
+struct Seen {
+    /// `&`.
+    is_nesting: bool,
+    /// `:scope`.
+    is_scope: bool,
 }
 
-fn read_pseudo_element(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
-    read_part(text, position + PSEUDO_ELEMENT_PREFIX, compound)
-}
-
-// The name of a pseudo-element that starts at `start`.
-fn read_part(text: &str, start: usize, compound: &mut Compound) -> Read<usize> {
-    let name = read_name(text, start)?;
-    let lower = name.to_lowercase();
-    let Some((_, part)) = PSEUDO_ELEMENTS
-        .iter()
-        .find(|(written, _)| *written == lower)
-    else {
-        let supported: Vec<String> = PSEUDO_ELEMENTS
-            .iter()
-            .map(|(written, _)| format!("::{written}"))
-            .collect();
-        return Err(format!(
-            "::{name} is not supported (supported: {})",
-            supported.join(", ")
-        ));
+// The combinator at the start of the text and what follows it.
+fn combinator_at(text: &str) -> Option<(Combinator, &str)> {
+    let combinator = match text.bytes().next()? {
+        b'>' => Combinator::Child,
+        b'+' => Combinator::NextSibling,
+        b'~' => Combinator::SubsequentSibling,
+        _ => return None,
     };
-
-    compound.pseudo_element = Some(*part);
-    Ok(start + name.len())
+    Some((combinator, js_trim(text.get(1..)?)))
 }
 
-// The value of an attribute test after its operator: `"a"`, `'a'` or a bare word, and its end.
-fn attribute_value(bytes: &[u8], start: usize) -> Vec<(usize, usize, usize)> {
-    let mut options = Vec::new();
-    for quote in *b"\"'" {
-        let is_quoted = bytes.get(start) == Some(&quote);
-        if !is_quoted {
-            continue;
-        }
+// `:where(:scope)`: the root of the `@scope` around the rule, without weight.
+fn scope_root() -> Compound {
+    let root = Compound {
+        pseudos: vec![SimplePseudo::Scope],
+        is_scoped: true,
+        ..Compound::default()
+    };
+    Compound {
+        groups: vec![Group {
+            is_negated: false,
+            is_weightless: true,
+            selectors: Arc::new([ComplexSelector::new(vec![root], Vec::new())]),
+            relations: None,
+        }],
+        is_scoped: true,
+        ..Compound::default()
+    }
+}
 
-        let rest = bytes.get(start + 1..).unwrap_or(&[]);
-        if let Some(close) = rest.iter().position(|byte| *byte == quote) {
-            options.push((start + 1, start + 1 + close, start + 2 + close));
+/// [`scope_root`] as a selector of its own: what declarations right inside an `@scope` style.
+pub(crate) fn scope_root_selector() -> ComplexSelector {
+    ComplexSelector::new(vec![scope_root()], Vec::new())
+}
+
+impl<'c> SelectorReader<'c> {
+    fn new(context: &'c SelectorContext) -> Self {
+        Self {
+            context,
+            notes: Vec::new(),
+            is_global: context.is_global,
+            is_negating: false,
+            seen: Seen::default(),
         }
     }
 
-    let rest = bytes.get(start..).unwrap_or(&[]);
-    let bare = rest
-        .iter()
-        .take_while(|byte| !byte.is_ascii_whitespace() && **byte != b']')
-        .count();
-    options.push((start, start + bare, start + bare));
-    options
-}
+    // What `&` is as a compound of its own.
+    fn nesting(&self) -> Compound {
+        let Some(parents) = &self.context.parents else {
+            return scope_root();
+        };
 
-fn skip_spaces(bytes: &[u8], position: usize) -> usize {
-    position
-        + bytes
-            .get(position..)
-            .unwrap_or(&[])
+        // `&` cannot stand for a part, as no element is one.
+        let elements: Vec<ComplexSelector> = parents
             .iter()
-            .take_while(|byte| byte.is_ascii_whitespace())
-            .count()
-}
-
-// `/^\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]*))\s*)?\]/u`, read by hand.
-fn attribute_test(text: &str) -> Option<(AttributeTest, usize)> {
-    let bytes = text.as_bytes();
-    let name_start = skip_spaces(bytes, 1);
-    let name_length = bytes
-        .get(name_start..)?
-        .iter()
-        .take_while(|byte| is_name_byte(**byte))
-        .count();
-    let has_name = name_length > 0;
-    if !has_name {
-        return None;
+            .filter(|parent| parent.pseudo_element.is_none())
+            .cloned()
+            .collect();
+        Compound {
+            is_scoped: elements.iter().all(ComplexSelector::is_scoped),
+            groups: vec![Group {
+                is_negated: false,
+                is_weightless: false,
+                selectors: elements.into(),
+                relations: None,
+            }],
+            ..Compound::default()
+        }
     }
 
-    let name = text.get(name_start..name_start + name_length)?.to_owned();
-    let after_name = skip_spaces(bytes, name_start + name_length);
-    let has_modifier = bytes
-        .get(after_name)
-        .is_some_and(|byte| ATTRIBUTE_OPERATORS.contains(byte));
-    let operator_end = after_name + usize::from(has_modifier);
-    let is_assignment = bytes.get(operator_end) == Some(&b'=');
-    if is_assignment {
-        let operator = text.get(after_name..=operator_end)?.to_owned();
-        let value_start = skip_spaces(bytes, operator_end + 1);
-        for (from, to, end) in attribute_value(bytes, value_start) {
-            let close = skip_spaces(bytes, end);
-            let is_closed = bytes.get(close) == Some(&b']');
-            if is_closed {
-                let attribute = AttributeTest {
-                    name,
-                    operator: Some(operator),
-                    expected: text.get(from..to)?.to_owned(),
-                };
-                return Some((attribute, close + 1));
+    // Reads what the parentheses of a pseudo-class hold, which asks for no class of the component.
+    fn inside<T>(&mut self, read: impl FnOnce(&mut Self) -> T) -> T {
+        let was_global = std::mem::replace(&mut self.is_global, true);
+        let found = read(self);
+        self.is_global = was_global;
+        found
+    }
+
+    fn list(&mut self, text: &str) -> Read<Vec<ComplexSelector>> {
+        split_top(text, b',')
+            .into_iter()
+            .map(|part| self.complex(part))
+            .collect()
+    }
+
+    // `:is()` and `:where()` leave out a selector they cannot read instead of failing.
+    fn forgiving_list(&mut self, text: &str) -> Vec<ComplexSelector> {
+        let mut selectors = Vec::new();
+        for part in split_top(text, b',') {
+            match self.complex(part) {
+                Ok(selector) => selectors.push(selector),
+                Err(error) => self.notes.push(format!("\"{part}\" is left out: {error}")),
             }
         }
+
+        selectors
     }
 
-    let is_closed = bytes.get(after_name) == Some(&b']');
-    is_closed.then(|| {
-        let attribute = AttributeTest {
-            name,
-            operator: None,
-            expected: String::new(),
-        };
-        (attribute, after_name + 1)
+    // `:has(> .a, .b .c)`: each selector of the list, with how it hangs from the element.
+    fn relative_list(&mut self, text: &str) -> Read<(Vec<Combinator>, Vec<ComplexSelector>)> {
+        let mut read = (Vec::new(), Vec::new());
+        for part in split_top(text, b',') {
+            let (relation, rest) = combinator_at(part).unwrap_or((Combinator::Descendant, part));
+            read.0.push(relation);
+            read.1.push(self.complex(rest)?);
+        }
+
+        Ok(read)
+    }
+
+    // One selector without commas, with no compound added in front of it.
+    fn complex(&mut self, text: &str) -> Read<ComplexSelector> {
+        let was_global = self.is_global;
+        let (compounds, combinators) = self.compounds(js_trim(text))?;
+        self.is_global = was_global;
+        if compounds.is_empty() {
+            return Err("an empty selector".to_owned());
+        }
+
+        Ok(ComplexSelector::new(compounds, combinators))
+    }
+
+    fn compounds(&mut self, source: &str) -> Read<(Vec<Compound>, Vec<Combinator>)> {
+        let mut compounds: Vec<Compound> = Vec::new();
+        let mut combinators = Vec::new();
+        let mut rest = source;
+        let mut joint = Combinator::Descendant;
+        while !rest.is_empty() {
+            let (read, after) = self.compound(rest)?;
+            // A bare `:global` is no compound: what follows it is not the component's alone.
+            if let Some((inner, joints)) = read {
+                if !compounds.is_empty() {
+                    combinators.push(joint);
+                }
+
+                compounds.extend(inner);
+                combinators.extend(joints);
+            }
+
+            let trimmed = js_trim(after);
+            if trimmed.is_empty() {
+                break;
+            }
+
+            let has_part = compounds
+                .last()
+                .is_some_and(|last| last.pseudo_element.is_some());
+            if has_part {
+                return Err(format!(
+                    "\"{source}\" goes on after a pseudo-element, which has nothing inside it"
+                ));
+            }
+
+            (joint, rest) = combinator_at(trimmed).unwrap_or((Combinator::Descendant, trimmed));
+            let is_cut_short = rest.is_empty() || combinator_at(rest).is_some();
+            if is_cut_short {
+                return Err(format!("\"{source}\" ends with a combinator"));
+            }
+        }
+
+        Ok((compounds, combinators))
+    }
+
+    // One selector of a rule: relative to what is around it when it says so, or says nothing.
+    fn of_rule(&mut self, text: &str) -> Read<ComplexSelector> {
+        let leading = combinator_at(text);
+        let has_around = self.context.parents.is_some() || self.context.is_rooted;
+        let is_relative = leading.is_some();
+        let is_lost = is_relative && !has_around;
+        if is_lost {
+            return Err(format!(
+                "\"{text}\" starts with a combinator, which needs a rule or an @scope around it"
+            ));
+        }
+
+        self.seen = Seen::default();
+        let selector = self.complex(leading.map_or(text, |(_, rest)| rest))?;
+        // Inside an `@scope`, `:scope` says where the selector hangs; inside a rule only `&` does.
+        let is_in_rule = self.context.parents.is_some();
+        let is_placed = self.seen.is_nesting || (self.seen.is_scope && !is_in_rule);
+        let is_whole = !has_around || (is_placed && !is_relative);
+        if is_whole {
+            return Ok(selector);
+        }
+
+        let relation = leading.map_or(Combinator::Descendant, |(combinator, _)| combinator);
+        let mut compounds = vec![self.nesting()];
+        compounds.extend(selector.compounds);
+        let mut combinators = vec![relation];
+        combinators.extend(selector.combinators);
+        Ok(ComplexSelector::new(compounds, combinators))
+    }
+}
+
+/// Reads the selectors of a rule in what is around it; one that cannot be read fails the list, one
+/// that can never match is left out with a note.
+pub(crate) fn read_selectors(text: &str, context: &SelectorContext) -> Result<Selectors, String> {
+    let mut reader = SelectorReader::new(context);
+    let mut selectors = Vec::new();
+    for part in split_top(text, b',') {
+        let selector = reader.of_rule(part)?;
+        if !selector.is_dead() {
+            selectors.push(selector);
+        }
+    }
+
+    Ok(Selectors {
+        selectors,
+        notes: reader.notes,
     })
 }
 
-fn read_attribute(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
-    let rest = text.get(position..).unwrap_or("");
-    let Some((attribute, length)) = attribute_test(rest) else {
-        return Err(format!(
-            "cannot read \"{rest}\" as [attribute], [attribute=value], ^=, $=, *=, ~= or |="
-        ));
-    };
-
-    compound.attributes.push(attribute);
-    Ok(position + length)
-}
-
-fn read_pseudo(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
-    let bytes = text.as_bytes();
-    let is_element = bytes.get(position + 1) == Some(&b':');
-    if is_element {
-        return read_pseudo_element(text, position, compound);
-    }
-
-    let name = read_name(text, position + 1)?;
-    let end = position + 1 + name.len();
-    let is_call = bytes.get(end) == Some(&b'(');
-    // CSS 2 wrote these two with one colon.
-    let is_legacy_element = matches!(name, "before" | "after") && !is_call;
-    if is_legacy_element {
-        return read_part(text, position + 1, compound);
-    }
-
-    let is_has = name == "has" && is_call;
-    if is_has {
-        let close = group_end(text, end + 1)?;
-        let relative = read_relative_list(text.get(end + 1..close).unwrap_or(""))?;
-        let (relations, selectors) = relative.into_iter().unzip();
-        compound.groups.push(Group {
-            is_negated: false,
-            is_weightless: false,
-            selectors,
-            relations: Some(relations),
-        });
-        return Ok(close + 1);
-    }
-
-    let is_group = matches!(name, "not" | "is" | "where") && is_call;
-    if is_group {
-        let close = group_end(text, end + 1)?;
-        compound.groups.push(Group {
-            is_negated: name == "not",
-            is_weightless: name == "where",
-            selectors: read_selector_list(text.get(end + 1..close).unwrap_or(""))?,
-            relations: None,
-        });
-        return Ok(close + 1);
-    }
-
-    let is_nth = NTH_PSEUDOS.contains(&name) && is_call;
-    if is_nth {
-        let close = group_end(text, end + 1)?;
-        let argument = text.get(end + 1..close).unwrap_or("");
-        compound.nths.push(read_nth(name, argument)?);
-        return Ok(close + 1);
-    }
-
-    let Some((_, pseudo)) = SIMPLE_PSEUDOS.iter().find(|(written, _)| *written == name) else {
-        let supported: Vec<String> = SIMPLE_PSEUDOS
-            .iter()
-            .map(|(written, _)| format!(":{written}"))
-            .collect();
-        return Err(format!(
-            ":{name} is not supported (supported: {}, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type(), :not(), :is(), :where(), :has())",
-            supported.join(", ")
-        ));
-    };
-
-    compound.pseudos.push(*pseudo);
-    Ok(end)
-}
-
-fn read_compound_part(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
-    match text.as_bytes().get(position) {
-        Some(b'[') => read_attribute(text, position, compound),
-        Some(b':') => read_pseudo(text, position, compound),
-        Some(b'*') => {
-            compound.tag = None;
-            Ok(position + 1)
-        }
-        Some(b'.') => {
-            let name = read_name(text, position + 1)?;
-            compound.classes.push(name.to_owned());
-            Ok(position + 1 + name.len())
-        }
-        Some(b'#') => {
-            let name = read_name(text, position + 1)?;
-            compound.id = Some(name.to_owned());
-            Ok(position + 1 + name.len())
-        }
-        _ => {
-            let tag = read_name(text, position)?;
-            compound.tag = Some(tag.to_lowercase());
-            Ok(position + tag.len())
-        }
-    }
-}
-
-// A number of `An+B`, where an empty or lone sign means one.
-fn nth_number(text: &str, is_step: bool) -> Option<i64> {
-    let is_unit = is_step && matches!(text, "" | "+" | "-");
-    if is_unit {
-        let is_text = text == "-";
-        return Some(if is_text { -1 } else { 1 });
-    }
-
-    text.strip_prefix('+').unwrap_or(text).parse().ok()
-}
-
-// `odd`, `even`, `3`, `2n`, `-n+3`, `2n - 1`: the positions `A × n + B`.
-fn read_nth(name: &str, argument: &str) -> Read<Nth> {
-    let written: String = argument
-        .chars()
-        .filter(|character| !character.is_whitespace())
-        .collect::<String>()
-        .to_lowercase();
-    let parsed = match written.as_str() {
-        "odd" => Some((2, 1)),
-        "even" => Some((2, 0)),
-        _ => match written.split_once('n') {
-            Some((step, offset)) => nth_number(step, true).zip(if offset.is_empty() {
-                Some(0)
-            } else {
-                nth_number(offset, false)
-            }),
-            None => nth_number(&written, false).map(|offset| (0, offset)),
-        },
-    };
-    let Some((step, offset)) = parsed else {
-        return Err(format!(
-            ":{name}({argument}) is not supported: write odd, even, a number or An+B (\"2n+1\")"
-        ));
-    };
-
-    Ok(Nth {
-        step,
-        offset,
-        is_from_end: name.contains("last"),
-        is_of_type: name.ends_with("of-type"),
-    })
-}
-
-// `:has(> .a, .b .c)`: each selector of the list, with how it hangs from the element.
-fn read_relative_list(text: &str) -> Read<Vec<(Combinator, ComplexSelector)>> {
-    split_list(text)
-        .into_iter()
-        .map(|item| {
-            let trimmed = js_trim(item);
-            let relation = match trimmed.as_bytes().first() {
-                Some(b'>') => Combinator::Child,
-                Some(b'+') => Combinator::NextSibling,
-                Some(b'~') => Combinator::SubsequentSibling,
-                _ => return Ok((Combinator::Descendant, read_selector(item)?)),
-            };
-            Ok((relation, read_selector(trimmed.get(1..).unwrap_or(""))?))
-        })
-        .collect()
-}
-
-fn read_selector(text: &str) -> Read<ComplexSelector> {
-    let source = collapse(&strip_globals(text));
-    if source.is_empty() {
-        return Err("an empty selector".to_owned());
-    }
-
-    let mut compounds = Vec::new();
-    let mut combinators = Vec::new();
-    let mut compound = Compound::default();
-    let mut is_pending = true;
-    let mut cursor = 0;
-    while let Some(byte) = source.as_bytes().get(cursor) {
-        let combinator = match byte {
-            b' ' => Some(Combinator::Descendant),
-            b'>' => Some(Combinator::Child),
-            b'+' => Some(Combinator::NextSibling),
-            b'~' => Some(Combinator::SubsequentSibling),
-            _ => None,
-        };
-        if let Some(combinator) = combinator {
-            compounds.push(std::mem::take(&mut compound));
-            combinators.push(combinator);
-            is_pending = true;
-            cursor += 1;
-            continue;
-        }
-
-        cursor = read_compound_part(&source, cursor, &mut compound)?;
-        is_pending = false;
-    }
-
-    if is_pending {
-        return Err(format!("\"{text}\" ends with a combinator"));
-    }
-
-    compounds.push(compound);
-    Ok(ComplexSelector::new(compounds, combinators))
-}
-
-fn read_selector_list(text: &str) -> Read<Vec<ComplexSelector>> {
-    split_list(text).into_iter().map(read_selector).collect()
+/// The part of a prelude before a `:global` that ends it, `None` when it ends with anything else:
+/// `.a :global { ... }` holds rules that reach every component inside `.a`.
+pub(crate) fn before_global(prelude: &str) -> Option<&str> {
+    let before = prelude.strip_suffix(GLOBAL)?;
+    let is_apart = before.is_empty() || before.ends_with(|found: char| found.is_whitespace());
+    let is_single = split_top(before, b',').len() == 1;
+    let is_whole = is_apart && is_single;
+    is_whole.then(|| js_trim(before))
 }
 
 /// Parses one selector without commas: `.row > button:not(.primary)`; the error says why it is not
 /// supported.
 pub fn parse_selector(text: &str) -> Result<ComplexSelector, String> {
-    read_selector(text)
+    SelectorReader::new(&SelectorContext::default()).complex(text)
 }
 
 /// Parses a comma-separated list of selectors; one that is not supported fails the list.
 pub fn parse_selector_list(text: &str) -> Result<Vec<ComplexSelector>, String> {
-    read_selector_list(text)
+    SelectorReader::new(&SelectorContext::default()).list(text)
+}
+
+// What the parentheses that open at `open` hold, and the index after them.
+fn argument_at(text: &str, open: usize) -> Read<(&str, usize)> {
+    let close = closing(text, open)
+        .ok_or_else(|| format!("\"{text}\" has a \"(\" that is never closed"))?;
+    let inside = text.get(open + 1..close).unwrap_or_default();
+    Ok((js_trim(inside), close + 1))
 }

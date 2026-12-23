@@ -1,15 +1,17 @@
 //! Which declarations apply to an element, in the order they win.
 
 use std::borrow::Cow;
-use std::cmp::Ordering;
+use std::cmp::{Ordering, Reverse};
 
 use serde_json::Value;
 
+use crate::cascade::containers::is_container_matching;
 use crate::cascade::index::Candidate;
-use crate::cascade::{BoxSize, ContainerRef, Input};
+use crate::cascade::scoping::{nearest_root, UNSCOPED};
+use crate::cascade::{ContainerRef, Input};
 use crate::selectors::parts::Part;
-use crate::selectors::{matches_selector, ComplexSelector};
-use crate::stylesheet::{parse_declarations, ContainerQuery, Declaration, Rule, ScopeBounds};
+use crate::selectors::{matches_within, ComplexSelector};
+use crate::stylesheet::{parse_declarations, Declaration, Rule};
 
 const INLINE_SPECIFICITY: u64 = u64::MAX;
 const UNLAYERED: usize = usize::MAX;
@@ -51,6 +53,8 @@ impl Match<'_> {
 pub(crate) struct Match<'a> {
     pub(crate) declaration: Cow<'a, Declaration>,
     specificity: u64,
+    /// How many steps above the element the root of its `@scope` is.
+    hops: usize,
     order: usize,
     pub(crate) source: Source<'a>,
     layer: usize,
@@ -58,59 +62,6 @@ pub(crate) struct Match<'a> {
     pub(crate) is_broad: bool,
     /// From a `@starting-style` rule.
     pub(crate) is_starting: bool,
-}
-
-fn is_container_matching(
-    query: &ContainerQuery,
-    containers: &[ContainerRef],
-    input: &Input<'_>,
-    unanswered: &mut Vec<&'static str>,
-) -> bool {
-    let found = containers.iter().find(|candidate| {
-        query
-            .name
-            .as_ref()
-            .is_none_or(|name| candidate.names.contains(name))
-    });
-    let Some(container) = found else {
-        return false;
-    };
-
-    let Some(&BoxSize { width, height }) = input.sizes.get(&container.id) else {
-        return false;
-    };
-
-    let mut environment = input.environment.clone();
-    environment.width = width;
-    environment.height = if container.is_inline_only {
-        f64::NAN
-    } else {
-        height
-    };
-    query.test.matches(&environment, unanswered)
-}
-
-fn is_matched_by_any(selectors: &[ComplexSelector], input: &Input<'_>, id: u32) -> bool {
-    selectors
-        .iter()
-        .any(|selector| matches_selector(selector, input.tree, id))
-}
-
-fn is_in_scope(scope: &ScopeBounds, input: &Input<'_>) -> bool {
-    let mut current = Some(input.id);
-    while let Some(id) = current {
-        if is_matched_by_any(&scope.limits, input, id) {
-            return false;
-        }
-
-        if is_matched_by_any(&scope.roots, input, id) {
-            return true;
-        }
-
-        current = input.tree.parent(id);
-    }
-
-    false
 }
 
 fn is_active(
@@ -128,22 +79,25 @@ fn is_active(
             .containers
             .iter()
             .all(|query| is_container_matching(query, containers, input, unanswered))
-        && rule
-            .scope
-            .as_ref()
-            .is_none_or(|scope| is_in_scope(scope, input))
+}
+
+/// A selector of a rule that picks the element, and how far above it the root it is asked from is.
+#[derive(Clone, Copy)]
+struct Selected<'a> {
+    selector: &'a ComplexSelector,
+    hops: usize,
 }
 
 // The rule's matches: one set per part its matching selectors name, in the order they name them.
 fn matches_of<'a>(
     file: &'a str,
     rule: &'a Rule,
-    selected: &[&ComplexSelector],
+    selected: &[Selected<'_>],
     (order, layer): (usize, usize),
     out: &mut Vec<Match<'a>>,
 ) {
     let mut parts: Vec<Option<Part>> = Vec::new();
-    for selector in selected {
+    for Selected { selector, .. } in selected {
         if !parts.contains(&selector.pseudo_element) {
             parts.push(selector.pseudo_element);
         }
@@ -153,16 +107,18 @@ fn matches_of<'a>(
         let subject = || {
             selected
                 .iter()
-                .filter(move |selector| selector.pseudo_element == part)
+                .filter(move |found| found.selector.pseudo_element == part)
         };
-        let specificity = subject()
-            .map(|selector| selector.specificity)
+        // Of the selectors that pick it the strongest counts, and of those the nearest root's.
+        let (specificity, Reverse(hops)) = subject()
+            .map(|found| (found.selector.specificity, Reverse(found.hops)))
             .max()
-            .unwrap_or(0);
-        let is_broad = subject().all(|selector| selector.is_broad());
+            .unwrap_or((0, Reverse(UNSCOPED)));
+        let is_broad = subject().all(|found| found.selector.is_broad());
         out.extend(rule.declarations.iter().map(|declaration| Match {
             declaration: Cow::Borrowed(declaration),
             specificity,
+            hops,
             order,
             source: Source::Rule {
                 file,
@@ -189,6 +145,7 @@ fn by_precedence(left: &Match<'_>, right: &Match<'_>) -> Ordering {
         .then(left.is_inline().cmp(&right.is_inline()))
         .then(layers)
         .then(left.specificity.cmp(&right.specificity))
+        .then(right.hops.cmp(&left.hops))
         .then(left.order.cmp(&right.order))
 }
 
@@ -220,7 +177,13 @@ pub(crate) fn collect<'a>(
         let id = node.attributes.get(ID_ATTRIBUTE).and_then(Value::as_str);
         input.rules.candidates(&node.tag, id, &node.classes)
     });
-    for Candidate { order, file, rule } in candidates {
+    for Candidate {
+        order,
+        file,
+        rule,
+        layer,
+    } in candidates
+    {
         let is_out_of_phase = rule.is_starting && phase == Phase::Shown;
         let is_rule_containers_input =
             is_out_of_phase || !is_active(rule, containers, input, unanswered);
@@ -228,16 +191,18 @@ pub(crate) fn collect<'a>(
             continue;
         }
 
-        let selected: Vec<&ComplexSelector> = rule
+        let selected: Vec<Selected<'_>> = rule
             .selectors
             .iter()
-            .filter(|selector| matches_selector(selector, input.tree, input.id))
+            .filter_map(|selector| {
+                let hops = nearest_root(&rule.scopes, input.tree, input.id, &|scope| {
+                    matches_within(selector, input.tree, input.id, scope)
+                })?;
+                Some(Selected { selector, hops })
+            })
             .collect();
-        let layer = rule
-            .layer
-            .as_ref()
-            .map_or(UNLAYERED, |name| input.rules.layer_rank(name));
-        matches_of(file, rule, &selected, (order, layer), &mut matches);
+        let place = (order, layer.unwrap_or(UNLAYERED));
+        matches_of(file, rule, &selected, place, &mut matches);
     }
 
     if let Some(text) = input.tree.text_attribute(input.id, STYLE_ATTRIBUTE) {
@@ -245,6 +210,7 @@ pub(crate) fn collect<'a>(
         matches.extend(inline.map(|(i_declaration, declaration)| Match {
             declaration: Cow::Owned(declaration),
             specificity: INLINE_SPECIFICITY,
+            hops: UNSCOPED,
             order: i_declaration,
             source: Source::Inline(text),
             layer: UNLAYERED,

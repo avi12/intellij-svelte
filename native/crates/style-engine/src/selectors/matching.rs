@@ -4,10 +4,14 @@ use serde_json::Value;
 
 use crate::javascript::{js_string, split_runs};
 use crate::model::tree::{Node, Tree};
+use crate::selectors::forms::answer;
+use crate::selectors::language::is_in_range;
+use crate::selectors::nth::Nth;
 use crate::selectors::parts::HostState;
-use crate::selectors::selector::{
-    AttributeTest, Combinator, ComplexSelector, Compound, Nth, SimplePseudo, TEXT_ATTRIBUTE,
+use crate::selectors::pseudo::{
+    SimplePseudo, SELECTED_ATTRIBUTE, SELECTED_INDEX_ATTRIBUTE, TEXT_ATTRIBUTE,
 };
+use crate::selectors::selector::{AttributeTest, Combinator, ComplexSelector, Compound, Group};
 
 const TABS: &str = "tabs";
 const TAB: &str = "tab";
@@ -21,34 +25,54 @@ struct Anchor {
     relation: Combinator,
 }
 
+/// An element a selector is asked of.
 #[derive(Clone, Copy)]
-struct Subject<'a> {
+pub(super) struct Subject<'a> {
     tree: &'a Tree,
-    id: u32,
-    node: &'a Node,
+    pub(super) id: u32,
+    pub(super) node: &'a Node,
+    /// The root of the `@scope` around the rule, what `:scope` is.
+    scope: Option<u32>,
 }
 
 impl<'a> Subject<'a> {
-    fn lookup(tree: &'a Tree, id: u32) -> Option<Self> {
-        tree.node(id).map(|node| Self { tree, id, node })
+    fn lookup(tree: &'a Tree, id: u32, scope: Option<u32>) -> Option<Self> {
+        tree.node(id).map(|node| Self {
+            tree,
+            id,
+            node,
+            scope,
+        })
+    }
+
+    // Another element of the same tree, asked in the same scope.
+    fn beside(self, id: u32) -> Option<Self> {
+        Self::lookup(self.tree, id, self.scope)
     }
 
     fn parent(self) -> Option<Self> {
-        self.node
-            .parent
-            .and_then(|parent| Self::lookup(self.tree, parent))
+        self.node.parent.and_then(|parent| self.beside(parent))
     }
 
-    // The elements under the same parent, in order; none for an element without a parent.
-    fn siblings(self) -> impl Iterator<Item = Self> + Clone + 'a {
-        let tree = self.tree;
-        let children = self
-            .node
-            .parent
-            .map_or(&[][..], |parent| tree.children(parent));
-        children
+    /// The elements under the same parent, in order, itself included; those of the same surface for
+    /// an element at the top of one.
+    pub(super) fn siblings(self) -> impl Iterator<Item = Self> + Clone + 'a {
+        self.tree
+            .siblings(self.id)
             .iter()
-            .filter_map(move |child| Self::lookup(tree, *child))
+            .filter_map(move |sibling| self.beside(*sibling))
+    }
+
+    /// Every element below it, in no order.
+    pub(super) fn descendants(self) -> impl Iterator<Item = Self> + 'a {
+        let mut pending = self.node.children.clone();
+        std::iter::from_fn(move || loop {
+            let current = pending.pop()?;
+            if let Some(found) = self.beside(current) {
+                pending.extend_from_slice(&found.node.children);
+                return Some(found);
+            }
+        })
     }
 
     // The elements before it under the same parent, the nearest first.
@@ -61,30 +85,28 @@ impl<'a> Subject<'a> {
     }
 
     fn has_focus_inside(self) -> bool {
-        let mut pending = vec![self.id];
-        while let Some(current) = pending.pop() {
-            let Some(node) = self.tree.node(current) else {
-                continue;
-            };
-
-            if node.states.has(HostState::Focus) {
-                return true;
-            }
-
-            pending.extend_from_slice(&node.children);
-        }
-
-        false
+        let has_focus = |found: Self| found.node.states.has(HostState::Focus);
+        has_focus(self) || self.descendants().any(has_focus)
     }
 }
 
-// The 1-based position among the siblings `nth` counts, from the start or the end.
-fn position_of(subject: Subject<'_>, is_of_type: bool, is_from_end: bool) -> Option<i64> {
-    let counted: Vec<u32> = subject
+// The 1-based position among the siblings that `is_counted` picks, from the start or the end.
+fn position_of(
+    subject: Subject<'_>,
+    is_from_end: bool,
+    is_counted: impl Fn(Subject<'_>) -> bool,
+) -> Option<i64> {
+    // An element nothing holds is the only one of its kind.
+    let mut counted: Vec<u32> = subject
         .siblings()
-        .filter(|sibling| !is_of_type || sibling.node.tag == subject.node.tag)
+        .filter(|sibling| is_counted(*sibling))
         .map(|sibling| sibling.id)
         .collect();
+    let is_alone = counted.is_empty() && is_counted(subject);
+    if is_alone {
+        counted.push(subject.id);
+    }
+
     let index = counted.iter().position(|id| *id == subject.id)?;
     let from = if is_from_end {
         counted.len().checked_sub(index)?
@@ -94,13 +116,21 @@ fn position_of(subject: Subject<'_>, is_of_type: bool, is_from_end: bool) -> Opt
     i64::try_from(from).ok()
 }
 
-fn matches_nth(nth: Nth, subject: Subject<'_>) -> bool {
-    position_of(subject, nth.is_of_type, nth.is_from_end)
-        .is_some_and(|position| nth.includes(position))
+fn matches_nth(nth: &Nth, subject: Subject<'_>) -> bool {
+    let is_counted = |sibling: Subject<'_>| {
+        let is_type = !nth.is_of_type || sibling.node.tag == subject.node.tag;
+        is_type
+            && nth
+                .among
+                .as_deref()
+                .is_none_or(|among| among.iter().any(|selector| matches_last(selector, sibling)))
+    };
+    position_of(subject, nth.is_from_end, is_counted).is_some_and(|position| nth.includes(position))
 }
 
 fn is_at(subject: Subject<'_>, is_of_type: bool, is_from_end: bool) -> bool {
-    subject.node.parent.is_some() && position_of(subject, is_of_type, is_from_end) == Some(1)
+    let is_counted = |sibling: Subject<'_>| !is_of_type || sibling.node.tag == subject.node.tag;
+    position_of(subject, is_from_end, is_counted) == Some(1)
 }
 
 // A tab is selected when its tabs parent says its index is.
@@ -126,7 +156,7 @@ fn is_selected_tab(subject: Subject<'_>) -> bool {
     let selected = parent
         .node
         .attributes
-        .get("selectedIndex")
+        .get(SELECTED_INDEX_ATTRIBUTE)
         .and_then(Value::as_f64);
     let position = u32::try_from(index).map(f64::from).ok();
     selected.is_some() && selected == position
@@ -146,22 +176,31 @@ fn matches_attribute(test: &AttributeTest, subject: Subject<'_>) -> bool {
         return false;
     };
 
+    if test.is_any_case {
+        let folded = AttributeTest {
+            expected: test.expected.to_ascii_lowercase(),
+            is_any_case: false,
+            ..test.clone()
+        };
+        return compares(&folded, &actual.to_ascii_lowercase());
+    }
+
+    compares(test, &actual)
+}
+
+fn compares(test: &AttributeTest, actual: &str) -> bool {
     let expected = test.expected.as_str();
     let is_filled = !expected.is_empty();
     match test.operator.as_deref() {
         None => true,
         Some("=") => actual == expected,
-        Some("~=") => split_runs(&actual, 's').contains(&expected),
+        Some("~=") => split_runs(actual, 's').contains(&expected),
         Some("|=") => actual == expected || actual.starts_with(&format!("{expected}-")),
         Some("^=") => is_filled && actual.starts_with(expected),
         Some("$=") => is_filled && actual.ends_with(expected),
         Some("*=") => is_filled && actual.contains(expected),
         Some(_) => false,
     }
-}
-
-fn is_flag(node: &Node, name: &str, is_wanted: bool) -> bool {
-    node.attributes.get(name) == Some(&Value::Bool(is_wanted))
 }
 
 fn is_empty(subject: Subject<'_>) -> bool {
@@ -176,17 +215,23 @@ fn is_empty(subject: Subject<'_>) -> bool {
 
 fn matches_pseudo(pseudo: SimplePseudo, subject: Subject<'_>) -> bool {
     let node = subject.node;
-    let is_disabled = is_flag(node, "isEnabled", false);
+    if let Some(is_matching) = answer(pseudo, subject) {
+        return is_matching;
+    }
+
     match pseudo {
         SimplePseudo::Root => node.parent.is_none(),
-        SimplePseudo::Disabled => is_disabled,
-        SimplePseudo::Enabled => !is_disabled,
+        SimplePseudo::Scope => subject
+            .scope
+            .map_or(node.parent.is_none(), |scope| scope == subject.id),
         SimplePseudo::Hover => node.states.has(HostState::Hover),
         SimplePseudo::Active => node.states.has(HostState::Active),
         // An IDE shows the focus however it came, so `:focus-visible` is the focus.
         SimplePseudo::Focus | SimplePseudo::FocusVisible => node.states.has(HostState::Focus),
-        SimplePseudo::Checked => is_flag(node, "isSelected", true) || is_selected_tab(subject),
-        SimplePseudo::Indeterminate => is_flag(node, "isIndeterminate", true),
+        SimplePseudo::Checked => {
+            let is_selected = node.attributes.get(SELECTED_ATTRIBUTE) == Some(&Value::Bool(true));
+            is_selected || is_selected_tab(subject)
+        }
         SimplePseudo::FocusWithin => subject.has_focus_inside(),
         SimplePseudo::FirstChild => is_at(subject, false, false),
         SimplePseudo::LastChild => is_at(subject, false, true),
@@ -195,6 +240,8 @@ fn matches_pseudo(pseudo: SimplePseudo, subject: Subject<'_>) -> bool {
         SimplePseudo::LastOfType => is_at(subject, true, true),
         SimplePseudo::OnlyOfType => is_at(subject, true, false) && is_at(subject, true, true),
         SimplePseudo::Empty => is_empty(subject),
+        // The rest are about the component itself, which `forms` answered.
+        _ => false,
     }
 }
 
@@ -202,12 +249,9 @@ fn matches_pseudo(pseudo: SimplePseudo, subject: Subject<'_>) -> bool {
 fn matches_simple(compound: &Compound, subject: Subject<'_>) -> bool {
     let node = subject.node;
     let is_tag = compound.tag.as_deref().is_none_or(|tag| tag == &*node.tag);
-    let is_id = compound
-        .id
-        .as_deref()
-        .is_none_or(|id| node.attributes.get("id").and_then(Value::as_str) == Some(id));
+    let own_id = node.attributes.get("id").and_then(Value::as_str);
     is_tag
-        && is_id
+        && compound.ids.iter().all(|id| own_id == Some(id.as_str()))
         && compound
             .classes
             .iter()
@@ -220,27 +264,28 @@ fn matches_simple(compound: &Compound, subject: Subject<'_>) -> bool {
             .pseudos
             .iter()
             .all(|pseudo| matches_pseudo(*pseudo, subject))
-        && compound.nths.iter().all(|nth| matches_nth(*nth, subject))
+        && compound.languages.iter().all(|ranges| {
+            let language = subject.tree.language();
+            ranges.iter().any(|range| is_in_range(language, range))
+        })
+        && compound.nths.iter().all(|nth| matches_nth(nth, subject))
 }
 
 // Whether an element a `:has()` selector can reach from the element matches it: one below it, or
 // for `+` and `~` one after it and those below that.
-fn has_relative_matching(selector: &ComplexSelector, anchor: Anchor, tree: &Tree) -> bool {
+fn has_relative_matching(selector: &ComplexSelector, anchor: Anchor, element: Subject<'_>) -> bool {
     let mut pending: Vec<u32> = if anchor.relation.is_sibling() {
-        let Some(subject) = Subject::lookup(tree, anchor.element) else {
-            return false;
-        };
-        subject
+        element
             .siblings()
-            .skip_while(|sibling| sibling.id != anchor.element)
+            .skip_while(|sibling| sibling.id != element.id)
             .skip(1)
             .map(|sibling| sibling.id)
             .collect()
     } else {
-        tree.children(anchor.element).to_vec()
+        element.node.children.clone()
     };
     while let Some(current) = pending.pop() {
-        let Some(subject) = Subject::lookup(tree, current) else {
+        let Some(subject) = element.beside(current) else {
             continue;
         };
 
@@ -289,38 +334,42 @@ fn is_in_anchor(subject: Subject<'_>, anchor: Anchor) -> bool {
     false
 }
 
+fn matches_group(group: &Group, subject: Subject<'_>) -> bool {
+    let mut selectors = group.selectors.iter().enumerate();
+    let is_matching = selectors.any(|(i_selector, selector)| {
+        let Some(relations) = &group.relations else {
+            return matches_last(selector, subject);
+        };
+
+        let relation = relations
+            .get(i_selector)
+            .copied()
+            .unwrap_or(Combinator::Descendant);
+        let anchor = Anchor {
+            element: subject.id,
+            relation,
+        };
+        has_relative_matching(selector, anchor, subject)
+    });
+    is_matching != group.is_negated
+}
+
 fn matches_compound(compound: &Compound, subject: Subject<'_>) -> bool {
-    if !matches_simple(compound, subject) {
-        return false;
-    }
-
-    compound.groups.iter().all(|group| {
-        let is_matching = group
-            .selectors
+    matches_simple(compound, subject)
+        && compound
+            .groups
             .iter()
-            .enumerate()
-            .any(|(i_selector, selector)| {
-                let Some(relations) = &group.relations else {
-                    return matches_from(
-                        selector,
-                        selector.compounds.len().checked_sub(1),
-                        subject,
-                        None,
-                    );
-                };
+            .all(|group| matches_group(group, subject))
+}
 
-                let relation = relations
-                    .get(i_selector)
-                    .copied()
-                    .unwrap_or(Combinator::Descendant);
-                let anchor = Anchor {
-                    element: subject.id,
-                    relation,
-                };
-                has_relative_matching(selector, anchor, subject.tree)
-            });
-        is_matching != group.is_negated
-    })
+// Whether the element is the one the whole selector picks.
+fn matches_last(selector: &ComplexSelector, subject: Subject<'_>) -> bool {
+    matches_from(
+        selector,
+        selector.compounds.len().checked_sub(1),
+        subject,
+        None,
+    )
 }
 
 fn matches_from(
@@ -380,12 +429,15 @@ fn matches_from(
 
 /// Whether the element with the id is one the selector picks.
 pub fn matches_selector(selector: &ComplexSelector, tree: &Tree, id: u32) -> bool {
-    Subject::lookup(tree, id).is_some_and(|subject| {
-        matches_from(
-            selector,
-            selector.compounds.len().checked_sub(1),
-            subject,
-            None,
-        )
-    })
+    matches_within(selector, tree, id, None)
+}
+
+/// [`matches_selector`], with the element `:scope` stands for.
+pub(crate) fn matches_within(
+    selector: &ComplexSelector,
+    tree: &Tree,
+    id: u32,
+    scope: Option<u32>,
+) -> bool {
+    Subject::lookup(tree, id, scope).is_some_and(|subject| matches_last(selector, subject))
 }

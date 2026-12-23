@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use style_engine::cascade;
 use style_engine::environment;
 use style_engine::stylesheet::parse_stylesheet;
+use style_engine::values::units::Units;
 
 fn environment_of(recorded: &Value) -> environment::Environment {
     let mut host = recorded.clone();
@@ -39,6 +40,21 @@ fn environment_of(recorded: &Value) -> environment::Environment {
     found.height = height;
     found.unknown = unknown.into_iter().map(|name| &*name.leak()).collect();
     found
+}
+
+fn containers_of(recorded: &Value) -> Vec<cascade::ContainerRef> {
+    let container = |entry: &Value| cascade::ContainerRef {
+        id: id_of(&entry["id"]),
+        names: serde_json::from_value(entry["names"].clone()).unwrap(),
+        containment: if entry["isInlineOnly"].as_bool().unwrap() {
+            cascade::Containment::InlineSize
+        } else {
+            cascade::Containment::Size
+        },
+        units: Units::default(),
+        style: None,
+    };
+    recorded.as_array().unwrap().iter().map(container).collect()
 }
 
 #[test]
@@ -85,16 +101,7 @@ fn cascades() {
                     .map(|pair| serde_json::from_value::<(String, String)>(pair.clone()).unwrap())
                     .collect(),
                 wire: wire_of(&recorded["wire"]),
-                containers: recorded["containers"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|entry| cascade::ContainerRef {
-                        id: id_of(&entry["id"]),
-                        names: serde_json::from_value(entry["names"].clone()).unwrap(),
-                        is_inline_only: entry["isInlineOnly"].as_bool().unwrap(),
-                    })
-                    .collect(),
+                containers: containers_of(&recorded["containers"]),
                 ..cascade::ComputedStyle::default()
             });
         let result = cascade::compute_style(cascade::Input {
@@ -127,7 +134,11 @@ fn cascades() {
             .style
             .containers
             .iter()
-            .map(|found| json!({"id": found.id, "names": found.names, "isInlineOnly": found.is_inline_only}))
+            .filter(|found| found.is_sized())
+            .map(|found| {
+                let is_inline_only = found.containment == cascade::Containment::InlineSize;
+                json!({"id": found.id, "names": found.names, "isInlineOnly": is_inline_only})
+            })
             .collect();
         check(
             &mut failures,

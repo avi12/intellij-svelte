@@ -52,7 +52,6 @@ pub struct Engine {
     tree: Tree,
     sheets: Sheets,
     environment: Environment,
-    surfaces: HashMap<String, Vec<u32>>,
     dirty: IndexSet<u32>,
     known: HashSet<u32>,
     computed: HashMap<u32, ComputedStyle>,
@@ -86,7 +85,8 @@ impl Engine {
     pub fn set_environment(&mut self, host: &HostEnvironment) {
         let mut next = self.environment.clone();
         next.apply_host(host);
-        let has_changed = next != self.environment;
+        let is_other_language = self.tree.set_language(&host.locale);
+        let has_changed = is_other_language || next != self.environment;
         if has_changed {
             self.environment = next;
             self.invalidate_all();
@@ -163,20 +163,12 @@ impl Engine {
     }
 
     fn set_surface(&mut self, surface: &str, children: Vec<u32>) {
-        let before = self.surfaces.insert(surface.to_owned(), children.clone());
-        for lost in before.into_iter().flatten() {
-            if let Some(node) = self.tree.node_mut(lost) {
-                node.surface = None;
-            }
-        }
-
+        self.tree.set_surface(surface, children.clone());
+        // Those that stay have other siblings now, which only a relational selector reads.
+        let is_relational = self.sheets.rules.uses_relational_selectors();
         for id in children {
-            if let Some(node) = self.tree.node_mut(id) {
-                node.surface = Some(surface.to_owned());
-                node.parent = None;
-            }
-
-            if !self.known.contains(&id) {
+            let is_worth_styling = is_relational || !self.known.contains(&id);
+            if is_worth_styling {
                 self.invalidate(id);
             }
         }
@@ -202,12 +194,14 @@ impl Engine {
         }
 
         let is_relational = self.sheets.rules.uses_relational_selectors();
-        let target = if is_relational {
-            self.tree.top_of(id)
-        } else {
-            id
-        };
-        self.dirty.insert(target);
+        if !is_relational {
+            self.dirty.insert(id);
+            return;
+        }
+
+        let top = self.tree.top_of(id);
+        self.dirty.insert(top);
+        self.dirty.extend(self.tree.siblings(top));
     }
 
     fn invalidate_all(&mut self) {

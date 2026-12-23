@@ -4,7 +4,6 @@ use serde_json::json;
 use serde_json::Value;
 use style_engine::stylesheet::parse_stylesheet;
 use style_engine::stylesheet::scope_class_of;
-use style_engine::stylesheet::scope_selector_list;
 
 use crate::support::styled;
 use crate::support::wire_of;
@@ -25,26 +24,33 @@ fn scoped_wire(css: &str, dom: &Dom, id: u32) -> Value {
 
 #[test]
 fn a_selector_asks_for_the_scope_class_on_every_compound_and_global_escapes_it() {
-    let cases = [
-        (".a", format!(".a.{SCOPE}")),
-        (
-            "panel > .a, button",
-            format!("panel.{SCOPE}>.a.{SCOPE}, button.{SCOPE}"),
-        ),
-        (".a :global(.b)", format!(".a.{SCOPE} .b")),
-        (":global(.b)", ".b".to_owned()),
-        (":global .b .c", ".b .c".to_owned()),
-        (".a:not(.b)", format!(".a:not(.b).{SCOPE}")),
-        (".a + .b ~ c", format!(".a.{SCOPE}+.b.{SCOPE}~c.{SCOPE}")),
-        (
-            "[a~=b] li:nth-child(2n + 1)",
-            format!("[a~=b].{SCOPE} li:nth-child(2n+1).{SCOPE}"),
-        ),
+    // The specificity counts the classes asked for: 100 each, a tag 1.
+    const CASES: [(&str, u64); 12] = [
+        (".a", 200),
+        ("panel > .a, button", 301),
+        (".a :global(.b)", 300),
+        (":global(.b)", 100),
+        (":global(.b):hover", 200),
+        (":global(.b).c", 300),
+        (":global .b .c", 200),
+        (".a:not(.b)", 300),
+        (".a:global(.b)", 300),
+        (".a + .b ~ link", 501),
+        (":root .a", 300),
+        (":root:has(.a) .b", 400),
     ];
-    for (selector, expected) in cases {
-        assert_eq!(scope_selector_list(selector, Some(SCOPE)), expected);
+    for (selector, expected) in CASES {
+        let css = format!("{selector} {{ gap: 1px }}");
+        let sheet = parse_stylesheet(&css, "a.css", Some(SCOPE));
+        assert_eq!(
+            sheet.rules[0].selectors[0].specificity, expected,
+            "{selector}"
+        );
     }
+}
 
+#[test]
+fn a_file_has_a_scope_class_of_its_own() {
     let first = scope_class_of("a/B.svelte");
     let hash = first.strip_prefix("svelte-").unwrap();
     let is_base_36 = !hash.is_empty()

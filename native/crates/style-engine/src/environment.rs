@@ -52,6 +52,10 @@ keywords!(
     ForcedColors { None = "none", Active = "active" }
 );
 keywords!(
+    /// `inverted-colors`.
+    InvertedColors { None = "none", Inverted = "inverted" }
+);
+keywords!(
     /// `hover` and `any-hover`.
     Hover { Hover = "hover", None = "none" }
 );
@@ -109,6 +113,15 @@ pub struct HostEnvironment {
     pub locale: Name,
     /// Bits per colour channel.
     pub color_bits: Option<u32>,
+    /// `inverted-colors`; a host of before this field does not say.
+    #[serde(default)]
+    pub inverted_colors: Option<InvertedColors>,
+    /// The width of the screen in CSS pixels, for `device-width`.
+    #[serde(default)]
+    pub screen_width: Option<Positive>,
+    /// The height of the screen in CSS pixels, for `device-height`.
+    #[serde(default)]
+    pub screen_height: Option<Positive>,
 }
 
 /// Everything a media feature reads.
@@ -146,6 +159,12 @@ pub struct Environment {
     pub display_mode: DisplayMode,
     /// Bits per colour channel.
     pub color_bits: u32,
+    /// `inverted-colors`.
+    pub inverted_colors: InvertedColors,
+    /// The width of the screen in CSS pixels.
+    pub screen_width: f64,
+    /// The height of the screen in CSS pixels.
+    pub screen_height: f64,
     /// The features the host cannot answer; a query on one matches nothing.
     pub unknown: Vec<&'static str>,
 }
@@ -169,6 +188,9 @@ impl Default for Environment {
             scripting: Scripting::default(),
             display_mode: DisplayMode::default(),
             color_bits: DEFAULT_COLOR_BITS,
+            inverted_colors: InvertedColors::default(),
+            screen_width: UNKNOWN_SIZE,
+            screen_height: UNKNOWN_SIZE,
             unknown: Vec::new(),
         }
     }
@@ -207,6 +229,22 @@ impl Environment {
             missing.push("color");
             DEFAULT_COLOR_BITS
         });
+        self.inverted_colors = ask(missing, host.inverted_colors, "inverted-colors");
+        let side = |found: Option<Positive>| found.map_or(UNKNOWN_SIZE, Positive::get);
+        self.screen_width = side(host.screen_width);
+        self.screen_height = side(host.screen_height);
+        let has_width = host.screen_width.is_some();
+        let has_height = host.screen_height.is_some();
+        for (name, is_known) in [
+            ("device-width", has_width),
+            ("device-height", has_height),
+            ("device-aspect-ratio", has_width && has_height),
+        ] {
+            if !is_known {
+                unknown.push(name);
+            }
+        }
+
         self.unknown = unknown;
     }
 }

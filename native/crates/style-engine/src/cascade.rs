@@ -1,9 +1,12 @@
 //! One element's style: what it inherits, what its rules say, and what the engine works out.
 
 mod apply;
+mod containers;
 mod index;
 mod keyframes;
+mod layers;
 mod matching;
+mod scoping;
 mod variables;
 mod wide;
 
@@ -17,27 +20,17 @@ use crate::values::keys::{engine, wire as keys};
 use crate::values::properties::is_engine_key;
 use crate::values::units::{Extent, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
+use containers::own_container;
 use matching::Phase;
 use wide::Heritage;
 
+pub use containers::{ContainerRef, ContainerStyle, Containment};
 pub use index::RuleSet;
 
-const INLINE_SIZE: &str = "inline-size";
 const HALF: f64 = 0.5;
 const ANIMATION_PREFIX: &str = "animation";
 const ITALIC: &str = "italic";
 const NORMAL_WEIGHT: u16 = 400;
-
-/// An element that declares `container-type`: what `@container` below it asks.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ContainerRef {
-    /// The element's native id.
-    pub id: u32,
-    /// Its `container-name`s.
-    pub names: Vec<String>,
-    /// Whether only its width can be asked.
-    pub is_inline_only: bool,
-}
 
 /// A size the host reports.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -150,22 +143,6 @@ fn apply_aspect_ratio(wire: &mut JsObject, ratio: f64, tag: &str, problems: &mut
     }
 }
 
-fn own_container(engine_keys: &JsObject, id: u32) -> Option<ContainerRef> {
-    let Some(WireValue::Text(kind)) = engine_keys.get(engine::CONTAINER_TYPE) else {
-        return None;
-    };
-
-    let names = match engine_keys.get(engine::CONTAINER_NAME) {
-        Some(WireValue::Text(names)) => names.split(' ').map(str::to_owned).collect(),
-        _ => Vec::new(),
-    };
-    Some(ContainerRef {
-        id,
-        names,
-        is_inline_only: kind == INLINE_SIZE,
-    })
-}
-
 fn finite_or_zero(size: f64) -> f64 {
     if size.is_finite() {
         size
@@ -187,11 +164,11 @@ fn units_of(input: &Input<'_>, ancestors: &[ContainerRef]) -> Units {
         .parent
         .and_then(|parent| parent.root_font_size)
         .unwrap_or(DEFAULT_FONT_SIZE);
-    let size_of = |container: &ContainerRef| input.sizes.get(&container.id).copied();
+    let size_of = |container: &ContainerRef| container.size(input.sizes);
     let container_width = ancestors.iter().find_map(size_of).map(|size| size.width);
     let container_height = ancestors
         .iter()
-        .filter(|container| !container.is_inline_only)
+        .filter(|container| container.containment == Containment::Size)
         .find_map(size_of)
         .map(|size| size.height);
     Units {
@@ -320,29 +297,30 @@ pub fn compute_style(input: Input<'_>) -> Computation {
         apply_aspect_ratio(&mut wire, ratio, tag, &mut problems);
     }
 
-    let mut containers: Vec<ContainerRef> = own_container(&engine_keys, input.container_id)
-        .into_iter()
-        .collect();
-    containers.extend_from_slice(ancestors);
     wire.retain(|_, value| *value != WireValue::Null);
     add_font_file(&mut wire, input.rules.fonts());
     if let Some(starting) = starting {
         wire.insert(keys::STARTING_STYLE, WireValue::Object(starting));
     }
 
+    let mut style = ComputedStyle {
+        custom,
+        wire,
+        engine_keys,
+        containers: Vec::new(),
+        root_font_size: Some(
+            input
+                .parent
+                .and_then(|parent| parent.root_font_size)
+                .unwrap_or(units.font_size),
+        ),
+    };
+    style.containers = own_container(&style, &input, units)
+        .into_iter()
+        .chain(ancestors.iter().cloned())
+        .collect();
     Computation {
-        style: ComputedStyle {
-            custom,
-            wire,
-            engine_keys,
-            containers,
-            root_font_size: Some(
-                input
-                    .parent
-                    .and_then(|parent| parent.root_font_size)
-                    .unwrap_or(units.font_size),
-            ),
-        },
+        style,
         problems,
         unanswered,
     }

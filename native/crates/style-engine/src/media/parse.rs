@@ -2,9 +2,9 @@
 
 use crate::javascript::number::js_trim;
 use crate::media::feature::{supported_features, Feature, Kind};
-use crate::media::{Comparison, ContainerQuery, MediaQuery, Operand, Test};
-use crate::selectors::split_list;
-use crate::values::split_value;
+use crate::media::style::StyleTest;
+use crate::media::{Amount, Comparison, ContainerQuery, CustomMedia, MediaQuery, Operand, Test};
+use crate::syntax::{call_argument, identifier, parenthesized, split_top, words};
 
 const MEDIA_TYPES: [(&str, bool); 4] = [
     ("screen", true),
@@ -12,10 +12,20 @@ const MEDIA_TYPES: [(&str, bool); 4] = [
     ("print", false),
     ("speech", false),
 ];
+const CUSTOM_PREFIX: &str = "--";
 const TWO_PART_RANGE: usize = 3;
 const THREE_PART_RANGE: usize = 5;
-const LOGICAL: [(&str, &str); 2] = [("inline-size", "width"), ("block-size", "height")];
-const RESERVED: [&str; 4] = ["not", "and", "or", "only"];
+/// What a container is asked about its size, and the media feature that answers it: the writing
+/// mode of an IDE is horizontal.
+const CONTAINER_FEATURES: [(&str, &str); 6] = [
+    ("width", "width"),
+    ("height", "height"),
+    ("inline-size", "width"),
+    ("block-size", "height"),
+    ("aspect-ratio", "aspect-ratio"),
+    ("orientation", "orientation"),
+];
+const RESERVED: [&str; 4] = ["not", "and", "or", "none"];
 const OPERATORS: [(&str, Comparison); 5] = [
     ("<=", Comparison::AtMost),
     (">=", Comparison::AtLeast),
@@ -24,22 +34,81 @@ const OPERATORS: [(&str, Comparison); 5] = [
     ("=", Comparison::Equal),
 ];
 const OPERATOR_STARTS: [char; 3] = ['<', '>', '='];
+/// A range before a feature: `min-width`, `-webkit-max-device-pixel-ratio`.
+const PREFIXES: [(&str, &str, Comparison); 4] = [
+    ("min-", "", Comparison::AtLeast),
+    ("max-", "", Comparison::AtMost),
+    ("-webkit-min-", "-webkit-", Comparison::AtLeast),
+    ("-webkit-max-", "-webkit-", Comparison::AtMost),
+];
 
-fn unknown_feature(name: &str) -> String {
-    let supported = supported_features();
-    format!("the media feature \"{name}\" is not supported (supported: {supported})")
+/// Which rule a condition is of: what a word of it may name depends on it.
+#[derive(Clone, Copy)]
+enum Query<'a> {
+    Media(&'a CustomMedia),
+    Container,
+    /// What the parentheses of `style()` hold.
+    Style,
+}
+
+impl Query<'_> {
+    fn feature(self, name: &str) -> Option<Feature> {
+        match self {
+            Self::Media(_) => Feature::named(name),
+            Self::Container => CONTAINER_FEATURES
+                .iter()
+                .find(|(written, _)| name.eq_ignore_ascii_case(written))
+                .and_then(|(_, answer)| Feature::named(answer)),
+            Self::Style => None,
+        }
+    }
+
+    fn unknown_feature(self, name: &str) -> String {
+        let is_media = matches!(self, Self::Media(_));
+        if is_media {
+            let supported = supported_features();
+            return format!(
+                "the media feature \"{name}\" is not supported (supported: {supported})"
+            );
+        }
+
+        let supported = CONTAINER_FEATURES.map(|(written, _)| written).join(", ");
+        format!(
+            "a container query cannot ask \"{name}\" (it asks {supported}, style() and scroll-state())"
+        )
+    }
 }
 
 fn is_feature_name(text: &str) -> bool {
     !text.is_empty()
         && text
             .chars()
-            .all(|found| found.is_ascii_alphabetic() || found == '-')
+            .all(|found| found.is_ascii_alphanumeric() || found == '-')
 }
 
-fn colon_test(text: &str) -> Result<Test, String> {
+fn amount_of(kind: Kind, text: &str) -> Option<Amount> {
+    kind.number_of(text).map(|fixed| Amount {
+        text: text.to_owned(),
+        fixed,
+    })
+}
+
+fn keyword_test(feature: Feature, value: &str) -> Result<Test, String> {
+    let word = js_trim(value).to_lowercase();
+    if feature.words.contains(&word.as_str()) {
+        return Ok(Test::Keyword(feature, word));
+    }
+
+    Err(format!(
+        "{} takes {}, not \"{value}\"",
+        feature.name,
+        feature.words.join(", ")
+    ))
+}
+
+fn colon_test(text: &str, query: Query<'_>) -> Result<Test, String> {
     let (head, value) = match text.split_once(':') {
-        Some((head, value)) => (head.trim_end(), Some(value.trim_start())),
+        Some((head, value)) => (js_trim(head), Some(js_trim(value))),
         None => (text, None),
     };
     let is_empty_value = value.is_some_and(str::is_empty);
@@ -49,41 +118,50 @@ fn colon_test(text: &str) -> Result<Test, String> {
     }
 
     let lower = head.to_ascii_lowercase();
-    let prefix = ["min-", "max-"]
-        .into_iter()
-        .find(|prefix| lower.len() > prefix.len() && lower.starts_with(prefix));
-    let length = prefix.map_or(0, str::len);
-    let name = head.get(length..).unwrap_or_default();
-    let written_prefix = head.get(..length).unwrap_or_default();
-    let feature = Feature::named(name).ok_or_else(|| unknown_feature(name))?;
-    let is_bad_range = prefix.is_some() && !feature.is_range();
+    let whole = query.feature(&lower);
+    let ranged = PREFIXES.iter().find_map(|(written, kept, comparison)| {
+        let rest = lower.strip_prefix(written)?;
+        Some((format!("{kept}{rest}"), *comparison))
+    });
+    let (name, comparison) = match (whole.is_some(), ranged) {
+        (false, Some((name, comparison))) => (name, Some(comparison)),
+        _ => (lower, None),
+    };
+    let feature = query
+        .feature(&name)
+        .ok_or_else(|| query.unknown_feature(&name))?;
+    let is_bad_range = comparison.is_some() && !feature.is_range();
     if is_bad_range {
         return Err(format!(
-            "\"{written_prefix}{name}\" is not a range: write \"({name}: value)\""
+            "\"{head}\" is not a range: write \"({name}: value)\""
         ));
     }
 
     let Some(value) = value else {
-        return Ok(Test::Boolean(feature));
+        // `(min-width)` asks nothing.
+        let is_bare_range = comparison.is_some();
+        return if is_bare_range {
+            Err(format!("\"({head})\" needs a value"))
+        } else {
+            Ok(Test::Boolean(feature))
+        };
     };
 
     let is_keyword = feature.kind == Kind::Keyword;
     if is_keyword {
-        return Ok(Test::Keyword(feature, js_trim(value).to_lowercase()));
+        return keyword_test(feature, value);
     }
 
-    let wanted = feature.kind.number_of(value).ok_or_else(|| {
+    let wanted = amount_of(feature.kind, value).ok_or_else(|| {
         let kind = feature.kind.name();
         let example = feature.kind.example();
-        format!("{written_prefix}{name} takes a {kind} such as {example}, not \"{value}\"")
+        format!("{head} takes a {kind} such as {example}, not \"{value}\"")
     })?;
-    // The prefix's operator is looked up as written: `MIN-width` compares for equality.
-    let operator = match written_prefix {
-        "min-" => Comparison::AtLeast,
-        "max-" => Comparison::AtMost,
-        _ => Comparison::Equal,
-    };
-    Ok(Test::Compare(feature, operator, wanted))
+    Ok(Test::Compare(
+        feature,
+        comparison.unwrap_or(Comparison::Equal),
+        wanted,
+    ))
 }
 
 // The operands of a range, and the operators between them.
@@ -109,11 +187,11 @@ fn split_range(text: &str) -> (Vec<&str>, Vec<Comparison>) {
     (operands, found)
 }
 
-fn range_test(text: &str) -> Result<Test, String> {
+fn range_test(text: &str, query: Query<'_>) -> Result<Test, String> {
     let (operands, operators) = split_range(text);
     let features: Vec<Feature> = operands
         .iter()
-        .filter_map(|operand| Feature::named(operand))
+        .filter_map(|operand| query.feature(operand))
         .collect();
     let parts = operands.len() + operators.len();
     let is_sized = parts == TWO_PART_RANGE || parts == THREE_PART_RANGE;
@@ -122,12 +200,14 @@ fn range_test(text: &str) -> Result<Test, String> {
         _ => None,
     };
     let Some(feature) = only else {
-        let unknown = operands
-            .iter()
-            .find(|operand| is_feature_name(operand) && Feature::named(operand).is_none());
-        return Err(unknown.map_or_else(
+        let is_name = |operand: &&&str| {
+            is_feature_name(operand)
+                && !operand.starts_with(|first: char| first.is_ascii_digit())
+                && query.feature(operand).is_none()
+        };
+        return Err(operands.iter().find(is_name).map_or_else(
             || format!("\"({text})\" compares one media feature with values"),
-            |name| unknown_feature(name),
+            |name| query.unknown_feature(name),
         ));
     };
 
@@ -140,13 +220,12 @@ fn range_test(text: &str) -> Result<Test, String> {
     let values = operands
         .iter()
         .map(|operand| {
-            if Feature::named(operand).is_some() {
+            let is_feature = query.feature(operand).is_some();
+            if is_feature {
                 return Ok(Operand::Reading);
             }
 
-            feature
-                .kind
-                .number_of(operand)
+            amount_of(feature.kind, operand)
                 .map(Operand::Value)
                 .ok_or_else(|| {
                     let kind = feature.kind.name();
@@ -158,60 +237,142 @@ fn range_test(text: &str) -> Result<Test, String> {
     Ok(Test::Range(feature, values, operators))
 }
 
-fn feature_test(text: &str) -> Result<Test, String> {
-    if text.contains(OPERATOR_STARTS) {
-        return range_test(text);
+// `--card: warm`, `--gap > 4px`, `--card` or `color: red`, inside `style()`.
+fn style_test(text: &str) -> Result<Test, String> {
+    let unreadable = || {
+        format!(
+            "\"style({text})\" is not supported: write a property and a value, a custom property alone, or a comparison such as --gap > 4px"
+        )
+    };
+    let declared = identifier(text).and_then(|(name, length)| {
+        let rest = js_trim(text.get(length..)?);
+        rest.strip_prefix(':')
+            .map(|value| (name.into_owned(), js_trim(value).to_owned()))
+    });
+    if let Some((property, value)) = declared {
+        return StyleTest::equal(&property, &value)
+            .map(Test::Style)
+            .ok_or_else(unreadable);
     }
 
-    colon_test(text)
+    if text.contains(OPERATOR_STARTS) {
+        let (operands, comparisons) = split_range(text);
+        let is_whole = operands.iter().all(|operand| !operand.is_empty());
+        let is_range = is_whole && (1..=2).contains(&comparisons.len());
+        return is_range
+            .then(|| Test::Style(StyleTest::Range(owned(operands), comparisons)))
+            .ok_or_else(unreadable);
+    }
+
+    let is_custom = text.starts_with(CUSTOM_PREFIX) && identifier(text).is_some();
+    is_custom
+        .then(|| Test::Style(StyleTest::Set(text.to_owned())))
+        .ok_or_else(unreadable)
+}
+
+fn owned(parts: Vec<&str>) -> Vec<String> {
+    parts.into_iter().map(str::to_owned).collect()
+}
+
+fn feature_test(text: &str, query: Query<'_>) -> Result<Test, String> {
+    if let Query::Media(custom) = query {
+        let is_custom = text.starts_with(CUSTOM_PREFIX);
+        if is_custom {
+            return custom
+                .get(text)
+                .map(|found| Test::Group {
+                    operands: found.queries.clone(),
+                    is_or: true,
+                    is_negated: false,
+                })
+                .ok_or_else(|| {
+                    format!("no @custom-media above it in this stylesheet names \"{text}\"")
+                });
+        }
+    }
+
+    let is_style = matches!(query, Query::Style);
+    if is_style {
+        return style_test(text);
+    }
+
+    if text.contains(OPERATOR_STARTS) {
+        return range_test(text, query);
+    }
+
+    colon_test(text, query)
 }
 
 fn is_condition(inner: &str) -> bool {
-    let tokens = split_value(inner);
+    let tokens = words(inner);
     let is_group = inner.starts_with('(');
-    let is_negated = tokens
+    let is_word = |token: &&str, wanted: &str| token.eq_ignore_ascii_case(wanted);
+    let is_negated = tokens.first().is_some_and(|token| is_word(token, "not"));
+    let has_call = tokens
         .first()
-        .is_some_and(|token| token.eq_ignore_ascii_case("not"));
+        .is_some_and(|token| token.contains('(') && !token.contains(':'));
     let has_connector = tokens
         .iter()
-        .any(|token| token.eq_ignore_ascii_case("and") || token.eq_ignore_ascii_case("or"));
-    is_group || is_negated || has_connector
+        .any(|token| is_word(token, "and") || is_word(token, "or"));
+    is_group || is_negated || (has_connector && has_call)
 }
 
-fn operand_test(token: &str) -> Result<Test, String> {
-    let lower = token.to_lowercase();
-    if let Some((_, is_matching)) = MEDIA_TYPES.iter().find(|(name, _)| *name == lower) {
-        return Ok(Test::Type(*is_matching));
+fn operand_test(token: &str, query: Query<'_>) -> Result<Test, String> {
+    if let Some(inner) = parenthesized(token) {
+        let inner = js_trim(inner);
+        if is_condition(inner) {
+            return condition_test(&words(inner), query);
+        }
+
+        return feature_test(inner, query);
     }
 
-    let Some(group) = token
-        .strip_prefix('(')
-        .and_then(|rest| rest.strip_suffix(')'))
-    else {
-        let supported = MEDIA_TYPES.map(|(name, _)| name).join(", ");
-        return Err(format!(
-            "the media type \"{token}\" is not supported (supported: {supported})"
-        ));
-    };
+    match query {
+        Query::Media(_) => {
+            let lower = token.to_lowercase();
+            let known = MEDIA_TYPES.iter().find(|(name, _)| *name == lower);
+            known
+                .map(|(_, is_matching)| Test::Type(*is_matching))
+                .ok_or_else(|| {
+                    let supported = MEDIA_TYPES.map(|(name, _)| name).join(", ");
+                    format!("the media type \"{token}\" is not supported (supported: {supported})")
+                })
+        }
+        Query::Container => {
+            if let Some(inner) = call_argument(token, "style") {
+                return style_condition(inner);
+            }
 
-    let inner = js_trim(group);
+            Err(format!(
+                "\"{token}\" is not something a container query asks (it asks a size in parentheses, style() or scroll-state())"
+            ))
+        }
+        Query::Style => Err(format!(
+            "\"{token}\" inside style() needs parentheses of its own"
+        )),
+    }
+}
+
+fn style_condition(inner: &str) -> Result<Test, String> {
+    let inner = js_trim(inner);
     if is_condition(inner) {
-        return condition_test(&split_value(inner));
+        return condition_test(&words(inner), Query::Style);
     }
 
-    feature_test(inner)
+    style_test(inner)
 }
 
-fn condition_test(tokens: &[String]) -> Result<Test, String> {
+fn condition_test(tokens: &[&str], query: Query<'_>) -> Result<Test, String> {
     let first = tokens
         .first()
         .map_or_else(String::new, |token| token.to_lowercase());
     let is_negated = first == "not";
-    let is_prefixed = is_negated || first == "only";
-    let words = tokens.get(usize::from(is_prefixed)..).unwrap_or_default();
+    let is_media = matches!(query, Query::Media(_));
+    let is_prefixed = is_negated || (is_media && first == "only");
+    let rest = tokens.get(usize::from(is_prefixed)..).unwrap_or_default();
     let mut operands = Vec::new();
     let mut connectors: Vec<String> = Vec::new();
-    for (i_word, word) in words.iter().enumerate() {
+    for (i_word, word) in rest.iter().enumerate() {
         let is_connector = i_word % 2 == 1;
         if is_connector {
             let connector = word.to_lowercase();
@@ -222,12 +383,20 @@ fn condition_test(tokens: &[String]) -> Result<Test, String> {
             continue;
         }
 
-        operands.push(operand_test(word)?);
+        let is_inner_negation = word.eq_ignore_ascii_case("not");
+        if is_inner_negation {
+            return Err(format!(
+                "\"{}\" puts \"not\" inside a condition: give it parentheses of its own",
+                tokens.join(" ")
+            ));
+        }
+
+        operands.push(operand_test(word, query)?);
     }
 
     let written = tokens.join(" ");
     let has_foreign = connectors.iter().any(|word| word != "and" && word != "or");
-    let is_even = words.len() % 2 == 0;
+    let is_even = rest.len() % 2 == 0;
     let is_broken = operands.is_empty() || is_even || has_foreign;
     if is_broken {
         return Err(format!("\"{written}\" is not a media query"));
@@ -248,61 +417,100 @@ fn condition_test(tokens: &[String]) -> Result<Test, String> {
     })
 }
 
-/// Reads an `@media` prelude: a comma list of queries, any of which may match.
-pub fn parse_media_query(text: &str) -> Result<MediaQuery, String> {
-    let queries = split_list(text)
-        .into_iter()
-        .map(|part| condition_test(&split_value(part)))
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok(MediaQuery { queries })
-}
+/// [`parse_media_query`] with the `@custom-media` rules read so far.
+pub fn parse_media_query_with(text: &str, custom: &CustomMedia) -> Result<MediaQuery, String> {
+    if js_trim(text).is_empty() {
+        return Ok(MediaQuery {
+            queries: vec![Test::Type(true)],
+            notes: Vec::new(),
+        });
+    }
 
-// A container's name before its condition.
-fn named_container(text: &str) -> Option<(&str, &str)> {
-    let (name, condition) = text.split_once(char::is_whitespace)?;
-    let is_start_valid =
-        name.starts_with(|found: char| found.is_ascii_alphabetic() || "_-".contains(found));
-    let is_word = name
-        .chars()
-        .all(|found| found.is_ascii_alphanumeric() || "_-".contains(found));
-    let leading = name.split('-').next().unwrap_or_default().to_lowercase();
-    let is_reserved = RESERVED.contains(&leading.as_str());
-    let is_name = is_start_valid && is_word && !is_reserved;
-    is_name.then(|| (name, condition.trim_start()))
-}
-
-// `inline-size` and `block-size` are the width and height in the horizontal writing mode.
-fn physical(condition: &str) -> String {
-    let mut written = condition.to_owned();
-    for (logical, side) in LOGICAL {
-        let mut from = 0;
-        while let Some(found) = written
-            .to_ascii_lowercase()
-            .get(from..)
-            .and_then(|rest| rest.find(logical))
-        {
-            let start = from + found;
-            written.replace_range(start..start + logical.len(), side);
-            from = start + side.len();
+    let mut query = MediaQuery {
+        queries: Vec::new(),
+        notes: Vec::new(),
+    };
+    for part in split_top(text, b',') {
+        match condition_test(&words(part), Query::Media(custom)) {
+            Ok(found) => query.queries.push(found),
+            Err(error) => query.notes.push(error),
         }
     }
 
-    written
-}
-
-/// Reads an `@container` prelude: an optional name and a size condition.
-pub fn parse_container_query(text: &str) -> Result<ContainerQuery, String> {
-    let trimmed = js_trim(text);
-    if trimmed.to_ascii_lowercase().contains("style(") {
-        return Err(
-            "a style() container query is not supported (a container query asks the size of a container)".to_owned(),
-        );
+    let is_readable = !query.queries.is_empty();
+    if is_readable {
+        return Ok(query);
     }
 
-    let named = named_container(trimmed);
-    let condition = physical(named.map_or(trimmed, |(_, condition)| condition));
-    Ok(ContainerQuery {
-        name: named.map(|(name, _)| name.to_owned()),
-        test: parse_media_query(&condition)?,
+    Err(query.notes.join("; "))
+}
+
+/// Reads an `@media` prelude: a comma list of queries, any of which may match.
+///
+/// # Errors
+/// When no query of the list can be read, with the reason of each.
+pub fn parse_media_query(text: &str) -> Result<MediaQuery, String> {
+    parse_media_query_with(text, &CustomMedia::default())
+}
+
+/// Reads `--narrow (width < 500px)`: a name for a media query; `true` and `false` are queries here.
+pub(crate) fn parse_custom_media(
+    written: &str,
+    custom: &CustomMedia,
+) -> Result<(String, MediaQuery), String> {
+    let named = identifier(written).filter(|(name, _)| name.starts_with(CUSTOM_PREFIX));
+    let (name, length) = named.ok_or("write @custom-media --name <query>")?;
+    let query = js_trim(written.get(length..).unwrap_or_default());
+    let constant = match query.to_ascii_lowercase().as_str() {
+        "true" => Some(true),
+        "false" => Some(false),
+        _ => None,
+    };
+    let read = match constant {
+        Some(is_matching) => MediaQuery {
+            queries: vec![Test::Type(is_matching)],
+            notes: Vec::new(),
+        },
+        None => parse_media_query_with(query, custom)?,
+    };
+    Ok((name.into_owned(), read))
+}
+
+// A container's name, and the condition after it.
+fn named_container(text: &str) -> (Option<String>, &str) {
+    let named = identifier(text).filter(|(name, length)| {
+        let is_call = text.as_bytes().get(*length) == Some(&b'(');
+        let is_reserved = RESERVED.iter().any(|word| name.eq_ignore_ascii_case(word));
+        !is_call && !is_reserved
+    });
+    named.map_or((None, text), |(name, length)| {
+        (
+            Some(name.into_owned()),
+            js_trim(text.get(length..).unwrap_or_default()),
+        )
     })
+}
+
+/// Reads an `@container` prelude: a name, a condition on the container's size or style, or both.
+///
+/// # Errors
+/// When the condition cannot be read, with the reason.
+pub fn parse_container_query(prelude: &str) -> Result<ContainerQuery, String> {
+    let (name, condition) = named_container(js_trim(prelude));
+    let is_nameless = name.is_none() && condition.is_empty();
+    if is_nameless {
+        return Err("it needs a container's name or a condition".to_owned());
+    }
+
+    let asked = if condition.is_empty() {
+        Test::Type(true)
+    } else {
+        condition_test(&words(condition), Query::Container)?
+    };
+    let test = MediaQuery {
+        queries: vec![asked],
+        notes: Vec::new(),
+    };
+    let needs = test.needs();
+    Ok(ContainerQuery { name, test, needs })
 }

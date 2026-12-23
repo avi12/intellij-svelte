@@ -1,6 +1,7 @@
 //! The declarations of a block, and the text helpers the stylesheet reader shares.
 
 use crate::javascript::number::{is_js_space, js_trim};
+use crate::syntax::split_top;
 
 const IMPORTANT: &str = "important";
 const CUSTOM_PREFIX: &str = "--";
@@ -43,33 +44,10 @@ fn without_important(raw: &str) -> Option<&str> {
     before.strip_suffix('!')
 }
 
-// Splits at the semicolons outside quotes and parentheses: a `data:` URI holds one of its own.
-fn declaration_texts(body: &str) -> Vec<&str> {
-    let mut depth = 0_u32;
-    let mut quote = None;
-    body.split(|character| {
-        if let Some(open) = quote {
-            quote = (open != character).then_some(open);
-            return false;
-        }
-
-        match character {
-            '"' | '\'' => quote = Some(character),
-            '(' => depth += 1,
-            ')' => depth = depth.saturating_sub(1),
-            ';' => return depth == 0,
-            _ => {}
-        }
-
-        false
-    })
-    .collect()
-}
-
 /// Reads the declarations of a block's body, or of the `style` attribute's text, in order.
 pub fn parse_declarations(body: &str) -> Vec<Declaration> {
     let mut declarations = Vec::new();
-    for part in declaration_texts(body) {
+    for part in split_top(body, b';') {
         let Some(colon) = part.find(':') else {
             continue;
         };
@@ -96,22 +74,4 @@ pub fn parse_declarations(body: &str) -> Vec<Declaration> {
     }
 
     declarations
-}
-
-/// The text without its `/* comments */`.
-pub(crate) fn without_comments(css: &str) -> String {
-    let mut out = String::with_capacity(css.len());
-    let mut rest = css;
-    while let Some(open) = rest.find("/*") {
-        let after = rest.get(open + 2..).unwrap_or("");
-        let Some(close) = after.find("*/") else {
-            break;
-        };
-
-        out.push_str(rest.get(..open).unwrap_or(""));
-        rest = after.get(close + 2..).unwrap_or("");
-    }
-
-    out.push_str(rest);
-    out
 }

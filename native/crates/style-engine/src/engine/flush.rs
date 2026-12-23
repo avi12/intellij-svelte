@@ -118,7 +118,10 @@ impl Engine {
 
         self.report(&computation, out);
         let style = computation.style;
-        let is_own_container = style.containers.first().is_some_and(|first| first.id == id);
+        let is_own_container = style
+            .containers
+            .first()
+            .is_some_and(|first| first.id == id && first.is_sized());
         let is_new_container = is_own_container && self.containers.insert(id);
         if is_new_container {
             out.containers.push(id);

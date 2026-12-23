@@ -11,5 +11,6 @@ pub mod media;
 pub mod model;
 pub mod selectors;
 pub mod stylesheet;
+mod syntax;
 
 pub use model::tree::Tree;

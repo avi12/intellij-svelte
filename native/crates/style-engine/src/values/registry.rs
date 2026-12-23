@@ -6,11 +6,12 @@ use serde::Serialize;
 use crate::selectors::parts::PSEUDO_ELEMENTS;
 use crate::selectors::SimplePseudo;
 use crate::selectors::SIMPLE_PSEUDOS;
+use crate::selectors::{CONTROLS, OPENABLE, RANGED, TYPED, VALIDATED};
 use crate::values::properties::property_of;
 use crate::values::properties::table::docs;
 
-const CHECKABLE: &[&str] = &["check-box", "switch", "tab"];
-const PROGRESS: &[&str] = &["progress-bar"];
+const CHECKABLE: &[&str] = &["check-box", "switch", "radio", "tab"];
+const UNANSWERED: &[&str] = &["progress-bar", "radio"];
 
 /// One supported property.
 #[derive(Debug, Serialize)]
@@ -68,6 +69,11 @@ pub struct Registry {
 fn description_of(pseudo: SimplePseudo) -> &'static str {
     match pseudo {
         SimplePseudo::Root => "The root of the tool window or page",
+        SimplePseudo::Scope => {
+            "The root of the @scope around the rule, or the root of the tool window or page"
+        }
+        SimplePseudo::Defined => "Every component",
+        SimplePseudo::Link => "A Link",
         SimplePseudo::Disabled => "A component that is not enabled",
         SimplePseudo::Enabled => "A component that is enabled",
         SimplePseudo::Hover => {
@@ -81,8 +87,28 @@ fn description_of(pseudo: SimplePseudo) -> &'static str {
         }
         SimplePseudo::Checked => "A checked box, or the selected tab",
         SimplePseudo::Indeterminate => {
-            "A progress bar that shows motion alone, for work of unknown length"
+            "A progress bar for work of unknown length, or a radio button of a choice nobody has made"
         }
+        SimplePseudo::Default => "The button Enter presses (isDefault)",
+        SimplePseudo::ReadWrite => "A field whose text the user can change",
+        SimplePseudo::ReadOnly => "Anything whose text the user cannot change",
+        SimplePseudo::PlaceholderShown => "An empty field that shows its placeholder",
+        SimplePseudo::Required => "A field that must be filled in (isRequired)",
+        SimplePseudo::Optional => "A field that may stay empty",
+        SimplePseudo::Valid => {
+            "A field whose value is allowed, or a dialog with no error and no invalid field"
+        }
+        SimplePseudo::Invalid => {
+            "A required field that is empty, a number out of range or off its step, or a dialog that has an error or an invalid field"
+        }
+        SimplePseudo::UserValid => "A valid field that the user has changed and left",
+        SimplePseudo::UserInvalid => "An invalid field that the user has changed and left",
+        SimplePseudo::InRange => "A number between its min and its max",
+        SimplePseudo::OutOfRange => "A number under its min or over its max",
+        SimplePseudo::Open => "A dialog, a popup or a reveal that is open",
+        SimplePseudo::Modal => "An open dialog",
+        SimplePseudo::PopoverOpen => "An open popup",
+        SimplePseudo::Never => "Nothing",
         SimplePseudo::FocusVisible => {
             "The component has the keyboard focus, which an IDE always shows (the IDE reports it only when a rule asks)"
         }
@@ -102,7 +128,19 @@ fn description_of(pseudo: SimplePseudo) -> &'static str {
 fn tags_of(pseudo: SimplePseudo) -> Option<&'static [&'static str]> {
     match pseudo {
         SimplePseudo::Checked => Some(CHECKABLE),
-        SimplePseudo::Indeterminate => Some(PROGRESS),
+        SimplePseudo::Indeterminate => Some(UNANSWERED),
+        SimplePseudo::Link => Some(&["link"]),
+        SimplePseudo::Default => Some(&["button"]),
+        SimplePseudo::ReadWrite | SimplePseudo::PlaceholderShown => Some(TYPED),
+        SimplePseudo::Required
+        | SimplePseudo::Optional
+        | SimplePseudo::UserValid
+        | SimplePseudo::UserInvalid => Some(CONTROLS),
+        SimplePseudo::Valid | SimplePseudo::Invalid => Some(VALIDATED),
+        SimplePseudo::InRange | SimplePseudo::OutOfRange => Some(RANGED),
+        SimplePseudo::Open => Some(OPENABLE),
+        SimplePseudo::Modal => Some(&["dialog"]),
+        SimplePseudo::PopoverOpen => Some(&["popup"]),
         _ => None,
     }
 }

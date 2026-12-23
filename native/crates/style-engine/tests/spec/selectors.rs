@@ -38,7 +38,7 @@ fn tag_class_id_descendant_child_not_root_disabled_and_global() {
         assert_eq!(dom.matches(selector, target), is_expected, "{selector}");
     }
 
-    contains(&refusal("button:visited"), ":visited is not supported");
+    contains(&refusal("button:clicked"), ":clicked is not supported");
 }
 
 #[test]
@@ -134,7 +134,8 @@ fn positions_count_the_elements_of_the_parent() {
         (":nth-last-child(1)", fourth, true),
         ("label:nth-of-type(2)", third, true),
         ("label:nth-last-of-type(3)", first, true),
-        (":first-child", root, false),
+        (":first-child:last-child", root, true),
+        (":nth-child(1)", root, true),
     ];
     for (selector, target, is_expected) in cases {
         assert_eq!(dom.matches(selector, target), is_expected, "{selector}");

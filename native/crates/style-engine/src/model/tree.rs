@@ -9,9 +9,10 @@ use serde_json::Value;
 
 use crate::javascript::js_string;
 use crate::javascript::number::is_js_space;
-use crate::selectors::parts::HostStates;
+use crate::selectors::parts::{HostState, HostStates};
 
 const CLASS: &str = "class";
+const VALUE: &str = "value";
 
 /// One element of the tree.
 #[derive(Debug, Clone)]
@@ -23,6 +24,10 @@ pub(crate) struct Node {
     pub(crate) parent: Option<u32>,
     pub(crate) children: Vec<u32>,
     pub(crate) states: HostStates,
+    /// Whether the user changed its value and left it: what `:user-invalid` waits for.
+    pub(crate) is_user_changed: bool,
+    /// Its value when it got the keyboard, while it has it.
+    focused_value: Option<Value>,
     /// The surface whose content this element is a top element of, `None` when it is not one.
     pub(crate) surface: Option<String>,
 }
@@ -32,6 +37,9 @@ pub(crate) struct Node {
 pub struct Tree {
     nodes: HashMap<u32, Node>,
     tags: HashMap<String, Arc<str>>,
+    surfaces: HashMap<String, Vec<u32>>,
+    /// The language of the IDE, what `:lang()` asks.
+    language: String,
 }
 
 // `String(value ?? "").split(/\s+/u).filter(Boolean)`.
@@ -65,6 +73,8 @@ impl Tree {
                 parent: None,
                 children: Vec::new(),
                 states: HostStates::default(),
+                is_user_changed: false,
+                focused_value: None,
                 surface: None,
             },
         );
@@ -129,6 +139,60 @@ impl Tree {
         }
     }
 
+    /// Makes elements the top ones of a surface, in place of those it had; returns those it lost.
+    pub fn set_surface(&mut self, surface: &str, children: Vec<u32>) -> Vec<u32> {
+        let before = self
+            .surfaces
+            .insert(surface.to_owned(), children.clone())
+            .unwrap_or_default();
+        for lost in &before {
+            if let Some(node) = self.nodes.get_mut(lost) {
+                node.surface = None;
+            }
+        }
+
+        for id in children {
+            if let Some(node) = self.nodes.get_mut(&id) {
+                node.surface = Some(surface.to_owned());
+                node.parent = None;
+            }
+        }
+
+        before
+    }
+
+    /// The elements under the same parent as this one, itself included; at the top of a surface,
+    /// the other top elements of it.
+    pub fn siblings(&self, id: u32) -> &[u32] {
+        let Some(node) = self.nodes.get(&id) else {
+            return &[];
+        };
+
+        if let Some(parent) = node.parent {
+            return self.children(parent);
+        }
+
+        node.surface
+            .as_ref()
+            .and_then(|surface| self.surfaces.get(surface))
+            .map_or(&[], Vec::as_slice)
+    }
+
+    /// The language of the IDE, as a language tag (`en-US`).
+    pub fn language(&self) -> &str {
+        &self.language
+    }
+
+    /// Sets the language of the IDE; `false` when it is the one it has.
+    pub fn set_language(&mut self, language: &str) -> bool {
+        let is_new = self.language != language;
+        if is_new {
+            language.clone_into(&mut self.language);
+        }
+
+        is_new
+    }
+
     /// Sets an element's parent and children exactly as given, without touching the other
     /// elements: for a tree read from somewhere else, where they may not agree.
     pub fn link(&mut self, id: u32, parent: Option<u32>, children: Vec<u32>) {
@@ -140,8 +204,24 @@ impl Tree {
 
     /// Records the states the host reports for an element.
     pub fn set_states(&mut self, id: u32, states: HostStates) {
-        if let Some(node) = self.nodes.get_mut(&id) {
-            node.states = states;
+        let Some(node) = self.nodes.get_mut(&id) else {
+            return;
+        };
+
+        let was_focused = node.states.has(HostState::Focus);
+        let is_focused = states.has(HostState::Focus);
+        node.states = states;
+        let value = || node.attributes.get(VALUE).cloned().unwrap_or_default();
+        match (was_focused, is_focused) {
+            (false, true) => node.focused_value = Some(value()),
+            (true, false) => {
+                let is_changed = node
+                    .focused_value
+                    .take()
+                    .is_some_and(|before| before != value());
+                node.is_user_changed |= is_changed;
+            }
+            _ => {}
         }
     }
 
@@ -152,10 +232,6 @@ impl Tree {
 
     pub(crate) fn node(&self, id: u32) -> Option<&Node> {
         self.nodes.get(&id)
-    }
-
-    pub(crate) fn node_mut(&mut self, id: u32) -> Option<&mut Node> {
-        self.nodes.get_mut(&id)
     }
 
     /// The tag of an element.

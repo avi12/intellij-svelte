@@ -2,11 +2,12 @@
 //! the cascade ranks it by.
 
 use std::collections::HashSet;
+use std::sync::Arc;
 
+use crate::selectors::nth::Nth;
 use crate::selectors::parts::Part;
+use crate::selectors::pseudo::SimplePseudo;
 
-/// The attribute that holds an element's own text.
-pub(super) const TEXT_ATTRIBUTE: &str = "text";
 const ID_WEIGHT: u64 = 10_000;
 const CLASS_WEIGHT: u64 = 100;
 
@@ -30,124 +31,6 @@ impl Combinator {
     }
 }
 
-/// A pseudo-class a selector may name without arguments.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SimplePseudo {
-    /// `:root`.
-    Root,
-    /// `:disabled`.
-    Disabled,
-    /// `:enabled`.
-    Enabled,
-    /// `:hover`.
-    Hover,
-    /// `:active`.
-    Active,
-    /// `:focus`.
-    Focus,
-    /// `:checked`.
-    Checked,
-    /// `:indeterminate`.
-    Indeterminate,
-    /// `:focus-visible`: the focus, which in an IDE always shows.
-    FocusVisible,
-    /// `:focus-within`: the focus is on it or on an element inside it.
-    FocusWithin,
-    /// `:first-child`.
-    FirstChild,
-    /// `:last-child`.
-    LastChild,
-    /// `:only-child`.
-    OnlyChild,
-    /// `:first-of-type`.
-    FirstOfType,
-    /// `:last-of-type`.
-    LastOfType,
-    /// `:only-of-type`.
-    OnlyOfType,
-    /// `:empty`: no child element and no text.
-    Empty,
-}
-
-/// Every simple pseudo-class by name, in the order the error names them.
-pub(crate) const SIMPLE_PSEUDOS: [(&str, SimplePseudo); 17] = [
-    ("root", SimplePseudo::Root),
-    ("disabled", SimplePseudo::Disabled),
-    ("enabled", SimplePseudo::Enabled),
-    ("hover", SimplePseudo::Hover),
-    ("active", SimplePseudo::Active),
-    ("focus", SimplePseudo::Focus),
-    ("checked", SimplePseudo::Checked),
-    ("indeterminate", SimplePseudo::Indeterminate),
-    ("focus-visible", SimplePseudo::FocusVisible),
-    ("focus-within", SimplePseudo::FocusWithin),
-    ("first-child", SimplePseudo::FirstChild),
-    ("last-child", SimplePseudo::LastChild),
-    ("only-child", SimplePseudo::OnlyChild),
-    ("first-of-type", SimplePseudo::FirstOfType),
-    ("last-of-type", SimplePseudo::LastOfType),
-    ("only-of-type", SimplePseudo::OnlyOfType),
-    ("empty", SimplePseudo::Empty),
-];
-
-/// The functional pseudo-classes that count siblings, by name.
-pub(crate) const NTH_PSEUDOS: [&str; 4] = [
-    "nth-child",
-    "nth-last-child",
-    "nth-of-type",
-    "nth-last-of-type",
-];
-
-impl SimplePseudo {
-    fn is_host_state(self) -> bool {
-        matches!(
-            self,
-            Self::Hover | Self::Active | Self::Focus | Self::FocusVisible | Self::FocusWithin
-        )
-    }
-
-    // Whether the match depends on other elements, so a change elsewhere restyles it.
-    fn is_relational(self) -> bool {
-        matches!(
-            self,
-            Self::FocusWithin
-                | Self::FirstChild
-                | Self::LastChild
-                | Self::OnlyChild
-                | Self::FirstOfType
-                | Self::LastOfType
-                | Self::OnlyOfType
-                | Self::Empty
-        )
-    }
-}
-
-/// `:nth-child(An+B)` and its kin: the positions `A × n + B` for n from 0, counted from 1.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Nth {
-    /// The step `A`.
-    pub step: i64,
-    /// The offset `B`.
-    pub offset: i64,
-    /// Counted from the last sibling (`nth-last-*`).
-    pub is_from_end: bool,
-    /// Only siblings with the same tag count (`*-of-type`).
-    pub is_of_type: bool,
-}
-
-impl Nth {
-    /// Whether the 1-based position is one of `A × n + B`.
-    pub fn includes(self, position: i64) -> bool {
-        let distance = position - self.offset;
-        let is_step = self.step == 0;
-        if is_step {
-            return distance == 0;
-        }
-
-        distance % self.step == 0 && distance / self.step >= 0
-    }
-}
-
 /// One `[name]`, `[name=value]` or `[name^=value]` test.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AttributeTest {
@@ -157,9 +40,12 @@ pub struct AttributeTest {
     pub operator: Option<String>,
     /// The value it is compared with.
     pub expected: String,
+    /// `[name="value" i]`: `a` and `A` are the same.
+    pub is_any_case: bool,
 }
 
-/// `:is()`, `:where()`, `:not()` or `:has()`: selector lists the element must match, or must not.
+/// `:is()`, `:where()`, `:not()`, `:has()` or `&`: selector lists the element must match, or must
+/// not.
 #[derive(Debug, Clone)]
 pub struct Group {
     /// `:not()`.
@@ -167,7 +53,7 @@ pub struct Group {
     /// `:where()`.
     pub is_weightless: bool,
     /// The selectors of the list.
-    pub selectors: Vec<ComplexSelector>,
+    pub selectors: Arc<[ComplexSelector]>,
     /// `:has()` only: how each selector hangs from the element.
     pub relations: Option<Vec<Combinator>>,
 }
@@ -177,41 +63,98 @@ pub struct Group {
 pub struct Compound {
     /// The tag, lower case; `None` for `*` or none.
     pub tag: Option<String>,
-    /// The `#id`.
-    pub id: Option<String>,
+    /// The `#id`s.
+    pub ids: Vec<String>,
     /// The `.class`es.
     pub classes: Vec<String>,
     /// The simple pseudo-classes.
     pub pseudos: Vec<SimplePseudo>,
     /// The `:nth-*()` pseudo-classes.
     pub nths: Vec<Nth>,
+    /// The ranges of each `:lang()`, any of which the language of the IDE must be in.
+    pub languages: Vec<Vec<String>>,
     /// The `[attribute]` tests.
     pub attributes: Vec<AttributeTest>,
     /// The part a pseudo-element names.
     pub pseudo_element: Option<Part>,
-    /// The `:is()`, `:where()`, `:not()` and `:has()` groups.
+    /// The `:is()`, `:where()`, `:not()` and `:has()` groups, and `&`.
     pub groups: Vec<Group>,
+    /// Whether it asks for the class of its component, or for what no class can say (`:root`).
+    pub(crate) is_scoped: bool,
+}
+
+impl Group {
+    fn weight(&self) -> u64 {
+        let heaviest = self
+            .selectors
+            .iter()
+            .filter(|_| !self.is_weightless)
+            .map(|selector| selector.specificity)
+            .max();
+        heaviest.unwrap_or(0)
+    }
+
+    // A list of which no selector can match; under `:not()` that says nothing.
+    fn is_dead(&self) -> bool {
+        !self.is_negated && self.selectors.iter().all(ComplexSelector::is_dead)
+    }
 }
 
 impl Compound {
+    // Every selector inside it: those of its groups and the `of S` of its positions.
+    fn inner(&self) -> impl Iterator<Item = &ComplexSelector> {
+        let counted = self.nths.iter().filter_map(|nth| nth.among.as_deref());
+        let grouped = self.groups.iter().map(|group| &*group.selectors);
+        grouped.chain(counted).flatten()
+    }
+
     fn is_stateful(&self) -> bool {
         self.pseudos.iter().any(|pseudo| pseudo.is_host_state())
-            || self
-                .groups
-                .iter()
-                .any(|group| group.selectors.iter().any(|selector| selector.is_stateful))
+            || self.inner().any(|selector| selector.is_stateful)
     }
 
     fn is_relational(&self) -> bool {
         !self.nths.is_empty()
             || self.pseudos.iter().any(|pseudo| pseudo.is_relational())
-            || self.groups.iter().any(|group| {
-                group.relations.is_some()
-                    || group
-                        .selectors
-                        .iter()
-                        .any(|selector| selector.is_relational)
-            })
+            || self.groups.iter().any(|group| group.relations.is_some())
+            || self.inner().any(|selector| selector.is_relational)
+    }
+
+    fn is_dead(&self) -> bool {
+        self.pseudos.contains(&SimplePseudo::Never) || self.groups.iter().any(Group::is_dead)
+    }
+
+    fn weight(&self) -> u64 {
+        let simple = self.classes.len()
+            + self.pseudos.len()
+            + self.nths.len()
+            + self.languages.len()
+            + self.attributes.len();
+        let types = usize::from(self.tag.is_some()) + usize::from(self.pseudo_element.is_some());
+        let count = |found: usize| u64::try_from(found).unwrap_or(u64::MAX);
+        let counted: u64 = self
+            .nths
+            .iter()
+            .filter_map(|nth| nth.among.as_deref())
+            .filter_map(|among| among.iter().map(|selector| selector.specificity).max())
+            .sum();
+        let grouped: u64 = self.groups.iter().map(Group::weight).sum();
+        count(self.ids.len()) * ID_WEIGHT
+            + count(simple) * CLASS_WEIGHT
+            + count(types)
+            + counted
+            + grouped
+    }
+
+    // Whether it names nothing but `*` or `:root`.
+    fn is_broad(&self) -> bool {
+        let is_named = self.tag.is_some() || !self.ids.is_empty() || !self.classes.is_empty();
+        !is_named
+            && self
+                .groups
+                .iter()
+                .filter(|group| !group.is_negated && group.relations.is_none())
+                .all(|group| group.selectors.iter().any(ComplexSelector::is_broad))
     }
 }
 
@@ -222,7 +165,7 @@ pub struct ComplexSelector {
     pub compounds: Vec<Compound>,
     /// The combinator before each compound after the first.
     pub combinators: Vec<Combinator>,
-    /// `id × 10000 + (class, pseudo-class, attribute) × 100 + tag`.
+    /// `id × 10000 + (class, pseudo-class, attribute) × 100 + (tag, pseudo-element)`.
     pub specificity: u64,
     /// The part of the element the rule styles, `None` for the element itself.
     pub pseudo_element: Option<Part>,
@@ -233,33 +176,19 @@ pub struct ComplexSelector {
     pub is_relational: bool,
 }
 
-fn specificity_of(compounds: &[Compound]) -> u64 {
-    let mut total = 0;
-    for compound in compounds {
-        total += compound.id.as_ref().map_or(0, |_| ID_WEIGHT);
-        let simple = compound.classes.len()
-            + compound.pseudos.len()
-            + compound.nths.len()
-            + compound.attributes.len();
-        total += u64::try_from(simple).unwrap_or(u64::MAX) * CLASS_WEIGHT;
-        total += compound.tag.as_ref().map_or(0, |_| 1);
-        for group in compound.groups.iter().filter(|group| !group.is_weightless) {
-            let heaviest = group
-                .selectors
-                .iter()
-                .map(|selector| selector.specificity)
-                .max();
-            total += heaviest.unwrap_or(0);
-        }
-    }
-
-    total
+/// What the rightmost compound of a selector names, to file its rule by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FilingKey<'a> {
+    Identifier(&'a str),
+    Class(&'a str),
+    Tag(&'a str),
+    Anything,
 }
 
 impl ComplexSelector {
     pub(crate) fn new(compounds: Vec<Compound>, combinators: Vec<Combinator>) -> Self {
         Self {
-            specificity: specificity_of(&compounds),
+            specificity: compounds.iter().map(Compound::weight).sum(),
             pseudo_element: compounds
                 .last()
                 .and_then(|compound| compound.pseudo_element),
@@ -271,25 +200,65 @@ impl ComplexSelector {
         }
     }
 
+    /// Whether nothing in an IDE can match it.
+    pub(crate) fn is_dead(&self) -> bool {
+        self.compounds.iter().any(Compound::is_dead)
+    }
+
+    /// Whether the element it picks is known to be one of the component's own.
+    pub(crate) fn is_scoped(&self) -> bool {
+        self.compounds.last().is_some_and(|last| last.is_scoped)
+    }
+
     /// Adds the attributes whose value decides a match, those of its groups too.
     pub(crate) fn add_read_attributes(&self, out: &mut HashSet<String>) {
         for compound in &self.compounds {
             out.extend(compound.attributes.iter().map(|test| test.name.clone()));
-            if compound.pseudos.contains(&SimplePseudo::Empty) {
-                out.insert(TEXT_ATTRIBUTE.to_owned());
-            }
-
-            for selector in compound.groups.iter().flat_map(|group| &group.selectors) {
+            let asked = compound
+                .pseudos
+                .iter()
+                .flat_map(|pseudo| pseudo.attributes());
+            out.extend(asked.map(|name| (*name).to_owned()));
+            for selector in compound.inner() {
                 selector.add_read_attributes(out);
             }
+        }
+    }
+
+    /// Adds what an element must be named to be picked: each key of an `:is()` is one of its own.
+    pub(crate) fn add_filing_keys<'a>(&'a self, out: &mut Vec<FilingKey<'a>>) {
+        let Some(last) = self.compounds.last() else {
+            return;
+        };
+
+        let own = last
+            .ids
+            .first()
+            .map(|id| FilingKey::Identifier(id))
+            .or_else(|| last.classes.first().map(|class| FilingKey::Class(class)))
+            .or_else(|| last.tag.as_deref().map(FilingKey::Tag));
+        if let Some(own) = own {
+            out.push(own);
+            return;
+        }
+
+        let group = last
+            .groups
+            .iter()
+            .find(|group| !group.is_negated && group.relations.is_none());
+        let Some(group) = group else {
+            out.push(FilingKey::Anything);
+            return;
+        };
+
+        for selector in group.selectors.iter() {
+            selector.add_filing_keys(out);
         }
     }
 
     /// Whether the selector names nothing but `*` or `:root` at its right: a property that does
     /// nothing on what it picks is no mistake.
     pub fn is_broad(&self) -> bool {
-        self.compounds
-            .last()
-            .is_some_and(|last| last.tag.is_none() && last.classes.is_empty() && last.id.is_none())
+        self.compounds.last().is_some_and(Compound::is_broad)
     }
 }

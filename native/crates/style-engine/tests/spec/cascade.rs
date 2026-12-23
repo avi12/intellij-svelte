@@ -44,7 +44,7 @@ fn the_parser_reads_rules_and_media_blocks_and_names_what_it_skips() {
     );
     contains(
         &problems,
-        ".e:visited { ... } is skipped: :visited is not supported",
+        ".e:visited { ... }: :visited never matches here: an IDE keeps no history",
     );
 }
 

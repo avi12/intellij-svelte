@@ -6,12 +6,15 @@ use style_engine::environment::ForcedColors;
 use style_engine::environment::Reduction;
 use style_engine::media::match_media;
 use style_engine::media::parse_media_query;
+use style_engine::stylesheet::parse_stylesheet;
 
 use crate::support::contains;
 use crate::support::dark;
 use crate::support::light;
 
 const DOUBLE: f64 = 2.0;
+const SCREEN_WIDTH: f64 = 1920.0;
+const SCREEN_HEIGHT: f64 = 1080.0;
 const NARROW: f64 = 300.0;
 const TALL: f64 = 900.0;
 const WIDE: f64 = 800.0;
@@ -111,8 +114,8 @@ fn every_feature_the_ide_answers_with_range_notation_and_or_not() {
         "mixes \"and\" and \"or\"",
     );
     contains(
-        &refusal("(inverted-colors: inverted)"),
-        "\"inverted-colors\" is not supported",
+        &refusal("(orientation: square)"),
+        "orientation takes portrait, landscape, not \"square\"",
     );
 }
 
@@ -124,4 +127,57 @@ fn match_media_has_no_size_and_never_matches_what_it_cannot_read() {
     assert!(!matches("(min-width: 1px)", false));
     assert!(!matches("(max-width: 1px)", false));
     assert!(!matches("(inverted-colors: inverted)", false));
+}
+
+#[test]
+fn the_rest_of_the_webs_features_are_answered() {
+    for query in [
+        "(grid: 0) and (inverted-colors: none) and (overflow-block: none)",
+        "(dynamic-range: standard) and (video-dynamic-range: standard)",
+        "(device-posture: continuous) and (horizontal-viewport-segments: 1)",
+        "(vertical-viewport-segments = 1) and (not (color-gamut: p3))",
+        "(-webkit-min-device-pixel-ratio: 1) and (-webkit-max-device-pixel-ratio: 1.5)",
+        "not (-webkit-transform-3d)",
+        "not (display-mode: picture-in-picture)",
+        "(min-width: calc(10px * 3 + 1em))",
+        "only screen and (min-width: 1px)",
+        "",
+        "(width: nonsense), (min-width: 1px)",
+    ] {
+        assert!(asked(query, &light()), "{query}");
+    }
+
+    let screen = Environment {
+        screen_width: SCREEN_WIDTH,
+        screen_height: SCREEN_HEIGHT,
+        ..light()
+    };
+    let wide =
+        "(device-width: 1920px) and (max-device-height: 1080px) and (device-aspect-ratio: 16/9)";
+    assert!(asked(wide, &screen));
+    assert!(!asked("(prefers-reduced-motion)", &light()));
+    assert!(!asked("(grid)", &light()));
+    contains(&refusal("(min-width)"), "needs a value");
+    contains(&refusal("(hover: yes)"), "hover takes none, hover");
+    contains(
+        &refusal("(width) and not (height)"),
+        "parentheses of its own",
+    );
+}
+
+#[test]
+fn custom_media_names_a_query_for_the_rules_after_it() {
+    let css = "@custom-media --narrow (width < 500px);
+        @custom-media --calm (prefers-reduced-motion: reduce), (--narrow);
+        @media (--calm) { .a { gap: 1px } }
+        @media not (--narrow) { .a { gap: 2px } }
+        @media (--none) { .a { gap: 3px } }";
+    let sheet = parse_stylesheet(css, "a.css", None);
+    let is_active: Vec<bool> = sheet
+        .rules
+        .iter()
+        .map(|rule| rule.media[0].matches(&sized(NARROW, TALL), &mut Vec::new()))
+        .collect();
+    assert_eq!(is_active, [true, false]);
+    contains(&sheet.problems.join(""), "names \"--none\"");
 }

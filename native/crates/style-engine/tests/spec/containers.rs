@@ -5,7 +5,8 @@ use std::collections::HashMap;
 use serde_json::json;
 use serde_json::Value;
 use style_engine::cascade::BoxSize;
-use style_engine::cascade::ContainerRef;
+use style_engine::cascade::ComputedStyle;
+use style_engine::cascade::Containment;
 use style_engine::environment::Environment;
 use style_engine::media::parse_container_query;
 use style_engine::stylesheet::parse_stylesheet;
@@ -18,6 +19,9 @@ use crate::support::wire_of;
 use crate::support::Dom;
 use crate::support::Styling;
 
+// Five times a font size of 20px, and three times 10px.
+const TALL_ENOUGH: f64 = 101.0;
+const WIDE_ENOUGH: f64 = 30.0;
 const OUTER: u32 = 1;
 const INNER: u32 = 2;
 const BOX: u32 = 7;
@@ -63,7 +67,10 @@ fn a_container_query_reads_names_range_syntax_and_block_size() {
     assert!(holds(plain, 500.0, 100.0));
     assert!(!holds(plain, 800.0, 100.0));
     assert!(holds("not (block-size < 10px)", 301.0, 20.0));
-    contains(&refusal("style(--theme: dark)"), "style() container query");
+    contains(
+        &refusal("(hover)"),
+        "a container query cannot ask \"hover\"",
+    );
     contains(&refusal("(width > banana)"), "length");
 }
 
@@ -90,12 +97,13 @@ fn the_nearest_ancestor_container_is_measured_by_name_when_one_is_asked() {
         found
     };
     let outer_style = styling(OUTER).compute(&dom, outer);
-    let shell = ContainerRef {
-        id: OUTER,
-        names: vec!["shell".to_owned()],
-        is_inline_only: false,
-    };
-    assert_eq!(outer_style.style.containers, [shell]);
+    let shell = &outer_style.style.containers[0];
+    assert_eq!(
+        (shell.id, shell.containment),
+        (OUTER, Containment::Size),
+        "{:?}",
+        shell.names
+    );
     assert_eq!(wire_of(&outer_style).get("containerType"), None);
     let mut within = styling(INNER);
     within.parent = Some(&outer_style.style);
@@ -138,15 +146,85 @@ fn a_container_with_no_size_yet_matches_nothing_and_one_that_grows_matches_again
 
 #[test]
 fn a_condition_that_cannot_be_read_is_skipped_with_the_file_named_and_nests_in_a_rule() {
-    let css =
-        "@container style(--x: 1) { .a { gap: 1px } } .a { @container (width > 1px) { gap: 2px } }";
+    let css = "@container (color) { .a { gap: 1px } } .a { @container (width > 1px) { gap: 2px } }";
     let sheet = parse_stylesheet(css, "n.css", None);
     contains(
         &sheet.problems.join(","),
-        "n.css: @container style(--x: 1) is skipped: a style() container query",
+        "n.css: @container (color) is skipped: a container query cannot ask \"color\"",
     );
     assert_eq!(sheet.rules.len(), 1);
     assert_eq!(sheet.rules[0].containers.len(), 1);
+}
+
+// The style of the innermost of a chain of panels with these classes, each in the one before.
+fn innermost(css: &str, classes: &[&str], sizes: &HashMap<u32, BoxSize>) -> Value {
+    let mut dom = Dom::default();
+    let mut parent: Option<(u32, ComputedStyle)> = None;
+    for class in classes {
+        let id = dom.classed("panel", class, parent.as_ref().map(|(id, _)| *id));
+        let mut styling = Styling::from_css(css);
+        styling.container_id = id;
+        styling.sizes.clone_from(sizes);
+        styling.parent = parent.as_ref().map(|(_, style)| style);
+        let found = styling.compute(&dom, id);
+        assert!(found.problems.is_empty(), "{:?}", found.problems);
+        parent = Some((id, found.style));
+    }
+
+    serde_json::from_str(&parent.unwrap().1.wire.to_json()).unwrap()
+}
+
+#[test]
+fn a_name_alone_asks_for_the_container_and_nothing_else() {
+    let css = ".card { container-name: card } @container card { .item { gap: 1px } }";
+    let none = HashMap::new();
+    assert_eq!(innermost(css, &["card", "item"], &none)["rowGap"], 1);
+    assert_eq!(
+        innermost(css, &["other", "item"], &none).get("rowGap"),
+        None
+    );
+}
+
+#[test]
+fn style_queries_ask_custom_properties_ranges_and_any_property() {
+    let css = ".warm { --theme: warm; --gap: 1em; color: red; padding: 4px }
+        .cold { --gap: 4px }
+        .shell { container-name: shell }
+        @container style(--theme: warm) { .item { gap: 1px } }
+        @container style(--gap > 10px) { .item { margin: 2px } }
+        @container not style(--theme) { .item { gap: 9px } }
+        @container style((color: #f00) and (padding: 4px)) { .item { opacity: 0.5 } }
+        @container style(color: blue) or style(--none: 1) { .item { opacity: 0.1 } }
+        @container shell style(--gap: 4px) { .item { height: 3px } }";
+    let none = HashMap::new();
+    let warm = innermost(css, &["warm", "item"], &none);
+    assert_eq!(warm["rowGap"], 1);
+    assert_eq!(warm["marginTop"], 2);
+    assert_eq!(warm["opacity"], 0.5);
+    let cold = innermost(css, &["cold shell", "warm", "item"], &none);
+    assert_eq!((&cold["rowGap"], &cold["height"]), (&json!(1), &json!(3)));
+    let plain = innermost(css, &["cold", "item"], &none);
+    assert_eq!(plain["rowGap"], 9);
+    assert_eq!(plain.get("marginTop"), None);
+}
+
+#[test]
+fn a_size_query_passes_over_containers_that_cannot_answer_and_counts_in_their_units() {
+    let css = ".tall { container-type: size; font-size: 20px }
+        .wide { container-type: inline-size }
+        @container (height > 5em) { .item { gap: 1px } }
+        @container (width >= calc(10px * 3)) { .item { padding: 2px } }";
+    let sizes = HashMap::from([(0, size(1.0, TALL_ENOUGH)), (1, size(WIDE_ENOUGH, 1.0))]);
+    let wire = innermost(css, &["tall", "wide", "item"], &sizes);
+    assert_eq!(
+        (&wire["rowGap"], &wire["paddingTop"]),
+        (&json!(1), &json!(2))
+    );
+    let short = HashMap::from([(0, size(1.0, 1.0)), (1, size(WIDE_ENOUGH, 1.0))]);
+    assert_eq!(
+        innermost(css, &["tall", "wide", "item"], &short).get("rowGap"),
+        None
+    );
 }
 
 #[test]
@@ -189,23 +267,6 @@ fn a_scope_has_a_root_a_scope_pseudo_class_and_a_limit() {
     assert_eq!(styled(css, &dom, below).get("rowGap"), None);
     assert_eq!(styled(css, &dom, outside).get("rowGap"), None);
     assert_eq!(styled(css, &dom, card)["marginTop"], 3);
-}
-
-#[test]
-fn a_scope_without_a_root_or_inside_a_rule_is_named() {
-    let css = "@scope (.card) { .a { gap: 1px } } @scope { .a { gap: 2px } } .b { @scope (.c) { gap: 1px } }";
-    let sheet = parse_stylesheet(css, "s.css", None);
-    assert_eq!(sheet.rules.len(), 1);
-    let problems = sheet.problems.join("\n");
-    let is_skipped = [
-        "s.css: @scope is skipped",
-        "s.css: @scope  is skipped",
-        "s.css: @scope { is skipped",
-    ]
-    .iter()
-    .any(|message| problems.contains(message));
-    assert!(is_skipped, "{problems}");
-    contains(&problems, "@scope goes around rules, not inside one");
 }
 
 #[test]

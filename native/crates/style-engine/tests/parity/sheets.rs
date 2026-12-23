@@ -31,7 +31,7 @@ fn stylesheets() {
                     "layer": rule.layer,
                     "media": rule.media.len(),
                     "containers": rule.containers.len(),
-                    "hasScope": rule.scope.is_some(),
+                    "hasScope": rule.scopes.iter().any(|scope| !scope.limits.is_empty()),
                     "specificities": rule.selectors.iter().map(|found| found.specificity).collect::<Vec<_>>(),
                     "parts": rule.selectors.iter()
                         .map(|found| found.pseudo_element.map(style_engine::selectors::parts::Part::name))

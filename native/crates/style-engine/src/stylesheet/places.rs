@@ -1,26 +1,19 @@
-//! The at-rules that decide where their content sits: `@media`, `@container`, `@layer`, `@scope`.
+//! The at-rules that decide where their content sits: `@media`, `@container`, `@layer`, `@scope`,
+//! `@supports` and `@starting-style`.
+
+use std::sync::Arc;
 
 use crate::javascript::number::js_trim;
-use crate::media::{parse_container_query, parse_media_query, ContainerQuery, MediaQuery};
-use crate::selectors::{parse_selector_list, split_list};
-use crate::stylesheet::parse::{Reader, ScopeBounds};
-use crate::stylesheet::scope::scope_selector_list;
+use crate::media::{parse_container_query, parse_media_query_with, ContainerQuery, MediaQuery};
+use crate::selectors::{parse_selector_list, read_selectors, ComplexSelector, SelectorContext};
+use crate::stylesheet::parse::{Around, Reader, ScopeBounds};
 use crate::stylesheet::supports::supports;
+use crate::syntax::{after_word, closing, is_identifier, parenthesized, split_top};
 
-const MEDIA_RULE: &str = "@media";
-pub(crate) const LAYER_RULE: &str = "@layer";
-const CONTAINER_RULE: &str = "@container";
-const STARTING_STYLE_RULE: &str = "@starting-style";
-const SCOPE_RULE: &str = "@scope";
-const SUPPORTS_RULE: &str = "@supports";
-const LIMIT_WORD_LENGTH: usize = 2;
-
-#[derive(Debug, Clone)]
-pub(crate) struct Scoping {
-    /// The root as the selectors write it, scoped to the component.
-    pub(crate) root: String,
-    pub(crate) bounds: Option<ScopeBounds>,
-}
+const LAYER_SEPARATOR: u8 = b'.';
+const PAGE_ROOT: &str = ":root";
+const WAYS_TO_WRITE: &str =
+    "write @scope, @scope (<root>), @scope to (<limit>) or @scope (<root>) to (<limit>)";
 
 /// What must hold for the rules of a block to apply.
 #[derive(Debug, Clone, Default)]
@@ -28,104 +21,123 @@ pub(crate) struct Place {
     pub(crate) media: Vec<MediaQuery>,
     pub(crate) containers: Vec<ContainerQuery>,
     pub(crate) layer: Option<String>,
-    pub(crate) scope: Option<Scoping>,
+    /// The `@scope`s, the outermost first.
+    pub(crate) scopes: Vec<Arc<ScopeBounds>>,
     /// Inside `@starting-style`.
     pub(crate) is_starting: bool,
+    /// Inside `:global { ... }`.
+    pub(crate) is_global: bool,
 }
 
-// The text between the parentheses that open the text, and where they close.
-fn parenthesised(text: &str) -> Option<(&str, usize)> {
-    let mut depth = 0_i32;
-    for (i_byte, byte) in text.bytes().enumerate() {
-        match byte {
-            b'(' => depth += 1,
-            b')' => depth -= 1,
-            _ => {}
-        }
-
-        let is_closed = depth == 0;
-        if is_closed {
-            let open = text.find('(')?;
-            return Some((text.get(open + 1..i_byte)?, i_byte + 1));
-        }
-    }
-
-    None
-}
-
-// `to (<limit>)`: the limit, when it is all that is written.
-fn limit_of(after_root: &str) -> Option<&str> {
-    let word = after_root.get(..LIMIT_WORD_LENGTH)?;
-    let rest = after_root.get(LIMIT_WORD_LENGTH..)?.trim_start();
-    let is_limit = word.eq_ignore_ascii_case("to") && rest.starts_with('(');
-    if !is_limit {
-        return None;
-    }
-
-    let (inner, end) = parenthesised(rest)?;
-    let is_whole = end == rest.len();
-    is_whole.then_some(inner)
-}
-
-// `@scope (.card) to (.limit)`: the root and the optional limit, or the reason it is skipped.
-fn scope_of(reader: &mut Reader<'_>, prelude: &str, place: &Place) -> Option<Place> {
-    let rest = js_trim(prelude.get(SCOPE_RULE.len()..).unwrap_or_default());
-    let root = rest.starts_with('(').then(|| parenthesised(rest)).flatten();
-    let after_root = root.map_or("", |(_, end)| js_trim(rest.get(end..).unwrap_or_default()));
-    let limit = limit_of(after_root);
-    let is_shape = after_root.is_empty() || limit.is_some();
-    let Some((inner, _)) = root.filter(|_| is_shape) else {
-        reader.problem(&format!(
-            "{prelude} is skipped: write @scope (<root>) or @scope (<root>) to (<limit>)"
-        ));
-        return None;
+// `(<root>) to (<limit>)`: either, both or none.
+fn scope_parts(written: &str) -> Option<(Option<&str>, Option<&str>)> {
+    let (root, rest) = if written.starts_with('(') {
+        let close = closing(written, 0)?;
+        let rest = js_trim(written.get(close + 1..)?);
+        (written.get(1..close), rest)
+    } else {
+        (None, written)
     };
-
-    let root_text = scope_selector_list(inner, reader.scope);
-    let roots = parse_selector_list(&root_text);
-    let limits = limit.map_or_else(
-        || Ok(Vec::new()),
-        |text| parse_selector_list(&scope_selector_list(text, None)),
-    );
-    match (roots, limits) {
-        (Ok(roots), Ok(limits)) => Some(Place {
-            scope: Some(Scoping {
-                root: root_text,
-                bounds: (!limits.is_empty()).then_some(ScopeBounds { roots, limits }),
-            }),
-            ..place.clone()
-        }),
-        (Err(error), _) | (_, Err(error)) => {
-            reader.problem(&format!("{prelude} is skipped: {error}"));
-            None
-        }
+    if rest.is_empty() {
+        return Some((root, None));
     }
+
+    let limit = after_word(rest, "to").and_then(parenthesized)?;
+    Some((root, Some(limit)))
+}
+
+// The selectors of a prelude; those that can never match leave the scope without a root or a limit.
+fn bounds_of(
+    reader: &mut Reader<'_>,
+    prelude: &str,
+    text: &str,
+    context: &SelectorContext,
+) -> Result<Vec<ComplexSelector>, String> {
+    let found = read_selectors(text, context)?;
+    for note in found.notes {
+        reader.problem(&format!("{prelude}: {note}"));
+    }
+
+    Ok(found.selectors)
+}
+
+fn scope_of(
+    reader: &mut Reader<'_>,
+    prelude: &str,
+    written: &str,
+    around: Option<&Around>,
+    place: &Place,
+) -> Result<Place, String> {
+    let (root, limit) = scope_parts(written).ok_or_else(|| WAYS_TO_WRITE.to_owned())?;
+    let roots = match root {
+        // The root is where `&` and an outer `:scope` still mean what they mean around it.
+        Some(root) => {
+            let context = SelectorContext {
+                is_rooted: false,
+                ..reader.context(place, around)
+            };
+            let is_relative = context.parents.is_some() && !root.contains('&');
+            let context = SelectorContext {
+                parents: context.parents.filter(|_| !is_relative),
+                ..context
+            };
+            bounds_of(reader, prelude, root, &context)?
+        }
+        None => parse_selector_list(PAGE_ROOT)?,
+    };
+    let limits = match limit {
+        Some(limit) => {
+            let context = SelectorContext {
+                is_rooted: true,
+                namespaces: Arc::clone(&reader.namespaces),
+                ..SelectorContext::default()
+            };
+            bounds_of(reader, prelude, limit, &context)?
+        }
+        None => Vec::new(),
+    };
+    let mut inside = place.clone();
+    inside.scopes.push(Arc::new(ScopeBounds { roots, limits }));
+    Ok(inside)
+}
+
+fn is_layer_name(name: &str) -> bool {
+    split_top(name, LAYER_SEPARATOR)
+        .into_iter()
+        .all(is_identifier)
+}
+
+fn full_name(outer: Option<&str>, own: &str) -> String {
+    outer.map_or_else(|| own.to_owned(), |outer| format!("{outer}.{own}"))
 }
 
 /// `@layer a, b;` names layers, and so fixes their order, without a block.
-pub(crate) fn declare_layers(reader: &mut Reader<'_>, statement: &str, parent: Option<&str>) {
-    for name in split_list(statement.get(LAYER_RULE.len()..).unwrap_or_default()) {
-        let full = parent.map_or_else(|| name.to_owned(), |outer| format!("{outer}.{name}"));
-        reader.declare_layer(full);
+pub(crate) fn declare_layers(reader: &mut Reader<'_>, names: &str, parent: Option<&str>) {
+    for name in split_top(names, b',') {
+        if is_layer_name(name) {
+            reader.declare_layer(full_name(parent, name));
+        } else {
+            reader.problem(&format!("@layer {names}: \"{name}\" is not a layer name"));
+        }
     }
 }
 
-fn layer_of(reader: &mut Reader<'_>, prelude: &str, place: &Place) -> Place {
-    let written = js_trim(prelude.get(LAYER_RULE.len()..).unwrap_or_default());
+fn layer_of(reader: &mut Reader<'_>, written: &str, place: &Place) -> Result<Place, String> {
     let own = if written.is_empty() {
         format!("anonymous-{}", reader.layers.len())
     } else {
         written.to_owned()
     };
-    let name = match &place.layer {
-        Some(outer) => format!("{outer}.{own}"),
-        None => own,
-    };
+    if !is_layer_name(&own) {
+        return Err(format!("\"{own}\" is not a layer name"));
+    }
+
+    let name = full_name(place.layer.as_deref(), &own);
     reader.declare_layer(name.clone());
-    Place {
+    Ok(Place {
         layer: Some(name),
         ..place.clone()
-    }
+    })
 }
 
 /// The place an at-rule's content sits in, or `None` with the reason it is skipped.
@@ -133,37 +145,30 @@ pub(crate) fn place_of(
     reader: &mut Reader<'_>,
     prelude: &str,
     place: &Place,
-    is_nested: bool,
+    around: Option<&Around>,
 ) -> Option<Place> {
-    let lower = prelude.to_lowercase();
-    let is_starting_style = lower == STARTING_STYLE_RULE;
-    let after = |rule: &str| prelude.get(rule.len()..).unwrap_or_default();
+    let after = |rule: &str| after_word(prelude, rule);
     let mut inside = place.clone();
-    let failure = if lower.starts_with(CONTAINER_RULE) {
-        parse_container_query(after(CONTAINER_RULE))
-            .map(|query| inside.containers.push(query))
-            .err()
-    } else if lower.starts_with(SCOPE_RULE) {
-        if is_nested {
-            reader.problem(&format!(
-                "{prelude} is skipped: @scope goes around rules, not inside one"
-            ));
-            return None;
-        }
-
-        return scope_of(reader, prelude, place);
-    } else if lower.starts_with(MEDIA_RULE) {
-        parse_media_query(after(MEDIA_RULE))
-            .map(|query| inside.media.push(query))
-            .err()
-    } else if lower.starts_with(LAYER_RULE) {
-        return Some(layer_of(reader, prelude, place));
-    } else if is_starting_style {
+    let found = if let Some(written) = after("@container") {
+        parse_container_query(written).map(|query| {
+            inside.containers.push(query);
+            inside
+        })
+    } else if let Some(written) = after("@media") {
+        parse_media_query_with(written, &reader.custom_media).map(|query| {
+            inside.media.push(query);
+            inside
+        })
+    } else if let Some(written) = after("@scope") {
+        scope_of(reader, prelude, written, around, place)
+    } else if let Some(written) = after("@layer") {
+        layer_of(reader, written, place)
+    } else if after("@starting-style").is_some() {
         inside.is_starting = true;
-        return Some(inside);
-    } else if lower.starts_with(SUPPORTS_RULE) {
+        Ok(inside)
+    } else if let Some(written) = after("@supports") {
         // Asked once, when the sheet is read: what the engine supports never changes while it runs.
-        return supports(after(SUPPORTS_RULE)).then_some(inside);
+        return supports(written).then_some(inside);
     } else {
         let name = prelude
             .split(char::is_whitespace)
@@ -172,11 +177,7 @@ pub(crate) fn place_of(
         reader.problem(&format!("{name} is not supported"));
         return None;
     };
-
-    if let Some(error) = failure {
-        reader.problem(&format!("{prelude} is skipped: {error}"));
-        return None;
-    }
-
-    Some(inside)
+    found
+        .map_err(|error| reader.problem(&format!("{prelude} is skipped: {error}")))
+        .ok()
 }

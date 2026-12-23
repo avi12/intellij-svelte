@@ -37,6 +37,14 @@ pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 8] = [
     ("after", Part::After),
 ];
 
+/// The part a pseudo-element (lower case) names; `argument` is what its parentheses hold.
+pub(crate) fn part_named(name: &str, argument: &str) -> Option<Part> {
+    PSEUDO_ELEMENTS
+        .iter()
+        .find(|(known, _)| *known == name && argument.is_empty())
+        .map(|(_, part)| *part)
+}
+
 /// A panel, which gets generated content as a box of its own, and the components whose shown text
 /// it is added to.
 const GENERATING: &[&str] = &["panel", "label", "link", "button", "check-box", "radio"];
