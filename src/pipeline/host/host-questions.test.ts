@@ -18,8 +18,15 @@ const SAMPLES: Readonly<Record<string, readonly string[]>> = {
     "} catch (_: IndexNotReadyException) {"
   ],
   "Is there a browser?": ["val isEnabled = JBCefApp.isSupported()"],
+  "Is there a terminal?": [
+    "if (manager.getToolWindow(TerminalToolWindowFactory.TOOL_WINDOW_ID) == null) return",
+    "val tabs = TerminalToolWindowManager.getInstance(project)",
+    'val hasTerminal = ToolWindowManager.getInstance(project).getToolWindow("Terminal") != null'
+  ],
   "Which project is this?": [
     "val project = ProjectManager.getInstance().openProjects.first()",
+    "val project = manager.openProjects.first()",
+    "val project = ProjectUtil.getProjectForComponent(panel)",
     "val project = IdeFocusManager.getGlobalInstance().lastFocusedFrame?.project",
     "val project = ProjectLocator.getInstance().guessProjectForFile(file)",
     "val project = ProjectUtil.getActiveProject()"

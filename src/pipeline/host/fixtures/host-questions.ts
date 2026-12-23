@@ -35,9 +35,16 @@ export const HOST_QUESTIONS: readonly HostQuestion[] = [
     fix: "ask the project's capabilities for the browser"
   },
   {
+    question: "Is there a terminal?",
+    pattern: /\bTerminalToolWindow(?:Factory|Manager)\b|\bgetToolWindow\("Terminal"\)/u,
+    homes: [],
+    sourceSet: "terminal",
+    fix: "ask the project's capabilities for the terminal"
+  },
+  {
     question: "Which project is this?",
     pattern:
-      /\bProjectManager\.getInstance(?:IfCreated)?\(\)\s*\??\.\s*openProjects\b|\b(?:lastFocusedFrame|guessProjectFor\w+|getActiveProject|getOpenProjects)\b/u,
+      /(?<!^import .*)\.\s*openProjects\b|\b(?:lastFocusedFrame|guessProjectFor\w+|getProjectForComponent|getActiveProject|getOpenProjects)\b/mu,
     homes: ["projects/"],
     fix: "use projectOfCall for one project, or openProjects() for all of them"
   },
