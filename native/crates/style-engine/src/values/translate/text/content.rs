@@ -13,50 +13,6 @@ const HEX_RADIX: u32 = 16;
 const REASON: &str =
     "reads strings, attr(), open-quote, close-quote, none and normal (counters and pictures are not generated)";
 
-/// The value with each `attr(name)` outside a string written as the attribute's text, quoted.
-pub(crate) fn expand_attribute(value: &str, lookup: impl Fn(&str) -> Option<String>) -> String {
-    let mut out = String::with_capacity(value.len());
-    let mut quote = None;
-    let mut is_escaped = false;
-    let mut chars = value.char_indices();
-    while let Some((i_byte, found)) = chars.next() {
-        if let Some(open) = quote {
-            out.push(found);
-            let is_found_open = !is_escaped && found == open;
-            if is_found_open {
-                quote = None;
-            }
-
-            is_escaped = !is_escaped && found == '\\';
-            continue;
-        }
-
-        let rest = value.get(i_byte..).unwrap_or("");
-        let call = rest
-            .strip_prefix(ATTR_START)
-            .and_then(|inside| inside.split_once(')'));
-        let Some((name, after)) = call else {
-            if matches!(found, '"' | '\'') {
-                quote = Some(found);
-            }
-
-            out.push(found);
-            continue;
-        };
-
-        let text = lookup(js_trim(name)).unwrap_or_default();
-        out.push('"');
-        out.push_str(&text.replace('\\', "\\\\").replace('"', "\\\""));
-        out.push('"');
-        let resume = value.len() - after.len();
-        while chars.clone().next().is_some_and(|(next, _)| next < resume) {
-            chars.next();
-        }
-    }
-
-    out
-}
-
 // A CSS string's text after its opening quote, and what follows the closing one.
 fn read_string(text: &str, quote: char) -> Option<(String, &str)> {
     let mut out = String::new();
@@ -158,7 +114,7 @@ pub(crate) fn content(value: &str) -> Translation {
 mod tests {
     use crate::javascript::object::WireValue;
     use crate::values::keys::wire;
-    use crate::values::translate::text::content::{content, expand_attribute};
+    use crate::values::translate::text::content::content;
 
     fn text_of(value: &str) -> Option<WireValue> {
         content(value).ok()?.get(wire::CONTENT).cloned()
@@ -170,14 +126,5 @@ mod tests {
         assert_eq!(text_of(r#""\2022  " 'a"b' open-quote"#), Some(expected));
         assert_eq!(text_of("none"), Some(WireValue::Null));
         assert!(content("counter(item)").is_err());
-    }
-
-    #[test]
-    fn writes_attributes_outside_strings() {
-        let expanded = expand_attribute(r#""attr(x)" attr(title)"#, |_| Some("a \"b\"".to_owned()));
-        assert_eq!(
-            text_of(&expanded),
-            Some(WireValue::Text("attr(x)a \"b\"".to_owned()))
-        );
     }
 }

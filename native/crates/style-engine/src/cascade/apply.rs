@@ -3,19 +3,15 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 
-use serde_json::Value;
-
 use crate::cascade::matching::{Match, Source};
 use crate::cascade::substitution::Substitution;
 use crate::cascade::variables::resolve_value;
 use crate::cascade::wide::{overruled_by, Heritage};
 use crate::cascade::{substitution_of, Input};
-use crate::javascript::js_string;
 use crate::javascript::number::js_trim;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::selectors::parts::Part;
 use crate::stylesheet::Registered;
-use crate::values::expand_attribute;
 use crate::values::keys::wire::{CONTENT, FONT_SIZE};
 use crate::values::properties::table::cascade::ALL;
 use crate::values::properties::wide::WideKeyword;
@@ -31,8 +27,6 @@ pub(crate) struct Application<'a> {
     pub(crate) tag: &'a str,
     /// What the element is styled from.
     pub(crate) input: Input<'a>,
-    /// The element's attributes, what `attr()` reads.
-    pub(crate) attributes: Option<&'a HashMap<String, Value>>,
     pub(crate) is_dark: bool,
     pub(crate) units: Units,
     /// The parent's font size, what `em` in `font-size` and `font` reads.
@@ -190,14 +184,6 @@ impl Application<'_> {
             return;
         }
 
-        let is_content = property == CONTENT;
-        let resolved = if is_content {
-            expand_attribute(&resolved, |name| {
-                self.attributes?.get(name).and_then(js_string)
-            })
-        } else {
-            resolved
-        };
         let translated = property_of(property).map(|definition| {
             let keyword =
                 WideKeyword::of_value(&resolved).map(|keyword| Ok(Written::Wide(keyword)));

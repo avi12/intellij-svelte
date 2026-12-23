@@ -265,7 +265,6 @@ fn substitution_of<'a>(input: &Input<'a>, units: &'a Units) -> Substitution<'a> 
 fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
     Application {
         tag: input.tree.tag(input.id).unwrap_or_default(),
-        attributes: input.tree.node(input.id).map(|node| &node.attributes),
         input: *input,
         is_dark: input.environment.is_dark,
         units,
