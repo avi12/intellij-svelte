@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.cells
 
 /** The lines `grid-template-areas` names: `head-start` and `head-end` around the cells called `head`. */
 internal class NamedAreas(

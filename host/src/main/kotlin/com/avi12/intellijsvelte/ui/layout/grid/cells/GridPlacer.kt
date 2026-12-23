@@ -1,5 +1,6 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.cells
 
+import com.avi12.intellijsvelte.ui.layout.grid.tracks.ExplicitAxis
 import com.avi12.intellijsvelte.ui.style.grid.GridSpotStyle
 
 /** Where every child of a grid sits, in tracks counted from the first one used, listed or added. */

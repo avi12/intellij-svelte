@@ -1,5 +1,6 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.cells
 
+import com.avi12.intellijsvelte.ui.layout.grid.tracks.ExplicitAxis
 import com.avi12.intellijsvelte.ui.style.grid.GridLine
 import com.avi12.intellijsvelte.ui.style.grid.GridLines
 

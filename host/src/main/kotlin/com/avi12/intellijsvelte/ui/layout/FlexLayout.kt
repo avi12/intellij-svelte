@@ -1,6 +1,8 @@
 package com.avi12.intellijsvelte.ui.layout
 
+import com.avi12.intellijsvelte.ui.layout.grid.subgrid.inheritedTracks
 import com.avi12.intellijsvelte.ui.layout.position.Positioned
+import com.avi12.intellijsvelte.ui.style.Display
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.hasNegativeMargin
 import java.awt.Component
@@ -80,6 +82,7 @@ internal class FlexLayout : GridBagLayout() {
         .filter { it.isVisible && styleOf(it)?.placement?.isOutOfFlow != true }
         .map { LayoutItem(it, styleOf(it) ?: Style()) }
         .sortedBy { it.style.placement.order }
-    return arrangementOf(panel, items, measures)
+    val isInGrid = (parent.parent?.layout as? FlexLayout)?.panel?.display == Display.GRID
+    return arrangementOf(panel, items, measures, parent.inheritedTracks.takeIf { isInGrid })
   }
 }

@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.ui.layout.Room
 import com.avi12.intellijsvelte.ui.layout.flex.CrossPlace
 import com.avi12.intellijsvelte.ui.layout.flex.FlowAxis
 import com.avi12.intellijsvelte.ui.layout.flex.placeOf
+import com.avi12.intellijsvelte.ui.layout.grid.cells.TrackSpan
 import com.avi12.intellijsvelte.ui.style.OverflowSafety
 import com.avi12.intellijsvelte.ui.style.Style
 

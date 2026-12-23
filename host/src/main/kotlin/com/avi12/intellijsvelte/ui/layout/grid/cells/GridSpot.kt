@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.cells
 
 /** Some tracks of one axis: the first, counted from the first track, and how many. */
 internal data class TrackSpan(

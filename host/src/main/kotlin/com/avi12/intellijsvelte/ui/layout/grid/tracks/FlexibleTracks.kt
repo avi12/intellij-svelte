@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.tracks
 
 private const val ROUNDING = 0.001
 

@@ -29,7 +29,7 @@ internal class RestPlace(
           RestPlace(block, along.takeIf { isRow } ?: placeOf(across), placeOf(across).takeIf { isRow } ?: along)
         }
 
-        Display.GRID -> {
+        Display.GRID, Display.GRID_LANES -> {
           RestPlace(block, placeOf(self.justifySelf ?: alignment.justifyItems), placeOf(across))
         }
 

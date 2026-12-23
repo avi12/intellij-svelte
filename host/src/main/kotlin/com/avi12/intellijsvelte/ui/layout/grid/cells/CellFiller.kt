@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.cells
 
 /**
  * Where a child is to be: the tracks filled one after another are the `major` ones (the rows of a grid that fills row

@@ -1,5 +1,7 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.tracks
 
+import com.avi12.intellijsvelte.ui.layout.grid.cells.NamedAreas
+import com.avi12.intellijsvelte.ui.layout.grid.subgrid.InheritedAxis
 import com.avi12.intellijsvelte.ui.style.grid.Breadth
 import com.avi12.intellijsvelte.ui.style.grid.Track
 import com.avi12.intellijsvelte.ui.style.grid.TrackEntry
@@ -40,6 +42,27 @@ internal class ExplicitAxis(
   private fun Int?.orNone() = this ?: 0
 
   companion object {
+    /** The tracks a subgrid takes from its parent: the parent's names on their lines, and its own. */
+    fun inherited(
+      axis: InheritedAxis,
+      list: TrackList,
+      areas: NamedAreas.Axis
+    ): ExplicitAxis {
+      val names = HashMap(axis.names.mapValues { it.value.toMutableList() })
+      val own = list.entries.filterIsInstance<TrackEntry.Names>().take(axis.count + 1)
+      own.forEachIndexed { line, entry -> entry.names.forEach { names.getOrPut(it, ::mutableListOf) += line } }
+      for ((name, line) in areas.lines.filter { it.second <= axis.count }) {
+        names.getOrPut(name, ::mutableListOf) += line
+      }
+      return ExplicitAxis(
+        List(axis.count) { Track() },
+        names.mapValues { (_, lines) -> lines.distinct().sorted() },
+        axis.count,
+        emptySet(),
+        listOf(Track())
+      )
+    }
+
     fun of(
       list: TrackList,
       added: List<Track>,

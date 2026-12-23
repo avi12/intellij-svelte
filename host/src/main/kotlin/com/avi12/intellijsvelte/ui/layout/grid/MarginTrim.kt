@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.layout.grid
 
 import com.avi12.intellijsvelte.ui.layout.flex.AxisMargins
+import com.avi12.intellijsvelte.ui.layout.grid.cells.PlacedGrid
 import com.avi12.intellijsvelte.ui.style.TrimmedSide
 
 /** The margins `margin-trim` takes off a child that is at the edges of its grid. */

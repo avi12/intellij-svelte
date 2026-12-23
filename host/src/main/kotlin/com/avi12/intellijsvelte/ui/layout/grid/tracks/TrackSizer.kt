@@ -1,5 +1,6 @@
-package com.avi12.intellijsvelte.ui.layout.grid
+package com.avi12.intellijsvelte.ui.layout.grid.tracks
 
+import com.avi12.intellijsvelte.ui.layout.grid.cells.TrackSpan
 import com.avi12.intellijsvelte.ui.style.grid.Breadth
 import com.avi12.intellijsvelte.ui.style.grid.Track
 

@@ -21,6 +21,7 @@ internal enum class Display(
   BLOCK("block"),
   FLEX("flex"),
   GRID("grid"),
+  GRID_LANES("grid-lanes"),
   NONE("none");
 
   companion object {

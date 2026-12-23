@@ -4,6 +4,8 @@ import com.avi12.intellijsvelte.ui.layout.Arrangement
 import com.avi12.intellijsvelte.ui.layout.LayoutItem
 import com.avi12.intellijsvelte.ui.layout.Measures
 import com.avi12.intellijsvelte.ui.layout.Room
+import com.avi12.intellijsvelte.ui.layout.grid.subgrid.InheritedTracks
+import com.avi12.intellijsvelte.ui.layout.grid.subgrid.inheritedTracks
 import com.avi12.intellijsvelte.ui.style.Style
 import java.awt.Dimension
 import java.awt.Rectangle
@@ -12,21 +14,30 @@ import java.awt.Rectangle
 internal class GridArrangement(
   private val panel: Style,
   private val items: List<LayoutItem>,
-  private val measures: Measures
+  private val measures: Measures,
+  inherited: InheritedTracks = InheritedTracks()
 ) : Arrangement {
-  private val tracks = GridTracks(panel, items, measures)
+  val tracks = GridTracks(panel, items, measures, inherited)
 
-  override fun sizeAt(width: Int?): Dimension {
-    val placed = tracks.place(Room(width))
-    val columns = tracks.columns(placed, width)
-    return Dimension(width ?: columns.extent, tracks.rows(placed, columns, null).extent)
-  }
+  override fun sizeAt(width: Int?): Dimension =
+    measuring {
+      val placed = tracks.place(Room(width))
+      val columns = tracks.columns(placed, width)
+      Dimension(width ?: columns.extent, tracks.rows(placed, columns, null).extent)
+    }
 
-  override fun leastAt(width: Int?): Dimension {
-    val placed = tracks.place(Room(width))
-    val narrow = tracks.columns(placed, 0)
-    val columns = width?.let { tracks.columns(placed, it) } ?: narrow
-    return Dimension(narrow.extent, tracks.leastRows(placed, columns).extent)
+  override fun leastAt(width: Int?): Dimension =
+    measuring {
+      val placed = tracks.place(Room(width))
+      val narrow = tracks.columns(placed, 0)
+      val columns = width?.let { tracks.columns(placed, it) } ?: narrow
+      Dimension(narrow.extent, tracks.leastRows(placed, columns).extent)
+    }
+
+  // A question about another width leaves the subgrids on the tracks they are laid out on
+  private fun measuring(measure: () -> Dimension): Dimension {
+    val kept = items.map { it.component.inheritedTracks }
+    return measure().also { items.forEachIndexed { index, item -> item.component.inheritedTracks = kept[index] } }
   }
 
   override fun arrange(
