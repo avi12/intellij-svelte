@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.hover
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
@@ -19,7 +20,9 @@ import com.intellij.psi.PsiFile
  * there (checking for that cancel) and offers a target only when a provider has something to say: a place the app
  * knows nothing about shows no empty popup.
  */
-class HostDocumentationTargetProvider : DocumentationTargetProvider {
+class HostDocumentationTargetProvider :
+  DocumentationTargetProvider,
+  HostExtension {
   override fun documentationTargets(
     file: PsiFile,
     offset: Int

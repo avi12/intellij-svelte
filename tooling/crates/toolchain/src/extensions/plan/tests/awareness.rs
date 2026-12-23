@@ -2,9 +2,10 @@
 
 use serde_json::{json, Value};
 
+use crate::extensions::shape::adapters::adapter_for;
 use crate::extensions::ExtensionModel;
 
-const MARKED: &str = ", com.intellij.openapi.project.DumbAware";
+const MARKED: &str = ", com.avi12.intellijsvelte.extensions.HostExtension";
 const REGISTERED: &str = "com.avi12.intellijsvelte.generated.ExtDemo";
 
 fn described(name: &str, kind: &str, super_types: &[&str], members: &Value) -> Value {
@@ -71,11 +72,11 @@ fn element(options: &Value) -> Result<String, String> {
 fn a_class_is_marked_unless_its_file_needs_an_index() {
     let base = described("demo.Base", "interface", &[], &json!([]));
     let marked = format!("class ExtDemo : demo.Base{MARKED} {{");
-    for options in [json!({}), json!({ "needsIndex": false })] {
+    for options in [json!({}), json!({ "needs": [] })] {
         assert_eq!(header(&base, &json!({}), &options).unwrap(), marked);
     }
     assert_eq!(
-        header(&base, &json!({}), &json!({ "needsIndex": true })).unwrap(),
+        header(&base, &json!({}), &json!({ "needs": ["index"] })).unwrap(),
         "class ExtDemo : demo.Base {"
     );
 }
@@ -96,15 +97,15 @@ fn the_marker_stands_between_the_constructor_call_and_the_bounds() {
 }
 
 #[test]
-fn a_base_type_that_is_marked_is_not_marked_again_and_cannot_need_an_index() {
+fn a_base_type_that_is_marked_cannot_need_an_index() {
     let base = described("demo.Base", "interface", &["demo.Aware"], &json!([]));
     assert_eq!(
         header(&base, &json!({}), &json!({})).unwrap(),
-        "class ExtDemo : demo.Base {"
+        format!("class ExtDemo : demo.Base{MARKED} {{")
     );
-    let error = header(&base, &json!({}), &json!({ "needsIndex": true })).unwrap_err();
+    let error = header(&base, &json!({}), &json!({ "needs": ["index"] })).unwrap_err();
     assert!(
-        error.contains("demo.Base is DumbAware") && error.contains("leave needsIndex out"),
+        error.contains("demo.Base is DumbAware") && error.contains("leave needs out"),
         "{error}"
     );
 }
@@ -130,8 +131,31 @@ fn an_extension_that_answers_the_question_itself_decides_the_marker() {
         assert_eq!(actual, expected, "{implementation}");
     }
     let twice = json!({ "isDumbAware": false });
-    let error = header(&base, &twice, &json!({ "needsIndex": true })).unwrap_err();
-    assert!(error.contains("give needsIndex alone"), "{error}");
+    let error = header(&base, &twice, &json!({ "needs": ["index"] })).unwrap_err();
+    assert!(error.contains(r#"give needs: ["index"] alone"#), "{error}");
+}
+
+#[test]
+fn a_handler_the_class_makes_is_marked_as_the_class_is() {
+    let adapter = adapter_for("com.intellij.openapi.vcs.checkin.CheckinHandlerFactory").unwrap();
+    let handler = "com.avi12.intellijsvelte.shims.curated.NodeCheckinHandler(p0, \"demo\")";
+    let marked = adapter.members("demo", Some("demo.Mark")).join("\n");
+    assert!(
+        marked.ends_with(&format!("= object : {handler}, demo.Mark {{}}")),
+        "{marked}"
+    );
+    let plain = adapter.members("demo", None).join("\n");
+    assert!(plain.ends_with(&format!("= {handler}")), "{plain}");
+}
+
+#[test]
+fn a_need_there_is_no_capability_for_is_refused_by_name() {
+    let base = described("demo.Base", "interface", &[], &json!([]));
+    let error = header(&base, &json!({}), &json!({ "needs": ["indx"] })).unwrap_err();
+    assert!(
+        error.contains("`indx`") && error.contains("`index`"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -141,7 +165,7 @@ fn the_attribute_of_the_point_says_what_the_class_says() {
     let given = |is_aware: bool| json!({ "attributes": { "dumbAware": is_aware } });
     assert_eq!(element(&json!({})).unwrap(), aware);
     assert_eq!(element(&given(true)).unwrap(), aware);
-    assert_eq!(element(&json!({ "needsIndex": true })).unwrap(), plain);
+    assert_eq!(element(&json!({ "needs": ["index"] })).unwrap(), plain);
     let error = element(&given(false)).unwrap_err();
     assert!(
         error.contains("dumbAware: false contradicts the class"),

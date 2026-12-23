@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.vcs
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -12,7 +13,8 @@ import com.intellij.openapi.vfs.VirtualFile
 open class HostVcsRootChecker(
   private val provider: String,
   private val title: String
-) : VcsRootChecker() {
+) : VcsRootChecker(),
+  HostExtension {
   private val marker: String?
     get() =
       LanguageKind.VCS.providers

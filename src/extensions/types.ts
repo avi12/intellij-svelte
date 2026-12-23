@@ -2,6 +2,7 @@ import type { JavaClasses } from "#src/bridge/generated/classes.js";
 import type { JavaObject } from "#src/bridge/types.js";
 
 import type { ExtensionPoints } from "./generated/extension-points.ts";
+import type { ExtensionNeed } from "./needs.ts";
 import type { WaitOverride } from "./wait.ts";
 
 // The types an extension is written against. The per-point part is generated
@@ -86,20 +87,19 @@ export interface ExtensionOptions<Name extends PointName> {
   readonly attributes?: AttributesOf<Name>;
   readonly waits?: MethodWaits<Name>;
   /**
-   * Whether the methods cannot answer without the IDE's index: they search the project by name, resolve a reference or
-   * call `queryIndex`. Left out or `false`, the IDE may also call the extension in a project that has no index, which
-   * is one the IDE is still indexing, or one that never gets an index. With `true`, a point that looks at this leaves
-   * the extension out there, so give it only when the methods have nothing useful to say without an index; a method
-   * that merely does better with one asks `hasIndex()` instead. A point whose base type always runs without an index
-   * refuses `true`.
+   * What the methods have nothing useful to say without: `["index"]` when they search the project by name, resolve a
+   * reference or call `queryIndex`. The names are those of `hasCapability`. Without it the IDE may also call the
+   * extension in a project that has no index, because the IDE is still building it or never will. With it, a point that
+   * looks at this leaves the extension out there. A method that merely does better with an index asks
+   * `hasCapability("index")` instead. A point whose base type always runs without an index refuses `["index"]`.
    *
    * @example
    * export default defineExtension("com.intellij.testCreator", { isAvailable, createTest }, {
    *   attributes: { language: "JavaScript" },
-   *   needsIndex: true
+   *   needs: ["index"]
    * });
    */
-  readonly needsIndex?: boolean;
+  readonly needs?: readonly ExtensionNeed[];
 }
 
 /** The arguments after the implementation: the options, required when the point has an attribute it cannot do without. */

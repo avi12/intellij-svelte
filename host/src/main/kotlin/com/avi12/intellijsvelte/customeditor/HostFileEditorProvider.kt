@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.customeditor
 
 import com.avi12.intellijsvelte.dev.register.StartsWithProject
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.intellij.openapi.components.service
@@ -10,7 +11,6 @@ import com.intellij.openapi.fileEditor.FileEditorProvider
 import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.fileEditor.TextEditorWithPreview
 import com.intellij.openapi.fileEditor.impl.text.TextEditorProvider
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 
@@ -30,7 +30,7 @@ open class HostFileEditorProvider(
   internal val name: String,
   private val typeId: String
 ) : FileEditorProvider,
-  DumbAware,
+  HostExtension,
   StartsWithProject {
   internal val shape: CustomEditorShape? get() = specs[name]?.shape
 

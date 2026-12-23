@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { z } from "zod";
+
 import { defineExtension } from "#src/extensions/define.js";
+import { Capability } from "#src/protocol/names/capability.js";
 
 import { extensionKind } from "./extension.ts";
 
-test("what an extension file says about the index reaches the build", () => {
+test("what an extension file says it needs reaches the build", () => {
   const extension = defineExtension(
     "com.intellij.testCreator",
     {
@@ -16,19 +19,21 @@ test("what an extension file says about the index reaches the build", () => {
       attributes: {
         language: "JavaScript"
       },
-      needsIndex: true
+      needs: ["index"]
     }
   );
-  const parsed = extensionKind.optionsSchema.parse([extension]);
-  assert.equal([parsed].flat()[0]?.options?.needsIndex, true);
-  assert.throws(
-    () =>
-      extensionKind.optionsSchema.parse({
-        ...extension,
-        options: {
-          needsIndex: "yes"
-        }
-      }),
-    /needsIndex/u
-  );
+  for (const exported of [extension, [extension]]) {
+    assert.deepEqual(extensionKind.optionsSchema.parse(exported)[0]?.options?.needs, [Capability.INDEX]);
+  }
+  for (const needs of [["indx"], "index", true]) {
+    const { error } = extensionKind.optionsSchema.safeParse({
+      ...extension,
+      options: {
+        needs
+      }
+    });
+    assert.ok(error, `needs: ${JSON.stringify(needs)} is taken`);
+    // What the build prints after the file's name
+    assert.match(z.prettifyError(error), /needs lists .*\["index"\].*leave it out[\s\S]*options\.needs/u);
+  }
 });

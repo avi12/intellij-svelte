@@ -1,10 +1,10 @@
 package com.avi12.intellijsvelte.gutter
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.actionSystem.ActionGroup
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.editor.markup.GutterIconRenderer
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import java.awt.event.MouseEvent
 import javax.swing.Icon
@@ -32,7 +32,7 @@ internal class HostGutterIcon(
   private val place: GutterPlace,
   private val navigation: GutterNavigation? = null
 ) : GutterIconRenderer(),
-  DumbAware {
+  HostExtension {
   override fun getIcon(): Icon = icon
 
   override fun getTooltipText(): String? = mark.tooltip

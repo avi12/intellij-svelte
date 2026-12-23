@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run.gutter
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.JsonWriter
@@ -33,7 +34,6 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
@@ -102,7 +102,7 @@ internal class RunGutterAction(
   private val item: GutterItem,
   private val executor: Executor
 ) : AnAction("${executor.actionName} '${item.name}'", null, executor.icon),
-  DumbAware {
+  HostExtension {
   override fun actionPerformed(e: AnActionEvent) {
     val project = e.project ?: return
     val manager = RunManager.getInstance(project)
@@ -124,7 +124,7 @@ internal class RunGutterAction(
 /** The run icons the app's run configurations put beside lines, in files of any language. */
 class HostRunGutter :
   RunLineMarkerContributor(),
-  DumbAware {
+  HostExtension {
   override fun getInfo(element: PsiElement): Info? = null
 
   override fun getSlowInfo(element: PsiElement): Info? {

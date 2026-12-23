@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.uri
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.projects.projectOfCall
 import com.avi12.intellijsvelte.secrets.hostPluginId
@@ -15,7 +16,9 @@ import kotlinx.coroutines.future.await
  * The plugin's `jetbrains://<ide>/<plugin id>/...` links: each goes to the app's `run` of the project the user last
  * worked in, as a whole URL. What the app throws is the message the IDE shows; nothing is shown when it succeeds.
  */
-class HostUriHandler : JBProtocolCommand(hostPluginId) {
+class HostUriHandler :
+  JBProtocolCommand(hostPluginId),
+  HostExtension {
   override suspend fun execute(
     target: String?,
     parameters: Map<String, String>,

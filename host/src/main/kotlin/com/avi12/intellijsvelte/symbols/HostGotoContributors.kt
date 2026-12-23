@@ -1,13 +1,13 @@
 package com.avi12.intellijsvelte.symbols
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.projectView.PresentationData
 import com.intellij.navigation.ChooseByNameContributorEx
 import com.intellij.navigation.ItemPresentation
 import com.intellij.navigation.NavigationItem
 import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.psi.PsiManager
@@ -19,7 +19,7 @@ import com.intellij.util.indexing.IdFilter
 /** The app's names in one of the Go to lists, and so in Search Everywhere's tab of the same name. */
 abstract class HostGotoContributor :
   ChooseByNameContributorEx,
-  DumbAware {
+  HostExtension {
   /** The lists of the app's entries this contributor offers. */
   internal abstract val lists: Set<GoToList>
 

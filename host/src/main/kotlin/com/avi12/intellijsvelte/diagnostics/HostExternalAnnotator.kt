@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.diagnostics
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
@@ -13,7 +14,6 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vfs.LocalFileSystem
@@ -48,7 +48,7 @@ internal class DiagnosticsResult(
  */
 internal class HostExternalAnnotator :
   ExternalAnnotator<DiagnosticsRequest, DiagnosticsResult>(),
-  DumbAware {
+  HostExtension {
   override fun collectInformation(
     file: PsiFile,
     editor: Editor,

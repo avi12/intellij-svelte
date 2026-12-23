@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.syntax
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.lexer.Lexer
 import com.intellij.openapi.editor.HighlighterColors
 import com.intellij.openapi.editor.colors.TextAttributesKey
@@ -33,7 +34,8 @@ internal class GrammarHighlighter(
 /** The colors of one grammar's tokens; the build writes a subclass per language. */
 open class GrammarHighlighterFactory(
   private val grammar: HostGrammar
-) : SyntaxHighlighterFactory() {
+) : SyntaxHighlighterFactory(),
+  HostExtension {
   override fun getSyntaxHighlighter(
     project: Project?,
     virtualFile: VirtualFile?

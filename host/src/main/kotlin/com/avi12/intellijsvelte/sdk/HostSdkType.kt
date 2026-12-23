@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.sdk
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.SettingsEntries
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.execution.configurations.GeneralCommandLine
@@ -24,7 +25,8 @@ private val sdks = SettingsEntries("sdks")
 open class HostSdkType(
   id: String,
   private val sdk: String
-) : SdkType(id) {
+) : SdkType(id),
+  HostExtension {
   private val spec: SdkSpec? get() = SdkSpec.of(sdks.of(sdk))
 
   override fun getPresentableName(): String = sdks.textOf(sdk, Field.TITLE) ?: sdk

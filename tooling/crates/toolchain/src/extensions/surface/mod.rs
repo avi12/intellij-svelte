@@ -20,7 +20,7 @@ use member::{accessor_of, describe_member, SurfaceMember};
 
 const CONSTRUCTOR: &str = "<init>";
 /// The platform's marker of what works in a project that has no index: an interface with no members.
-pub(crate) const DUMB_AWARE: &str = "com.intellij.openapi.project.DumbAware";
+const DUMB_AWARE: &str = "com.intellij.openapi.project.DumbAware";
 
 /// Why a surface cannot be built: a hierarchy the generated class cannot extend, or a signature that cannot be read.
 #[derive(Debug)]

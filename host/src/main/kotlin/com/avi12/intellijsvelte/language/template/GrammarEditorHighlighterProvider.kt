@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.template
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.intellij.openapi.editor.colors.EditorColorsScheme
 import com.intellij.openapi.editor.ex.util.LayerDescriptor
@@ -34,7 +35,8 @@ private class GrammarLayeredHighlighter(
 /** The editor's colors of a parsed language, with the other language's inside a template's content tokens. */
 open class GrammarEditorHighlighterProvider(
   private val grammar: HostGrammar
-) : EditorHighlighterProvider {
+) : EditorHighlighterProvider,
+  HostExtension {
   override fun getEditorHighlighter(
     project: Project?,
     fileType: FileType,

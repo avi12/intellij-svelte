@@ -2,12 +2,12 @@ package com.avi12.intellijsvelte.intentions
 
 import com.avi12.intellijsvelte.PRODUCT_NAME
 import com.avi12.intellijsvelte.diagnostics.TextEditFix
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.intention.IntentionAction
 import com.intellij.codeInsight.intention.IntentionActionWithOptions
 import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 
@@ -29,7 +29,7 @@ private fun OfferedIntentions?.actions(): List<TextEditFix> =
 class HostIntentionAction :
   IntentionAction,
   IntentionActionWithOptions,
-  DumbAware {
+  HostExtension {
   override fun getText(): String = offeredToThread().firstOrNull()?.text ?: familyName
 
   override fun getFamilyName(): String = FAMILY

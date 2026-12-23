@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.editing
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.syntax.GrammarHighlighter
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.avi12.intellijsvelte.language.syntax.colorKey
@@ -12,7 +13,8 @@ import javax.swing.Icon
 /** The language's page under Editor | Color Scheme: its tokens' colors; the build writes a subclass per language. */
 open class GrammarColorSettingsPage(
   private val grammar: HostGrammar
-) : ColorSettingsPage {
+) : ColorSettingsPage,
+  HostExtension {
   override fun getDisplayName(): String = grammar.language.displayName
 
   override fun getAttributeDescriptors(): Array<AttributesDescriptor> =

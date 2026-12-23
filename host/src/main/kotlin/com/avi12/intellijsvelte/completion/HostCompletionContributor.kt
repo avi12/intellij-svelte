@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.completion.html.HtmlAttributeTable
 import com.avi12.intellijsvelte.completion.html.HtmlPageRow
 import com.avi12.intellijsvelte.completion.keywords.CssKeywordDocs
 import com.avi12.intellijsvelte.completion.keywords.KeywordLookupElement
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -18,7 +19,6 @@ import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.InsertionContext
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.DumbAware
 
 /**
  * The app's suggestions. Completion already runs off the UI thread and is cancelled by the next keystroke, so this
@@ -27,7 +27,7 @@ import com.intellij.openapi.project.DumbAware
  */
 class HostCompletionContributor :
   CompletionContributor(),
-  DumbAware {
+  HostExtension {
   override fun fillCompletionVariants(
     parameters: CompletionParameters,
     result: CompletionResultSet

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.inlays.hints
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.inlays.InlayItem
 import com.avi12.intellijsvelte.inlays.InlayPlacement
 import com.intellij.codeInsight.hints.declarative.AboveLineIndentedPosition
@@ -15,7 +16,6 @@ import com.intellij.codeInsight.hints.declarative.OwnBypassCollector
 import com.intellij.codeInsight.hints.declarative.StringInlayActionPayload
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiFile
 
 /**
@@ -25,7 +25,7 @@ import com.intellij.psi.PsiFile
  */
 class HostHintsProvider :
   InlayHintsProvider,
-  DumbAware {
+  HostExtension {
   override fun createCollector(
     file: PsiFile,
     editor: Editor

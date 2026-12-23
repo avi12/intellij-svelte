@@ -6,6 +6,8 @@ import { hostClass } from "#src/pipeline/host/host-contract.js";
 
 /** The folder of the host's sources the generated classes go to, and their package. */
 const GENERATED = "generated";
+/** What every generated class the IDE calls implements, as the host's own do: it says that the class needs no index. */
+export const HOST_EXTENSION = hostClass("extensions.HostExtension");
 const ESCAPES: ReadonlyMap<string, string> = new Map([
   ["\\", "\\\\"],
   ['"', '\\"'],

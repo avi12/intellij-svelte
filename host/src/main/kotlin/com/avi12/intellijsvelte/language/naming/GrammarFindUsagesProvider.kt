@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.naming
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.grammar.TokenColor
 import com.avi12.intellijsvelte.language.grammar.TokenKind
 import com.avi12.intellijsvelte.language.syntax.GrammarTokenLexer
@@ -12,7 +13,8 @@ import com.intellij.psi.PsiElement
 /** Find Usages of declared names, and the words the IDE indexes; the build writes a subclass per language. */
 open class GrammarFindUsagesProvider(
   private val grammar: HostGrammar
-) : FindUsagesProvider {
+) : FindUsagesProvider,
+  HostExtension {
   override fun getWordsScanner(): WordsScanner {
     val tables = grammar.tables
     val names = nameTokens(tables).map { tables.tokens[it] }.toSet()

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.syntax
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.structureView.StructureViewBuilder
 import com.intellij.ide.structureView.StructureViewModel
 import com.intellij.ide.structureView.StructureViewModelBase
@@ -17,7 +18,8 @@ import javax.swing.Icon
 /** The structure view of the grammar's `structure` rules; the build writes a subclass per language. */
 open class GrammarStructureViewFactory(
   private val grammar: HostGrammar
-) : PsiStructureViewFactory {
+) : PsiStructureViewFactory,
+  HostExtension {
   override fun getStructureViewBuilder(psiFile: PsiFile): StructureViewBuilder? {
     val outline = grammar.tables.outline
     if (outline.structure.isEmpty()) {

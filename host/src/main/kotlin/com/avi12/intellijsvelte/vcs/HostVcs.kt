@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.vcs
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -36,7 +37,8 @@ open class HostVcs(
   project: Project,
   private val provider: String,
   private val title: String
-) : AbstractVcs(project, title) {
+) : AbstractVcs(project, title),
+  HostExtension {
   private val requests = VcsRequests(project, provider)
   internal val contents = BaseContents(project, requests)
   private val changes by lazy { HostChangeProvider(this, requests, contents) }

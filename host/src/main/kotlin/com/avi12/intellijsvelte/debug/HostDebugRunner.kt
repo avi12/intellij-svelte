@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.debug
 
 import com.avi12.intellijsvelte.debug.process.HostDebugProcess
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.run.HostRunConfiguration
 import com.avi12.intellijsvelte.run.RunSpecHandle
@@ -21,7 +22,9 @@ private const val RUNNER_ID_PROPERTY = "debugRunnerId"
 private const val FALLBACK_RUNNER_ID = "intellij-svelte.debugRunner"
 
 /** The Debug button of the plugin's run configurations whose type says how it is debugged. */
-class HostDebugRunner : GenericProgramRunner<RunnerSettings>() {
+class HostDebugRunner :
+  GenericProgramRunner<RunnerSettings>(),
+  HostExtension {
   override fun getRunnerId(): String = HostSettings.valueOf(RUNNER_ID_PROPERTY) ?: FALLBACK_RUNNER_ID
 
   override fun canRun(

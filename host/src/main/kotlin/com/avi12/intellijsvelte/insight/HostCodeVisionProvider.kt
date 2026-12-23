@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.insight
 
 import com.avi12.intellijsvelte.PRODUCT_NAME
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
@@ -53,7 +54,9 @@ internal fun forgetCodeVision(project: Project) {
 }
 
 /** The grey, clickable text of the app's code vision providers, computed in the highlighting pass. */
-class HostCodeVisionProvider : DaemonBoundCodeVisionProvider {
+class HostCodeVisionProvider :
+  DaemonBoundCodeVisionProvider,
+  HostExtension {
   override val id: String get() = groupSetting(Field.GROUP_ID) ?: PRODUCT_NAME
 
   override val groupId: String get() = id

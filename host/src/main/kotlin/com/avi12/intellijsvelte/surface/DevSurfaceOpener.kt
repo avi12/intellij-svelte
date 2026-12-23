@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.surface
 import com.avi12.intellijsvelte.dev.contributions.DevContributions
 import com.avi12.intellijsvelte.dev.exchange.DevProperties
 import com.avi12.intellijsvelte.dev.resources.DevResources
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.themes.DevThemeApplier
 import com.avi12.intellijsvelte.themes.ThemeHotSwap
@@ -18,7 +19,9 @@ import com.intellij.openapi.wm.ex.ToolWindowManagerListener
  * In a development run, shows the plugin's first tool window, named by the descriptor the IDE loaded (so an edit of it
  * applies as the plugin loads).
  */
-class DevSurfaceOpener : ProjectActivity {
+class DevSurfaceOpener :
+  ProjectActivity,
+  HostExtension {
   override suspend fun execute(project: Project) {
     val isProductionRun = DevProperties.valueOf(DEV_PROPERTY) == null
     if (isProductionRun) {

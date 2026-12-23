@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run.anything
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.icons.AllIcons
 import com.intellij.ide.actions.runAnything.RunAnythingUtil
 import com.intellij.ide.actions.runAnything.activity.RunAnythingProviderBase
@@ -13,7 +14,9 @@ import javax.swing.Icon
  * suggestions are asked as the user types, off the UI thread and for a moment at most; the command runs in Node and
  * the IDE does not wait for it.
  */
-class HostRunAnythingProvider : RunAnythingProviderBase<RunAnythingCommand>() {
+class HostRunAnythingProvider :
+  RunAnythingProviderBase<RunAnythingCommand>(),
+  HostExtension {
   override fun findMatchingValue(
     dataContext: DataContext,
     pattern: String

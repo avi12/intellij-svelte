@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.highlighting
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.openapi.fileTypes.PlainSyntaxHighlighter
@@ -13,7 +14,9 @@ import javax.swing.Icon
  * The plugin's page under Settings > Editor > Color Scheme: one entry per style of its highlighting providers, each
  * shown in the demo text by its own name. It reads the styles when it opens, so a style added in `dev` is listed.
  */
-internal class HostHighlightingColorPage : ColorSettingsPage {
+internal class HostHighlightingColorPage :
+  ColorSettingsPage,
+  HostExtension {
   override fun getDisplayName(): String =
     HighlightingPage.title(LanguageKind.HIGHLIGHTING.providers.map { it.settings })
 

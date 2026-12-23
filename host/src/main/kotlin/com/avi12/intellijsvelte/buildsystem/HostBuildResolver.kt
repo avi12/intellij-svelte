@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.buildsystem
 
 import com.avi12.intellijsvelte.buildsystem.graph.projectNode
 import com.avi12.intellijsvelte.buildsystem.graph.readGraph
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
@@ -28,7 +29,8 @@ private const val RESOLVE_TIMEOUT_MILLISECONDS = 600_000L
 open class HostBuildResolver(
   provider: String,
   systemId: String
-) : ExternalSystemProjectResolver<ExternalSystemExecutionSettings> {
+) : ExternalSystemProjectResolver<ExternalSystemExecutionSettings>,
+  HostExtension {
   private val spec = BuildSystemSpec(provider, systemId)
   private val running = ConcurrentHashMap<ExternalSystemTaskId, CompletableFuture<JsonValue>>()
 

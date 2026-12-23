@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.highlighting
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.documents.NodeQuery
@@ -9,7 +10,6 @@ import com.intellij.lang.annotation.ExternalAnnotator
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.colors.EditorColorsManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiFile
@@ -34,7 +34,7 @@ internal class HighlightingResult(
  */
 internal class HostHighlightingAnnotator :
   ExternalAnnotator<HighlightingRequest, HighlightingResult>(),
-  DumbAware {
+  HostExtension {
   override fun collectInformation(
     file: PsiFile,
     editor: Editor,

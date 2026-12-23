@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.structure
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.intellij.codeInsight.breadcrumbs.FileBreadcrumbsCollector
@@ -21,7 +22,8 @@ import javax.swing.Icon
 /** The breadcrumbs of a file a structure provider covers: the parts of its outline the caret is in. */
 class HostBreadcrumbsCollector(
   private val project: Project
-) : FileBreadcrumbsCollector() {
+) : FileBreadcrumbsCollector(),
+  HostExtension {
   override fun handlesFile(virtualFile: VirtualFile): Boolean =
     LanguageKind.STRUCTURE.covering(project, virtualFile.path).isNotEmpty()
 

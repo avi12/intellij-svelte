@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.references
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.navigation.actions.TypeDeclarationPlaceAwareProvider
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiDocumentManager
@@ -9,7 +10,9 @@ import com.intellij.psi.PsiElement
  * Go to Type Declaration on a `typeDeclaration` link of the app. The IDE asks only where the caret is on something
  * that leads somewhere, so the text also needs a `declaration` link, as a language server answers both.
  */
-class HostTypeDeclarationProvider : TypeDeclarationPlaceAwareProvider {
+class HostTypeDeclarationProvider :
+  TypeDeclarationPlaceAwareProvider,
+  HostExtension {
   override fun getSymbolTypeDeclarations(symbol: PsiElement): Array<PsiElement>? = null
 
   override fun getSymbolTypeDeclarations(

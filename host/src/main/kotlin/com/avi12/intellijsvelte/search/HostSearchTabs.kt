@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.search
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.rpc.rpcId
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -22,7 +23,8 @@ private const val TAB_PRIORITY = 900
  */
 open class HostSearchTabFactory(
   private val provider: String
-) : SeTabFactory {
+) : SeTabFactory,
+  HostExtension {
   override val id: String get() = SearchProviders.idOf(provider)
 
   override suspend fun getTab(

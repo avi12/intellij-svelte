@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.spelling
 
 import com.avi12.intellijsvelte.dev.register.StartsWithProject
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.lang.Language
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
@@ -35,7 +36,8 @@ internal class SpellingRegistration : Disposable {
 /** Registers the spellchecking strategy as the project opens, or at once when a development run adds the first provider. */
 class SpellingStartupActivity :
   ProjectActivity,
-  StartsWithProject {
+  StartsWithProject,
+  HostExtension {
   override suspend fun execute(project: Project) {
     startWith(project)
   }

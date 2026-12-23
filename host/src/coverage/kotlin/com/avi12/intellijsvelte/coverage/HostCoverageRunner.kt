@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.coverage
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.run.HostRunConfiguration
@@ -36,7 +37,9 @@ import java.util.concurrent.TimeUnit
 private const val READ_TIMEOUT_SECONDS = 60L
 
 /** Reads an LCOV report through the app, which parses it as `parseLcov` does for the editor's own coverage. */
-class HostCoverageRunner : CoverageRunner() {
+class HostCoverageRunner :
+  CoverageRunner(),
+  HostExtension {
   override fun getPresentableName(): String = "LCOV"
 
   override fun getId(): String = "intellij-svelte.lcov"
@@ -67,7 +70,9 @@ class HostCoverageRunner : CoverageRunner() {
 }
 
 /** "Run with Coverage" of a run type with `coverage`: runs it, then shows the report it wrote once it ends. */
-class HostCoverageProgramRunner : GenericProgramRunner<RunnerSettings>() {
+class HostCoverageProgramRunner :
+  GenericProgramRunner<RunnerSettings>(),
+  HostExtension {
   override fun getRunnerId(): String = "intellij-svelte.coverageRunner"
 
   override fun canRun(

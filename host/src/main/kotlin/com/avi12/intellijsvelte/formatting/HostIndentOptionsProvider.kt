@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.formatting
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
@@ -17,7 +18,9 @@ private const val PROPERTY = "codeStyle"
  * The indentation of the files a code style entrypoint covers. Settings a modifier already changed for the file, as
  * `.editorconfig` does, are left to it.
  */
-class HostIndentOptionsProvider : FileIndentOptionsProvider() {
+class HostIndentOptionsProvider :
+  FileIndentOptionsProvider(),
+  HostExtension {
   private val styles: List<ProviderSpec> by HostSettings.derived {
     ProviderSpec.parseAll(HostSettings.valueOf(PROPERTY))
   }

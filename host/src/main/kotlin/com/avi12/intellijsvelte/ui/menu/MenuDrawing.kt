@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.menu
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.icons.IconSources
 import com.avi12.intellijsvelte.web.commands.MenuItem
 import com.avi12.intellijsvelte.web.commands.MenuItemType
@@ -11,8 +12,6 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.Separator
 import com.intellij.openapi.actionSystem.ToggleAction
 import com.intellij.openapi.actionSystem.ex.ActionUtil
-import com.intellij.openapi.project.DumbAware
-import com.intellij.openapi.project.DumbAwareAction
 import javax.swing.Icon
 
 /**
@@ -69,7 +68,7 @@ private class SubmenuGroup(
   private val menu: MenuDrawing,
   private val item: MenuItem
 ) : ActionGroup(),
-  DumbAware {
+  HostExtension {
   init {
     templatePresentation.isPopupGroup = true
   }
@@ -86,7 +85,8 @@ private class SubmenuGroup(
 private class PlainItem(
   private val menu: MenuDrawing,
   private val item: MenuItem
-) : DumbAwareAction() {
+) : AnAction(),
+  HostExtension {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
   override fun update(event: AnActionEvent) {
@@ -100,7 +100,7 @@ private class ToggleItem(
   private val menu: MenuDrawing,
   private val item: MenuItem
 ) : ToggleAction(),
-  DumbAware {
+  HostExtension {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
   override fun isSelected(event: AnActionEvent): Boolean = item.isSelected

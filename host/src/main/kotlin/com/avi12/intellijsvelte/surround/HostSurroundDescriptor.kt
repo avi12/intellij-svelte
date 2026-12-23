@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.surround
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
@@ -26,7 +27,9 @@ internal class SurroundsOfThread {
  * shared by every project. The platform calls [getElementsToSurround] and then, on the same thread, [getSurrounders],
  * which is not told what it is about: it answers for the selection its thread asked about.
  */
-class HostSurroundDescriptor : SurroundDescriptor {
+class HostSurroundDescriptor :
+  SurroundDescriptor,
+  HostExtension {
   // Read again after `dev` changes the settings, so an edited key or description applies at once
   private val declared: Array<Surrounder> by HostSettings.derived {
     LanguageKind.SURROUND.providers

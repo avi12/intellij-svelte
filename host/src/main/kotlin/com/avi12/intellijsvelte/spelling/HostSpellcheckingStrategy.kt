@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.spelling
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.documents.coveredFileOf
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.FileDocumentManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.spellchecker.inspections.PlainTextSplitter
@@ -20,7 +20,7 @@ import com.intellij.spellchecker.tokenizer.Tokenizer
  */
 internal class HostSpellcheckingStrategy :
   SpellcheckingStrategy(),
-  DumbAware {
+  HostExtension {
   override fun isMyContext(element: PsiElement): Boolean {
     val file = coveredFileOf(element) ?: return false
     return LanguageKind.SPELLING.covering(element.project, file.path).isNotEmpty()
@@ -40,7 +40,9 @@ internal class HostSpellcheckingStrategy :
     }
   }
 
-  private object ProviderTokenizer : Tokenizer<PsiElement>() {
+  private object ProviderTokenizer :
+    Tokenizer<PsiElement>(),
+    HostExtension {
     override fun tokenize(
       element: PsiElement,
       consumer: TokenConsumer

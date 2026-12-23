@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.facets
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.SettingsEntries
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.facet.Facet
@@ -17,7 +18,8 @@ private val facets = SettingsEntries("facets")
 open class HostFacetType(
   id: String,
   private val facet: String
-) : FacetType<HostFacet, HostFacetConfiguration>(FacetTypeId(id), id, id) {
+) : FacetType<HostFacet, HostFacetConfiguration>(FacetTypeId(id), id, id),
+  HostExtension {
   override fun getPresentableName(): String = facets.textOf(facet, Field.TITLE) ?: facet
 
   override fun getDefaultFacetName(): String = presentableName

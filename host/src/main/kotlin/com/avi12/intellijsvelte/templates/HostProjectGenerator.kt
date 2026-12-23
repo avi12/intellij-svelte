@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.templates
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.facet.ui.ValidationResult
 import com.intellij.openapi.module.Module
 import com.intellij.openapi.project.Project
@@ -14,7 +15,8 @@ import javax.swing.Icon
  */
 open class HostProjectGenerator(
   private val template: String
-) : DirectoryProjectGenerator<Unit> {
+) : DirectoryProjectGenerator<Unit>,
+  HostExtension {
   override fun getName(): String = ProjectTemplates.titleOf(template)
 
   override fun getDescription(): String? = ProjectTemplates.descriptionOf(template)

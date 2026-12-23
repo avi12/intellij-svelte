@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.settings
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.ui.search.SearchableOptionContributor
 import com.intellij.ide.ui.search.SearchableOptionProcessor
 
@@ -16,7 +17,8 @@ internal data class SearchedPage(
  */
 open class HostSearchableOptions internal constructor(
   private val pages: List<SearchedPage>
-) : SearchableOptionContributor() {
+) : SearchableOptionContributor(),
+  HostExtension {
   override fun processOptions(processor: SearchableOptionProcessor) {
     for (page in pages) {
       for (keyword in page.keywords) {

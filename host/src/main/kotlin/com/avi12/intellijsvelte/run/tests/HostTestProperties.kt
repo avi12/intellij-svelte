@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run.tests
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.run.HostRunConfiguration
 import com.intellij.execution.Executor
 import com.intellij.execution.Location
@@ -11,7 +12,6 @@ import com.intellij.execution.testframework.sm.runner.SMTRunnerConsoleProperties
 import com.intellij.execution.testframework.sm.runner.SMTestLocator
 import com.intellij.execution.ui.ConsoleView
 import com.intellij.openapi.module.Module
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.psi.PsiElement
@@ -23,7 +23,7 @@ private const val FRAMEWORK_NAME = "intellij-svelte"
 /** Opens the file of a test's address, at the line the result named. */
 private object HostTestLocator :
   SMTestLocator,
-  DumbAware {
+  HostExtension {
   override fun getLocation(
     protocol: String,
     path: String,

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.references
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
@@ -15,7 +16,9 @@ import java.util.concurrent.ConcurrentHashMap
  * holds that lead to what is searched. The IDE asks per element, so links of different types in one element (in
  * plain text, the whole file) leave the IDE's own grouping. Reads only what is known, which the search awaited.
  */
-class HostUsageTypeProvider : UsageTypeProviderEx {
+class HostUsageTypeProvider :
+  UsageTypeProviderEx,
+  HostExtension {
   override fun getUsageType(element: PsiElement): UsageType? = getUsageType(element, UsageTarget.EMPTY_ARRAY)
 
   override fun getUsageType(

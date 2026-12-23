@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run.before
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.jsonObject
@@ -18,7 +19,6 @@ import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
 import com.intellij.notification.Notifications
 import com.intellij.openapi.actionSystem.DataContext
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import java.util.concurrent.ConcurrentHashMap
@@ -34,7 +34,7 @@ open class HostBeforeRunProvider(
   private val project: Project,
   private val provider: String
 ) : BeforeRunTaskProvider<HostBeforeRunTask>(),
-  DumbAware {
+  HostExtension {
   private val settings
     get() =
       LanguageKind.BEFORE_RUN.providers

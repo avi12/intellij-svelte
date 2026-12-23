@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.statusbar
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.split.SplitSide
@@ -19,7 +20,8 @@ open class HostStatusBarWidgetFactory(
   private val widgetId: String,
   private val displayName: String,
   private val hasSurface: Boolean
-) : StatusBarWidgetFactory {
+) : StatusBarWidgetFactory,
+  HostExtension {
   override fun getId(): String = widgetId
 
   override fun getDisplayName(): String = displayName

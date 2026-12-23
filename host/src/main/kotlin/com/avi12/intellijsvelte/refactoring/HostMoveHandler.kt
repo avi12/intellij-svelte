@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.refactoring
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
@@ -9,7 +10,9 @@ import com.intellij.psi.PsiReference
 import com.intellij.refactoring.move.MoveHandlerDelegate
 
 /** Move (F6) in the editors of the files a refactoring entrypoint with `move` covers. */
-class HostMoveHandler : MoveHandlerDelegate() {
+class HostMoveHandler :
+  MoveHandlerDelegate(),
+  HostExtension {
   override fun canMove(dataContext: DataContext): Boolean {
     val project = CommonDataKeys.PROJECT.getData(dataContext) ?: return false
     val editor = CommonDataKeys.EDITOR.getData(dataContext) ?: return false

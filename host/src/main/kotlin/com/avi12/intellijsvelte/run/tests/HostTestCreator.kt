@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.run.tests
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.progress.ProgressManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.ThrowableComputable
 import com.intellij.openapi.vfs.LocalFileSystem
@@ -21,7 +21,7 @@ import com.intellij.testIntegration.TestCreator
  */
 class HostTestCreator :
   TestCreator,
-  DumbAware {
+  HostExtension {
   override fun isAvailable(
     project: Project,
     editor: Editor?,

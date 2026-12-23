@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.rename
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -15,7 +16,6 @@ import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.VirtualFile
@@ -130,7 +130,7 @@ private fun askNewName(
 class HostRenameHandler :
   RenameHandler,
   TitledHandler,
-  DumbAware {
+  HostExtension {
   override fun getActionTitle(): String = "Rename (intellij-svelte)"
 
   override fun isAvailableOnDataContext(dataContext: DataContext): Boolean {

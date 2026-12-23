@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.folding
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.documents.coveredFileOf
 import com.intellij.lang.ASTNode
 import com.intellij.lang.folding.FoldingBuilderEx
@@ -7,7 +8,6 @@ import com.intellij.lang.folding.FoldingDescriptor
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 
@@ -18,7 +18,7 @@ import com.intellij.psi.PsiElement
  */
 class HostFoldingBuilder :
   FoldingBuilderEx(),
-  DumbAware {
+  HostExtension {
   override fun buildFoldRegions(
     root: PsiElement,
     document: Document,

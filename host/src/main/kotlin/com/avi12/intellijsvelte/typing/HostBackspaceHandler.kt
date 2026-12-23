@@ -1,15 +1,15 @@
 package com.avi12.intellijsvelte.typing
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.editorActions.BackspaceHandlerDelegate
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.Key
 import com.intellij.psi.PsiFile
 
 /** Backspace in an empty pair takes the closing character with it. */
 class HostBackspaceHandler :
   BackspaceHandlerDelegate(),
-  DumbAware {
+  HostExtension {
   override fun beforeCharDeleted(
     c: Char,
     file: PsiFile,

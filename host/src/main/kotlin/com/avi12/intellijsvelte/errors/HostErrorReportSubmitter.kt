@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.errors
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.language.documents.NodeQuery
@@ -33,7 +34,9 @@ private object Reporter {
  * progress, and what it returns becomes the link the error list shows. It needs an open project, whose app sends it:
  * the one the error dialog belongs to.
  */
-class HostErrorReportSubmitter : ErrorReportSubmitter() {
+class HostErrorReportSubmitter :
+  ErrorReportSubmitter(),
+  HostExtension {
   override fun getReportActionText(): String =
     Reporter.settings.title ?: "Report to ${pluginDescriptor?.name ?: DEFAULT_RECEIVER}"
 

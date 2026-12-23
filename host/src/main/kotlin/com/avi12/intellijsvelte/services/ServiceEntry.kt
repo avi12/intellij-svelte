@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.services
 import com.avi12.intellijsvelte.cosmetics.CosmeticTables
 import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.cosmetics.appendBadge
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.execution.services.ServiceViewContributor
 import com.intellij.execution.services.ServiceViewDescriptor
 import com.intellij.ide.projectView.PresentationData
@@ -19,7 +20,8 @@ import java.nio.file.Path
 class ServiceEntry internal constructor(
   private val provider: String,
   private val node: ServiceNode
-) : ServiceViewContributor<ServiceEntry> {
+) : ServiceViewContributor<ServiceEntry>,
+  HostExtension {
   override fun getViewDescriptor(project: Project): ServiceViewDescriptor = descriptor(project)
 
   override fun getServices(project: Project): List<ServiceEntry> = node.children.map { ServiceEntry(provider, it) }

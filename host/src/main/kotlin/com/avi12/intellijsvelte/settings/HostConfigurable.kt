@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.settings
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.projects.projectOfCall
 import com.avi12.intellijsvelte.surface.SurfaceView
@@ -33,7 +34,8 @@ open class HostConfigurable(
   private val project: Project?,
   private val hasApplyButton: Boolean = false
 ) : Configurable,
-  Configurable.NoScroll {
+  Configurable.NoScroll,
+  HostExtension {
   private var shown: Shown? = null
 
   private class Shown(

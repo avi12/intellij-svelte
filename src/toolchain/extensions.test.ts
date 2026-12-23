@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { EXTENSION_MODEL } from "#src/extensions/fixtures/model.js";
+import { EXTENSION_NEEDS } from "#src/extensions/needs.js";
 
 import { planExtension } from "./extensions.ts";
 import type { RawExtension } from "./extensions.ts";
@@ -32,7 +33,7 @@ test("a suspend method is awaited and answers Unit when Node does not", () => {
       }
     }),
     [
-      "class ExtDemo : demo.Startup, com.intellij.openapi.project.DumbAware {",
+      "class ExtDemo : demo.Startup, com.avi12.intellijsvelte.extensions.HostExtension {",
       "  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =",
       '    ExtensionCall.suspending("demo", "execute", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit',
       "}",
@@ -125,7 +126,7 @@ test("a base class is extended with its constructor, and arguments are made up w
         work: noop
       }
     }),
-    /class ExtDemo : demo\.Worker\(\), com\.intellij\.openapi\.project\.DumbAware \{/u
+    /class ExtDemo : demo\.Worker\(\), com\.avi12\.intellijsvelte\.extensions\.HostExtension \{/u
   );
   assert.match(
     classBody({
@@ -134,7 +135,7 @@ test("a base class is extended with its constructor, and arguments are made up w
         work: noop
       }
     }),
-    /class ExtDemo : demo\.Needy\("", 0\), com\.intellij\.openapi\.project\.DumbAware \{/u
+    /class ExtDemo : demo\.Needy\("", 0\), com\.avi12\.intellijsvelte\.extensions\.HostExtension \{/u
   );
 });
 
@@ -146,7 +147,7 @@ test("a type parameter is given its bound", () => {
         handle: noop
       }
     }),
-    /class ExtDemo : demo\.Generic<CharSequence>, com\.intellij\.openapi\.project\.DumbAware \{\n {2}override fun handle\(p0: CharSequence\)/u
+    /class ExtDemo : demo\.Generic<CharSequence>, com\.avi12\.intellijsvelte\.extensions\.HostExtension \{\n {2}override fun handle\(p0: CharSequence\)/u
   );
 });
 
@@ -161,20 +162,23 @@ test("an extension runs without an index unless its file says it needs one", () 
     classBody({
       ...extension,
       options: {
-        needsIndex: false
+        needs: []
       }
     }),
-    /^class ExtDemo : demo\.Startup, com\.intellij\.openapi\.project\.DumbAware \{/u
+    /^class ExtDemo : demo\.Startup, com\.avi12\.intellijsvelte\.extensions\.HostExtension \{/u
   );
-  assert.match(
-    classBody({
-      ...extension,
-      options: {
-        needsIndex: true
-      }
-    }),
-    /^class ExtDemo : demo\.Startup \{/u
-  );
+  // Each name the options take is one the generator knows
+  for (const need of EXTENSION_NEEDS) {
+    assert.match(
+      classBody({
+        ...extension,
+        options: {
+          needs: [need]
+        }
+      }),
+      /^class ExtDemo : demo\.Startup \{/u
+    );
+  }
 });
 
 test("the point's element and the answers' shapes are what the descriptor and the app need", () => {

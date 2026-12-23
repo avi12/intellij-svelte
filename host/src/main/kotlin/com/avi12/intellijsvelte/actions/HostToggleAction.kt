@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.actions
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.ToggleAction
 import com.intellij.openapi.actionSystem.Toggleable
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAware
 
 /**
  * An action with a check mark the app handles. The mark is what the app last said, flipped at once on a click so
@@ -13,7 +13,7 @@ import com.intellij.openapi.project.DumbAware
  */
 class HostToggleAction :
   ToggleAction(),
-  DumbAware {
+  HostExtension {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
   override fun isSelected(event: AnActionEvent): Boolean = stateFor(event, this)?.isSelected ?: false

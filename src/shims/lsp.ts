@@ -6,7 +6,7 @@ import type { PlannedFile } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass } from "#src/pipeline/host/host-contract.js";
 
-import { generatedClass, generatedDoc, kotlinFile, kotlinList, kotlinString } from "./kotlin.ts";
+import { generatedClass, generatedDoc, HOST_EXTENSION, kotlinFile, kotlinList, kotlinString } from "./kotlin.ts";
 import type { NamedLanguage } from "./names.ts";
 
 // A language server for a language, through the platform's LSP API. Only the
@@ -37,6 +37,7 @@ function renderProvider({ className, language }: NamedLanguage) {
   return kotlinFile({
     name: `${className}LspServerSupportProvider`,
     imports: [
+      HOST_EXTENSION,
       "com.intellij.openapi.project.Project",
       "com.intellij.openapi.vfs.VirtualFile",
       "com.intellij.platform.lsp.api.LspServerSupportProvider",
@@ -44,7 +45,9 @@ function renderProvider({ className, language }: NamedLanguage) {
     ],
     declaration: [
       ...generatedDoc(`Starts the language server of ${language.id} when one of its files opens.`),
-      `class ${className}LspServerSupportProvider : LspServerSupportProvider {`,
+      `internal class ${className}LspServerSupportProvider :`,
+      "  LspServerSupportProvider,",
+      "  HostExtension {",
       "  override fun fileOpened(",
       "    project: Project,",
       "    file: VirtualFile,",

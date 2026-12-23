@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.vcslog
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
@@ -20,7 +21,8 @@ import javax.swing.table.TableCellRenderer
 /** A column of the VCS Log; the build writes a subclass per `.column` entrypoint. */
 open class HostLogColumn(
   private val provider: String
-) : VcsLogCustomColumn<String> {
+) : VcsLogCustomColumn<String>,
+  HostExtension {
   private val spec: ProviderSpec?
     get() = LanguageKind.COLUMN.providers.firstOrNull { it.provider == provider }
 

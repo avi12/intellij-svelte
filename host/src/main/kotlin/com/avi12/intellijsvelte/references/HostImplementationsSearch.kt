@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.references
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.openapi.application.QueryExecutorBase
 import com.intellij.psi.PsiElement
@@ -11,7 +12,9 @@ import com.intellij.util.Processor
  * the caret leads to, so an `implementation` link counts where it covers the same text as a `declaration` link that
  * leads to that element, in any covered file of the search scope.
  */
-class HostImplementationsSearch : QueryExecutorBase<PsiElement, DefinitionsScopedSearch.SearchParameters>(false) {
+class HostImplementationsSearch :
+  QueryExecutorBase<PsiElement, DefinitionsScopedSearch.SearchParameters>(false),
+  HostExtension {
   override fun processQuery(
     parameters: DefinitionsScopedSearch.SearchParameters,
     consumer: Processor<in PsiElement>

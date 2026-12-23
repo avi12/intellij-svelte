@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.inlays.hints
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.inlays.OpenTarget
 import com.avi12.intellijsvelte.secrets.hostPluginId
 import com.intellij.codeInsight.hints.declarative.InlayActionHandler
@@ -28,7 +29,9 @@ internal object HintClicks {
 }
 
 /** Opens the file a clicked hint names. */
-class HintClickHandler : InlayActionHandler {
+class HintClickHandler :
+  InlayActionHandler,
+  HostExtension {
   override fun handleClick(
     e: EditorMouseEvent,
     payload: InlayActionPayload

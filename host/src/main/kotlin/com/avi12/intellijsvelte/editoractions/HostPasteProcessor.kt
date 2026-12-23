@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.editoractions
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.editorActions.CopyPastePreProcessor
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
@@ -8,7 +9,9 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 
 /** Pastes as the IDE would, then asks the providers' `paste` about the text now between where it began and the caret. */
-class HostPasteProcessor : CopyPastePreProcessor {
+class HostPasteProcessor :
+  CopyPastePreProcessor,
+  HostExtension {
   override fun preprocessOnCopy(
     file: PsiFile,
     startOffsets: IntArray,

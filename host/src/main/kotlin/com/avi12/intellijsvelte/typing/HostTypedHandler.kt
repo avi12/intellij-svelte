@@ -1,17 +1,17 @@
 package com.avi12.intellijsvelte.typing
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.editorActions.TypedHandlerDelegate
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileTypes.FileType
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 
 /** Applies the declared typing rules inside the keystroke, and only then asks `onTyped`, without waiting. */
 class HostTypedHandler :
   TypedHandlerDelegate(),
-  DumbAware {
+  HostExtension {
   override fun beforeSelectionRemoved(
     c: Char,
     project: Project,

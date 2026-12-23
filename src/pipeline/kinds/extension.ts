@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { EXTENSION_NEEDS } from "#src/extensions/needs.js";
 import { Wait } from "#src/extensions/wait.js";
 import { HostPlace } from "#src/manifest/files.js";
 import { extensionModel } from "#src/metadata/model-source.js";
@@ -12,6 +13,8 @@ import type { EntrypointKindDefinition } from "./definition.ts";
 
 const EXTENSIONS_MODULE = `${PACKAGE_NAME}/extensions`;
 const EXPORT_NAME = "extension";
+
+const NEEDS_HINT = `needs lists what the project must have for the IDE to ask the extension: ${EXTENSION_NEEDS.map(need => `["${need}"]`).join(" or ")}; leave it out when the methods can answer without`;
 
 const definitionSchema = z.object({
   point: z.string(),
@@ -32,13 +35,17 @@ const definitionSchema = z.object({
           })
         )
         .optional(),
-      needsIndex: z.boolean().optional()
+      needs: z.array(z.enum(EXTENSION_NEEDS, NEEDS_HINT), NEEDS_HINT).optional()
     })
     .optional()
 });
 
 /** What an extension entrypoint exports as `extension`: one `defineExtension(...)`, or an array of them. */
-const extensionOptionsSchema = z.union([definitionSchema, z.array(definitionSchema).min(1)]);
+const extensionOptionsSchema = z.preprocess(
+  // One is read as a list of one, not by a union, whose error hides what is wrong with either
+  exported => [exported].flat(),
+  z.array(definitionSchema).min(1)
+);
 
 /** One extension entrypoint as the build keeps it: the planned extensions and where they are exported from. */
 interface PlannedExtensionFile {
@@ -68,8 +75,7 @@ export const extensionKind = {
   exportName: EXPORT_NAME,
   optionsSchema: extensionOptionsSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
-    const exported = await readOptions();
-    const definitions = Array.isArray(exported) ? exported : [exported];
+    const definitions = await readOptions();
     const model = await extensionModel();
     const extensions = definitions.map((definition, index) =>
       planExtension({

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.buildsystem
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.externalSystem.ExternalSystemModulePropertyManager
 import com.intellij.openapi.externalSystem.model.ProjectKeys
 import com.intellij.openapi.externalSystem.model.execution.ExternalSystemTaskExecutionSettings
@@ -31,7 +32,8 @@ private const val BUILD_GROUP = "build"
 open class HostBuildProjectTaskRunner(
   provider: String,
   systemId: String
-) : ProjectTaskRunner() {
+) : ProjectTaskRunner(),
+  HostExtension {
   private val spec = BuildSystemSpec(provider, systemId)
 
   private fun linkedPathOf(module: Module): String? {

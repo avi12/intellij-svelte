@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.diagnostics
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.intention.IntentionAction
 import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo
 import com.intellij.codeInspection.LocalQuickFix
@@ -7,7 +8,6 @@ import com.intellij.codeInspection.ProblemDescriptor
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 
@@ -22,7 +22,7 @@ internal class TextEditFix(
   private val version: Long
 ) : IntentionAction,
   LocalQuickFix,
-  DumbAware {
+  HostExtension {
   override fun getText(): String = fix.title
 
   override fun getName(): String = fix.title

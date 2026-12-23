@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.interaction
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.intOrNull
@@ -19,7 +20,6 @@ import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
-import com.intellij.openapi.project.DumbAware
 import java.awt.Point
 import java.awt.event.ActionListener
 import java.awt.event.InputEvent
@@ -36,7 +36,7 @@ private val MENU_KEYS =
 private class MenuGroup(
   private val drawing: MenuDrawing
 ) : ActionGroup(),
-  DumbAware {
+  HostExtension {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
   override fun getChildren(event: AnActionEvent?): Array<AnAction> = drawing.actions(null, event)

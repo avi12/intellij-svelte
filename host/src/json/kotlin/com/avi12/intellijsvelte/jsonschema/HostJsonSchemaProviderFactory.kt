@@ -1,12 +1,12 @@
 package com.avi12.intellijsvelte.jsonschema
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.intellij.json.JsonFileType
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 /** The plugin's `<name>.json-schema.ts` schemas, for the JSON plugin to validate, complete and document files with. */
 class HostJsonSchemaProviderFactory :
   JsonSchemaProviderFactory,
-  DumbAware {
+  HostExtension {
   override fun getProviders(project: Project): List<JsonSchemaFileProvider> {
     val schemas = project.service<HostJsonSchemas>()
     return schemas.providers()
@@ -31,7 +31,8 @@ class HostJsonSchemaProviderFactory :
 private class SpecProvider(
   private val spec: JsonSchemaSpec,
   private val file: VirtualFile?
-) : JsonSchemaFileProvider {
+) : JsonSchemaFileProvider,
+  HostExtension {
   override fun isAvailable(file: VirtualFile): Boolean = spec.covers(file.path)
 
   override fun getName(): String = spec.name

@@ -7,6 +7,8 @@ use serde::Serialize;
 
 /// The package every class of the host lives under.
 const HOST_PACKAGE: &str = "com.avi12.intellijsvelte";
+/// The interface every extension of the host implements, in which it says that it needs no index.
+pub(crate) const HOST_EXTENSION: &str = "com.avi12.intellijsvelte.extensions.HostExtension";
 /// The folder of the host's sources the generated classes go to, and their package.
 const GENERATED: &str = "generated";
 /// ktlint's import order: everything else first, then java, javax and kotlin.

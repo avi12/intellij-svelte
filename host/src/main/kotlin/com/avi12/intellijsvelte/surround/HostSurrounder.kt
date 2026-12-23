@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.surround
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.coveredPath
@@ -29,7 +30,8 @@ internal class HostSurrounder(
   private val spec: ProviderSpec,
   private val key: String,
   private val description: String
-) : Surrounder {
+) : Surrounder,
+  HostExtension {
   override fun getTemplateDescription(): String = description
 
   override fun isApplicable(elements: Array<out PsiElement>): Boolean {

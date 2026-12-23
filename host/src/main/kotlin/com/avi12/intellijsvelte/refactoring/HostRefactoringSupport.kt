@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.refactoring
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.language.naming.GrammarNamedElement
@@ -14,7 +15,8 @@ import com.intellij.refactoring.changeSignature.ChangeSignatureHandler
 
 private class HostExtraction(
   private val action: RefactoringAction
-) : RefactoringActionHandler {
+) : RefactoringActionHandler,
+  HostExtension {
   override fun invoke(
     project: Project,
     editor: Editor?,
@@ -36,7 +38,9 @@ private class HostExtraction(
  * The extractions of the files a refactoring entrypoint covers. It accepts no other file, so the language's own support
  * stays; a `grammar` declaration keeps its Safe Delete and in-place rename.
  */
-class HostRefactoringSupport : RefactoringSupportProvider() {
+class HostRefactoringSupport :
+  RefactoringSupportProvider(),
+  HostExtension {
   override fun isAvailable(context: PsiElement): Boolean {
     val file = context.containingFile ?: return false
     return LanguageKind.REFACTORING.covering(context.project, file.coveredPath).isNotEmpty()

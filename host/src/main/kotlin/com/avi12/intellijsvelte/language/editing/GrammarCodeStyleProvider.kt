@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.editing
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.intellij.application.options.CodeStyleAbstractConfigurable
 import com.intellij.application.options.CodeStyleAbstractPanel
@@ -29,7 +30,8 @@ private class GrammarCodeStylePanel(
  */
 open class GrammarCodeStyleProvider(
   private val grammar: HostGrammar
-) : LanguageCodeStyleSettingsProvider() {
+) : LanguageCodeStyleSettingsProvider(),
+  HostExtension {
   override fun getLanguage(): Language = grammar.language
 
   override fun getCodeSample(settingsType: SettingsType): String =

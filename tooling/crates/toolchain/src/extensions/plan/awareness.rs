@@ -3,10 +3,12 @@
 
 use std::borrow::Cow;
 
+use serde::Deserialize;
 use serde_json::Value;
 
 use crate::extensions::plan::point::ResolvedPoint;
 use crate::extensions::surface::Surface;
+use crate::extensions::text::kotlin::HOST_EXTENSION;
 use crate::extensions::text::ordered::OrderedMap;
 use crate::javascript::value as javascript;
 
@@ -15,15 +17,32 @@ const ANSWER: &str = "isDumbAware";
 /// The attribute some points ask the same question with.
 const ATTRIBUTE: &str = "dumbAware";
 
-/// How a generated class says that the platform may call it in a project that has no index.
+/// A capability of the project an extension can say it needs, so that the platform leaves it out where the project
+/// does not have it. The names are those of `EXTENSION_NEEDS` in `src/extensions/needs.ts`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum Need {
+    /// The project's index.
+    Index,
+}
+
+/// Whether the platform may call the generated class in a project that has no index.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Awareness {
-    /// The base type is marked, so the class is too and does not say it again.
-    Inherited,
-    /// The class names the marker itself.
+    /// It may: the class is a `HostExtension`, as every extension of the host is.
     Marked,
-    /// The class has no marker: the extension needs an index, or answers `isDumbAware` itself.
+    /// It leaves the class out: the extension needs an index, or answers `isDumbAware` itself.
     Unmarked,
+}
+
+impl Awareness {
+    /// The interface that says so, which the class names beside its base type.
+    pub(crate) fn marker(self) -> Option<&'static str> {
+        match self {
+            Self::Marked => Some(HOST_EXTENSION),
+            Self::Unmarked => None,
+        }
+    }
 }
 
 /// Decides the marker of an extension: it has one unless its file says that it needs an index.
@@ -31,24 +50,21 @@ pub(crate) fn awareness_of(
     base_type: &str,
     surface: &Surface<'_>,
     implementation: &OrderedMap<Value>,
-    needs_index: Option<bool>,
+    needs: &[Need],
 ) -> Result<Awareness, String> {
     let answer = implementation.get(ANSWER);
-    let is_said_twice = needs_index.is_some() && answer.is_some();
+    let is_index_needed = needs.contains(&Need::Index);
+    let is_said_twice = is_index_needed && answer.is_some();
     if is_said_twice {
         return Err(format!(
-            "needsIndex and {ANSWER} both say whether it needs an index: give needsIndex alone"
+            "needs and {ANSWER} both say whether it needs an index: give needs: [\"index\"] alone"
         ));
     }
-    let is_index_needed = needs_index == Some(true);
-    if surface.is_dumb_aware {
-        return if is_index_needed {
-            Err(format!(
-                "needsIndex: true cannot hold, as {base_type} is DumbAware and the IDE calls it without an index: leave needsIndex out and have the methods do without one"
-            ))
-        } else {
-            Ok(Awareness::Inherited)
-        };
+    let is_always_called = is_index_needed && surface.is_dumb_aware;
+    if is_always_called {
+        return Err(format!(
+            "needs: [\"index\"] cannot hold, as {base_type} is DumbAware and the IDE calls it without an index: leave needs out and have the methods do without one"
+        ));
     }
     let is_answered_otherwise = answer.is_some_and(|answer| answer != &Value::Bool(true));
     let is_unmarked = is_index_needed || is_answered_otherwise;
@@ -75,7 +91,7 @@ pub(crate) fn agreeing_attributes<'a>(
     let is_aware = awareness != Awareness::Unmarked;
     match attributes.get(ATTRIBUTE).map(javascript::string) {
         Some(given) if given != is_aware.to_string() => Err(format!(
-            "the attribute {ATTRIBUTE}: {given} contradicts the class: leave it out, the build writes it from needsIndex"
+            "the attribute {ATTRIBUTE}: {given} contradicts the class: leave it out, the build writes it from needs"
         )),
         None if is_aware => {
             let mut agreeing = attributes.clone();

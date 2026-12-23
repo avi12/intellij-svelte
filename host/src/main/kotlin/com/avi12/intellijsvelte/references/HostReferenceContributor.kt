@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.references
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.openapi.components.service
 import com.intellij.openapi.util.TextRange
@@ -16,13 +17,17 @@ import com.intellij.util.ProcessingContext
  * attribute values and the like; which ones is each language's choice). It is asked often and anywhere, so it only
  * reads what the app already answered for this version of the document.
  */
-class HostReferenceContributor : PsiReferenceContributor() {
+class HostReferenceContributor :
+  PsiReferenceContributor(),
+  HostExtension {
   override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
     registrar.registerReferenceProvider(PlatformPatterns.psiElement(), LinkReferenceProvider)
   }
 }
 
-private object LinkReferenceProvider : PsiReferenceProvider() {
+private object LinkReferenceProvider :
+  PsiReferenceProvider(),
+  HostExtension {
   override fun getReferencesByElement(
     element: PsiElement,
     context: ProcessingContext

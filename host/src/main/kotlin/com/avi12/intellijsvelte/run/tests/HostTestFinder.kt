@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run.tests
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.project.Project
@@ -15,7 +16,9 @@ import java.nio.file.Path
  * Navigate > Test and Test Subject for the files of `<name>.tests.ts`: the file is the unit, its tests and subjects
  * are the files the app names. The platform asks under a progress, where the app is waited for.
  */
-class HostTestFinder : TestFinder {
+class HostTestFinder :
+  TestFinder,
+  HostExtension {
   override fun findSourceElement(from: PsiElement): PsiElement? {
     val psiFile = from.containingFile ?: return null
     val file = psiFile.originalFile.virtualFile ?: return null

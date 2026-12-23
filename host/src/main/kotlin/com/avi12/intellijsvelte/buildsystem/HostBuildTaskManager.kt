@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.buildsystem
 
 import com.avi12.intellijsvelte.buildsystem.run.BuildRun
 import com.avi12.intellijsvelte.buildsystem.run.BuildRuns
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.jsonObject
@@ -44,7 +45,8 @@ private fun requestOf(
  */
 open class HostBuildTaskManager(
   private val provider: String
-) : ExternalSystemTaskManager<ExternalSystemExecutionSettings> {
+) : ExternalSystemTaskManager<ExternalSystemExecutionSettings>,
+  HostExtension {
   override fun executeTasks(
     projectPath: String,
     id: ExternalSystemTaskId,

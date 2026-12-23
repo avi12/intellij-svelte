@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.colors
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.util.ui.ColorIcon
@@ -16,7 +16,7 @@ import com.intellij.util.ui.ColorIcon
  */
 class HostColorLineMarkerProvider :
   LineMarkerProvider,
-  DumbAware {
+  HostExtension {
   override fun getLineMarkerInfo(element: PsiElement): LineMarkerInfo<*>? = null
 
   override fun collectSlowLineMarkers(

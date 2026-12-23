@@ -8,7 +8,7 @@ import type { PlannedFile } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass } from "#src/pipeline/host/host-contract.js";
 
-import { generatedClass, generatedDoc, kotlinFile, kotlinList, kotlinString } from "./kotlin.ts";
+import { generatedClass, generatedDoc, HOST_EXTENSION, kotlinFile, kotlinList, kotlinString } from "./kotlin.ts";
 import type { NamedLanguage } from "./names.ts";
 
 // Every language is highlighted by the IDE's bundled TextMate plugin, from a
@@ -204,6 +204,7 @@ export function renderBundleProvider(languages: readonly NamedLanguage[]) {
     kotlin: kotlinFile({
       name: PROVIDER,
       imports: [
+        HOST_EXTENSION,
         hostClass("process.appPath"),
         "org.jetbrains.plugins.textmate.api.TextMateBundleProvider",
         "org.jetbrains.plugins.textmate.api.TextMateBundleProvider.PluginBundle"
@@ -212,7 +213,9 @@ export function renderBundleProvider(languages: readonly NamedLanguage[]) {
         ...generatedDoc(
           "Where the TextMate bundles of this plugin's languages are: in its app folder, beside its jars."
         ),
-        `class ${PROVIDER} : TextMateBundleProvider {`,
+        `internal class ${PROVIDER} :`,
+        "  TextMateBundleProvider,",
+        "  HostExtension {",
         "  override fun getBundles(): List<PluginBundle> {",
         `    val folder = appPath()?.resolve(${kotlinString(BUNDLES_FOLDER)}) ?: return emptyList()`,
         // Written inside the method, so a hot swap of this class takes a language added or removed

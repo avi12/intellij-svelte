@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.completion
 
 import com.avi12.intellijsvelte.completion.keywords.KeywordPage
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.documents.HtmlDocumentationTarget
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.platform.backend.documentation.DocumentationTarget
@@ -11,7 +12,9 @@ import com.intellij.psi.PsiFile
  * The quick documentation of one of the app's suggestions, of an IDE row it enriches (the HTML it came with, else
  * the keyword's page), or of an IDE row of a CSS keyword (the framework's page of it).
  */
-class CompletionDocumentationProvider : LookupElementDocumentationTargetProvider {
+class CompletionDocumentationProvider :
+  LookupElementDocumentationTargetProvider,
+  HostExtension {
   override fun documentationTarget(
     psiFile: PsiFile,
     element: LookupElement,

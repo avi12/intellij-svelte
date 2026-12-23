@@ -1,16 +1,16 @@
 package com.avi12.intellijsvelte.language.syntax
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.lang.ASTNode
 import com.intellij.lang.folding.FoldingBuilder
 import com.intellij.lang.folding.FoldingDescriptor
 import com.intellij.openapi.editor.Document
-import com.intellij.openapi.project.DumbAware
 
 /** The nodes of the grammar's `folds` that span lines; the build writes a subclass per language. */
 open class GrammarFoldingBuilder(
   private val grammar: HostGrammar
 ) : FoldingBuilder,
-  DumbAware {
+  HostExtension {
   override fun buildFoldRegions(
     node: ASTNode,
     document: Document

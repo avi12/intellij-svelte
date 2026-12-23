@@ -5,7 +5,6 @@
 use crate::extensions::plan::awareness::Awareness;
 use crate::extensions::plan::declaration::write_override;
 use crate::extensions::plan::methods::PlannedMethod;
-use crate::extensions::surface::DUMB_AWARE;
 use crate::extensions::text::kotlin::{kotlin_file, KotlinFile};
 
 const IMPORTS: [&str; 3] = [
@@ -37,7 +36,7 @@ pub(crate) struct ExtensionClass<'c, 's, 'm> {
     pub(crate) extra_members: Vec<String>,
     /// Whether the class names a Kotlin `internal` declaration.
     pub(crate) is_using_internal: bool,
-    /// Whether the class names the marker of what works in a project that has no index.
+    /// Whether the platform may call the class in a project that has no index.
     pub(crate) awareness: Awareness,
 }
 
@@ -81,12 +80,9 @@ pub(crate) fn render_extension_class(spec: ExtensionClass<'_, '_, '_>) -> Kotlin
         format!(" where {}", constraints.join(", "))
     };
     // The marker has no members, so any base type can be extended along with it
-    let is_marked = awareness == Awareness::Marked;
-    let marker = if is_marked {
-        format!(", {DUMB_AWARE}")
-    } else {
-        String::new()
-    };
+    let marker = awareness
+        .marker()
+        .map_or_else(String::new, |marker| format!(", {marker}"));
     declaration.push(format!(
         "{visibility}class {class_name}{generics} : {base}{marker}{bounds} {{"
     ));

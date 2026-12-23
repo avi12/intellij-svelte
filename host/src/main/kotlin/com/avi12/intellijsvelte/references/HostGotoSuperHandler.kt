@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.references
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.markers.navigate
 import com.intellij.codeInsight.CodeInsightActionHandler
@@ -16,7 +17,9 @@ import com.intellij.psi.PsiFile
  * ahead of the language's own handler, which it hands the action to where no provider covers the file or no `super`
  * link is under the caret. The links are waited for under a cancellable progress, never by blocking the UI thread.
  */
-class HostGotoSuperHandler : CodeInsightActionHandler {
+class HostGotoSuperHandler :
+  CodeInsightActionHandler,
+  HostExtension {
   override fun invoke(
     project: Project,
     editor: Editor,

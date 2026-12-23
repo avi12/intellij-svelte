@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.markers
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.gutter.GutterNavigation
 import com.avi12.intellijsvelte.gutter.GutterPlace
 import com.avi12.intellijsvelte.gutter.GutterSpot
@@ -12,7 +13,6 @@ import com.intellij.icons.AllIcons
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.markup.GutterIconRenderer
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import javax.swing.Icon
@@ -23,7 +23,7 @@ import javax.swing.Icon
  */
 class HostLineMarkerProvider :
   LineMarkerProvider,
-  DumbAware {
+  HostExtension {
   override fun getLineMarkerInfo(element: PsiElement): LineMarkerInfo<*>? = null
 
   override fun collectSlowLineMarkers(

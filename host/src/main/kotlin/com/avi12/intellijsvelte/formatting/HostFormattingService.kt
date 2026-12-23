@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.formatting
 
 import com.avi12.intellijsvelte.PRODUCT_NAME
 import com.avi12.intellijsvelte.documents.languageIdOf
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.booleanOrNull
@@ -100,7 +101,9 @@ private class HostFormattingTask(
  * Reformat Code, on a file or a selection, and Optimize Imports in the files a formatter entrypoint covers, as the app
  * answers. What a formatter does is read at each action, so an edit of it applies at once.
  */
-class HostFormattingService : AsyncDocumentFormattingService() {
+class HostFormattingService :
+  AsyncDocumentFormattingService(),
+  HostExtension {
   override fun getFeatures(): MutableSet<FormattingService.Feature> =
     mutableSetOf(FormattingService.Feature.FORMAT_FRAGMENTS, FormattingService.Feature.OPTIMIZE_IMPORTS)
 

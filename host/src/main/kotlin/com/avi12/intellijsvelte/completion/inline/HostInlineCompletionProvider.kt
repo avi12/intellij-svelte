@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.completion.inline
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -27,7 +28,9 @@ import kotlinx.coroutines.flow.takeWhile
  * The app's ghost text. The IDE cancels the coroutine on the next keystroke, which ends the wait for the pause in
  * typing or reaches the provider in Node. It holds no state, so an edit of it swaps in the running IDE.
  */
-class HostInlineCompletionProvider : InlineCompletionProvider {
+class HostInlineCompletionProvider :
+  InlineCompletionProvider,
+  HostExtension {
   override val id: InlineCompletionProviderID
     get() = InlineCompletionProviderID("$hostPluginId.inline-completion")
 

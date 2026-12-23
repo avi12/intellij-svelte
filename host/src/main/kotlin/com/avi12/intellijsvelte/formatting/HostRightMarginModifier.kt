@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.formatting
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.language.coveredPath
@@ -16,7 +17,9 @@ private const val PROPERTY = "codeStyle"
  * The right margin of the files a code style entrypoint covers. A file's settings take one modifier only, so this one
  * also sets the indentation the indent options provider would, and leaves a file without a margin to the others.
  */
-class HostRightMarginModifier : CodeStyleSettingsModifier {
+class HostRightMarginModifier :
+  CodeStyleSettingsModifier,
+  HostExtension {
   private val styles: List<ProviderSpec> by HostSettings.derived {
     ProviderSpec.parseAll(HostSettings.valueOf(PROPERTY))
   }

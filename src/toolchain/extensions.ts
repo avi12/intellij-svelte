@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CATALOG } from "#src/extensions/catalog.js";
+import type { ExtensionNeed } from "#src/extensions/needs.js";
 import { shapeDescriptionSchema } from "#src/extensions/shape.js";
 import type { WaitOverride } from "#src/extensions/wait.js";
 import type { Model } from "#src/metadata/model.js";
@@ -54,7 +55,7 @@ export interface RawExtension {
         readonly id?: string | undefined;
         readonly attributes?: Readonly<Record<string, unknown>> | undefined;
         readonly waits?: Readonly<Record<string, WaitOverride | undefined>> | undefined;
-        readonly needsIndex?: boolean | undefined;
+        readonly needs?: readonly ExtensionNeed[] | undefined;
       }
     | undefined;
 }
@@ -88,7 +89,7 @@ function crossing({ point, implementation, options }: RawExtension) {
     options: {
       attributes: options?.attributes,
       waits: options?.waits,
-      needsIndex: options?.needsIndex
+      needs: options?.needs
     }
   };
 }

@@ -1,8 +1,8 @@
 package com.avi12.intellijsvelte.cosmetics
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.FileIconProvider
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import javax.swing.Icon
@@ -13,7 +13,7 @@ import javax.swing.Icon
  */
 class HostFileIconProvider :
   FileIconProvider,
-  DumbAware {
+  HostExtension {
   override fun getIcon(
     file: VirtualFile,
     flags: Int,

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.editing
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.grammar.GrammarTables
 import com.avi12.intellijsvelte.language.grammar.WrapStyle
 import com.avi12.intellijsvelte.language.grammar.spacesBetween
@@ -132,7 +133,8 @@ private class GrammarBlock(
 /** Reformat Code and Enter by the grammar's `format`; the build writes a subclass per language. */
 open class GrammarFormattingModelBuilder(
   private val grammar: HostGrammar
-) : FormattingModelBuilder {
+) : FormattingModelBuilder,
+  HostExtension {
   override fun createModel(formattingContext: FormattingContext): FormattingModel {
     val tables = grammar.tables
     val tokens = tables.tokens.indices.associateBy { grammar.tokenType(tables.tokens[it]) }

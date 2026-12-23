@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.checkin
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.booleanOrNull
@@ -21,7 +22,9 @@ import java.util.concurrent.TimeUnit
  * The message the commit dialog starts from, from the first check-in handler with a `commitMessage` that answers.
  * The platform may ask on the UI thread, so the wait there is short; a handler that is late leaves the message as it is.
  */
-class HostCommitMessageProvider : CommitMessageProvider {
+class HostCommitMessageProvider :
+  CommitMessageProvider,
+  HostExtension {
   override fun getCommitMessage(
     forChangelist: LocalChangeList,
     project: Project

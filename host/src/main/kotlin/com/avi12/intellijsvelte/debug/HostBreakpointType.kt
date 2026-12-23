@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.debug
 
 import com.avi12.intellijsvelte.debug.model.HostEditorsProvider
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.FileGlobs
 import com.avi12.intellijsvelte.run.RunSpecHandle
 import com.intellij.openapi.project.Project
@@ -19,7 +20,8 @@ private fun breakpointTypeId(type: String): String = "intellij-svelte.${RunSpecH
  */
 open class HostBreakpointType(
   internal val type: String
-) : XLineBreakpointType<XBreakpointProperties<*>>(breakpointTypeId(type), type) {
+) : XLineBreakpointType<XBreakpointProperties<*>>(breakpointTypeId(type), type),
+  HostExtension {
   private val handle = RunSpecHandle(type)
 
   override fun getTitle(): String = "${handle.spec.name} Breakpoints"

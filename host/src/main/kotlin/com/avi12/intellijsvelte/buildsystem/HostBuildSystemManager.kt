@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.buildsystem
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.externalSystem.ExternalSystemAutoImportAware
 import com.intellij.openapi.externalSystem.ExternalSystemManager
 import com.intellij.openapi.externalSystem.model.ProjectSystemId
@@ -22,7 +23,8 @@ abstract class HostBuildSystemManager(
     HostBuildLocalSettings,
     ExternalSystemExecutionSettings
   >,
-  ExternalSystemAutoImportAware {
+  ExternalSystemAutoImportAware,
+  HostExtension {
   private val spec = BuildSystemSpec(provider, systemId)
 
   protected abstract fun settingsOf(project: Project): HostBuildSettings

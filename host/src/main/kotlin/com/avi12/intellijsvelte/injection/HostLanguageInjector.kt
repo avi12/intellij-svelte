@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.injection
 
 import com.avi12.intellijsvelte.dev.resources.DevResources
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.language.coveredPath
@@ -8,7 +9,6 @@ import com.intellij.lang.Language
 import com.intellij.lang.injection.MultiHostInjector
 import com.intellij.lang.injection.MultiHostRegistrar
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.ModificationTracker
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
@@ -29,7 +29,7 @@ private val rules: List<InjectionRule> by HostSettings.derived {
  */
 class HostLanguageInjector :
   MultiHostInjector,
-  DumbAware {
+  HostExtension {
   override fun elementsToInjectIn(): List<Class<out PsiElement>> = listOf(PsiLanguageInjectionHost::class.java)
 
   override fun getLanguagesToInject(

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.inlays.hints
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.secrets.hostPluginId
 import com.avi12.intellijsvelte.secrets.hostPluginName
 import com.intellij.lang.Language
@@ -20,6 +21,8 @@ internal object HintsLanguage : MetaLanguage("$hostPluginId$HINTS_ID_SUFFIX") {
 }
 
 /** Hands the IDE [HintsLanguage]. */
-class HintsLanguageProvider : MetaLanguageProvider {
+class HintsLanguageProvider :
+  MetaLanguageProvider,
+  HostExtension {
   override fun getLanguage(): MetaLanguage = HintsLanguage
 }

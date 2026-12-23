@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.formatting
 
 import com.avi12.intellijsvelte.documents.languageIdOf
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.coveredPath
@@ -58,7 +59,8 @@ private fun optimize(
 /** Optimize Imports of a formatter entrypoint with `optimizeImports`. */
 internal class HostImportOptimizer(
   private val spec: ProviderSpec
-) : ImportOptimizer {
+) : ImportOptimizer,
+  HostExtension {
   override fun supports(file: PsiFile): Boolean = spec.covers(file.coveredPath)
 
   override fun processFile(file: PsiFile): Runnable =

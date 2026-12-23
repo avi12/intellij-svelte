@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.projecttree
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.projectView.ProjectViewNode
 import com.intellij.ide.projectView.TreeStructureProvider
 import com.intellij.ide.projectView.ViewSettings
@@ -7,7 +8,6 @@ import com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode
 import com.intellij.ide.projectView.impl.nodes.PsiFileNode
 import com.intellij.ide.util.treeView.AbstractTreeNode
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAware
 
 /**
  * The project view as the `<name>.tree.ts` providers shape it: what is `isHidden` left out, and their `children`
@@ -15,7 +15,7 @@ import com.intellij.openapi.project.DumbAware
  */
 class HostTreeFilter :
   TreeStructureProvider,
-  DumbAware {
+  HostExtension {
   override fun modify(
     parent: AbstractTreeNode<*>,
     children: Collection<AbstractTreeNode<*>>,

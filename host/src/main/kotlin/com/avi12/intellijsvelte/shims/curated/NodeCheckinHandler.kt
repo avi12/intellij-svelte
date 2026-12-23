@@ -16,8 +16,11 @@ import com.intellij.openapi.vcs.checkin.CheckinHandler
 /**
  * A pre-commit check whose verdict comes from the extension's `beforeCheckin`: it gets the commit message and the
  * project's name and path, and answers with the reason to stop the commit, or nothing to let it through.
+ *
+ * It bears no `HostExtension` itself: the class the build writes adds it to the one it makes, unless the extension
+ * needs an index.
  */
-internal class NodeCheckinHandler(
+internal open class NodeCheckinHandler(
   private val panel: CheckinProjectPanel,
   private val extensionId: String
 ) : CheckinHandler() {

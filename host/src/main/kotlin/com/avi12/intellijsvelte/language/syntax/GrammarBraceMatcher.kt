@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.syntax
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.lang.BracePair
 import com.intellij.lang.PairedBraceMatcher
 import com.intellij.psi.PsiFile
@@ -8,7 +9,8 @@ import com.intellij.psi.tree.IElementType
 /** The language's `bracePairs` among the grammar's literals; the build writes a subclass per language. */
 open class GrammarBraceMatcher(
   private val grammar: HostGrammar
-) : PairedBraceMatcher {
+) : PairedBraceMatcher,
+  HostExtension {
   override fun getPairs(): Array<BracePair> {
     val tables = grammar.tables
     val pairs =

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.mcp
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.secrets.hostPluginId
 import com.avi12.intellijsvelte.secrets.hostPluginName
@@ -25,7 +26,9 @@ import kotlinx.serialization.json.jsonObject
  * The plugin's `<name>.language-model-tool.ts` tools in the IDE's MCP server. The list is read from the settings on
  * each ask, so a development run's edit of a tool's description or schema is what the server lists next.
  */
-class HostMcpToolsProvider : McpToolsProvider {
+class HostMcpToolsProvider :
+  McpToolsProvider,
+  HostExtension {
   override fun getTools(): List<McpTool> = ToolSpec.all.map(::HostMcpTool)
 }
 

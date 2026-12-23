@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run.console
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
@@ -18,13 +19,14 @@ import com.intellij.execution.filters.HyperlinkInfo
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import java.nio.file.Path
 
 /** Gives every console of the project the links of the app's providers. */
-class HostConsoleFilterProvider : ConsoleFilterProvider {
+class HostConsoleFilterProvider :
+  ConsoleFilterProvider,
+  HostExtension {
   override fun getDefaultFilters(project: Project): Array<Filter> = arrayOf(HostConsoleFilter(project))
 }
 
@@ -35,7 +37,7 @@ class HostConsoleFilterProvider : ConsoleFilterProvider {
 internal class HostConsoleFilter(
   private val project: Project
 ) : Filter,
-  DumbAware {
+  HostExtension {
   private val cache = VersionCache<Pair<String, String>, Stamp, JsonValue>(REMEMBERED)
 
   override fun applyFilter(

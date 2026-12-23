@@ -4,10 +4,10 @@ import com.avi12.intellijsvelte.actions.applyComputedState
 import com.avi12.intellijsvelte.actions.hideWhenUnavailable
 import com.avi12.intellijsvelte.actions.sendPerformed
 import com.avi12.intellijsvelte.actions.stateFor
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.project.DumbAware
 
 /**
  * An action the app handles: it tells the app the id it is registered under in `plugin.xml` and where the user was.
@@ -15,7 +15,7 @@ import com.intellij.openapi.project.DumbAware
  */
 class HostAction :
   AnAction(),
-  DumbAware {
+  HostExtension {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
   override fun update(event: AnActionEvent) {

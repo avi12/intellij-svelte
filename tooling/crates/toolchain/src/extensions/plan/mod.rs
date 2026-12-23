@@ -25,7 +25,7 @@ use crate::extensions::surface::constructor::base_constructor_arguments;
 use crate::extensions::surface::exposed::expose_members;
 use crate::extensions::text::kotlin::{generated_class, KotlinFile};
 use crate::extensions::text::ordered::OrderedMap;
-use awareness::{agreeing_attributes, awareness_of};
+use awareness::{agreeing_attributes, awareness_of, Need};
 use emit::{render_extension_class, ExtensionClass};
 use internal::uses_internal;
 use methods::{plan_methods, Given, PlannedMethod};
@@ -58,9 +58,9 @@ pub(crate) struct RawOptions {
     attributes: Option<OrderedMap<Value>>,
     #[serde(default)]
     waits: Option<OrderedMap<WaitOverride>>,
-    /// Whether the methods read the index, so the platform must leave the extension out where there is none.
+    /// What the methods cannot do without, so the platform must leave the extension out where the project lacks it.
     #[serde(default)]
-    needs_index: Option<bool>,
+    needs: Vec<Need>,
 }
 
 /// An extension as the extension file gives it; a method given as a function is `{ "$function": true }`.
@@ -83,7 +83,7 @@ impl RawExtension {
                 _id: None,
                 attributes: Some(attributes),
                 waits: None,
-                needs_index: None,
+                needs: Vec::new(),
             }),
         }
     }
@@ -224,7 +224,7 @@ pub(crate) fn plan_extension(
         point.base_type,
         &surface,
         &extension.implementation,
-        options.and_then(|options| options.needs_index),
+        options.map_or(&[], |options| options.needs.as_slice()),
     )
     .map_err(|reason| refuse(&reason))?;
     let class_name = format!("Ext{}", pascal(id));
@@ -238,7 +238,8 @@ pub(crate) fn plan_extension(
         is_interface: point.is_interface,
         base_arguments: &base_arguments,
         methods: &planned,
-        extra_members: adapter.map_or_else(Vec::new, |adapter| adapter.members(id)),
+        extra_members: adapter
+            .map_or_else(Vec::new, |adapter| adapter.members(id, awareness.marker())),
         is_using_internal,
         awareness,
     });

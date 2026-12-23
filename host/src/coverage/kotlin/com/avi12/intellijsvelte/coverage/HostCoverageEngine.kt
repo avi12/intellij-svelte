@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.coverage
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.run.HostRunConfiguration
 import com.avi12.intellijsvelte.run.configurationTypeOf
 import com.intellij.coverage.BaseCoverageSuite
@@ -20,7 +21,9 @@ import com.intellij.psi.PsiFile
  * Feeds the IDE's Coverage tool window, "Run with Coverage" and the editor's coverage gutter from the LCOV report a
  * run type with `coverage` writes. A file's data is found by its path, as the report names it.
  */
-class HostCoverageEngine : CoverageEngine() {
+class HostCoverageEngine :
+  CoverageEngine(),
+  HostExtension {
   override fun getPresentableText(): String = "LCOV"
 
   override fun isApplicableTo(configuration: RunConfigurationBase<*>): Boolean =

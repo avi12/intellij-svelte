@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.livetemplates
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.itemsOrEmpty
@@ -62,7 +63,8 @@ private fun ask(
 /** One function of a template functions entrypoint; the build writes a subclass per function. */
 open class HostTemplateFunction(
   private val functionName: String
-) : Macro() {
+) : Macro(),
+  HostExtension {
   override fun getName(): String = functionName
 
   override fun getPresentableName(): String = declarationOf(functionName)?.second ?: functionName

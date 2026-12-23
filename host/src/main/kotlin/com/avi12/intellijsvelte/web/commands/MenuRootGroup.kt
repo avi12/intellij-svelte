@@ -1,12 +1,12 @@
 package com.avi12.intellijsvelte.web.commands
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ui.menu.MenuDrawing
 import com.intellij.openapi.actionSystem.ActionGroup
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.project.DumbAware
 
 private fun hasSelection(event: AnActionEvent?): Boolean =
   event
@@ -21,7 +21,7 @@ internal class MenuRootGroup(
   private val menus: ProjectMenus,
   private val groupId: String
 ) : ActionGroup(),
-  DumbAware {
+  HostExtension {
   private val drawing =
     MenuDrawing(
       childrenOf = { parentId, event -> menus.model.childrenOf(parentId, groupId, hasSelection(event)) },

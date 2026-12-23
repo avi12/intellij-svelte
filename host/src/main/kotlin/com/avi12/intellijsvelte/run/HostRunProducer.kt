@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.JsonWriter
 import com.avi12.intellijsvelte.json.jsonObject
@@ -17,7 +18,6 @@ import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Ref
 import com.intellij.openapi.vfs.VirtualFile
@@ -75,7 +75,7 @@ internal class RunProductions(
 open class HostRunProducer(
   private val type: String
 ) : LazyRunConfigurationProducer<RunConfiguration>(),
-  DumbAware {
+  HostExtension {
   override fun getConfigurationFactory(): ConfigurationFactory =
     configurationTypeOf(type).configurationFactories.single()
 

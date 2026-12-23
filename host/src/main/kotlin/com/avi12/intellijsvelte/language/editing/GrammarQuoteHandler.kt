@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.editing
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.intellij.codeInsight.editorActions.QuoteHandler
 import com.intellij.openapi.editor.Editor
@@ -9,7 +10,8 @@ import com.intellij.psi.TokenType
 /** Types the grammar's `quotes` in pairs; the build writes a subclass per language. */
 open class GrammarQuoteHandler(
   private val grammar: HostGrammar
-) : QuoteHandler {
+) : QuoteHandler,
+  HostExtension {
   private fun isQuote(
     iterator: HighlighterIterator,
     offset: Int

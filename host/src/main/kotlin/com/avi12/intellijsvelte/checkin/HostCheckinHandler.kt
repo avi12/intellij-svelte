@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.checkin
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.member
@@ -35,14 +36,13 @@ internal object CheckinHandlers {
 internal class HostCheckinHandler(
   private val project: Project
 ) : CheckinHandler(),
-  CommitCheck {
+  CommitCheck,
+  HostExtension {
   private var checked: CheckinCommit? = null
 
   override fun getExecutionOrder(): CommitCheck.ExecutionOrder = CommitCheck.ExecutionOrder.LATE
 
   override fun isEnabled(): Boolean = CheckinHandlers.specs.isNotEmpty()
-
-  override fun isDumbAware(): Boolean = true
 
   override suspend fun runCheck(commitInfo: CommitInfo): CommitProblem? {
     val files =

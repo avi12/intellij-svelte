@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.diagnostics
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
@@ -19,7 +20,6 @@ import com.intellij.codeInspection.options.OptPane
 import com.intellij.codeInspection.options.OptionController
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap
 class HostInspection :
   LocalInspectionTool(),
   ExternalAnnotatorBatchInspection,
-  DumbAware {
+  HostExtension {
   private val spec
     get() = LanguageKind.DIAGNOSTICS.providers.firstOrNull { it.shortName == shortName }
 

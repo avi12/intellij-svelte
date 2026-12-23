@@ -32,13 +32,14 @@ pub(crate) struct Adapter {
     /// Names of the base type's methods the adapter implements itself.
     pub(crate) replaces: &'static [&'static str],
     pub(crate) methods: &'static [AdapterMethod],
-    members: fn(&str) -> Vec<String>,
+    members: fn(&str, Option<&str>) -> Vec<String>,
 }
 
 impl Adapter {
-    /// Kotlin members of the generated class, given the extension's id.
-    pub(crate) fn members(&self, extension_id: &str) -> Vec<String> {
-        (self.members)(extension_id)
+    /// Kotlin members of the generated class, given the extension's id and the marker the class has, which the
+    /// platform looks for on an object of the class too.
+    pub(crate) fn members(&self, extension_id: &str, marker: Option<&str>) -> Vec<String> {
+        (self.members)(extension_id, marker)
     }
 
     /// Whether the adapter asks for a method of the name.
@@ -50,7 +51,7 @@ impl Adapter {
 const PROJECT: &str = "project: Handle<\"com.intellij.openapi.project.Project\">";
 const CURATED: &str = "com.avi12.intellijsvelte.shims.curated";
 
-fn status_bar_members(id: &str) -> Vec<String> {
+fn status_bar_members(id: &str, _marker: Option<&str>) -> Vec<String> {
     vec![
         "  override fun createWidget(p0: com.intellij.openapi.project.Project): com.intellij.openapi.wm.StatusBarWidget =".to_owned(),
         format!("    {CURATED}.TextStatusBarWidget(p0, getId(), \"{id}\")"),
@@ -61,12 +62,18 @@ fn status_bar_members(id: &str) -> Vec<String> {
     ]
 }
 
-fn checkin_members(id: &str) -> Vec<String> {
+/// The platform asks every factory, and passes over a handler without the marker where there is no index.
+fn checkin_members(id: &str, marker: Option<&str>) -> Vec<String> {
+    let made = format!("{CURATED}.NodeCheckinHandler(p0, \"{id}\")");
+    let handler = match marker {
+        Some(marker) => format!("object : {made}, {marker} {{}}"),
+        None => made,
+    };
     vec![
         "  override fun createHandler(".to_owned(),
         "    p0: com.intellij.openapi.vcs.CheckinProjectPanel,".to_owned(),
         "    p1: com.intellij.openapi.vcs.changes.CommitContext".to_owned(),
-        format!("  ): com.intellij.openapi.vcs.checkin.CheckinHandler = {CURATED}.NodeCheckinHandler(p0, \"{id}\")"),
+        format!("  ): com.intellij.openapi.vcs.checkin.CheckinHandler = {handler}"),
     ]
 }
 

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.button
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
@@ -17,7 +18,6 @@ import com.intellij.openapi.actionSystem.ActionToolbar
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.project.DumbAware
 import java.awt.BorderLayout
 import javax.swing.JPanel
 
@@ -63,7 +63,7 @@ internal class ToolbarWidget(
 private class ToolbarGroup(
   private val drawing: MenuDrawing
 ) : ActionGroup(),
-  DumbAware {
+  HostExtension {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
   override fun getChildren(event: AnActionEvent?): Array<AnAction> = drawing.actions(null, event)

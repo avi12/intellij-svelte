@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.spelling
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.stringsOrEmpty
@@ -32,6 +33,8 @@ internal class PluginDictionary : Dictionary {
 }
 
 /** Gives the spellchecker the plugin's dictionary. */
-class HostDictionaryProvider : RuntimeDictionaryProvider {
+class HostDictionaryProvider :
+  RuntimeDictionaryProvider,
+  HostExtension {
   override fun getDictionaries(): Array<Dictionary> = arrayOf(PluginDictionary())
 }

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.customeditor
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorState
 import com.intellij.openapi.util.UserDataHolderBase
@@ -20,7 +21,8 @@ internal class HostCustomEditor(
   val shape: CustomEditorShape,
   private val title: () -> String
 ) : UserDataHolderBase(),
-  FileEditor {
+  FileEditor,
+  HostExtension {
   override fun getComponent(): JComponent = tab.view
 
   override fun getPreferredFocusedComponent(): JComponent = tab.view

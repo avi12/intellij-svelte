@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.vcs.log
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.avi12.intellijsvelte.vcs.HostVcs
@@ -32,7 +33,8 @@ open class HostLogProvider(
   private val project: Project,
   provider: String,
   private val title: String
-) : VcsLogProvider {
+) : VcsLogProvider,
+  HostExtension {
   private val requests = VcsRequests(project, provider)
   private val objects = LogObjects(project)
 

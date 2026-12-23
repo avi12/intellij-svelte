@@ -1,6 +1,6 @@
 import { element } from "#src/pipeline/descriptor/xml.js";
 
-import { generatedClass, generatedDoc, kotlinFile, kotlinString } from "./kotlin.ts";
+import { generatedClass, generatedDoc, HOST_EXTENSION, kotlinFile, kotlinString } from "./kotlin.ts";
 import type { NamedLanguage } from "./names.ts";
 
 // The classes of a language that only carry data: the Language, its file type, its commenter and its live template
@@ -81,6 +81,7 @@ function renderTemplateContext(named: NamedLanguage) {
   return kotlinFile({
     name: `${className}TemplateContextType`,
     imports: [
+      HOST_EXTENSION,
       "com.intellij.codeInsight.template.TemplateActionContext",
       "com.intellij.codeInsight.template.TemplateContextType"
     ],
@@ -88,7 +89,9 @@ function renderTemplateContext(named: NamedLanguage) {
       ...generatedDoc(
         `Where a live template whose context names ${templateContextId(named)} applies: files of ${language.id}.`
       ),
-      `class ${className}TemplateContextType : TemplateContextType(${kotlinString(displayName)}) {`,
+      `internal class ${className}TemplateContextType :`,
+      `  TemplateContextType(${kotlinString(displayName)}),`,
+      "  HostExtension {",
       "  override fun isInContext(templateActionContext: TemplateActionContext): Boolean =",
       `    templateActionContext.file.originalFile.fileType == ${fileTypeName(named)}`,
       "}"
@@ -104,10 +107,12 @@ function renderCommenter({ className, language }: NamedLanguage) {
 
   return kotlinFile({
     name: `${className}Commenter`,
-    imports: ["com.intellij.lang.Commenter"],
+    imports: [HOST_EXTENSION, "com.intellij.lang.Commenter"],
     declaration: [
       ...generatedDoc(`How ${language.id} writes comments.`),
-      `class ${className}Commenter : Commenter {`,
+      `internal class ${className}Commenter :`,
+      "  Commenter,",
+      "  HostExtension {",
       `  override fun getLineCommentPrefix(): String? = ${literal(language.lineComment)}`,
       "",
       `  override fun getBlockCommentPrefix(): String? = ${literal(blockStart)}`,

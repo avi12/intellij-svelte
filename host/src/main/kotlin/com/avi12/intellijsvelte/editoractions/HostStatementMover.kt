@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.editoractions
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.editorActions.moveUpDown.LineRange
 import com.intellij.codeInsight.editorActions.moveUpDown.StatementUpDownMover
 import com.intellij.openapi.components.service
@@ -10,7 +11,9 @@ import com.intellij.psi.PsiFile
  * Move Statement Up/Down through the providers' `statements`: the statement on the caret's line swaps with its
  * sibling, blank lines between them included; with no statement there the IDE moves lines as usual.
  */
-class HostStatementMover : StatementUpDownMover() {
+class HostStatementMover :
+  StatementUpDownMover(),
+  HostExtension {
   override fun checkAvailable(
     editor: Editor,
     file: PsiFile,

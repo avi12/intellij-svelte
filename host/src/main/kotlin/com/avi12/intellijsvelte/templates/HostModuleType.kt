@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.templates
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.module.ModuleType
 import javax.swing.Icon
 
@@ -10,7 +11,8 @@ import javax.swing.Icon
 open class HostModuleType(
   id: String,
   private val template: String
-) : ModuleType<HostModuleBuilder>(id) {
+) : ModuleType<HostModuleBuilder>(id),
+  HostExtension {
   override fun createModuleBuilder() = HostModuleBuilder(this, template)
 
   override fun getName(): String = ProjectTemplates.titleOf(template)

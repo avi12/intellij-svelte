@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.syntax
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.grammar.TokenColor
 import com.avi12.intellijsvelte.language.grammar.TokenKind
 import com.avi12.intellijsvelte.language.naming.createGrammarElement
@@ -19,7 +20,8 @@ import com.intellij.psi.tree.TokenSet
 /** The lexer, parser and PSI of one grammar; the build writes a subclass per language. */
 open class GrammarParserDefinition(
   private val grammar: HostGrammar
-) : ParserDefinition {
+) : ParserDefinition,
+  HostExtension {
   override fun createLexer(project: Project?): Lexer = GrammarTokenLexer(grammar)
 
   override fun createParser(project: Project?): PsiParser = GrammarPsiParser(grammar)

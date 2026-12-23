@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.structure
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -13,7 +14,9 @@ import com.intellij.ui.breadcrumbs.BreadcrumbsProvider
  * of the structure providers and offers no element itself: the crumbs come from `HostBreadcrumbsCollector`. It is
  * asked last, so a language that has breadcrumbs of its own keeps them in the files no structure provider covers.
  */
-class HostBreadcrumbLanguages : BreadcrumbsProvider {
+class HostBreadcrumbLanguages :
+  BreadcrumbsProvider,
+  HostExtension {
   /** Read anew at each question, so an edit of the languages applies to a running development IDE. */
   override fun getLanguages(): Array<Language> =
     LanguageKind.STRUCTURE.providers

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.insight
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.documents.NodeQuery
@@ -9,7 +10,6 @@ import com.intellij.lang.parameterInfo.ParameterInfoHandler
 import com.intellij.lang.parameterInfo.ParameterInfoUIContext
 import com.intellij.lang.parameterInfo.UpdateParameterInfoContext
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiFile
 
 /** A row of the popup: a signature, and where the arguments of its call begin. */
@@ -24,7 +24,7 @@ internal class ShownSignature(
  */
 class HostParameterInfoHandler :
   ParameterInfoHandler<PsiFile, Any>,
-  DumbAware {
+  HostExtension {
   override fun findElementForParameterInfo(context: CreateParameterInfoContext): PsiFile? {
     val help = (helpAt(context) as? Asked.Answered)?.help ?: return null
     context.itemsToShow = help.signatures.map { ShownSignature(it, help.start) }.toTypedArray()

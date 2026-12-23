@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.css
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.references.ReferenceLinks
 import com.avi12.intellijsvelte.references.SearchedPlace
@@ -14,7 +15,9 @@ import com.intellij.psi.css.usages.CssClassOrIdReferenceBasedUsagesProvider
  * the rule alone. It reads the file's offsets rather than the element's own references, which covers text that takes
  * none, such as the name in an attribute like `class:name`.
  */
-class HostCssUsagesProvider : CssClassOrIdReferenceBasedUsagesProvider() {
+class HostCssUsagesProvider :
+  CssClassOrIdReferenceBasedUsagesProvider(),
+  HostExtension {
   override fun acceptElement(candidate: PsiElement): Boolean {
     val psiFile = candidate.containingFile ?: return false
     val file = psiFile.originalFile.virtualFile ?: return false

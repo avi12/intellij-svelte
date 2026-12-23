@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.postfix
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.coveredPath
@@ -15,7 +16,6 @@ import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import java.util.concurrent.TimeUnit
@@ -47,7 +47,7 @@ internal class HostPostfixTemplate(
     declaration.example,
     owner
   ),
-  DumbAware {
+  HostExtension {
   override fun calcDescription(): String = declaration.description ?: declaration.example
 
   override fun isApplicable(

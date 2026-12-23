@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.hierarchy
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.hierarchy.HierarchyBrowser
 import com.intellij.ide.hierarchy.HierarchyNodeDescriptor
 import com.intellij.ide.hierarchy.HierarchyProvider
@@ -31,7 +32,8 @@ internal fun hierarchyTarget(
 private class HostTypeBrowser(
   project: Project,
   element: PsiElement
-) : TypeHierarchyBrowserBase(project, element) {
+) : TypeHierarchyBrowserBase(project, element),
+  HostExtension {
   override fun isInterface(psiElement: PsiElement): Boolean = false
 
   override fun createTrees(trees: MutableMap<in String, in JTree>) {
@@ -73,7 +75,9 @@ private class HostTypeBrowser(
 }
 
 /** Type Hierarchy of the files a hierarchy entrypoint with `type` covers. */
-class HostTypeHierarchyProvider : HierarchyProvider {
+class HostTypeHierarchyProvider :
+  HierarchyProvider,
+  HostExtension {
   override fun getTarget(dataContext: DataContext): PsiElement? = hierarchyTarget(dataContext, HierarchyKind.TYPE)
 
   override fun createHierarchyBrowser(target: PsiElement): HierarchyBrowser = HostTypeBrowser(target.project, target)

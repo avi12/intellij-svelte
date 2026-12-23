@@ -1,17 +1,17 @@
 package com.avi12.intellijsvelte.typing
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.editorActions.enter.EnterHandlerDelegate
 import com.intellij.codeInsight.editorActions.enter.EnterHandlerDelegate.Result
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiFile
 
 /** Writes the `appendText` of the rule that matches the line Enter was pressed on. */
 class HostEnterHandler :
   EnterHandlerDelegate,
-  DumbAware {
+  HostExtension {
   override fun postProcessEnter(
     file: PsiFile,
     editor: Editor,

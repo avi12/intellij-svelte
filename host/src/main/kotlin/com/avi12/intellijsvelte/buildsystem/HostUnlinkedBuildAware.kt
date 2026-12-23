@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.buildsystem
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.externalSystem.autolink.ExternalSystemProjectLinkListener
@@ -15,7 +16,8 @@ import com.intellij.openapi.vfs.VirtualFile
 abstract class HostUnlinkedBuildAware(
   provider: String,
   systemId: String
-) : ExternalSystemUnlinkedProjectAware {
+) : ExternalSystemUnlinkedProjectAware,
+  HostExtension {
   private val spec = BuildSystemSpec(provider, systemId)
 
   protected abstract fun settingsOf(project: Project): HostBuildSettings

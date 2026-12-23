@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.hierarchy
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.ide.hierarchy.CallHierarchyBrowserBase
 import com.intellij.ide.hierarchy.HierarchyBrowser
 import com.intellij.ide.hierarchy.HierarchyNodeDescriptor
@@ -14,7 +15,8 @@ import javax.swing.JTree
 private class HostCallBrowser(
   project: Project,
   element: PsiElement
-) : CallHierarchyBrowserBase(project, element) {
+) : CallHierarchyBrowserBase(project, element),
+  HostExtension {
   override fun createTrees(trees: MutableMap<in String, in JTree>) {
     trees[getCallerType()] = createTree(false)
     trees[getCalleeType()] = createTree(false)
@@ -46,7 +48,9 @@ private class HostCallBrowser(
 }
 
 /** Call Hierarchy of the files a hierarchy entrypoint with `call` covers. */
-class HostCallHierarchyProvider : HierarchyProvider {
+class HostCallHierarchyProvider :
+  HierarchyProvider,
+  HostExtension {
   override fun getTarget(dataContext: DataContext): PsiElement? = hierarchyTarget(dataContext, HierarchyKind.CALL)
 
   override fun createHierarchyBrowser(target: PsiElement): HierarchyBrowser = HostCallBrowser(target.project, target)

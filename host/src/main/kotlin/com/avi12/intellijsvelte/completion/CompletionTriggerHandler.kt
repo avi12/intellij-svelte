@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.completion
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -11,7 +12,9 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 
 /** Opens the completion list when the user types a character a provider named in `triggerCharacters`. */
-class CompletionTriggerHandler : TypedHandlerDelegate() {
+class CompletionTriggerHandler :
+  TypedHandlerDelegate(),
+  HostExtension {
   override fun checkAutoPopup(
     charTyped: Char,
     project: Project,

@@ -1,12 +1,12 @@
 package com.avi12.intellijsvelte.run
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.ConfigurationType
 import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.icons.AllIcons
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import javax.swing.Icon
 
@@ -48,7 +48,7 @@ internal fun configurationTypeOf(type: String): HostConfigurationType =
 open class HostConfigurationType(
   internal val type: String
 ) : ConfigurationType,
-  DumbAware {
+  HostExtension {
   private val factory = HostConfigurationFactory(this)
 
   private val handle = RunSpecHandle(type)

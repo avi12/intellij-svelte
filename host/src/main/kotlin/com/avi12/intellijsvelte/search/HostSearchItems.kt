@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.search
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -32,7 +33,8 @@ private const val TIMEOUT_MS = 5000L
  */
 open class HostSearchItemsProviderFactory(
   private val provider: String
-) : SeItemsProviderFactory {
+) : SeItemsProviderFactory,
+  HostExtension {
   override val id: String get() = SearchProviders.idOf(provider)
 
   override suspend fun getItemsProvider(
@@ -49,7 +51,8 @@ internal class HostSearchItemsProvider(
   private val project: Project,
   private val spec: ProviderSpec,
   override val id: String
-) : SeItemsProvider {
+) : SeItemsProvider,
+  HostExtension {
   private val input = OmniboxInput(project)
 
   override val displayName: String = SearchProviders.titleOf(spec)

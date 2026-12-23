@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.template
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.intellij.lang.Language
 import com.intellij.lang.LanguageParserDefinitions
@@ -61,7 +62,8 @@ private class GrammarTemplateViewProvider(
  */
 open class GrammarFileViewProviderFactory(
   private val grammar: HostGrammar
-) : FileViewProviderFactory {
+) : FileViewProviderFactory,
+  HostExtension {
   override fun createFileViewProvider(
     file: VirtualFile,
     language: Language?,

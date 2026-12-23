@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.services
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.execution.services.ServiceViewContributor
 import com.intellij.execution.services.ServiceViewDescriptor
 import com.intellij.execution.services.SimpleServiceViewDescriptor
@@ -13,7 +14,8 @@ import com.intellij.openapi.project.Project
  */
 open class HostServiceViewContributor(
   private val provider: String
-) : ServiceViewContributor<ServiceEntry> {
+) : ServiceViewContributor<ServiceEntry>,
+  HostExtension {
   override fun getViewDescriptor(project: Project): ServiceViewDescriptor {
     val title = project.service<ServiceGroups>().title(provider)
     return SimpleServiceViewDescriptor(title, AllIcons.Toolwindows.ToolWindowServices)

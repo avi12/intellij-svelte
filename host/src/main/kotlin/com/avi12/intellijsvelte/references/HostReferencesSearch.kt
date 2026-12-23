@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.references
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.openapi.application.QueryExecutorBase
 import com.intellij.openapi.project.Project
@@ -14,7 +15,9 @@ import com.intellij.util.Processor
  * ([CoveredLinks]), and a link counts when its target is the searched file or overlaps the searched element's name.
  * Each is reported on the smallest element that holds it, so Find Usages can group it by its usage type.
  */
-class HostReferencesSearch : QueryExecutorBase<PsiReference, ReferencesSearch.SearchParameters>(false) {
+class HostReferencesSearch :
+  QueryExecutorBase<PsiReference, ReferencesSearch.SearchParameters>(false),
+  HostExtension {
   override fun processQuery(
     parameters: ReferencesSearch.SearchParameters,
     consumer: Processor<in PsiReference>

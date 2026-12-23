@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.gutter.text
 
 import com.avi12.intellijsvelte.dev.register.StartsWithProject
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
@@ -11,7 +12,8 @@ import com.intellij.openapi.startup.ProjectActivity
  */
 class GutterTextStartupActivity :
   ProjectActivity,
-  StartsWithProject {
+  StartsWithProject,
+  HostExtension {
   override suspend fun execute(project: Project) {
     startWith(project)
   }

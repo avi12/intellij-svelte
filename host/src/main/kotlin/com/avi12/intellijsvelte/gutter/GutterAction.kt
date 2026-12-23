@@ -1,10 +1,10 @@
 package com.avi12.intellijsvelte.gutter
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.project.DumbAware
 import javax.swing.Icon
 
 /** An action of the gutter: an icon's click, or an entry of a right-click menu. */
@@ -13,7 +13,7 @@ internal class GutterAction(
   icon: Icon?,
   private val perform: (AnActionEvent) -> Unit
 ) : AnAction(title, null, icon),
-  DumbAware {
+  HostExtension {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
   override fun actionPerformed(event: AnActionEvent) = perform(event)

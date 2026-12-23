@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.editoractions
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.codeInsight.editorActions.JoinLinesHandlerDelegate
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
@@ -7,7 +8,9 @@ import com.intellij.openapi.editor.EditorFactory
 import com.intellij.psi.PsiFile
 
 /** Lets the IDE join the lines, then asks the providers' `joinLines` with the caret where they met. */
-class HostJoinLinesHandler : JoinLinesHandlerDelegate {
+class HostJoinLinesHandler :
+  JoinLinesHandlerDelegate,
+  HostExtension {
   override fun tryJoinLines(
     document: Document,
     file: PsiFile,

@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.banners
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -10,7 +11,6 @@ import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditor
-import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.ui.EditorNotificationPanel
@@ -23,7 +23,7 @@ import javax.swing.JPanel
 /** The banners of the app's providers over a file's editors, one under the other. */
 class HostBannerProvider :
   EditorNotificationProvider,
-  DumbAware {
+  HostExtension {
   override fun collectNotificationData(
     project: Project,
     file: VirtualFile

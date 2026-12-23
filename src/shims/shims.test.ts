@@ -72,13 +72,16 @@ internal object ToyLanguage : Language("Toy") {
 
 const TOY_COMMENTER = `package com.avi12.intellijsvelte.generated
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.intellij.lang.Commenter
 
 /**
  * How Toy writes comments.
  * Generated from \`languages\` in intellij-svelte.config.ts; do not edit.
  */
-class ToyCommenter : Commenter {
+internal class ToyCommenter :
+  Commenter,
+  HostExtension {
   override fun getLineCommentPrefix(): String? = "//"
 
   override fun getBlockCommentPrefix(): String? = null
@@ -93,6 +96,7 @@ class ToyCommenter : Commenter {
 
 const BUNDLE_PROVIDER = `package com.avi12.intellijsvelte.generated
 
+import com.avi12.intellijsvelte.extensions.HostExtension
 import com.avi12.intellijsvelte.process.appPath
 import org.jetbrains.plugins.textmate.api.TextMateBundleProvider
 import org.jetbrains.plugins.textmate.api.TextMateBundleProvider.PluginBundle
@@ -101,7 +105,9 @@ import org.jetbrains.plugins.textmate.api.TextMateBundleProvider.PluginBundle
  * Where the TextMate bundles of this plugin's languages are: in its app folder, beside its jars.
  * Generated from \`languages\` in intellij-svelte.config.ts; do not edit.
  */
-class LanguageBundleProvider : TextMateBundleProvider {
+internal class LanguageBundleProvider :
+  TextMateBundleProvider,
+  HostExtension {
   override fun getBundles(): List<PluginBundle> {
     val folder = appPath()?.resolve("textmate") ?: return emptyList()
     val names: List<String> = listOf("toy")
@@ -169,7 +175,9 @@ test("a language becomes its data-only classes, formatted as the host's own code
       .text(`${GENERATED}/ToyTemplateContextType.kt`)
       .includes(
         [
-          'class ToyTemplateContextType : TemplateContextType("Toy language") {',
+          "internal class ToyTemplateContextType :",
+          '  TemplateContextType("Toy language"),',
+          "  HostExtension {",
           "  override fun isInContext(templateActionContext: TemplateActionContext): Boolean =",
           "    templateActionContext.file.originalFile.fileType == ToyFileType",
           "}"
@@ -193,7 +201,7 @@ test("a language becomes its data-only classes, formatted as the host's own code
   assert.equal(planned.text(`${GENERATED}/ToyLspServerDescriptor.kt`), TOY_SERVER);
   assert.match(
     planned.text(`${GENERATED}/ToyLspServerSupportProvider.kt`),
-    /ToyLspServerDescriptor\.supports\(file\.name\)/u
+    / {2}LspServerSupportProvider,\n {2}HostExtension \{[^]*ToyLspServerDescriptor\.supports\(file\.name\)/u
   );
   assert.deepEqual(planned.bundledPlugins, ["org.jetbrains.plugins.textmate"]);
 });
