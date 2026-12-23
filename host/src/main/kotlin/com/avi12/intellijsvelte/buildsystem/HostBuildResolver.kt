@@ -17,6 +17,7 @@ import com.intellij.openapi.externalSystem.model.settings.ExternalSystemExecutio
 import com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskId
 import com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskNotificationListener
 import com.intellij.openapi.externalSystem.service.project.ExternalSystemProjectResolver
+import com.intellij.openapi.progress.ProcessCanceledException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -46,8 +47,9 @@ open class HostBuildResolver(
     val reply =
       try {
         NodeQuery.await(answer, RESOLVE_TIMEOUT_MILLISECONDS)
-      } catch (_: CancellationException) {
-        null
+      } catch (cancelled: CancellationException) {
+        // What the IDE knows a cancelled task by; any other exception shows as a sync that failed
+        throw cancelled as? ProcessCanceledException ?: ProcessCanceledException(cancelled)
       } finally {
         running.remove(id)
       }
