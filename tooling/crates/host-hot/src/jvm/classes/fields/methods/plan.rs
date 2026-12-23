@@ -13,7 +13,7 @@ use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{ACC_ABSTRACT, ACC_PRIVATE, ACC_STATIC};
 
 /// What decides how a method is linked, and so whether a running slot can take it.
-const LINKAGE: u16 = ACC_PRIVATE | ACC_STATIC;
+pub(super) const LINKAGE: u16 = ACC_PRIVATE | ACC_STATIC;
 
 /// A class and one of its methods.
 pub(super) type Method = (String, Signature);

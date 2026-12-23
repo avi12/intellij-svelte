@@ -338,6 +338,12 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   added method's body becomes a hidden nest mate of its class, calls go to it through a generated class and
   `invokedynamic`, a removed method stays as a stub, and a new override of a plugin method turns the body the JVM
   dispatches to into a dispatch over the receiver
+- Code the build no longer has may still run and call a removed method, such as a lambda a living object holds. A stub
+  whose method now only returns something else calls the new one and converts the answer. One whose parameters changed
+  has nothing to call: it leaves what it overrode, or throws. The app's requests are such a case: the table of their
+  handlers is made with the host's service, as many of them hold what is open (highlights, embeds, audio), so the
+  handlers of an edit that changes their lambdas are old ones until the project opens again, and a new request type is
+  not known until then
 - A method the platform or the JDK calls itself (the build lists those in `intellij-svelte-overrides.txt`) is added
   the same way, and `dev` writes `platform-overrides.txt` into the exchange folder beside it. The runtime
   (`HotOverrides`, run each tick) registers each by the class that gained it in a function kept under a system

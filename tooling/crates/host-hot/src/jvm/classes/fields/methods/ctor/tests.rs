@@ -141,3 +141,20 @@ fn a_class_that_gains_the_constructors_of_default_arguments_is_swapped_not_held(
     // The two that are new, and the one the class had: it calls a constructor the class lacks
     assert_eq!(factories, 3, "{:?}", result.entries.keys());
 }
+
+#[test]
+fn a_constructor_whose_code_moved_leaves_a_stub_that_calls_nothing() {
+    let running = rewrite(&before(), &Entries::new()).entries;
+
+    let result = rewrite(&after(), &running);
+
+    let class = ClassFile::read(result.entries.get(ENTRY).unwrap()).unwrap();
+    let kept = class
+        .methods
+        .iter()
+        .find(|item| class.signature(item) == Some(("<init>", "()V")))
+        .unwrap();
+    let code = Code::read(&class.attribute(&kept.attributes, "Code").unwrap().body).unwrap();
+    // The JVM refuses a class that calls `<init>` in any other way than `invokespecial` does
+    assert_eq!(code.bytes, [opcodes::ACONST_NULL, opcodes::ATHROW]);
+}

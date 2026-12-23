@@ -103,6 +103,39 @@ class HotLiveCasesTest {
   }
 
   @Test
+  fun `code that is gone from the build still reaches a method that now returns something else`(
+    @TempDir folder: Path
+  ) {
+    val jvm = RedefinedJvm(folder)
+    val first =
+      "public static String said = \"\"; public void say(String text) { said = \"old \" + text; } " +
+        "public static void shout(String text) { said = \"old \" + text; } " +
+        "private void whisper(String text) { said = \"old \" + text; } public Object name() { return \"old\"; }"
+    // An answer the app waits for may be given by a lambda the new build no longer has
+    val caller =
+      "public static void run() { new Reply().say(\"a\"); } public static void loud() { Reply.shout(\"b\"); } " +
+        "public static Object ask() { return new Reply().name(); }"
+    jvm.take(mapOf(source("fixture.Reply", first), source("fixture.Gone", caller)))
+    val reply = jvm.loadClass("fixture.Reply")
+    val gone = jvm.loadClass("fixture.Gone")
+    callStatic(gone, "run")
+
+    val second =
+      "public static String said = \"\"; public boolean say(String text) { said = \"new \" + text; return true; } " +
+        "public static long shout(String text) { said = \"new \" + text; return 1L; } " +
+        "public String name() { return \"new\"; }"
+    jvm.take(mapOf(source("fixture.Reply", second)))
+
+    val said = reply.getDeclaredField("said")
+    callStatic(gone, "run")
+    assertEquals("new a", said.get(null))
+    callStatic(gone, "loud")
+    assertEquals("new b", said.get(null))
+    assertEquals("new", callStatic(gone, "ask"))
+    jvm.verifyAll()
+  }
+
+  @Test
   fun `a table of a when that lost a mapping is made again and read from the new class`(
     @TempDir folder: Path
   ) {
