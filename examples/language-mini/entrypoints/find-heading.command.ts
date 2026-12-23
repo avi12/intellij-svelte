@@ -1,5 +1,5 @@
 import { defineCommand } from "intellij-svelte/entrypoints";
-import { allIndexKeys, IndexUnavailableError, queryIndex, setStatusBarMessage } from "intellij-svelte/ide";
+import { allIndexKeys, CapabilityUnavailableError, queryIndex, setStatusBarMessage } from "intellij-svelte/ide";
 
 export default defineCommand({
   title: "Count Headings",
@@ -8,7 +8,7 @@ export default defineCommand({
       const [headings, occurrences] = await Promise.all([allIndexKeys("headings"), queryIndex("headings")]);
       await setStatusBarMessage(`${headings.length} different headings, ${occurrences.length} in all`);
     } catch (error) {
-      if (!(error instanceof IndexUnavailableError)) {
+      if (!(error instanceof CapabilityUnavailableError)) {
         throw error;
       }
 
