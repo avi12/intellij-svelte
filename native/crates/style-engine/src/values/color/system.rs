@@ -92,8 +92,8 @@ const DEPRECATED: [(&str, &str); 23] = [
 ];
 
 /// What the name of a property that takes a color has in it. A property that takes names an author
-/// chose (`animation: highlight 1s`) is not among them.
-const COLORED: [&str; 16] = [
+/// chose (`animation: highlight 1s`, `content: counter(mark)`) is not among them.
+const COLORED: [&str; 14] = [
     "color",
     "background",
     "border",
@@ -108,8 +108,6 @@ const COLORED: [&str; 16] = [
     "mask",
     "rule",
     "caret",
-    "content",
-    "cursor",
 ];
 
 /// Whether a value of the property may name a color.

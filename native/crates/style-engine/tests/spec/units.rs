@@ -1,6 +1,7 @@
 //! Every CSS length unit, and `@supports`, in a component's style.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 const SCREEN_WIDTH: f64 = 800.0;
 const SCREEN_HEIGHT: f64 = 400.0;
@@ -13,6 +14,7 @@ const SHORT_HEIGHT: f64 = 300.0;
 use style_engine::cascade::BoxSize;
 use style_engine::environment::Environment;
 use style_engine::stylesheet::parse_stylesheet;
+use style_engine::values::units::{FontMeasures, Fonts};
 
 use crate::support::light;
 use crate::support::wire_of;
@@ -86,8 +88,8 @@ fn viewport_units_read_the_surface_and_container_units_the_nearest_container() {
 fn supports_keeps_what_the_engine_applies_and_drops_the_rest_quietly() {
     let sheet = parse_stylesheet(
         "@supports (gap: 1em) { .a { gap: 1px } }
-        @supports (backdrop-filter: blur(2px)) { .b { gap: 2px } }
-        @supports not (backdrop-filter: blur(2px)) { .c { gap: 3px } }
+        @supports (mask-type: alpha) { .b { gap: 2px } }
+        @supports not (mask-type: alpha) { .c { gap: 3px } }
         .d { @supports selector(.x > .y) { gap: 4px } }",
         "s.css",
         None,
@@ -112,4 +114,55 @@ fn media_queries_read_absolute_and_font_lengths() {
     let mut wide = Styling::from_css(css);
     wide.environment = surface(WIDE_WIDTH, SHORT_HEIGHT);
     assert_eq!(wire_of(&wide.compute(&dom, item))["rowGap"], 2);
+}
+
+const SMALL_LETTER: f64 = 0.6;
+const NARROW_DIGIT: f64 = 0.7;
+const WIDE_DIGIT: f64 = 0.9;
+
+#[test]
+fn letters_and_lines_are_as_large_as_the_font_the_host_measured() {
+    let measures = |zero_width: f64| FontMeasures {
+        ex_height: SMALL_LETTER,
+        zero_width,
+        ..FontMeasures::default()
+    };
+    let fonts = HashMap::from([
+        (String::new(), measures(NARROW_DIGIT)),
+        ("Monospaced".to_owned(), measures(WIDE_DIGIT)),
+    ]);
+    let mut dom = Dom::default();
+    let item = dom.classed("label", "item", None);
+    let shown = |css: &str| {
+        let mut styling = Styling::from_css(css);
+        styling.environment.fonts = Arc::new(Fonts::new(fonts.clone()));
+        wire_of(&styling.compute(&dom, item))
+    };
+    let wire = shown(".item { font-size: 10px; width: 10ch; gap: 10ex 10cap }");
+    assert_eq!(wire["width"], 70);
+    assert_eq!(wire["rowGap"], 60);
+    assert_eq!(wire["columnGap"], 70);
+    let wire = shown(".item { width: 10ch; font: 10px monospace }");
+    assert_eq!(wire["width"], 90);
+}
+
+#[test]
+fn lh_is_the_height_of_a_line() {
+    let css = ".root { font-size: 10px; line-height: 2; padding: 1rem }
+        .item { padding: 1lh 1rlh; line-height: 3px }
+        .taller { line-height: 2lh; padding-top: 1lh }";
+    let mut dom = Dom::default();
+    let root = dom.classed("panel", "root", None);
+    let item = dom.classed("label", "item", Some(root));
+    let taller = dom.classed("label", "taller", Some(root));
+    let above = Styling::from_css(css).compute(&dom, root);
+    assert_eq!(wire_of(&above)["paddingTop"], 10);
+    let mut below = Styling::from_css(css);
+    below.parent = Some(&above.style);
+    let wire = wire_of(&below.compute(&dom, item));
+    assert_eq!(wire["paddingTop"], 3);
+    assert_eq!(wire["paddingRight"], 20);
+    let wire = wire_of(&below.compute(&dom, taller));
+    assert_eq!(wire["lineHeight"], 40);
+    assert_eq!(wire["paddingTop"], 40);
 }

@@ -1,9 +1,14 @@
 //! What a media query asks, and the host's report of it, validated on the way in as the
 //! TypeScript `environmentSchema` does.
 
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use serde::Deserialize;
 
 use crate::model::schema::{Name, Positive};
+use crate::values::units::{FontMeasures, Fonts};
+use crate::values::SystemColors;
 
 /// The size of a surface the host has not reported yet.
 pub const UNKNOWN_SIZE: f64 = f64::INFINITY;
@@ -113,6 +118,10 @@ pub struct HostEnvironment {
     pub locale: Name,
     /// Bits per colour channel.
     pub color_bits: Option<u32>,
+    /// The system colors of CSS in the IDE's theme, as hex by name; an older host does not say.
+    pub system_colors: Option<HashMap<String, String>>,
+    /// How large the parts of the IDE's fonts are, by family; an older host does not say.
+    pub fonts: Option<HashMap<String, FontMeasures>>,
     /// `inverted-colors`; a host of before this field does not say.
     #[serde(default)]
     pub inverted_colors: Option<InvertedColors>,
@@ -159,6 +168,12 @@ pub struct Environment {
     pub display_mode: DisplayMode,
     /// Bits per colour channel.
     pub color_bits: u32,
+    /// The system colors of CSS in the IDE's theme.
+    pub system_colors: Arc<SystemColors>,
+    /// How large the parts of the IDE's fonts are.
+    pub fonts: Arc<Fonts>,
+    /// What makes `random()` draw other numbers in one run of the IDE than in the next.
+    pub random_seed: u64,
     /// `inverted-colors`.
     pub inverted_colors: InvertedColors,
     /// The width of the screen in CSS pixels.
@@ -188,6 +203,9 @@ impl Default for Environment {
             scripting: Scripting::default(),
             display_mode: DisplayMode::default(),
             color_bits: DEFAULT_COLOR_BITS,
+            system_colors: Arc::default(),
+            fonts: Arc::default(),
+            random_seed: 0,
             inverted_colors: InvertedColors::default(),
             screen_width: UNKNOWN_SIZE,
             screen_height: UNKNOWN_SIZE,
@@ -229,6 +247,9 @@ impl Environment {
             missing.push("color");
             DEFAULT_COLOR_BITS
         });
+        self.system_colors = Arc::new(SystemColors::new(
+            host.system_colors.clone().unwrap_or_default(),
+        ));
         self.inverted_colors = ask(missing, host.inverted_colors, "inverted-colors");
         let side = |found: Option<Positive>| found.map_or(UNKNOWN_SIZE, Positive::get);
         self.screen_width = side(host.screen_width);
@@ -245,6 +266,7 @@ impl Environment {
             }
         }
 
+        self.fonts = Arc::new(Fonts::new(host.fonts.clone().unwrap_or_default()));
         self.unknown = unknown;
     }
 }

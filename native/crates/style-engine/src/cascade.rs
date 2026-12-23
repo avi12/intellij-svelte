@@ -6,8 +6,10 @@ mod index;
 mod keyframes;
 mod layers;
 mod matching;
+mod readings;
 mod scoping;
 mod substitution;
+mod surroundings;
 mod variables;
 mod wide;
 
@@ -24,7 +26,9 @@ use crate::values::units::{Extent, FontUnits, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use containers::own_container;
 use matching::Phase;
+use readings::text_color;
 use substitution::Substitution;
+use surroundings::Surroundings;
 use wide::Heritage;
 
 pub use containers::{ContainerRef, ContainerStyle, Containment};
@@ -59,6 +63,8 @@ pub struct ComputedStyle {
     pub containers: Vec<ContainerRef>,
     /// The root element's font size, what `rem` reads; `None` is the IDE's default.
     pub root_font_size: Option<f64>,
+    /// The rest of what the root element's font is, what `rlh` and `rch` read.
+    pub root_font: Option<FontUnits>,
 }
 
 /// What a style is computed from.
@@ -103,11 +109,15 @@ fn apply_animation(
     };
 
     let name = name.clone();
-    let is_dark = input.environment.is_dark;
+    let color = text_color(wire);
+    let surroundings = Surroundings::around(input);
     let steps = keyframes::resolve_keyframes(
         &name,
         input.rules.sheets(),
-        |value| variables::resolve_value(value, custom, is_dark, units),
+        |property, value| {
+            let context = surroundings.context(property, units, color.as_deref());
+            variables::resolve_value(value, custom, &context)
+        },
         problems,
     );
     match steps {
@@ -176,11 +186,16 @@ fn units_of(input: &Input<'_>, ancestors: &[ContainerRef]) -> Units {
         .filter(|container| container.containment == Containment::Size)
         .find_map(size_of)
         .map(|size| size.height);
+    let above = input.parent.map(|parent| &parent.wire);
+    let font = Surroundings::around(input).font_units(above, font_size);
     Units {
         font_size,
         root_font_size,
-        font: FontUnits::default(),
-        root_font: FontUnits::default(),
+        font,
+        root_font: input
+            .parent
+            .and_then(|parent| parent.root_font)
+            .unwrap_or(font),
         viewport: Extent {
             width: finite_or_zero(input.environment.width),
             height: finite_or_zero(input.environment.height),
@@ -268,9 +283,11 @@ fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
     Application {
         tag: input.tree.tag(input.id).unwrap_or_default(),
         input: *input,
-        is_dark: input.environment.is_dark,
+        surroundings: Surroundings::around(input),
+        current_color: None,
         units,
         inherited_font_size: units.font_size,
+        inherited_font: units.font,
         custom: variables::inherited(
             input.parent.map(|parent| &parent.custom),
             input.rules.registered(),
@@ -339,6 +356,12 @@ pub fn compute_style(input: Input<'_>) -> Computation {
                 .parent
                 .and_then(|parent| parent.root_font_size)
                 .unwrap_or(units.font_size),
+        ),
+        root_font: Some(
+            input
+                .parent
+                .and_then(|parent| parent.root_font)
+                .unwrap_or(units.font),
         ),
     };
     style.containers = own_container(&style, &input, units)

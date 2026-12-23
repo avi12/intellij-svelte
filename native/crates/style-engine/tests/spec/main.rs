@@ -7,8 +7,10 @@
 
 mod backgrounds;
 mod cascade;
+mod colors;
 mod containers;
 mod effects;
+mod functions;
 mod media;
 mod mirror;
 mod motion;

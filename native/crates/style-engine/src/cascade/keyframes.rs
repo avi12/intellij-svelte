@@ -32,7 +32,7 @@ fn movable(property: &str, resolved: &str) -> Option<Vec<(String, WireValue)>> {
 pub(crate) fn resolve_keyframes(
     name: &str,
     sheets: &[Arc<Stylesheet>],
-    resolve_value: impl Fn(&str) -> Option<String>,
+    resolve_value: impl Fn(&str, &str) -> Option<String>,
     problems: &mut Vec<String>,
 ) -> Option<JsObject> {
     let Some(frames) = sheets
@@ -53,7 +53,8 @@ pub(crate) fn resolve_keyframes(
         };
         for declaration in &frame.declarations {
             let (property, value) = (&declaration.property, &declaration.value);
-            let entries = resolve_value(value).and_then(|resolved| movable(property, &resolved));
+            let entries =
+                resolve_value(property, value).and_then(|resolved| movable(property, &resolved));
             let Some(entries) = entries else {
                 problems.push(format!(
                     "@keyframes {name} {{ {property}: {value} }} cannot move, or is not a value the engine reads"

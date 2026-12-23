@@ -5,32 +5,35 @@ use std::collections::HashMap;
 
 use crate::cascade::matching::{Match, Source};
 use crate::cascade::substitution::Substitution;
-use crate::cascade::variables::resolve_value;
+use crate::cascade::surroundings::Surroundings;
+use crate::cascade::variables::{resolve_value, translate_in_range};
 use crate::cascade::wide::{overruled_by, Heritage};
 use crate::cascade::{substitution_of, Input};
 use crate::javascript::number::js_trim;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::selectors::parts::Part;
 use crate::stylesheet::Registered;
-use crate::values::keys::wire::{CONTENT, FONT_SIZE};
+use crate::values::keys::wire::CONTENT;
 use crate::values::properties::table::cascade::ALL;
 use crate::values::properties::wide::WideKeyword;
-use crate::values::units::Units;
-use crate::values::{limit_of, property_of, unsupported_reason};
+use crate::values::units::{FontUnits, Units};
+use crate::values::{limit_of, property_of, unsupported_reason, Property};
 
-const CUSTOM_PREFIX: &str = "--";
-// What `em` in every other declaration reads (an `em` in them is the parent's font size).
-const FONT_SIZING: [&str; 2] = ["font-size", "font"];
+pub(crate) const CUSTOM_PREFIX: &str = "--";
 
 /// What every declaration of one element is applied with.
 pub(crate) struct Application<'a> {
     pub(crate) tag: &'a str,
     /// What the element is styled from.
     pub(crate) input: Input<'a>,
-    pub(crate) is_dark: bool,
+    pub(crate) surroundings: Surroundings<'a>,
+    /// The text color `currentcolor` stands for; in `color` itself it is the inherited one.
+    pub(crate) current_color: Option<String>,
     pub(crate) units: Units,
     /// The parent's font size, what `em` in `font-size` and `font` reads.
     pub(crate) inherited_font_size: f64,
+    /// The rest of the parent's font, what `lh` and `ch` read there and in `line-height`.
+    pub(crate) inherited_font: FontUnits,
     pub(crate) custom: HashMap<String, String>,
     /// The parent's custom properties, what `inherit` gives.
     pub(crate) custom_above: Option<&'a HashMap<String, String>>,
@@ -111,15 +114,14 @@ impl Application<'_> {
         }
 
         let refused = self.registered.get(property).filter(|registered| {
+            let context = self.surroundings.context(property, &self.units, None);
             let substitution = Substitution {
                 custom: &self.custom,
                 ..substitution_of(&self.input, &self.units)
             };
             substitution
                 .expanded(value)
-                .and_then(|expanded| {
-                    resolve_value(&expanded, &self.custom, self.is_dark, &self.units)
-                })
+                .and_then(|expanded| resolve_value(&expanded, &self.custom, &context))
                 .is_some_and(|resolved| !registered.allows(&resolved))
         });
         let Some(registered) = refused else {
@@ -133,6 +135,23 @@ impl Application<'_> {
             registered.syntax
         ));
         self.set_custom_wide(run, i_found, WideKeyword::Unset);
+    }
+
+    // Why a declaration that was read does nothing here all the same; `all` is never named.
+    fn ignored_on(
+        &self,
+        property: &str,
+        definition: &Property,
+        part: Option<Part>,
+    ) -> Option<String> {
+        let is_everything = property == ALL;
+        if is_everything {
+            return None;
+        }
+
+        ignored_reason(definition.keys, definition.applies_to, self.tag, part).or_else(|| {
+            limit_of(property, self.tag).map(|reason| format!("<{}> cannot: {reason}", self.tag))
+        })
     }
 
     /// Applies one declaration of a run.
@@ -151,24 +170,24 @@ impl Application<'_> {
             return;
         }
 
-        let units = if FONT_SIZING.contains(&property) {
-            Units {
-                font_size: self.inherited_font_size,
-                ..self.units
-            }
-        } else {
-            self.units
-        };
+        let units = self.units_for(property);
         let written = || format!("{} {{ {property}: {value} }}", found.source.written());
+        let color = self.color_for(property, run);
+        let context = self
+            .surroundings
+            .on(run.part)
+            .context(property, &units, color.as_deref());
         let substitution = Substitution {
             custom: &self.custom,
             ..substitution_of(&self.input, &units)
         };
         let expanded = substitution.expanded(value);
         let is_written_over = matches!(expanded, Some(Cow::Owned(_)));
-        let resolved = expanded
-            .as_ref()
-            .and_then(|expanded| resolve_value(expanded, &self.custom, self.is_dark, &units));
+        let expanded = expanded.unwrap_or_default().into_owned();
+        let is_missing = expanded.is_empty() && !is_written_over;
+        let resolved = (!is_missing)
+            .then(|| resolve_value(&expanded, &self.custom, &context))
+            .flatten();
         let Some(resolved) = resolved else {
             self.problems
                 .push(format!("{} {}", written(), missing_reason(value)));
@@ -187,7 +206,16 @@ impl Application<'_> {
         let translated = property_of(property).map(|definition| {
             let keyword =
                 WideKeyword::of_value(&resolved).map(|keyword| Ok(Written::Wide(keyword)));
-            let written = || definition.translate(&resolved).map(Written::Keys);
+            let written = || {
+                definition
+                    .translate(&resolved)
+                    .or_else(|refused| {
+                        let translate = |text: &str| definition.translate(text).ok();
+                        translate_in_range(&expanded, &self.custom, &context, translate)
+                            .ok_or(refused)
+                    })
+                    .map(Written::Keys)
+            };
             (definition, keyword.unwrap_or_else(written))
         });
         let (definition, translation) = match translated {
@@ -211,14 +239,7 @@ impl Application<'_> {
             }
         };
 
-        let is_everything = property == ALL;
-        let ignored = ignored_reason(definition.keys, definition.applies_to, self.tag, run.part)
-            .or_else(|| {
-                limit_of(property, self.tag)
-                    .map(|reason| format!("<{}> cannot: {reason}", self.tag))
-            })
-            .filter(|_| !is_everything);
-        if let Some(ignored) = ignored {
+        if let Some(ignored) = self.ignored_on(property, definition, run.part) {
             if !found.is_broad {
                 self.problems
                     .push(format!("{} does nothing: {ignored}", written()));
@@ -252,26 +273,8 @@ impl Application<'_> {
         };
         let element_units = self.units;
         let mut wire = heritage.start();
-        let sizes_font = run
-            .own
-            .iter()
-            .any(|found| FONT_SIZING.contains(&found.declaration.property.as_str()));
-        if sizes_font {
-            // A dry run finds the font size `em` reads; its problems are named by the real one.
-            let (custom, problems) = (self.custom.clone(), self.problems.len());
-            let mut scratch = wire.clone();
-            for i_found in 0..run.own.len() {
-                self.apply_one(&run, i_found, &mut scratch);
-            }
-
-            if let Some(WireValue::Number(size)) = scratch.get(FONT_SIZE) {
-                self.units.font_size = *size;
-            }
-
-            self.custom = custom;
-            self.problems.truncate(problems);
-        }
-
+        self.rehearse_font(&run, &wire);
+        self.rehearse_color(&run, &wire);
         // As on the web, `var()` reads the element's own custom properties, wherever they are set.
         for is_custom_turn in [true, false] {
             for (i_found, found) in run.own.iter().enumerate() {

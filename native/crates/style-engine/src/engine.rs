@@ -7,6 +7,7 @@ mod operation;
 mod sheets;
 
 use std::collections::{HashMap, HashSet};
+use std::hash::{BuildHasher, RandomState};
 
 use indexmap::IndexSet;
 
@@ -65,7 +66,9 @@ pub struct Engine {
 impl Engine {
     /// An engine with no sheets and an empty tree.
     pub fn new() -> Self {
-        Self::default()
+        let mut engine = Self::default();
+        engine.environment.random_seed = RandomState::new().hash_one(());
+        engine
     }
 
     /// Registers or replaces stylesheets, reading them in parallel.

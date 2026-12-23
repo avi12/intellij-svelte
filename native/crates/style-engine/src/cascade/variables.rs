@@ -4,8 +4,8 @@ use std::collections::HashMap;
 
 use crate::javascript::number::{is_js_space, js_trim};
 use crate::stylesheet::Registered;
-use crate::values::evaluate_value;
-use crate::values::units::{resolve_units, Units};
+use crate::values::units::resolve_units;
+use crate::values::{evaluate, refitted, Context};
 
 const VAR_START: &str = "var(";
 const MAX_VAR_DEPTH: usize = 8;
@@ -115,23 +115,47 @@ pub(crate) fn inherited(
     custom
 }
 
-/// The value with its variables written in and its functions worked out, `None` when a custom
-/// property it asks for is not set.
-pub(crate) fn resolve_value(
-    value: &str,
-    custom: &HashMap<String, String>,
-    is_dark: bool,
-    units: &Units,
-) -> Option<String> {
+/// The value with its variables written in, `None` when a custom property it asks for is not set.
+fn with_variables(value: &str, custom: &HashMap<String, String>) -> Option<String> {
     let mut current = value.to_owned();
     for _ in 0..MAX_VAR_DEPTH {
         if !current.contains(VAR_START) {
-            break;
+            return Some(current);
         }
 
         current = replace_calls(&current, custom)?;
     }
 
-    let is_unresolved = current.contains(VAR_START);
-    (!is_unresolved).then(|| evaluate_value(&resolve_units(&current, units), is_dark))
+    (!current.contains(VAR_START)).then_some(current)
+}
+
+/// The value with its variables written in and its functions worked out, `None` when a custom
+/// property it asks for is not set.
+pub(crate) fn resolve_value(
+    value: &str,
+    custom: &HashMap<String, String>,
+    context: &Context<'_>,
+) -> Option<String> {
+    let current = with_variables(value, custom)?;
+    Some(in_pixels(&evaluate(&current, context), context))
+}
+
+fn in_pixels(text: &str, context: &Context<'_>) -> String {
+    context
+        .units
+        .map_or_else(|| text.to_owned(), |units| resolve_units(text, units))
+}
+
+/// What `translate` makes of a value it refused, with its calculations moved into the range the
+/// property takes: as on the web, a calculation is never out of range.
+pub(crate) fn translate_in_range<T>(
+    value: &str,
+    custom: &HashMap<String, String>,
+    context: &Context<'_>,
+    translate: impl Fn(&str) -> Option<T>,
+) -> Option<T> {
+    let current = with_variables(value, custom)?;
+    refitted(&current, context, |text| {
+        translate(&in_pixels(text, context))
+    })
 }

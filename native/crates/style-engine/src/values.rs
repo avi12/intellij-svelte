@@ -12,7 +12,9 @@ mod translate;
 pub mod units;
 mod value;
 
+pub(crate) use color::{takes_color, text_of};
 pub use color::{Palette, SystemColors};
+pub(crate) use evaluate::refitted;
 pub(crate) use evaluate::top_level_arguments;
 pub use evaluate::{evaluate, evaluate_value, Context, Draws, Fit};
 pub(crate) use properties::cannot_work;
