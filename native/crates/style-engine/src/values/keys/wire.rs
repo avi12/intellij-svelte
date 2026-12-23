@@ -4,12 +4,18 @@
 
 /// `display`.
 pub const DISPLAY: &str = "display";
+/// `displayOutside`.
+pub const DISPLAY_OUTSIDE: &str = "displayOutside";
+/// `visibility`.
+pub const VISIBILITY: &str = "visibility";
 /// `flexDirection`.
 pub const FLEX_DIRECTION: &str = "flexDirection";
 /// `flexGrow`.
 pub const FLEX_GROW: &str = "flexGrow";
 /// `flexShrink`.
 pub const FLEX_SHRINK: &str = "flexShrink";
+/// `flexBasis`.
+pub const FLEX_BASIS: &str = "flexBasis";
 /// `rowGap`.
 pub const ROW_GAP: &str = "rowGap";
 /// `columnGap`.
@@ -22,8 +28,14 @@ pub const ORDER: &str = "order";
 pub const ALIGN_ITEMS: &str = "alignItems";
 /// `alignSelf`.
 pub const ALIGN_SELF: &str = "alignSelf";
+/// `alignContent`.
+pub const ALIGN_CONTENT: &str = "alignContent";
 /// `justifyContent`.
 pub const JUSTIFY_CONTENT: &str = "justifyContent";
+/// `justifyItems`.
+pub const JUSTIFY_ITEMS: &str = "justifyItems";
+/// `justifySelf`.
+pub const JUSTIFY_SELF: &str = "justifySelf";
 /// `paddingTop`.
 pub const PADDING_TOP: &str = "paddingTop";
 /// `paddingRight`.
@@ -58,6 +70,44 @@ pub const MAX_WIDTH: &str = "maxWidth";
 pub const MAX_WIDTH_PERCENT: &str = "maxWidthPercent";
 /// `maxHeight`.
 pub const MAX_HEIGHT: &str = "maxHeight";
+/// `aspectRatio`.
+pub const ASPECT_RATIO: &str = "aspectRatio";
+/// `boxSizing`.
+pub const BOX_SIZING: &str = "boxSizing";
+/// `fieldSizing`.
+pub const FIELD_SIZING: &str = "fieldSizing";
+/// `marginTrim`.
+pub const MARGIN_TRIM: &str = "marginTrim";
+/// `overflowX`.
+pub const OVERFLOW_X: &str = "overflowX";
+/// `overflowY`.
+pub const OVERFLOW_Y: &str = "overflowY";
+/// `overflowAnchor`.
+pub const OVERFLOW_ANCHOR: &str = "overflowAnchor";
+/// `contain`.
+pub const CONTAIN: &str = "contain";
+/// `contentVisibility`.
+pub const CONTENT_VISIBILITY: &str = "contentVisibility";
+/// `containIntrinsicWidth`.
+pub const CONTAIN_INTRINSIC_WIDTH: &str = "containIntrinsicWidth";
+/// `containIntrinsicHeight`.
+pub const CONTAIN_INTRINSIC_HEIGHT: &str = "containIntrinsicHeight";
+/// `readingFlow`.
+pub const READING_FLOW: &str = "readingFlow";
+/// `readingOrder`.
+pub const READING_ORDER: &str = "readingOrder";
+/// `borderCollapse`.
+pub const BORDER_COLLAPSE: &str = "borderCollapse";
+/// `borderSpacingX`.
+pub const BORDER_SPACING_X: &str = "borderSpacingX";
+/// `borderSpacingY`.
+pub const BORDER_SPACING_Y: &str = "borderSpacingY";
+/// `captionSide`.
+pub const CAPTION_SIDE: &str = "captionSide";
+/// `emptyCells`.
+pub const EMPTY_CELLS: &str = "emptyCells";
+/// `tableLayout`.
+pub const TABLE_LAYOUT: &str = "tableLayout";
 /// `gridColumns`.
 pub const GRID_COLUMNS: &str = "gridColumns";
 /// `gridRows`.
@@ -66,6 +116,20 @@ pub const GRID_ROWS: &str = "gridRows";
 pub const GRID_AREAS: &str = "gridAreas";
 /// `gridArea`.
 pub const GRID_AREA: &str = "gridArea";
+/// `gridAutoColumns`.
+pub const GRID_AUTO_COLUMNS: &str = "gridAutoColumns";
+/// `gridAutoRows`.
+pub const GRID_AUTO_ROWS: &str = "gridAutoRows";
+/// `gridAutoFlow`.
+pub const GRID_AUTO_FLOW: &str = "gridAutoFlow";
+/// `gridRowStart`.
+pub const GRID_ROW_START: &str = "gridRowStart";
+/// `gridRowEnd`.
+pub const GRID_ROW_END: &str = "gridRowEnd";
+/// `gridColumnStart`.
+pub const GRID_COLUMN_START: &str = "gridColumnStart";
+/// `gridColumnEnd`.
+pub const GRID_COLUMN_END: &str = "gridColumnEnd";
 /// `position`.
 pub const POSITION: &str = "position";
 /// `top`.
@@ -168,6 +232,140 @@ pub const TEXT_SHADOW: &str = "textShadow";
 pub const WHITE_SPACE: &str = "whiteSpace";
 /// `textDecoration`.
 pub const TEXT_DECORATION: &str = "textDecoration";
+/// `fontFamilies`.
+pub const FONT_FAMILIES: &str = "fontFamilies";
+/// `fontFaces`.
+pub const FONT_FACES: &str = "fontFaces";
+/// `fontWidth`.
+pub const FONT_WIDTH: &str = "fontWidth";
+/// `fontSlant`.
+pub const FONT_SLANT: &str = "fontSlant";
+/// `fontFeatures`.
+pub const FONT_FEATURES: &str = "fontFeatures";
+/// `fontLigatures`.
+pub const FONT_LIGATURES: &str = "fontLigatures";
+/// `fontCaps`.
+pub const FONT_CAPS: &str = "fontCaps";
+/// `fontNumeric`.
+pub const FONT_NUMERIC: &str = "fontNumeric";
+/// `fontEastAsian`.
+pub const FONT_EAST_ASIAN: &str = "fontEastAsian";
+/// `fontAlternates`.
+pub const FONT_ALTERNATES: &str = "fontAlternates";
+/// `fontPosition`.
+pub const FONT_POSITION: &str = "fontPosition";
+/// `fontEmoji`.
+pub const FONT_EMOJI: &str = "fontEmoji";
+/// `fontKerning`.
+pub const FONT_KERNING: &str = "fontKerning";
+/// `fontVariations`.
+pub const FONT_VARIATIONS: &str = "fontVariations";
+/// `fontOpticalSizing`.
+pub const FONT_OPTICAL_SIZING: &str = "fontOpticalSizing";
+/// `fontSizeAdjust`.
+pub const FONT_SIZE_ADJUST: &str = "fontSizeAdjust";
+/// `fontSynthesisWeight`.
+pub const FONT_SYNTHESIS_WEIGHT: &str = "fontSynthesisWeight";
+/// `fontSynthesisStyle`.
+pub const FONT_SYNTHESIS_STYLE: &str = "fontSynthesisStyle";
+/// `fontSynthesisCaps`.
+pub const FONT_SYNTHESIS_CAPS: &str = "fontSynthesisCaps";
+/// `fontSynthesisPosition`.
+pub const FONT_SYNTHESIS_POSITION: &str = "fontSynthesisPosition";
+/// `fontPalette`.
+pub const FONT_PALETTE: &str = "fontPalette";
+/// `textRendering`.
+pub const TEXT_RENDERING: &str = "textRendering";
+/// `direction`.
+pub const DIRECTION: &str = "direction";
+/// `unicodeBidi`.
+pub const UNICODE_BIDI: &str = "unicodeBidi";
+/// `writingMode`.
+pub const WRITING_MODE: &str = "writingMode";
+/// `textOrientation`.
+pub const TEXT_ORIENTATION: &str = "textOrientation";
+/// `textCombine`.
+pub const TEXT_COMBINE: &str = "textCombine";
+/// `whiteSpaceCollapse`.
+pub const WHITE_SPACE_COLLAPSE: &str = "whiteSpaceCollapse";
+/// `whiteSpaceTrim`.
+pub const WHITE_SPACE_TRIM: &str = "whiteSpaceTrim";
+/// `textWrapMode`.
+pub const TEXT_WRAP_MODE: &str = "textWrapMode";
+/// `textWrapStyle`.
+pub const TEXT_WRAP_STYLE: &str = "textWrapStyle";
+/// `overflowWrap`.
+pub const OVERFLOW_WRAP: &str = "overflowWrap";
+/// `wordBreak`.
+pub const WORD_BREAK: &str = "wordBreak";
+/// `lineBreak`.
+pub const LINE_BREAK: &str = "lineBreak";
+/// `hyphens`.
+pub const HYPHENS: &str = "hyphens";
+/// `hyphenateCharacter`.
+pub const HYPHENATE_CHARACTER: &str = "hyphenateCharacter";
+/// `hyphenateLimitChars`.
+pub const HYPHENATE_LIMIT_CHARS: &str = "hyphenateLimitChars";
+/// `hyphenateLimitLines`.
+pub const HYPHENATE_LIMIT_LINES: &str = "hyphenateLimitLines";
+/// `textOverflow`.
+pub const TEXT_OVERFLOW: &str = "textOverflow";
+/// `lineClamp`.
+pub const LINE_CLAMP: &str = "lineClamp";
+/// `textAlignLast`.
+pub const TEXT_ALIGN_LAST: &str = "textAlignLast";
+/// `textJustify`.
+pub const TEXT_JUSTIFY: &str = "textJustify";
+/// `textIndentMode`.
+pub const TEXT_INDENT_MODE: &str = "textIndentMode";
+/// `tabSize`.
+pub const TAB_SIZE: &str = "tabSize";
+/// `verticalAlign`.
+pub const VERTICAL_ALIGN: &str = "verticalAlign";
+/// `textBoxTrim`.
+pub const TEXT_BOX_TRIM: &str = "textBoxTrim";
+/// `textBoxEdge`.
+pub const TEXT_BOX_EDGE: &str = "textBoxEdge";
+/// `hangingPunctuation`.
+pub const HANGING_PUNCTUATION: &str = "hangingPunctuation";
+/// `textAutospace`.
+pub const TEXT_AUTOSPACE: &str = "textAutospace";
+/// `textSpacingTrim`.
+pub const TEXT_SPACING_TRIM: &str = "textSpacingTrim";
+/// `textFit`.
+pub const TEXT_FIT: &str = "textFit";
+/// `textDecorationStyle`.
+pub const TEXT_DECORATION_STYLE: &str = "textDecorationStyle";
+/// `textDecorationColor`.
+pub const TEXT_DECORATION_COLOR: &str = "textDecorationColor";
+/// `textDecorationThickness`.
+pub const TEXT_DECORATION_THICKNESS: &str = "textDecorationThickness";
+/// `textDecorationInset`.
+pub const TEXT_DECORATION_INSET: &str = "textDecorationInset";
+/// `textDecorationSkipInk`.
+pub const TEXT_DECORATION_SKIP_INK: &str = "textDecorationSkipInk";
+/// `textUnderlineOffset`.
+pub const TEXT_UNDERLINE_OFFSET: &str = "textUnderlineOffset";
+/// `textUnderlinePosition`.
+pub const TEXT_UNDERLINE_POSITION: &str = "textUnderlinePosition";
+/// `textEmphasisStyle`.
+pub const TEXT_EMPHASIS_STYLE: &str = "textEmphasisStyle";
+/// `textEmphasisColor`.
+pub const TEXT_EMPHASIS_COLOR: &str = "textEmphasisColor";
+/// `textEmphasisPosition`.
+pub const TEXT_EMPHASIS_POSITION: &str = "textEmphasisPosition";
+/// `textFillColor`.
+pub const TEXT_FILL_COLOR: &str = "textFillColor";
+/// `textStrokeWidth`.
+pub const TEXT_STROKE_WIDTH: &str = "textStrokeWidth";
+/// `textStrokeColor`.
+pub const TEXT_STROKE_COLOR: &str = "textStrokeColor";
+/// `initialLetter`.
+pub const INITIAL_LETTER: &str = "initialLetter";
+/// `contentPieces`.
+pub const CONTENT_PIECES: &str = "contentPieces";
+/// `contentAlt`.
+pub const CONTENT_ALT: &str = "contentAlt";
 /// `startingStyle`.
 pub const STARTING_STYLE: &str = "startingStyle";
 /// `transitions`.
