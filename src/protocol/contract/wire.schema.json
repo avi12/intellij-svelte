@@ -77,6 +77,14 @@
             "string",
             "null"
           ]
+        },
+        "missing": {
+          "type": "string",
+          "enum": [
+            "index",
+            "browser",
+            "terminal"
+          ]
         }
       },
       "required": [
@@ -148,6 +156,14 @@
           "error": "boom"
         },
         "line": "{\"id\":5,\"error\":\"boom\"}"
+      },
+      {
+        "frame": {
+          "id": 6,
+          "error": "no index",
+          "missing": "index"
+        },
+        "line": "{\"id\":6,\"error\":\"no index\",\"missing\":\"index\"}"
       }
     ]
   },
@@ -407,6 +423,26 @@
           "displayMode",
           "locale",
           "colorBits"
+        ]
+      },
+      "returns": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "null"
+      }
+    },
+    "cancelRequest": {
+      "data": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "requestId"
         ]
       },
       "returns": {
@@ -4229,12 +4265,25 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+          "timeoutMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "path": {
             "type": "string",
             "minLength": 1
           }
         },
         "required": [
+          "timeoutMs",
           "path"
         ]
       },
@@ -8460,11 +8509,6 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "callId": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
           "invocationId": {
             "type": "integer",
             "minimum": 0,
@@ -8524,7 +8568,6 @@
           }
         },
         "required": [
-          "callId",
           "call"
         ],
         "$defs": {
@@ -8612,11 +8655,6 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "callId": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
           "invocationId": {
             "type": "integer",
             "minimum": 0,
@@ -8680,7 +8718,6 @@
           }
         },
         "required": [
-          "callId",
           "calls"
         ],
         "$defs": {
@@ -8764,26 +8801,6 @@
             ]
           }
         }
-      }
-    },
-    "bridgeCancel": {
-      "data": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "callId": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "callId"
-        ]
-      },
-      "returns": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "null"
       }
     },
     "bridgeRelease": {
@@ -13998,10 +14015,6 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
           "timeoutMs": {
             "anyOf": [
               {
@@ -14014,75 +14027,50 @@
               }
             ]
           },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
           "key": {
             "type": "string"
           }
         },
         "required": [
-          "name",
-          "timeoutMs"
+          "timeoutMs",
+          "name"
         ]
       },
       "returns": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "hasIndex": {
-                "type": "boolean",
-                "const": true
-              },
-              "occurrences": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "path": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "start": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991
-                    },
-                    "end": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991
-                    }
-                  },
-                  "required": [
-                    "key",
-                    "path",
-                    "start",
-                    "end"
-                  ]
-                }
-              }
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
             },
-            "required": [
-              "hasIndex",
-              "occurrences"
-            ]
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
           },
-          {
-            "type": "object",
-            "properties": {
-              "hasIndex": {
-                "type": "boolean",
-                "const": false
-              }
-            },
-            "required": [
-              "hasIndex"
-            ]
-          }
-        ]
+          "required": [
+            "key",
+            "path",
+            "start",
+            "end"
+          ]
+        }
       }
     },
     "allIndexKeys": {
@@ -14090,10 +14078,6 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
           "timeoutMs": {
             "anyOf": [
               {
@@ -14105,60 +14089,56 @@
                 "type": "null"
               }
             ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
-          "name",
-          "timeoutMs"
+          "timeoutMs",
+          "name"
         ]
       },
       "returns": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "hasIndex": {
-                "type": "boolean",
-                "const": true
-              },
-              "keys": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "hasIndex",
-              "keys"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "hasIndex": {
-                "type": "boolean",
-                "const": false
-              }
-            },
-            "required": [
-              "hasIndex"
-            ]
-          }
-        ]
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       }
     },
-    "readIndexState": {
+    "readCapability": {
       "data": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "null"
+        "type": "object",
+        "properties": {
+          "capability": {
+            "type": "string",
+            "enum": [
+              "index",
+              "browser",
+              "terminal"
+            ]
+          }
+        },
+        "required": [
+          "capability"
+        ]
       },
       "returns": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "hasIndex": {
+          "capability": {
+            "type": "string",
+            "enum": [
+              "index",
+              "browser",
+              "terminal"
+            ]
+          },
+          "isAvailable": {
             "type": "boolean"
           },
           "revision": {
@@ -14168,17 +14148,26 @@
           }
         },
         "required": [
-          "hasIndex",
+          "capability",
+          "isAvailable",
           "revision"
         ]
       }
     },
-    "indexStateChanged": {
+    "capabilityChanged": {
       "data": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "hasIndex": {
+          "capability": {
+            "type": "string",
+            "enum": [
+              "index",
+              "browser",
+              "terminal"
+            ]
+          },
+          "isAvailable": {
             "type": "boolean"
           },
           "revision": {
@@ -14188,7 +14177,8 @@
           }
         },
         "required": [
-          "hasIndex",
+          "capability",
+          "isAvailable",
           "revision"
         ]
       },
@@ -19687,18 +19677,7 @@
       },
       "returns": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "failure": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "failure"
-        ]
+        "type": "null"
       }
     },
     "closeOffscreenDocument": {
@@ -19852,18 +19831,7 @@
       },
       "returns": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "failure": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "failure"
-        ]
+        "type": "null"
       }
     },
     "closePictureInPicture": {

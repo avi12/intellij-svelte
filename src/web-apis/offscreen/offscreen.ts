@@ -3,6 +3,7 @@
 import type { WebViewPermission } from "#src/components/widget/props/display.js";
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
+import { errorMessage } from "#src/lib/errors.js";
 import { OffscreenMessageType } from "#src/protocol/areas/web/windows/offscreen.js";
 
 import { OffscreenReason } from "./enums.ts";
@@ -79,10 +80,11 @@ export const offscreen = {
       ideLink().notify(OffscreenMessageType.CLOSE_OFFSCREEN_DOCUMENT);
     };
     setDocumentOpen(true);
-    const { failure } = await load();
-    if (failure !== null) {
+    try {
+      await load();
+    } catch (error) {
       close();
-      throw new DOMException(failure, "NotSupportedError");
+      throw new DOMException(errorMessage(error), "NotSupportedError");
     }
   },
   /**

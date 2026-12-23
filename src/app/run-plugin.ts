@@ -19,7 +19,7 @@ import type { PluginFeature, PluginFeatureContext } from "./feature.ts";
 import { actionsFeature } from "./features/actions.ts";
 import { gutterClicksFeature } from "./features/gutter-clicks.ts";
 import { fixCommandsFeature } from "./features/language/fixes.ts";
-import { indexStateFeature } from "./features/project/index-state.ts";
+import { capabilitiesFeature } from "./features/project/capabilities.ts";
 import { surfacesFeature } from "./features/surfaces.ts";
 import { notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
 import { bookmarksFeature } from "./features/web/data/bookmarks.ts";
@@ -151,7 +151,7 @@ export async function runPlugin({
     surfacesFeature,
     actionsFeature(actions),
     themeFeature,
-    indexStateFeature,
+    capabilitiesFeature,
     notificationEventsFeature,
     gutterClicksFeature,
     fixCommandsFeature,

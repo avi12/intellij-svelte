@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
+import { Capability } from "#src/protocol/names/capability.js";
 import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
@@ -21,20 +22,16 @@ const postWebViewMessageSchema = z.object({
 /** What a web view reports when its page posts a message. */
 export const webViewMessageEventSchema = z.object({ data: z.json() });
 
-/** Why a `WebView` shows no page: the IDE has no built-in browser, has it turned off, or it could not start. */
-export const WebViewUnavailableReason = {
-  NO_BROWSER: "noBrowser",
-  BROWSER_DISABLED: "browserDisabled",
-  FAILED: "failed"
-} as const;
-
-/** What a web view reports when it cannot show its page. */
+/** What a web view reports when it cannot show its page, in the words of a failed answer (`src/messaging/frame.ts`). */
 export const webViewUnavailableEventSchema = z.object({
-  reason: z.enum(WebViewUnavailableReason),
-  message: z.string()
+  message: z.string(),
+  missing: z.enum(Capability).nullable()
 });
 
-/** The payload of a web view's `onunavailable`: the reason, and the sentence the view shows. */
+/**
+ * The payload of a web view's `onunavailable`: the sentence the view shows, and `missing`, the capability the project
+ * lacks (`"browser"`: the IDE has none, or runs with it off), or null when its browser is there and did not start.
+ */
 export type WebViewUnavailableEvent = z.infer<typeof webViewUnavailableEventSchema>;
 /** The payload carrying data to a page. */
 type PostWebViewMessage = z.infer<typeof postWebViewMessageSchema>;

@@ -62,6 +62,7 @@ import { TrustMessageType } from "#src/protocol/areas/platform/trust.js";
 import { UriHandlerMessageType } from "#src/protocol/areas/platform/uri-handler.js";
 import { BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
 import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
+import { CapabilitiesMessageType } from "#src/protocol/areas/project/capabilities.js";
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { LogColumnMessageType } from "#src/protocol/areas/project/log-column.js";
 import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
@@ -165,6 +166,7 @@ export const MessageType = {
   ...WorkspaceSymbolsMessageType,
   ...SearchMessageType,
   ...IndexesMessageType,
+  ...CapabilitiesMessageType,
   ...TreeDecorationsMessageType,
   ...TypingMessageType,
   ...FileIconsMessageType,

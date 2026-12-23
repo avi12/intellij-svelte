@@ -1,4 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
+import type { CapabilityWaitOptions } from "#src/ide/project/capabilities/capability-wait.js";
+import { waitLimit } from "#src/ide/project/capabilities/capability-wait.js";
 import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
 
@@ -29,16 +31,27 @@ export function readThemeColors() {
 
 /**
  * The files a file refers to (its imports, the classes and assets it names), as the IDE's own code insight resolves
- * them. It waits for indexing; when that takes too long the answer is empty.
+ * them, which takes the project's index. While there is none it waits for one, up to a minute unless `options` says
+ * otherwise; a provider does not wait. An empty answer means the file refers to nothing.
  *
  * @example
  * const imported = await resolveReferences("C:/app/src/main.ts");
+ * const rightNow = await resolveReferences("C:/app/src/main.ts", { timeoutMs: 0 });
  *
  * @param path - The absolute path of the file.
+ * @param options - How long to wait for an index, and a signal that ends the call.
  * @returns The absolute paths of the other files it references, each once.
+ * @throws {CapabilityUnavailableError} When the project had no index in that time, so nothing could be resolved.
  */
-export function resolveReferences(path: string) {
-  return ideLink().sendMessage(WorkspaceMessageType.RESOLVE_REFERENCES, { path });
+export async function resolveReferences(path: string, options: CapabilityWaitOptions = {}) {
+  return ideLink().sendMessage(
+    WorkspaceMessageType.RESOLVE_REFERENCES,
+    {
+      path,
+      ...waitLimit(options)
+    },
+    { signal: options.signal }
+  );
 }
 
 /**

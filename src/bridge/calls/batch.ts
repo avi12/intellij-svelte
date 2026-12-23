@@ -4,7 +4,7 @@ import type { CallOptions, CallSpec, PendingOf, Recorded, Resolved } from "#src/
 import { ideLink } from "#src/ide/connection.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 
-import { cancellable, decodeResult, wireCall } from "./call.ts";
+import { decodeResult, wireCall } from "./call.ts";
 import { invocationField } from "./invocation.ts";
 import { PENDING_KEY, pendingIndex } from "./values.ts";
 
@@ -240,20 +240,27 @@ export async function batch<Shape>(
   }
 
   const kept = new Set(indicesIn(shape));
-  const answer = await cancellable({
-    signal: options.signal,
-    send: callId =>
-      ideLink().sendMessage(BridgeMessageType.BRIDGE_BATCH, {
-        callId,
-        ...invocationField(),
-        calls: calls.map((spec, index) =>
-          wireCall({
-            spec,
-            isKept: kept.has(index)
-          })
-        )
-      })
-  });
+  const answer = await ideLink().sendMessage(
+    BridgeMessageType.BRIDGE_BATCH,
+    {
+      ...invocationField(),
+      calls: calls.map((spec, index) =>
+        wireCall({
+          spec,
+          isKept: kept.has(index)
+        })
+      )
+    },
+    {
+      signal: options.signal,
+      // Handles nobody takes are collected, which lets go of the objects in the IDE
+      onLateAnswer({ values }) {
+        for (const value of values) {
+          decodeResult(value);
+        }
+      }
+    }
+  );
   return materialize({
     shape,
     values: answer.values.map(decodeResult)

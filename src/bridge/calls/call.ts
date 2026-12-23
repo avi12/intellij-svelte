@@ -1,6 +1,5 @@
 import type { CallSpec } from "#src/bridge/types.js";
 import { ideLink } from "#src/ide/connection.js";
-import { untilAborted } from "#src/lib/abort.js";
 import type { BridgeValue } from "#src/protocol/areas/platform/bridge.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 
@@ -8,8 +7,6 @@ import { createHandle } from "./handles.ts";
 import type { HandleData } from "./handles.ts";
 import { invocationField } from "./invocation.ts";
 import { decodeValue, encodeValue } from "./values.ts";
-
-let lastCallId = 0;
 
 function invokeOnHandle({
   handle,
@@ -77,23 +74,6 @@ export function wireCall({ spec, isKept = true }: { spec: CallSpec; isKept?: boo
   };
 }
 
-/** Sends one request that may be cancelled: when the signal aborts, the host is told, and the promise rejects. */
-export async function cancellable<Answer>({
-  signal,
-  send
-}: {
-  signal: AbortSignal | undefined;
-  send: (callId: number) => Promise<Answer>;
-}) {
-  signal?.throwIfAborted();
-  const callId = lastCallId++;
-  return untilAborted({
-    work: send(callId),
-    signal,
-    onAbort: () => ideLink().notify(BridgeMessageType.BRIDGE_CANCEL, { callId })
-  });
-}
-
 /**
  * Calls any method, constructor or field of the IDE's Java classes by name. Arguments cross by value (numbers,
  * strings, arrays, maps, enum names) or as handles; an object comes back as a handle whose methods are calls too.
@@ -107,14 +87,19 @@ export async function cancellable<Answer>({
  * @returns What the Java call returned.
  */
 export async function call<Result = unknown>(spec: CallSpec) {
-  const answer = await cancellable({
-    signal: spec.signal,
-    send: callId =>
-      ideLink().sendMessage(BridgeMessageType.BRIDGE_CALL, {
-        callId,
-        ...invocationField(),
-        call: wireCall({ spec })
-      })
-  });
+  const answer = await ideLink().sendMessage(
+    BridgeMessageType.BRIDGE_CALL,
+    {
+      ...invocationField(),
+      call: wireCall({ spec })
+    },
+    {
+      signal: spec.signal,
+      // A handle nobody takes is collected, which lets go of the object in the IDE
+      onLateAnswer({ value }) {
+        decodeResult(value);
+      }
+    }
+  );
   return decodeResult(answer.value) as Result;
 }

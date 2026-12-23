@@ -11,7 +11,6 @@ export function offscreenFake({ host, settle }: FakeAreaContext) {
   const closedDocuments: true[] = [];
   host.onMessage(OffscreenMessageType.OPEN_OFFSCREEN_DOCUMENT, ({ data }) => {
     loadedDocuments.push(data);
-    return { failure: null };
   });
   host.onMessage(OffscreenMessageType.CLOSE_OFFSCREEN_DOCUMENT, () => {
     closedDocuments.push(true);

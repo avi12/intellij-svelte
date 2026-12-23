@@ -183,8 +183,13 @@
       "rules": { "house/positional-parameters": "off" }
     },
     {
-      // `queryIndex(name, key)` reads like `IDBIndex.get(key)` behind the index's name.
-      "files": ["src/ide/project/framework/indexes.ts"],
+      // `queryIndex(name, key)` reads like `IDBIndex.get(key)` behind the index's name, `resolveReferences(path, options)`
+      // like `readFile`, and `onCapabilityChanged(name, listener)` like `addEventListener`.
+      "files": [
+        "src/ide/project/framework/indexes.ts",
+        "src/ide/project/workspace/workspace.ts",
+        "src/ide/project/capabilities/capabilities.ts"
+      ],
       "rules": { "house/positional-parameters": "off" }
     },
     {

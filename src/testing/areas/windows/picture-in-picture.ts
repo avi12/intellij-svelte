@@ -12,7 +12,6 @@ export function pictureInPictureFake({ host, settle }: FakeAreaContext) {
   const closedWindows: true[] = [];
   host.onMessage(PictureInPictureMessageType.OPEN_PICTURE_IN_PICTURE, ({ data }) => {
     loadedWindows.push(data);
-    return { failure: null };
   });
   host.onMessage(PictureInPictureMessageType.CLOSE_PICTURE_IN_PICTURE, () => {
     closedWindows.push(true);

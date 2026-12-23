@@ -107,7 +107,11 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
   const host = createIdeLink({
     transport: recording,
     onUnhandled({ type }) {
-      unanswered.push(type);
+      // A plugin that gives a call up asks for nothing a test would answer; `messages` still holds it
+      const isQuestion = type !== SessionMessageType.CANCEL_REQUEST;
+      if (isQuestion) {
+        unanswered.push(type);
+      }
     }
   });
   const commits: Commit[] = [];

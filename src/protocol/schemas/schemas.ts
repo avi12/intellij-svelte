@@ -62,6 +62,7 @@ import { TRUST_SCHEMAS } from "#src/protocol/areas/platform/trust.js";
 import { URI_HANDLER_SCHEMAS } from "#src/protocol/areas/platform/uri-handler.js";
 import { BUILD_SYSTEM_SCHEMAS } from "#src/protocol/areas/project/build-system.js";
 import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
+import { CAPABILITIES_SCHEMAS } from "#src/protocol/areas/project/capabilities.js";
 import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
 import { LOG_COLUMN_SCHEMAS } from "#src/protocol/areas/project/log-column.js";
 import { TEMPLATES_SCHEMAS } from "#src/protocol/areas/project/templates.js";
@@ -171,6 +172,7 @@ export const MESSAGE_SCHEMAS = {
   ...WORKSPACE_SYMBOLS_SCHEMAS,
   ...SEARCH_SCHEMAS,
   ...INDEXES_SCHEMAS,
+  ...CAPABILITIES_SCHEMAS,
   ...TREE_DECORATIONS_SCHEMAS,
   ...TEMPLATES_SCHEMAS,
   ...CHECKIN_SCHEMAS,

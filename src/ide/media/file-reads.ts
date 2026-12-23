@@ -24,7 +24,27 @@ export function fileStamp(path: string) {
   }
 }
 
-const reads = new AsyncLocalStorage<Map<string, string>>();
+declare global {
+  /**
+   * The files the running provider read, followed through its awaits. On the global object for the reason the IDE link
+   * is (`connection.ts`): the copy of this module that runs the providers need not be the one a provider's call
+   * reaches.
+   */
+  var intellijSvelteFileReads: AsyncLocalStorage<Map<string, string>> | undefined;
+}
+
+const reads = (globalThis.intellijSvelteFileReads ??= new AsyncLocalStorage());
+
+/**
+ * Whether the running code answers for a provider, after its awaits too: the IDE asks while the user types and does not
+ * wait long, so what can wait should not.
+ *
+ * @example
+ *   const timeoutMs = isProviderRunning() ? 0 : 60_000;
+ */
+export function isProviderRunning() {
+  return reads.getStore() !== undefined;
+}
 
 /**
  * Says the running provider's answer depends on a file, before it is read: a picture, a video, a cursor. Whoever

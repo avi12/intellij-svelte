@@ -12,6 +12,7 @@ internal object MessageType {
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
   const val ENVIRONMENT_CHANGED = "environmentChanged"
+  const val CANCEL_REQUEST = "cancelRequest"
   const val SHUTDOWN = "shutdown"
 
   const val COMMIT = "commit"
@@ -147,7 +148,6 @@ internal object MessageType {
 
   const val BRIDGE_CALL = "bridgeCall"
   const val BRIDGE_BATCH = "bridgeBatch"
-  const val BRIDGE_CANCEL = "bridgeCancel"
   const val BRIDGE_RELEASE = "bridgeRelease"
   const val BRIDGE_SUBSCRIBE = "bridgeSubscribe"
   const val BRIDGE_UNSUBSCRIBE = "bridgeUnsubscribe"
@@ -233,8 +233,9 @@ internal object MessageType {
 
   const val QUERY_INDEX = "queryIndex"
   const val ALL_INDEX_KEYS = "allIndexKeys"
-  const val READ_INDEX_STATE = "readIndexState"
-  const val INDEX_STATE_CHANGED = "indexStateChanged"
+
+  const val READ_CAPABILITY = "readCapability"
+  const val CAPABILITY_CHANGED = "capabilityChanged"
 
   const val TREE_DECORATIONS = "treeDecorations"
 

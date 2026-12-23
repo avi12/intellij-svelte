@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { collectFileReads } from "#src/ide/media/file-reads.js";
 import { errorText } from "#src/lib/errors.js";
+import { CapabilityUnavailableError } from "#src/messaging/capability-error.js";
 import type { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
 import type { IdeLink } from "#src/protocol/link.js";
 
@@ -40,7 +41,9 @@ async function withTimeout({ work, timeoutMs }: { work: () => unknown; timeoutMs
  * Runs the providers of one language kind for the host's questions. A
  * provider that throws, takes too long or returns something its schema does
  * not accept is reported once (to stderr, which the IDE logs) and answered
- * for with the fallback, so one broken provider never breaks the link.
+ * for with the fallback, so one broken provider never breaks the link. One
+ * that lacks a capability, such as the index, has nothing to say now: that is
+ * no fault, so it is answered for in the same way and not reported.
  *
  * @param options - The kind's name for the report, its providers by entrypoint name, and how long one may take.
  * @returns A function that answers one question.
@@ -134,10 +137,12 @@ export function createProviderRunner<Provider>({
         reason: `returned something run() must not return:\n${z.prettifyError(parsed.error)}`
       });
     } catch (error) {
-      report({
-        provider,
-        reason: error instanceof ProviderTimeoutError ? error.message : `failed: ${errorText(error)}`
-      });
+      if (!(error instanceof CapabilityUnavailableError)) {
+        report({
+          provider,
+          reason: error instanceof ProviderTimeoutError ? error.message : `failed: ${errorText(error)}`
+        });
+      }
     }
 
     // A file that is there but did not read well is half written: what the provider last answered stays until it does

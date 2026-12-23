@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { nothingSchema } from "#src/protocol/schemas/message-schemas.js";
+import { capabilityWaitSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
 /** The workspace: the app sends them all. */
@@ -46,7 +46,7 @@ const hexColorSchema = z.string().regex(/^#(?:[\da-f]{6}|[\da-f]{8})$/u);
 const themeColorsSchema = z.record(z.enum(ThemeColorKey), hexColorSchema);
 
 /** A file whose references are wanted. */
-const resolveReferencesSchema = z.object({ path: z.string().min(1) });
+const resolveReferencesSchema = capabilityWaitSchema.extend({ path: z.string().min(1) });
 
 /** Keystrokes to type, each in the syntax of a shortcut (`control C`, `shift alt F10`, `ENTER`). */
 const sendKeysSchema = z.object({ keys: z.array(z.string().min(1)).min(1) });

@@ -46,6 +46,14 @@ export const FRAME_EXAMPLES: FrameExample[] = [
       error: "boom"
     },
     line: '{"id":5,"error":"boom"}'
+  },
+  {
+    frame: {
+      id: 6,
+      error: "no index",
+      missing: "index"
+    },
+    line: '{"id":6,"error":"no index","missing":"index"}'
   }
 ];
 

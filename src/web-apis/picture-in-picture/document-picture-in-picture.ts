@@ -3,6 +3,7 @@
 import type { WebViewPermission } from "#src/components/widget/props/display.js";
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
+import { errorMessage } from "#src/lib/errors.js";
 import { PictureInPictureMessageType } from "#src/protocol/areas/web/windows/picture-in-picture.js";
 import { pageSource, reloadOnEdit } from "#src/web-apis/offscreen/page-source.js";
 
@@ -81,10 +82,11 @@ class DocumentPictureInPicture extends EventTarget {
         letGo();
       }
     });
-    const { failure } = await load();
-    if (failure !== null) {
+    try {
+      await load();
+    } catch (error) {
       opened.close();
-      throw new DOMException(failure, "NotSupportedError");
+      throw new DOMException(errorMessage(error), "NotSupportedError");
     }
 
     const event = new DocumentPictureInPictureEvent(opened);

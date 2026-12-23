@@ -8,6 +8,7 @@ import { startSession } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { BridgeCall } from "#src/protocol/areas/platform/bridge.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
@@ -43,8 +44,8 @@ function startFixture(answer: (entry: BridgeCall, index: number) => unknown) {
     calls.push(...data.calls);
     return { values: data.calls.map((entry, index) => answer(entry, index) as never) };
   });
-  host.onMessage(BridgeMessageType.BRIDGE_CANCEL, ({ data }) => {
-    cancelled.push(data.callId);
+  host.onMessage(SessionMessageType.CANCEL_REQUEST, ({ data }) => {
+    cancelled.push(data.requestId);
   });
   host.onMessage(BridgeMessageType.BRIDGE_RELEASE, ({ data }) => {
     released.push(...data.handles);

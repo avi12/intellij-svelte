@@ -20,7 +20,6 @@ const openSchema = z.object({
   height: nonNegativeSchema,
   title: z.string()
 });
-const openedSchema = z.object({ failure: z.string().nullable() });
 const messageSchema = z.object({ message: z.json() });
 const eventSchema = z.object({
   type: z.enum(PictureInPictureEventType),
@@ -31,10 +30,7 @@ const eventSchema = z.object({
 
 /** What each message of this area carries and what answering it returns. */
 export interface PictureInPictureProtocolMap {
-  [PictureInPictureMessageType.OPEN_PICTURE_IN_PICTURE]: ProtocolWithReturn<
-    z.infer<typeof openSchema>,
-    z.infer<typeof openedSchema>
-  >;
+  [PictureInPictureMessageType.OPEN_PICTURE_IN_PICTURE]: ProtocolWithReturn<z.infer<typeof openSchema>, void>;
   [PictureInPictureMessageType.CLOSE_PICTURE_IN_PICTURE]: ProtocolWithReturn<void, void>;
   [PictureInPictureMessageType.POST_PICTURE_IN_PICTURE_MESSAGE]: ProtocolWithReturn<
     z.infer<typeof messageSchema>,
@@ -46,7 +42,7 @@ export interface PictureInPictureProtocolMap {
 export const PICTURE_IN_PICTURE_SCHEMAS = {
   [PictureInPictureMessageType.OPEN_PICTURE_IN_PICTURE]: {
     data: openSchema,
-    returns: openedSchema
+    returns: nothingSchema
   },
   [PictureInPictureMessageType.CLOSE_PICTURE_IN_PICTURE]: {
     data: nothingSchema,

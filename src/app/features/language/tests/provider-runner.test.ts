@@ -8,9 +8,12 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
+import { allIndexKeys } from "#src/ide/project/framework/indexes.js";
+import { CapabilityUnavailableError } from "#src/messaging/capability-error.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/insight/diagnostics.js";
 import { HoverMessageType } from "#src/protocol/areas/language/insight/hover.js";
+import { IndexesMessageType } from "#src/protocol/areas/navigation/indexes.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
 import { MemoryEnd } from "#src/transport/memory.js";
@@ -88,6 +91,48 @@ test("a provider that takes too long is given up on, reported once, and the fall
   assert.equal(await ask(), "fallback");
   assert.deepEqual(reportsOf(reports), ['intellij-svelte: the hover provider "slow" did not answer within 5 ms']);
   reports.mock.restore();
+});
+
+test("a provider that reads an index the project does not have answers nothing, at once, and is no fault", async () => {
+  const reports = silenceReports();
+  const limits: (number | null)[] = [];
+  const ide = await startFakeHost([
+    diagnosticsFeature({
+      [PROVIDER]: {
+        run: async () =>
+          (await allIndexKeys("headings")).map(message => ({
+            start: 0,
+            end: 1,
+            message
+          }))
+      }
+    })
+  ]);
+  let isIndexed = false;
+  ide.answer(IndexesMessageType.ALL_INDEX_KEYS, ({ data: { timeoutMs } }) => {
+    limits.push(timeoutMs);
+
+    if (!isIndexed) {
+      throw new CapabilityUnavailableError({ capability: "index" });
+    }
+
+    return ["Setup"];
+  });
+  async function diagnose() {
+    const found = await ide.host.sendMessage(DiagnosticsMessageType.DIAGNOSE, {
+      provider: PROVIDER,
+      ...DOCUMENT
+    });
+    return found.map(({ message }) => message);
+  }
+
+  assert.deepEqual(await diagnose(), []);
+  isIndexed = true;
+  assert.deepEqual(await diagnose(), ["Setup"]);
+  assert.deepEqual(limits, [0, 0]);
+  assert.deepEqual(reportsOf(reports), []);
+  reports.mock.restore();
+  await ide.stop();
 });
 
 test("a feature detaches its handler, so a run that follows an edit replaces the providers", async () => {

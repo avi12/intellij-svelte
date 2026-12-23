@@ -62,6 +62,7 @@ import type { TrustProtocolMap } from "./areas/platform/trust.ts";
 import type { UriHandlerProtocolMap } from "./areas/platform/uri-handler.ts";
 import type { BuildSystemProtocolMap } from "./areas/project/build-system.ts";
 import type { BuildToolProtocolMap } from "./areas/project/build-tool.ts";
+import type { CapabilitiesProtocolMap } from "./areas/project/capabilities.ts";
 import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
 import type { LogColumnProtocolMap } from "./areas/project/log-column.ts";
 import type { TemplatesProtocolMap } from "./areas/project/templates.ts";
@@ -170,6 +171,7 @@ export interface IdeProtocolMap
     WorkspaceSymbolsProtocolMap,
     SearchProtocolMap,
     IndexesProtocolMap,
+    CapabilitiesProtocolMap,
     TreeDecorationsProtocolMap,
     TypingProtocolMap,
     FileIconsProtocolMap,

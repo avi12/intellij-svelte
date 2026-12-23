@@ -14,3 +14,9 @@ export const optionalTextSchema = z.string().nullable();
 
 /** A count, an index or an offset. */
 export const nonNegativeSchema = z.int().nonnegative();
+
+/**
+ * What every request carries that may wait for a capability: how long the host may wait for it, in milliseconds. 0
+ * takes what there is now, null waits with no limit.
+ */
+export const capabilityWaitSchema = z.object({ timeoutMs: nonNegativeSchema.nullable() });
