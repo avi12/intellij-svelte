@@ -26,11 +26,7 @@ class ProjectGateService(
 ) : Disposable {
   private val gate: ProjectGate? by HostSettings.derived { ProjectGate.parse(HostSettings.valueOf(PROPERTY)) }
 
-  @Volatile
-  private var isKnownActive: Boolean? = null
-
-  @Volatile
-  private var isLastAnswerActive: Boolean? = null
+  private val answer = GateAnswer()
 
   init {
     project.messageBus.connect(this).subscribe(
@@ -39,7 +35,7 @@ class ProjectGateService(
         override fun after(events: List<VFileEvent>) {
           val watched = gate?.watchedPaths.orEmpty()
           if (events.any { event -> watched.any { event.path.endsWith("/$it") } }) {
-            isKnownActive = null
+            answer.forget()
           }
         }
       }
@@ -49,19 +45,12 @@ class ProjectGateService(
   val isActive: Boolean
     get() {
       val current = gate ?: return true
-      return isKnownActive ?: runReadActionBlocking { current.isActive(facts()) }.also(::remember)
+      return answer.get(
+        find = { runReadActionBlocking { current.isActive(facts()) } },
+        // Editors drew (or skipped) the app's answers on a guess that is wrong now
+        onTurned = { project.service<ProviderChanges>().changed() }
+      )
     }
-
-  /** An answer that differs from the last one means editors drew (or skipped) the app's answers on a wrong guess. */
-  private fun remember(isActive: Boolean) {
-    isKnownActive = isActive
-    val isPreviousAnswerActive = isLastAnswerActive
-    isLastAnswerActive = isActive
-    val isMetSet = isPreviousAnswerActive != null && isPreviousAnswerActive != isActive
-    if (isMetSet) {
-      project.service<ProviderChanges>().changed()
-    }
-  }
 
   /** Whether trusting the project could still make the plugin active. */
   val isAwaitingTrust: Boolean
@@ -76,7 +65,7 @@ class ProjectGateService(
       return
     }
     onTrustOf(project, this) {
-      isKnownActive = null
+      answer.forget()
       start()
     }
   }

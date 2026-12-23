@@ -18,7 +18,8 @@ import java.awt.event.AWTEventListener
 
 /**
  * Follows the keys and the mouse inside the IDE and tells the app when the user passes the threshold and when they
- * come back. An input only writes a timestamp.
+ * come back. An input only writes a timestamp. Inputs come on the UI thread while another waits for the idle spell, so
+ * a change of state and its report are one step under the lock: the app hears them in the order they happened.
  */
 internal class IdleWatcher(
   private val context: IdeContext,
@@ -28,6 +29,7 @@ internal class IdleWatcher(
   private val clock = IdleClock { System.nanoTime() / NANOSECONDS_PER_MILLISECOND }
   private val life: Disposable = Disposer.newDisposable("intellij-svelte idle")
   private var waiting: Job? = null
+  private var isStopped = false
 
   @Synchronized
   fun start() {
@@ -43,22 +45,34 @@ internal class IdleWatcher(
 
   @Synchronized
   fun stop() {
+    isStopped = true
     waiting?.cancel(null)
     Disposer.dispose(life)
   }
 
+  /** Under the lock. */
   private fun await() {
     waiting =
       context.scope.launch {
-        while (!clock.passed(threshold)) {
+        while (!hasGoneIdle()) {
           delay(clock.millisecondsUntilIdle(threshold))
         }
-        report(IdleStateName.IDLE)
       }
   }
 
+  @Synchronized
+  private fun hasGoneIdle(): Boolean {
+    val isNewlyIdle = clock.passed(threshold)
+    val isTold = isNewlyIdle && !isStopped
+    if (isTold) {
+      report(IdleStateName.IDLE)
+    }
+    return isNewlyIdle
+  }
+
+  @Synchronized
   private fun input() {
-    val isBack = clock.input()
+    val isBack = !isStopped && clock.input()
     if (isBack) {
       report(IdleStateName.ACTIVE)
       await()

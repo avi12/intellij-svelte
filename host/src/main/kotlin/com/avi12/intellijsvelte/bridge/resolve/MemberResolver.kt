@@ -16,14 +16,20 @@ import java.util.concurrent.ConcurrentHashMap
 internal class MemberResolver(
   private val loader: () -> ClassLoader
 ) {
-  private val handles = ConcurrentHashMap<Any, MethodHandle>()
-  private val classes = ConcurrentHashMap<String, Class<*>>()
-  private var cachedFrom: ClassLoader? = null
+  /** What was found through one loader. Another loader starts another, so a late find of the former is never served. */
+  private class Found(
+    val loader: ClassLoader?
+  ) {
+    val handles = ConcurrentHashMap<Any, MethodHandle>()
+    val classes = ConcurrentHashMap<String, Class<*>>()
+  }
+
+  @Volatile private var latest = Found(null)
 
   fun classNamed(name: String): Class<*> {
-    val classLoader = current()
-    return classes.getOrPut(name) {
-      runCatching { Class.forName(name, false, classLoader) }.getOrElse {
+    val found = current()
+    return found.classes.getOrPut(name) {
+      runCatching { Class.forName(name, false, found.loader) }.getOrElse {
         throw BridgeFailure(
           "class $name is not on the IDE's class path (is it in a plugin this one depends on, or in `java`?)"
         )
@@ -33,15 +39,13 @@ internal class MemberResolver(
 
   /** The loader to ask now; what an earlier one answered is dropped, so its classes can be collected. */
   @Synchronized
-  private fun current(): ClassLoader {
-    val found = loader()
-    val isReplaced = found !== cachedFrom
+  private fun current(): Found {
+    val classLoader = loader()
+    val isReplaced = classLoader !== latest.loader
     if (isReplaced) {
-      classes.clear()
-      handles.clear()
-      cachedFrom = found
+      latest = Found(classLoader)
     }
-    return found
+    return latest
   }
 
   fun methods(
@@ -65,10 +69,10 @@ internal class MemberResolver(
     }
 
   fun handleOf(method: Method): MethodHandle =
-    handles.getOrPut(method) { MethodHandles.publicLookup().unreflect(method) }
+    latest.handles.getOrPut(method) { MethodHandles.publicLookup().unreflect(method) }
 
   fun handleOf(constructor: Constructor<*>): MethodHandle =
-    handles.getOrPut(constructor) { MethodHandles.publicLookup().unreflectConstructor(constructor) }
+    latest.handles.getOrPut(constructor) { MethodHandles.publicLookup().unreflectConstructor(constructor) }
 
   private fun accessible(method: Method): Method? {
     if (Modifier.isPublic(method.declaringClass.modifiers)) {

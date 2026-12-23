@@ -29,6 +29,7 @@ import com.intellij.openapi.vcs.diff.DiffProvider
 import com.intellij.openapi.vcs.history.VcsHistoryProvider
 import com.intellij.openapi.vcs.rollback.RollbackEnvironment
 import com.intellij.openapi.vcs.update.UpdateEnvironment
+import java.util.concurrent.atomic.AtomicReference
 
 /** A version control of the app; the build writes a subclass per `.vcs` entrypoint. */
 open class HostVcs(
@@ -45,7 +46,9 @@ open class HostVcs(
   private val histories by lazy { HostHistoryProvider(this, requests) }
   private val rollbacks by lazy { HostRollbackEnvironment(this, requests) }
   private val annotations by lazy { HostAnnotationProvider(this, requests) }
-  private var listening: Disposable? = null
+
+  // Activated on a background thread, and deactivated on the UI thread when the project closes
+  private val listening = AtomicReference<Disposable?>()
 
   internal val isActiveHere: Boolean
     get() = LanguageKind.VCS.active(project).any { it.provider == provider }
@@ -72,13 +75,12 @@ open class HostVcs(
   // The app's answers may differ after it swapped its code or said so (`refreshProviders("vcs")`)
   override fun activate() {
     val parent = Disposer.newDisposable("intellij-svelte vcs $provider")
-    listening = parent
+    listening.getAndSet(parent)?.let(Disposer::dispose)
     project.service<ProviderChanges>().listen(parent) { readAgain() }
   }
 
   override fun deactivate() {
-    listening?.let(Disposer::dispose)
-    listening = null
+    listening.getAndSet(null)?.let(Disposer::dispose)
   }
 
   internal companion object {
