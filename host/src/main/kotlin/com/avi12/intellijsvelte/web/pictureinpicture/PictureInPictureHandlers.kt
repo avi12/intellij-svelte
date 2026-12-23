@@ -5,7 +5,6 @@ import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.member
-import com.avi12.intellijsvelte.web.offscreen.failureAnswer
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.PictureInPictureMessage
 import com.intellij.openapi.application.ApplicationManager
@@ -23,7 +22,8 @@ internal fun IdeContext.pictureInPictureHandlers(): Map<String, IdeHandler> {
   }
   return mapOf(
     PictureInPictureMessage.OPEN_PICTURE_IN_PICTURE to { data ->
-      failureAnswer(withContext(Dispatchers.EDT) { floating.open(data) })
+      withContext(Dispatchers.EDT) { floating.open(data) }
+      JsonNull
     },
     PictureInPictureMessage.CLOSE_PICTURE_IN_PICTURE to { _ ->
       withContext(Dispatchers.EDT) { floating.close() }

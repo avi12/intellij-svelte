@@ -1,10 +1,8 @@
 package com.avi12.intellijsvelte.web.offscreen
 
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
-import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.page.MediaDevice
 import com.avi12.intellijsvelte.webview.page.PageView
@@ -16,13 +14,11 @@ internal class PageRequest(
   private val source: WebViewSource,
   private val allowedMedia: Int
 ) {
-  /** Loads the page into [view]; answers why it cannot be, or null. */
-  fun loadInto(view: PageView): String? {
-    if (source is WebViewSource.Invalid) {
-      return source.reason
-    }
+  /** Loads the page into [view], or fails with why it cannot be. */
+  fun loadInto(view: PageView) {
+    val invalid = source as? WebViewSource.Invalid
+    require(invalid == null) { invalid?.reason.orEmpty() }
     view.load(source, false, allowedMedia)
-    return null
   }
 
   companion object {
@@ -33,5 +29,3 @@ internal class PageRequest(
       )
   }
 }
-
-internal fun failureAnswer(failure: String?): JsonValue = jsonObject(Field.FAILURE to failure.toJson())

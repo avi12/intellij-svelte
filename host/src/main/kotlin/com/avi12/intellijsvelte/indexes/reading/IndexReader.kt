@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.indexes.reading
 
-import com.avi12.intellijsvelte.indexes.presence.ProjectIndex
+import com.avi12.intellijsvelte.capabilities.ProjectCapabilities
+import com.avi12.intellijsvelte.wire.Capability
 import com.intellij.openapi.components.service
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
@@ -15,13 +16,13 @@ private const val PARALLEL_READS = 4
  * user typing) gets in between two of them, so what a key answers with is whole, but keys read before and after an edit
  * are not of one moment.
  *
- * Each call waits for an index up to its limit, and answers null when there was none to read. When the index goes while a
- * call reads, the call starts over with what is left of its limit.
+ * Each call waits for an index up to its limit, and fails when there was none to read. When the index goes while a call
+ * reads, the call starts over with what is left of its limit.
  */
 internal class IndexReader(
   private val project: Project
 ) {
-  private val index: ProjectIndex = project.service()
+  private val capabilities: ProjectCapabilities = project.service()
   private val workers = Semaphore(PARALLEL_READS)
 
   /** Where [key] occurs, or every key when it is null: ordered by key, then path, then offset. */
@@ -29,11 +30,10 @@ internal class IndexReader(
     name: String,
     key: String?,
     limit: Duration
-  ): List<Occurrence>? {
+  ): List<Occurrence> {
     val source = IndexSource(project, name)
-    return index.readWithin(limit) {
-      val wanted = key?.let(::listOf) ?: storedKeys(source)
-      wanted?.let { keys -> lookUp(source, keys) { occurrences(it) } }
+    return capabilities.within(Capability.INDEX, limit) {
+      lookUp(source, key?.let(::listOf) ?: storedKeys(source)) { occurrences(it) }
     }
   }
 
@@ -41,23 +41,23 @@ internal class IndexReader(
   suspend fun keys(
     name: String,
     limit: Duration
-  ): List<String>? {
+  ): List<String> {
     val source = IndexSource(project, name)
-    return index.readWithin(limit) {
-      storedKeys(source)?.let { keys -> lookUp(source, keys) { key -> listOf(key).filter(::isUsed) } }
+    return capabilities.within(Capability.INDEX, limit) {
+      lookUp(source, storedKeys(source)) { key -> listOf(key).filter(::isUsed) }
     }
   }
 
-  private suspend fun storedKeys(source: IndexSource): List<String>? =
-    index.readNow { source.queries().storedKeys() }?.sorted()
+  private suspend fun storedKeys(source: IndexSource): List<String> =
+    capabilities.read(Capability.INDEX) { source.queries().storedKeys() }.sorted()
 
   private suspend fun <Found> lookUp(
     source: IndexSource,
     keys: List<String>,
     find: IndexQueries.(key: String) -> List<Found>
-  ): List<Found>? =
+  ): List<Found> =
     readInChunks(keys, workers) { chunk ->
-      index.readNow {
+      capabilities.read(Capability.INDEX) {
         val queries = source.queries()
         chunk.flatMap { key ->
           ProgressManager.checkCanceled()

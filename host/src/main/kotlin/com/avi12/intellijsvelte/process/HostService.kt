@@ -189,6 +189,7 @@ class HostService(
 
   private fun startAgain() {
     transport?.close()
+    routes.endCalls()
     messenger.close()
     relay.appStopped()
     onUiThread(project) {

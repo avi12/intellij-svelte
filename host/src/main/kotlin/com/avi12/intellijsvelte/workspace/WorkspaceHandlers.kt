@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.workspace
 
+import com.avi12.intellijsvelte.capabilities.waitLimitOf
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.appearance.IdeAppearance
@@ -85,7 +86,7 @@ private fun openInBrowser(data: JsonValue): JsonValue {
 internal fun referenceHandlers(context: IdeContext): Map<String, IdeHandler> =
   mapOf(
     MessageType.RESOLVE_REFERENCES to { data ->
-      strings(resolveReferences(context.project, data.requireString(Field.PATH)))
+      strings(resolveReferences(context.project, data.requireString(Field.PATH), waitLimitOf(data)))
     }
   )
 

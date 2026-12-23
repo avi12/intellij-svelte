@@ -10,8 +10,11 @@ import com.avi12.intellijsvelte.bridge.callbacks.callbackAsk
 import com.avi12.intellijsvelte.bridge.resolve.ApiPolicy
 import com.avi12.intellijsvelte.bridge.resolve.MemberResolver
 import com.avi12.intellijsvelte.bridge.session.BridgeSession
+import com.avi12.intellijsvelte.bridge.values.CallHandles
 import com.avi12.intellijsvelte.bridge.values.ValueEncoder
+import com.avi12.intellijsvelte.capabilities.settle
 import com.avi12.intellijsvelte.dev.register.userClasses
+import com.avi12.intellijsvelte.ide.ConcurrentCalls
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.SessionResources
@@ -26,34 +29,30 @@ import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
-import com.avi12.intellijsvelte.wire.Reply
 import com.avi12.intellijsvelte.wire.RequestHandler
-import com.avi12.intellijsvelte.wire.describeFailure
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import java.util.concurrent.ConcurrentHashMap
 
 /** The `bridge: { allowInternal }` of the config, as the build wrote it into the host's properties. */
 internal const val ALLOW_INTERNAL_PROPERTY = "bridge.allowInternal"
 
 /**
- * The bridge's messages. They are routed outside the IDE queue: a call may wait for the UI thread, a lock or the
- * disk, and a cancel has to get past it. Calls therefore run concurrently; ordering is the app's to ask for, by
+ * The bridge's messages. They are routed outside the IDE queue, among the [calls] the app can give up: a call may wait
+ * for the UI thread, a lock or the disk. They therefore run concurrently; ordering is the app's to ask for, by
  * awaiting a call or putting the calls in one batch.
  */
-internal fun bridgeRoutes(context: IdeContext): Map<String, RequestHandler> = BridgeRoutes(context).routes
+internal fun bridgeRoutes(
+  context: IdeContext,
+  calls: ConcurrentCalls
+): Map<String, RequestHandler> = BridgeRoutes(context, calls).routes
 
 private class BridgeRoutes(
-  private val context: IdeContext
+  private val context: IdeContext,
+  private val calls: ConcurrentCalls
 ) {
   private val session = context.project.service<BridgeSession>()
   private val handles = session.handles
   private val encoder = ValueEncoder(handles)
-  private val jobs = ConcurrentHashMap<Int, Job>()
   private val policy = ApiPolicy(HostSettings.valueOf(ALLOW_INTERNAL_PROPERTY) == "true")
   private val resolver = MemberResolver(userClasses::loader)
   private val callbacks by lazy {
@@ -62,16 +61,10 @@ private class BridgeRoutes(
     }
   }
   private val threads by lazy { PlatformThreads(context.project) }
-  private val runner by lazy {
-    val engine = CallEngine(handles, resolver, policy, callbacks, ::root)
-    CallRunner(engine, encoder, threads)
-  }
+  private val engine by lazy { CallEngine(handles, resolver, policy, callbacks, ::root) }
   private val subscriptions by lazy {
     Subscriptions(context.project, context.parent, resolver, policy, encoder, context.send).also {
-      context.project.service<SessionResources>().onEnd {
-        it.unsubscribeAll()
-        jobs.values.forEach { job -> job.cancel(null) }
-      }
+      context.project.service<SessionResources>().onEnd(it::unsubscribeAll)
     }
   }
 
@@ -79,7 +72,6 @@ private class BridgeRoutes(
     mapOf(
       MessageType.BRIDGE_CALL to calling(Field.VALUE) { data -> listOf(data.member(Field.CALL)) },
       MessageType.BRIDGE_BATCH to calling(Field.VALUES) { data -> data.member(Field.CALLS).itemsOrEmpty() },
-      MessageType.BRIDGE_CANCEL to immediate { data -> jobs[data.requireInt(Field.CALL_ID)]?.cancel(null) },
       MessageType.BRIDGE_RELEASE to immediate { data -> handles.release(data.member(Field.HANDLES).intItems()) },
       MessageType.BRIDGE_SUBSCRIBE to immediate(::subscribe),
       MessageType.BRIDGE_UNSUBSCRIBE to
@@ -109,36 +101,46 @@ private class BridgeRoutes(
   private fun JsonValue.intItems() = itemsOrEmpty().mapNotNull { it.intOrNull() }
 
   private fun immediate(action: (JsonValue) -> Unit) =
-    RequestHandler { request, reply ->
-      runCatching { action(request.data) }
-        .onSuccess { reply.succeed(JsonNull) }
-        .onFailure { reply.fail(describeFailure(it)) }
-    }
+    RequestHandler { request, reply -> reply.settle(runCatching { action(request.data) }.map { JsonNull }) }
 
   private fun calling(
     answerKey: String,
     callsOf: (JsonValue) -> List<JsonValue>
   ) = RequestHandler { request, reply ->
-    val callId = request.data.requireInt(Field.CALL_ID)
     val specs = { callsOf(request.data).map(CallSpec::parse) }
-    val dispatch = {
-      val work: suspend () -> JsonValue = { answerOf(answerKey, runner.run(specs())) }
-      val job = context.scope.launch(start = CoroutineStart.LAZY) { settle(reply, callId, work) }
-      jobs[callId] = job
-      job.start()
-      Unit
-    }
-    val settleHere = { outcome: Result<List<JsonValue>> ->
-      outcome
-        .onSuccess { reply.succeed(answerOf(answerKey, it)) }
-        .onFailure { reply.fail(describeFailure(it)) }
-      Unit
-    }
-    val nested = NestedBridgeCall(specs, runner, threads, settleHere, dispatch)
+    val made = CallHandles(handles)
+    val runner = CallRunner(engine, ValueEncoder(made), threads)
+
+    // The app never hears of the objects of a call that failed, so it could not let go of them
+    fun answerOf(outcome: Result<List<JsonValue>>): Result<JsonValue> =
+      outcome.map { answerOf(answerKey, it) }.onFailure { made.release() }
+
+    val call =
+      calls.prepare(request, reply, onUnheard = made::release) {
+        answerOf(runCatching { runner.run(specs()) }).getOrThrow()
+      }
+    val nested =
+      NestedBridgeCall(
+        specs = {
+          check(!call.isCancelled) { "The app gave the call up" }
+          specs()
+        },
+        runner = runner,
+        threads = threads,
+        settle = {
+          val isHeard = reply.settle(answerOf(it))
+          if (!isHeard) {
+            made.release()
+          }
+          // Its work ran on the waiting thread instead
+          call.cancel(null)
+        },
+        dispatch = { call.start() }
+      )
     val invocationId = request.data.member(Field.INVOCATION_ID).intOrNull()
     val isTaken = invocationId != null && session.invocations.offer(invocationId, nested)
     if (!isTaken) {
-      dispatch()
+      call.start()
     }
   }
 
@@ -152,21 +154,5 @@ private class BridgeRoutes(
         else -> JsonArray(answers)
       }
     return jsonObject(answerKey to answer)
-  }
-
-  private suspend fun settle(
-    reply: Reply,
-    callId: Int,
-    work: suspend () -> JsonValue
-  ) {
-    val outcome = runCatching { work() }
-    jobs.remove(callId)
-    val failure = outcome.exceptionOrNull()
-    outcome.onSuccess { reply.succeed(it) }
-    if (failure is CancellationException) {
-      reply.fail("the call was cancelled")
-      throw failure
-    }
-    failure?.let { reply.fail(describeFailure(it)) }
   }
 }

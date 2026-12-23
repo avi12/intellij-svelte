@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.process
 
 import com.avi12.intellijsvelte.bridge.bridgeRoutes
+import com.avi12.intellijsvelte.capabilities.settle
 import com.avi12.intellijsvelte.dev.exchange.DevProblemSource
 import com.avi12.intellijsvelte.dev.isDevelopmentRun
 import com.avi12.intellijsvelte.ide.ConcurrentCalls
@@ -9,6 +10,7 @@ import com.avi12.intellijsvelte.ide.IdeQueue
 import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.ide.concurrentHandlers
 import com.avi12.intellijsvelte.ide.ideHandlers
+import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
@@ -20,7 +22,6 @@ import com.avi12.intellijsvelte.wire.MessageType
 import com.avi12.intellijsvelte.wire.Reply
 import com.avi12.intellijsvelte.wire.RequestFrame
 import com.avi12.intellijsvelte.wire.RequestHandler
-import com.avi12.intellijsvelte.wire.describeFailure
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.service
@@ -47,12 +48,16 @@ internal class HostRoutes(
     ide.project.service<SessionResources>().onEnd(calls::cancelRunning)
   }
 
+  /** Another app is about to start: ends what the lines of the one before it, read after its end, still started. */
+  fun endCalls() = calls.cancelRunning()
+
   fun table(): Map<String, RequestHandler> =
     ideHandlers(ide).mapValues { ideQueue.route(it.value) } +
       concurrentHandlers(ide).mapValues { calls.route(it.value) } +
-      bridgeRoutes(ide) +
+      bridgeRoutes(ide, calls) +
       mapOf(
         MessageType.HELLO to RequestHandler(::greet),
+        MessageType.CANCEL_REQUEST to calls.cancelRoute(),
         MessageType.COMMIT to RequestHandler(::commit),
         MessageType.SHUTDOWN to
           RequestHandler { _, reply ->
@@ -83,9 +88,7 @@ internal class HostRoutes(
   ) {
     val commit = OpParser.parse(request.data)
     onUiThread(ide.project) {
-      runCatching { ui.apply(commit) }
-        .onSuccess { reply.succeed() }
-        .onFailure { reply.fail(describeFailure(it)) }
+      reply.settle(runCatching { ui.apply(commit) }.map { JsonNull })
     }
   }
 }

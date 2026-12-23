@@ -1,7 +1,9 @@
 package com.avi12.intellijsvelte.language.naming
 
+import com.avi12.intellijsvelte.capabilities.ProjectCapabilities
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
-import com.intellij.openapi.project.DumbService
+import com.avi12.intellijsvelte.wire.Capability
+import com.intellij.openapi.components.service
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -27,7 +29,7 @@ internal class GrammarReference(
   private fun elsewhere(name: String): PsiElement? {
     val naming = grammar.tables.naming
     val project = element.project
-    val isUnsearchable = naming.exports.isEmpty() || DumbService.isDumb(project)
+    val isUnsearchable = naming.exports.isEmpty() || !project.service<ProjectCapabilities>().has(Capability.INDEX)
     if (isUnsearchable) {
       return null
     }

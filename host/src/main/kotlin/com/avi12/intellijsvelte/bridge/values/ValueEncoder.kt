@@ -16,7 +16,7 @@ import java.lang.reflect.Array as ReflectArray
  * same way), everything else as a handle the app can call into.
  */
 internal class ValueEncoder(
-  private val handles: HandleTable
+  private val handles: HandleKeeper
 ) {
   fun encode(
     value: Any?,

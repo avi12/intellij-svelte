@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.actions.actionHandlers
 import com.avi12.intellijsvelte.audio.audioHandlers
 import com.avi12.intellijsvelte.buildsystem.buildSystemHandlers
 import com.avi12.intellijsvelte.buildtool.buildToolHandlers
+import com.avi12.intellijsvelte.capabilities.capabilityHandlers
 import com.avi12.intellijsvelte.clipboard.clipboardHandlers
 import com.avi12.intellijsvelte.debug.process.debugHandlers
 import com.avi12.intellijsvelte.decorations.decorationHandlers
@@ -16,7 +17,6 @@ import com.avi12.intellijsvelte.gate.trustHandlers
 import com.avi12.intellijsvelte.harness.ideTestHandlers
 import com.avi12.intellijsvelte.icons.iconHandlers
 import com.avi12.intellijsvelte.indexes.indexHandlers
-import com.avi12.intellijsvelte.indexes.indexQueryHandlers
 import com.avi12.intellijsvelte.language.providers.providerHandlers
 import com.avi12.intellijsvelte.licensing.licensingHandlers
 import com.avi12.intellijsvelte.notifications.notificationHandlers
@@ -78,7 +78,7 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     debugHandlers(context),
     syntaxTreeHandlers(context),
     diffHandlers(context),
-    indexHandlers(context),
+    capabilityHandlers(context),
     ideTestHandlers(context),
     context.downloadsHandlers(),
     context.tabsHandlers(),
@@ -99,8 +99,9 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
   ).fold(emptyMap()) { handlers, area -> handlers + area }
 
 /**
- * The IDE messages that may wait long for an index, answered side by side instead of in the queue: in a project with no
- * index they take their whole limit, which would hold up every other call of the app. They end with the app that asked.
+ * The IDE messages that may wait long for a capability, answered side by side instead of in the queue: in a project
+ * that lacks it they take their whole limit, which would hold up every other call of the app. They end when the app
+ * gives them up, or with the app that asked.
  */
 internal fun concurrentHandlers(context: IdeContext): Map<String, IdeHandler> =
-  indexQueryHandlers(context) + referenceHandlers(context)
+  indexHandlers(context) + referenceHandlers(context)

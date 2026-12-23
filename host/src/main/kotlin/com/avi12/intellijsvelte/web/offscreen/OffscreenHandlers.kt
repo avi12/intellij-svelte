@@ -9,10 +9,9 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
-import com.avi12.intellijsvelte.webview.page.PageViewOpening
 import com.avi12.intellijsvelte.webview.page.PageViewRequest
 import com.avi12.intellijsvelte.webview.page.RuntimeShim
-import com.avi12.intellijsvelte.webview.page.requestPageView
+import com.avi12.intellijsvelte.webview.page.openPageView
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.OffscreenMessage
 import com.intellij.openapi.application.ApplicationManager
@@ -29,19 +28,13 @@ private class OffscreenDocument(
 ) {
   private var view: PageView? = null
 
-  fun open(data: JsonValue): String? {
+  /** Loads the page, into the document that is open when there is one; a page that cannot be shown leaves none open. */
+  fun open(data: JsonValue) {
     val page = PageRequest.of(data)
-    val opened =
-      view ?: when (val opening = requestPageView(PageViewRequest(::signalled, RuntimeShim.SCRIPT, true))) {
-        is PageViewOpening.Unavailable -> return opening.message
-        is PageViewOpening.Opened -> adopt(opening.view)
-      }
-    val failure = page.loadInto(opened)
-    val hasFailed = failure != null
-    if (hasFailed) {
-      close()
-    }
-    return failure
+    val request = PageViewRequest(::signalled, RuntimeShim.SCRIPT, true)
+    runCatching {
+      page.loadInto(view ?: adopt(openPageView(context.project, request)))
+    }.onFailure { close() }.getOrThrow()
   }
 
   fun post(message: JsonValue) {
@@ -74,7 +67,8 @@ internal fun IdeContext.offscreenHandlers(): Map<String, IdeHandler> {
   }
   return mapOf(
     OffscreenMessage.OPEN_OFFSCREEN_DOCUMENT to { data ->
-      failureAnswer(withContext(Dispatchers.EDT) { document.open(data) })
+      withContext(Dispatchers.EDT) { document.open(data) }
+      JsonNull
     },
     OffscreenMessage.CLOSE_OFFSCREEN_DOCUMENT to { _ ->
       withContext(Dispatchers.EDT) { document.close() }

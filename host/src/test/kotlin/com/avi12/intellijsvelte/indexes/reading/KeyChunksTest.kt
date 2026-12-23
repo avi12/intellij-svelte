@@ -1,5 +1,7 @@
 package com.avi12.intellijsvelte.indexes.reading
 
+import com.avi12.intellijsvelte.capabilities.CapabilityUnavailableException
+import com.avi12.intellijsvelte.wire.Capability
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -7,7 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.concurrent.atomic.AtomicInteger
@@ -51,15 +53,32 @@ class KeyChunksTest {
           listOf(chunk.size)
         }
       assertTrue(most.get() <= WORKERS)
-      assertEquals(CHUNKS, sizes?.size)
-      assertEquals(KEYS_PER_READ, sizes?.max())
+      assertEquals(CHUNKS, sizes.size)
+      assertEquals(KEYS_PER_READ, sizes.max())
     }
 
   @Test
-  fun `one chunk with no index to read leaves no answer, and no keys are an empty one`() =
+  fun `one chunk that lacks an index fails them all as it did, and the workers are free again`() {
+    val failure =
+      assertThrows(CapabilityUnavailableException::class.java) {
+        runBlocking {
+          readInChunks<String>(keys, workers) { chunk ->
+            val isLast = chunk.last() == keys.last()
+            if (isLast) {
+              throw CapabilityUnavailableException(Capability.INDEX, "none")
+            }
+            delay(1)
+            chunk
+          }
+        }
+      }
+    assertEquals("none", failure.message)
+    assertEquals(WORKERS, workers.availablePermits)
+  }
+
+  @Test
+  fun `no keys are an empty answer`() =
     runBlocking {
-      val found = readInChunks(keys, workers) { chunk -> chunk.takeIf { keys.last() !in it } }
-      assertNull(found)
       assertEquals(emptyList<String>(), readInChunks(emptyList(), workers) { it })
     }
 }

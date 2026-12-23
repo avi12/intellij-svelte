@@ -7,19 +7,19 @@ private const val HIDDEN_WIDTH = 1280
 private const val HIDDEN_HEIGHT = 720
 
 /**
- * The host built against an IDE that has a browser (JCEF); `src/nojcef` holds the other build's. Throws a
- * [LinkageError] where the plugin runs in an IDE without one: ask through [requestPageView], which words it.
+ * Why the browser (JCEF) of the IDE this host was built against shows no page, or null when it does; `src/nojcef` holds
+ * the build's for an IDE without one. Throws a [LinkageError] where the plugin runs in such an IDE all the same: ask
+ * through [browserSource] or [openPageView], which word it.
  */
-internal fun openPageView(request: PageViewRequest): PageViewOpening {
-  val isEnabled = JBCefApp.isSupported()
-  if (!isEnabled) {
-    return PageViewOpening.Unavailable(UnavailableReason.BROWSER_DISABLED)
-  }
+internal fun whyNoBrowser(): String? = BROWSER_OFF.takeUnless { JBCefApp.isSupported() }
+
+/** A browser for one page, where [whyNoBrowser] has nothing against it. */
+internal fun startPageView(request: PageViewRequest): PageView =
   if (request.isHidden) {
-    return PageViewOpening.Opened(hidden(request))
+    hidden(request)
+  } else {
+    pageOn(JBCefBrowser(), request)
   }
-  return PageViewOpening.Opened(pageOn(JBCefBrowser(), request))
-}
 
 private fun pageOn(
   browser: JBCefBrowser,

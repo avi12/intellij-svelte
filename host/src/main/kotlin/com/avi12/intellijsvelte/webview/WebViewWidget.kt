@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.webview
 
+import com.avi12.intellijsvelte.capabilities.failureOf
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
@@ -16,9 +17,9 @@ import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.page.MediaDevice
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
-import com.avi12.intellijsvelte.webview.page.PageViewOpening
 import com.avi12.intellijsvelte.webview.page.PageViewRequest
-import com.avi12.intellijsvelte.webview.page.requestPageView
+import com.avi12.intellijsvelte.webview.page.openPageView
+import com.avi12.intellijsvelte.wire.Failure
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
@@ -98,17 +99,15 @@ internal class WebViewWidget(
     if (isSettled) {
       return view
     }
-    when (val opening = requestPageView(PageViewRequest(::signalled))) {
-      is PageViewOpening.Opened -> adopt(opening.view)
-      is PageViewOpening.Unavailable -> refuse(opening)
-    }
+    runCatching { openPageView(context.project, PageViewRequest(::signalled)) }
+      .fold(::adopt) { refuse(failureOf(it)) }
     return view
   }
 
-  private fun refuse(refusal: PageViewOpening.Unavailable) {
+  private fun refuse(failure: Failure) {
     isViewRefused = true
-    panel.showNote(StringUtil.escapeXmlEntities(refusal.message))
-    val payload = jsonObject(Field.REASON to refusal.reason.wire.toJson(), Field.MESSAGE to refusal.message.toJson())
+    panel.showNote(StringUtil.escapeXmlEntities(failure.reason))
+    val payload = jsonObject(Field.MESSAGE to failure.reason.toJson(), Field.MISSING to failure.missing.toJson())
     context.emit(EventName.UNAVAILABLE, payload)
   }
 

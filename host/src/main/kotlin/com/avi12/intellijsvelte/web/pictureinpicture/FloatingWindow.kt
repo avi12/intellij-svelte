@@ -10,9 +10,8 @@ import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.web.offscreen.PageRequest
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
-import com.avi12.intellijsvelte.webview.page.PageViewOpening
 import com.avi12.intellijsvelte.webview.page.PageViewRequest
-import com.avi12.intellijsvelte.webview.page.requestPageView
+import com.avi12.intellijsvelte.webview.page.openPageView
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.PictureInPictureMessage
 import com.avi12.intellijsvelte.wire.web.windows.PictureInPictureEventName
@@ -33,20 +32,15 @@ internal class FloatingWindow(
   private var view: PageView? = null
   private var dialog: JDialog? = null
 
-  /** Opens the window, or loads the page again in the open one, which keeps its place and size. */
-  fun open(data: JsonValue): String? {
+  /**
+   * Opens the window, or loads the page again in the open one, which keeps its place and size; a page that cannot be
+   * shown leaves none open.
+   */
+  fun open(data: JsonValue) {
     val page = PageRequest.of(data)
-    val shown =
-      view ?: when (val opening = requestPageView(PageViewRequest(::signalled))) {
-        is PageViewOpening.Unavailable -> return opening.message
-        is PageViewOpening.Opened -> showInWindow(opening.view, data)
-      }
-    val failure = page.loadInto(shown)
-    val hasFailed = failure != null
-    if (hasFailed) {
-      close()
-    }
-    return failure
+    runCatching {
+      page.loadInto(view ?: showInWindow(openPageView(context.project, PageViewRequest(::signalled)), data))
+    }.onFailure { close() }.getOrThrow()
   }
 
   fun post(message: JsonValue) {

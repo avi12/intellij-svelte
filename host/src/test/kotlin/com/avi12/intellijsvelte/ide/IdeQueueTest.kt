@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ide
 
 import com.avi12.intellijsvelte.json.JsonNull
+import com.avi12.intellijsvelte.wire.Failure
 import com.avi12.intellijsvelte.wire.Frame
 import com.avi12.intellijsvelte.wire.Reply
 import com.avi12.intellijsvelte.wire.RequestFrame
@@ -26,7 +27,7 @@ class IdeQueueTest {
 
     assertEquals(
       listOf(
-        ResponseFrame(1, error = "a write action cancelled the read"),
+        ResponseFrame(1, failure = Failure("a write action cancelled the read")),
         ResponseFrame(2, response = JsonNull)
       ),
       answered
