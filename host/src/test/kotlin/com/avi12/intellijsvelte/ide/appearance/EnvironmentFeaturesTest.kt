@@ -3,7 +3,9 @@ package com.avi12.intellijsvelte.ide.appearance
 import com.avi12.intellijsvelte.json.JsonWriter
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.awt.Dimension
 
 class EnvironmentFeaturesTest {
   private val desktop =
@@ -74,9 +76,22 @@ class EnvironmentFeaturesTest {
         """"scale":1.5,"hover":null,"anyHover":null,"pointer":null,"anyPointer":null,"update":"fast",""" +
         """"scripting":"enabled","displayMode":"standalone","colorBits":8,"locale":"en-US",""" +
         """"systemColors":{"canvas":"#f7f8fa"},"fonts":{"Inter":{"exHeight":0.5,"zeroWidth":0.6,""" +
-        """"capHeight":0.7,"ideographWidth":1,"lineHeight":1.2}}}""",
+        """"capHeight":0.7,"ideographWidth":1,"lineHeight":1.2}},""" +
+        """"invertedColors":null,"screenWidth":null,"screenHeight":null}""",
       text
     )
+  }
+
+  @Test
+  fun `an inverted screen, reduced transparency and the screen's size are told where they are known`() {
+    val facts =
+      desktop.copy(isColorInverted = true, isTransparencyReduced = false, screen = Dimension(1920, 1080))
+    val features = EnvironmentFeatures.of(facts)
+    assertEquals("inverted", features.invertedColors)
+    assertEquals("no-preference", features.reducedTransparency)
+    val json = JsonWriter.write(features.toJson())
+    assertTrue(json.contains("\"screenWidth\":1920,\"screenHeight\":1080"), json)
+    assertNull(EnvironmentFeatures.of(desktop).invertedColors)
   }
 
   private companion object {

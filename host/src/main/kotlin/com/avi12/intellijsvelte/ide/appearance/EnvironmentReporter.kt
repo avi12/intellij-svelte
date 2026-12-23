@@ -9,10 +9,12 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.IdeFrame
 import com.intellij.ui.scale.JBUIScale
+import java.awt.Dimension
 import java.awt.GraphicsEnvironment
 import java.awt.MouseInfo
 import java.awt.Toolkit
 import java.beans.PropertyChangeListener
+import kotlin.math.roundToInt
 
 private const val HIGH_CONTRAST_PROPERTY = "win.highContrast.on"
 private const val HIGH_CONTRAST_THEME = "high contrast"
@@ -30,7 +32,10 @@ private fun probePlatform(): EnvironmentFeatures {
       displayBitDepth = displayBitDepth(),
       locale = DynamicBundle.getLocale().toLanguageTag(),
       systemColors = SystemColor.inTheme(),
-      fonts = FontMeasures.ofIde()
+      fonts = FontMeasures.ofIde(),
+      isColorInverted = isSystemColorInverted(),
+      isTransparencyReduced = isSystemTransparencyReduced(),
+      screen = screenSize()
     )
   )
 }
@@ -39,6 +44,17 @@ private fun displayBitDepth(): Int? =
   runCatching {
     val device = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice
     device.displayMode.bitDepth
+  }.getOrNull()
+
+// In CSS pixels, as the sizes of the surfaces are reported
+private fun screenSize(): Dimension? =
+  runCatching {
+    val bounds =
+      GraphicsEnvironment
+        .getLocalGraphicsEnvironment()
+        .defaultScreenDevice.defaultConfiguration.bounds
+    val scale = JBUIScale.scale(1f)
+    Dimension((bounds.width / scale).roundToInt(), (bounds.height / scale).roundToInt())
   }.getOrNull()
 
 /** Tells the app the media features of the IDE on connect and whenever what the system asks for changes. */

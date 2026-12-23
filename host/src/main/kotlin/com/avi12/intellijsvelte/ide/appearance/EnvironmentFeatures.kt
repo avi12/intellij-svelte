@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
+import java.awt.Dimension
 
 /** What the platform could be asked; each is null where it has no way to tell. */
 internal data class PlatformFacts(
@@ -23,7 +24,12 @@ internal data class PlatformFacts(
   /** The system colors of CSS in the IDE's theme, as hex by name. */
   val systemColors: Map<String, String> = emptyMap(),
   /** How large the parts of the IDE's fonts are, by family. */
-  val fonts: Map<String, FontMeasures> = emptyMap()
+  val fonts: Map<String, FontMeasures> = emptyMap(),
+  /** Whether the system inverts the colors of the screen; null where there is no way to tell. */
+  val isColorInverted: Boolean? = null,
+  val isTransparencyReduced: Boolean? = null,
+  /** The size of the main screen in CSS pixels. */
+  val screen: Dimension? = null
 )
 
 /**
@@ -44,7 +50,9 @@ internal data class EnvironmentFeatures(
   val colorBits: Int?,
   val locale: String,
   val systemColors: Map<String, String>,
-  val fonts: Map<String, FontMeasures>
+  val fonts: Map<String, FontMeasures>,
+  val invertedColors: String?,
+  val screen: Dimension?
 ) {
   fun toJson(): JsonValue =
     jsonObject(
@@ -63,7 +71,10 @@ internal data class EnvironmentFeatures(
       Field.COLOR_BITS to (colorBits?.toJson() ?: JsonNull),
       Field.LOCALE to locale.toJson(),
       Field.SYSTEM_COLORS to JsonObject(systemColors.mapValues { it.value.toJson() }),
-      Field.FONTS to JsonObject(fonts.mapValues { it.value.toJson() })
+      Field.FONTS to JsonObject(fonts.mapValues { it.value.toJson() }),
+      Field.INVERTED_COLORS to invertedColors.toJson(),
+      Field.SCREEN_WIDTH to (screen?.width?.toJson() ?: JsonNull),
+      Field.SCREEN_HEIGHT to (screen?.height?.toJson() ?: JsonNull)
     )
 
   companion object {
@@ -75,14 +86,14 @@ internal data class EnvironmentFeatures(
 
     /**
      * Answers each feature from the facts: a contrast or a motion preference the system does not say is unknown, and so
-     * are transparency (no platform API tells it) and a pointer with no known mouse.
+     * are transparency, an inverted screen and a pointer with no known mouse.
      */
     fun of(facts: PlatformFacts): EnvironmentFeatures {
       val hasMouse = (facts.mouseButtons ?: 0) > 0
       return EnvironmentFeatures(
-        reducedMotion = motionOf(facts.isMotionReduced),
+        reducedMotion = reductionOf(facts.isMotionReduced),
         contrast = contrastOf(facts),
-        reducedTransparency = null,
+        reducedTransparency = reductionOf(facts.isTransparencyReduced),
         forcedColors = "active".takeIf { facts.isSystemHighContrast == true } ?: "none",
         scale = facts.scale,
         hover = "hover".takeIf { hasMouse },
@@ -93,11 +104,13 @@ internal data class EnvironmentFeatures(
         colorBits = colorBitsOf(facts.displayBitDepth),
         locale = facts.locale,
         systemColors = facts.systemColors,
-        fonts = facts.fonts
+        fonts = facts.fonts,
+        invertedColors = facts.isColorInverted?.let { "inverted".takeIf { _ -> it } ?: "none" },
+        screen = facts.screen
       )
     }
 
-    private fun motionOf(isReduced: Boolean?): String? =
+    private fun reductionOf(isReduced: Boolean?): String? =
       isReduced?.let { "reduce".takeIf { _ -> it } ?: "no-preference" }
 
     private fun contrastOf(facts: PlatformFacts): String? =
