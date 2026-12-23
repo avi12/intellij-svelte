@@ -19,6 +19,8 @@ use hierarchy::{base_arguments, environment_of, visit_hierarchy, Visit};
 use member::{accessor_of, describe_member, SurfaceMember};
 
 const CONSTRUCTOR: &str = "<init>";
+/// The platform's marker of what works in a project that has no index: an interface with no members.
+pub(crate) const DUMB_AWARE: &str = "com.intellij.openapi.project.DumbAware";
 
 /// Why a surface cannot be built: a hierarchy the generated class cannot extend, or a signature that cannot be read.
 #[derive(Debug)]
@@ -62,6 +64,8 @@ pub(crate) struct Surface<'m> {
     pub(crate) members: Vec<SurfaceMember<'m>>,
     /// The parameters of each constructor of the base type.
     pub(crate) constructors: Vec<Vec<ConstructorParameter>>,
+    /// Whether the base type, or a type it extends, is marked as working in a project that has no index.
+    pub(crate) is_dumb_aware: bool,
 }
 
 /// The JVM descriptor up to its `)`, as `slice(0, indexOf(")"))` cuts it.
@@ -258,5 +262,9 @@ pub(crate) fn build_surface<'m>(
         constraints: base.constraints,
         members,
         constructors: constructors_of(model, position, context)?,
+        is_dumb_aware: visits
+            .iter()
+            .filter_map(|visit| model.type_at(visit.position))
+            .any(|visited| visited.name == DUMB_AWARE),
     })
 }

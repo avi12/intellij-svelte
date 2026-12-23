@@ -2,6 +2,7 @@
 //! line of `plugin.xml` and the shapes of its answers.
 
 mod answer;
+mod awareness;
 mod declaration;
 mod emit;
 mod internal;
@@ -17,16 +18,17 @@ use serde_json::Value;
 
 use crate::extensions::model::IndexedModel;
 use crate::extensions::policy::wait::{Wait, WaitOverride};
-use crate::extensions::shape::adapters::adapter_for;
+use crate::extensions::shape::adapters::{adapter_for, Adapter};
 use crate::extensions::shape::Shape;
 use crate::extensions::surface::build_surface;
 use crate::extensions::surface::constructor::base_constructor_arguments;
 use crate::extensions::surface::exposed::expose_members;
 use crate::extensions::text::kotlin::{generated_class, KotlinFile};
 use crate::extensions::text::ordered::OrderedMap;
+use awareness::{agreeing_attributes, awareness_of};
 use emit::{render_extension_class, ExtensionClass};
 use internal::uses_internal;
-use methods::{plan_methods, Given};
+use methods::{plan_methods, Given, PlannedMethod};
 use point::{resolve_point, ResolvedPoint};
 
 /// Why an extension cannot be planned: a refusal the extension's name prefixes, or an error that stands as it is.
@@ -47,7 +49,7 @@ pub(crate) struct PointRules {
 
 /// The options an extension file gives besides its methods.
 #[derive(Debug, Default, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct RawOptions {
     /// Accepted and not read: the caller names the id it plans under.
     #[serde(default, rename = "id")]
@@ -56,6 +58,9 @@ pub(crate) struct RawOptions {
     attributes: Option<OrderedMap<Value>>,
     #[serde(default)]
     waits: Option<OrderedMap<WaitOverride>>,
+    /// Whether the methods read the index, so the platform must leave the extension out where there is none.
+    #[serde(default)]
+    needs_index: Option<bool>,
 }
 
 /// An extension as the extension file gives it; a method given as a function is `{ "$function": true }`.
@@ -78,6 +83,7 @@ impl RawExtension {
                 _id: None,
                 attributes: Some(attributes),
                 waits: None,
+                needs_index: None,
             }),
         }
     }
@@ -147,6 +153,24 @@ fn choose_subtype<'m>(
     }
 }
 
+/// The shape of every answer Node gives: of each method it is asked for, and of the methods the adapter adds.
+fn answer_shapes(
+    planned: Vec<PlannedMethod<'_, '_>>,
+    adapter: Option<&Adapter>,
+) -> OrderedMap<Shape> {
+    let mut shapes = OrderedMap::default();
+    for method in planned
+        .into_iter()
+        .filter(|method| method.policy.wait != Wait::Constant)
+    {
+        shapes.set(method.member.name.to_owned(), method.shape);
+    }
+    for method in adapter.map_or(&[][..], |adapter| adapter.methods) {
+        shapes.set(method.name.to_owned(), method.shape());
+    }
+    shapes
+}
+
 /// Plans one extension: `is_strict` for an extension file (only the methods it gives are overridden and anything it
 /// cannot answer is an error), else every method that can be answered is, which is how the catalog is proven. The
 /// error names the extension, the point and the fix.
@@ -196,6 +220,13 @@ pub(crate) fn plan_extension(
             "its methods name Kotlin internal types; set `extensions: { allowInternal: true }` in the config to use it anyway",
         ));
     }
+    let awareness = awareness_of(
+        point.base_type,
+        &surface,
+        &extension.implementation,
+        options.and_then(|options| options.needs_index),
+    )
+    .map_err(|reason| refuse(&reason))?;
     let class_name = format!("Ext{}", pascal(id));
     let kotlin = render_extension_class(ExtensionClass {
         class_name: &class_name,
@@ -209,22 +240,15 @@ pub(crate) fn plan_extension(
         methods: &planned,
         extra_members: adapter.map_or_else(Vec::new, |adapter| adapter.members(id)),
         is_using_internal,
+        awareness,
     });
     let attributes = options
         .and_then(|options| options.attributes.as_ref())
         .unwrap_or(&empty_attributes);
-    let xml = xml::render_point_element(&point, generated_class(&class_name), attributes)
+    let attributes =
+        agreeing_attributes(&point, attributes, awareness).map_err(|reason| refuse(&reason))?;
+    let xml = xml::render_point_element(&point, generated_class(&class_name), &attributes)
         .map_err(|reason| refuse(&reason))?;
-    let mut shapes = OrderedMap::default();
-    for method in planned
-        .into_iter()
-        .filter(|method| method.policy.wait != Wait::Constant)
-    {
-        shapes.set(method.member.name.to_owned(), method.shape);
-    }
-    for method in adapter.map_or(&[][..], |adapter| adapter.methods) {
-        shapes.set(method.name.to_owned(), method.shape());
-    }
     Ok(PlannedExtension {
         id: id.to_owned(),
         point: point.name.to_owned(),
@@ -234,6 +258,6 @@ pub(crate) fn plan_extension(
         class_name,
         kotlin,
         xml,
-        shapes,
+        shapes: answer_shapes(planned, adapter),
     })
 }

@@ -54,6 +54,7 @@ export interface RawExtension {
         readonly id?: string | undefined;
         readonly attributes?: Readonly<Record<string, unknown>> | undefined;
         readonly waits?: Readonly<Record<string, WaitOverride | undefined>> | undefined;
+        readonly needsIndex?: boolean | undefined;
       }
     | undefined;
 }
@@ -86,7 +87,8 @@ function crossing({ point, implementation, options }: RawExtension) {
     ),
     options: {
       attributes: options?.attributes,
-      waits: options?.waits
+      waits: options?.waits,
+      needsIndex: options?.needsIndex
     }
   };
 }

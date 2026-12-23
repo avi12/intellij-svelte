@@ -2,8 +2,10 @@
 //! it overrides forwards to Node under its wait policy. Everything is spelled
 //! out by the metadata and the policy table; nothing here knows a point.
 
+use crate::extensions::plan::awareness::Awareness;
 use crate::extensions::plan::declaration::write_override;
 use crate::extensions::plan::methods::PlannedMethod;
+use crate::extensions::surface::DUMB_AWARE;
 use crate::extensions::text::kotlin::{kotlin_file, KotlinFile};
 
 const IMPORTS: [&str; 3] = [
@@ -35,6 +37,8 @@ pub(crate) struct ExtensionClass<'c, 's, 'm> {
     pub(crate) extra_members: Vec<String>,
     /// Whether the class names a Kotlin `internal` declaration.
     pub(crate) is_using_internal: bool,
+    /// Whether the class names the marker of what works in a project that has no index.
+    pub(crate) awareness: Awareness,
 }
 
 /// Writes the Kotlin class of an extension: the file for the host project.
@@ -51,6 +55,7 @@ pub(crate) fn render_extension_class(spec: ExtensionClass<'_, '_, '_>) -> Kotlin
         methods,
         extra_members,
         is_using_internal,
+        awareness,
     } = spec;
     let base = if is_interface {
         supertype.to_owned()
@@ -75,8 +80,15 @@ pub(crate) fn render_extension_class(spec: ExtensionClass<'_, '_, '_>) -> Kotlin
     } else {
         format!(" where {}", constraints.join(", "))
     };
+    // The marker has no members, so any base type can be extended along with it
+    let is_marked = awareness == Awareness::Marked;
+    let marker = if is_marked {
+        format!(", {DUMB_AWARE}")
+    } else {
+        String::new()
+    };
     declaration.push(format!(
-        "{visibility}class {class_name}{generics} : {base}{bounds} {{"
+        "{visibility}class {class_name}{generics} : {base}{marker}{bounds} {{"
     ));
     let mut buffer = String::new();
     for method in methods {

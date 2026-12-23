@@ -1,5 +1,7 @@
 //! What only Kotlin's declarations say, proven on a model of one type per case.
 
+mod awareness;
+
 use serde_json::{json, Value};
 
 use crate::extensions::ExtensionModel;

@@ -7,6 +7,9 @@ import type { ExtensionDefinition, ExtensionImplementation, OptionsArgument, Poi
  * object. A method with no parameters may be a plain value instead of a
  * function (`getId: "my.widget"`): the build writes it into the class.
  *
+ * The IDE may call an extension in a project that has no index. One whose
+ * methods are of no use there says `needsIndex: true` in the options.
+ *
  * Extensions are the most common way for a plugin to extend the IDE's functionality.
  *
  * @example

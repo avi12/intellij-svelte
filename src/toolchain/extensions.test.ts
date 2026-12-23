@@ -32,7 +32,7 @@ test("a suspend method is awaited and answers Unit when Node does not", () => {
       }
     }),
     [
-      "class ExtDemo : demo.Startup {",
+      "class ExtDemo : demo.Startup, com.intellij.openapi.project.DumbAware {",
       "  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =",
       '    ExtensionCall.suspending("demo", "execute", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit',
       "}",
@@ -125,7 +125,7 @@ test("a base class is extended with its constructor, and arguments are made up w
         work: noop
       }
     }),
-    /class ExtDemo : demo\.Worker\(\) \{/u
+    /class ExtDemo : demo\.Worker\(\), com\.intellij\.openapi\.project\.DumbAware \{/u
   );
   assert.match(
     classBody({
@@ -134,7 +134,7 @@ test("a base class is extended with its constructor, and arguments are made up w
         work: noop
       }
     }),
-    /class ExtDemo : demo\.Needy\("", 0\) \{/u
+    /class ExtDemo : demo\.Needy\("", 0\), com\.intellij\.openapi\.project\.DumbAware \{/u
   );
 });
 
@@ -146,7 +146,34 @@ test("a type parameter is given its bound", () => {
         handle: noop
       }
     }),
-    /class ExtDemo : demo\.Generic<CharSequence> \{\n {2}override fun handle\(p0: CharSequence\)/u
+    /class ExtDemo : demo\.Generic<CharSequence>, com\.intellij\.openapi\.project\.DumbAware \{\n {2}override fun handle\(p0: CharSequence\)/u
+  );
+});
+
+test("an extension runs without an index unless its file says it needs one", () => {
+  const extension = {
+    point: "com.intellij.startup",
+    implementation: {
+      execute: noop
+    }
+  };
+  assert.match(
+    classBody({
+      ...extension,
+      options: {
+        needsIndex: false
+      }
+    }),
+    /^class ExtDemo : demo\.Startup, com\.intellij\.openapi\.project\.DumbAware \{/u
+  );
+  assert.match(
+    classBody({
+      ...extension,
+      options: {
+        needsIndex: true
+      }
+    }),
+    /^class ExtDemo : demo\.Startup \{/u
   );
 });
 

@@ -31,7 +31,8 @@ const definitionSchema = z.object({
             timeoutMs: z.number().positive().optional()
           })
         )
-        .optional()
+        .optional(),
+      needsIndex: z.boolean().optional()
     })
     .optional()
 });
