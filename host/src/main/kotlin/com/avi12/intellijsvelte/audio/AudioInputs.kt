@@ -25,7 +25,7 @@ internal class AudioInputs(
 ) {
   private val captures = ConcurrentHashMap<Int, AudioInputCapture>()
 
-  val handlers: Map<String, IdeHandler> =
+  fun handlers(): Map<String, IdeHandler> =
     mapOf(
       MessageType.OPEN_AUDIO_INPUT to { data -> open(data) }
     )

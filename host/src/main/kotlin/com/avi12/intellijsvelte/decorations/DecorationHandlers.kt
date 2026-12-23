@@ -61,11 +61,15 @@ private suspend fun addHighlighters(
  */
 internal fun decorationHandlers(context: IdeContext): Map<String, IdeHandler> {
   val project = context.project
-  val store = HighlighterStore()
-  Disposer.register(context.parent, store::clear)
-  project.service<SessionResources>().onEnd {
-    ApplicationManager.getApplication().invokeLater(store::clear, ModalityState.any())
-  }
+  val store =
+    context.state.keep {
+      HighlighterStore().also { made ->
+        Disposer.register(context.parent, made::clear)
+        project.service<SessionResources>().onEnd {
+          ApplicationManager.getApplication().invokeLater(made::clear, ModalityState.any())
+        }
+      }
+    }
   return mapOf(
     MessageType.ADD_HIGHLIGHTERS to { data -> addHighlighters(project, store, data) },
     MessageType.REMOVE_HIGHLIGHTERS to { data ->

@@ -85,7 +85,7 @@ private suspend fun runAction(data: JsonValue): JsonValue {
 
 /** How the plugin's actions look (kept in a cache the actions read), and running any action of the IDE by id. */
 internal fun actionHandlers(context: IdeContext): Map<String, IdeHandler> {
-  context.scope.launch { ActionGroups.warnOfMissing() }
+  context.state.once("actions") { context.scope.launch { ActionGroups.warnOfMissing() } }
   return mapOf(
     MessageType.SET_ACTION_STATE to { data -> setState(context.project, data) },
     MessageType.RUN_ACTION to { data -> runAction(data) },

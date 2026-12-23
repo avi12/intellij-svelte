@@ -24,7 +24,7 @@ import com.intellij.openapi.project.Project
 import java.util.concurrent.ConcurrentHashMap
 
 internal fun notificationHandlers(context: IdeContext): Map<String, IdeHandler> =
-  NotificationHandlers(context.project, context.send).handlers
+  context.state.keep { NotificationHandlers(context.project, context.send) }.handlers()
 
 /** Balloons in the IDE's notification area, which report back the action pressed and that they closed. */
 private class NotificationHandlers(
@@ -33,7 +33,7 @@ private class NotificationHandlers(
 ) {
   private val shown = ConcurrentHashMap<Int, Notification>()
 
-  val handlers: Map<String, IdeHandler> =
+  fun handlers(): Map<String, IdeHandler> =
     mapOf(
       MessageType.NOTIFY to { data -> notify(data) },
       MessageType.CLOSE_NOTIFICATION to { data -> close(data) }

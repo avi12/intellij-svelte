@@ -23,10 +23,12 @@ import kotlinx.coroutines.withContext
  * which the IDE tells no listener about. The reports end with the app.
  */
 internal fun IdeContext.tabsHandlers(): Map<String, IdeHandler> {
-  val watcher = BrowserWatcher(this)
-  project.service<SessionResources>().onEnd {
-    ApplicationManager.getApplication().invokeLater(watcher::stop)
-  }
+  val watcher =
+    state.keep {
+      BrowserWatcher(this).also { made ->
+        project.service<SessionResources>().onEnd { ApplicationManager.getApplication().invokeLater(made::stop) }
+      }
+    }
 
   fun changing(handle: IdeHandler): IdeHandler = { data -> handle(data).also { watcher.changed() } }
   return mapOf(

@@ -9,6 +9,6 @@ import com.intellij.ide.trustedProjects.TrustedProjects
 
 /** Whether the project is trusted, and a word to the app when the user trusts it. */
 internal fun IdeContext.trustHandlers(): Map<String, IdeHandler> {
-  onTrustOf(project, parent) { send(MessageType.PROJECT_TRUSTED, JsonNull) }
+  state.once("trust") { onTrustOf(project, parent) { send(MessageType.PROJECT_TRUSTED, JsonNull) } }
   return mapOf(MessageType.IS_PROJECT_TRUSTED to { _ -> JsonBoolean(TrustedProjects.isProjectTrusted(project)) })
 }

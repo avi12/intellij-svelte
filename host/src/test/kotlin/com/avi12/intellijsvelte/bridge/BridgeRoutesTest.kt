@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.bridge
 
 import com.avi12.intellijsvelte.bridge.session.BridgeSession
 import com.avi12.intellijsvelte.ide.ConcurrentCalls
+import com.avi12.intellijsvelte.ide.HandlerState
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.json.JsonArray
@@ -66,7 +67,7 @@ class BridgeRoutesTest {
   private val session = project.getService(BridgeSession::class.java)
   private val scope = scopeOn()
   private val calls = ConcurrentCalls(scope)
-  private val routes = bridgeRoutes(IdeContext(project, { _, _ -> }, scope) {}, calls)
+  private val routes = bridgeRoutes(IdeContext(project, { _, _ -> }, scope, {}, HandlerState()), calls)
 
   private fun scopeOn(dispatcher: CoroutineDispatcher = Dispatchers.Default) = CoroutineScope(Job() + dispatcher)
 

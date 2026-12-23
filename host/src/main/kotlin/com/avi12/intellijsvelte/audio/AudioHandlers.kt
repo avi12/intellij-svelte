@@ -14,17 +14,14 @@ import com.intellij.openapi.components.service
  * daemon threads, so no request waits for a device once it has opened, and every line closes when the app ends.
  */
 internal fun audioHandlers(context: IdeContext): Map<String, IdeHandler> {
-  val outputs = AudioOutputs()
-  val inputs = AudioInputs(context.send)
-  context.project.service<SessionResources>().onEnd {
-    outputs.closeAll()
-    inputs.closeAll()
-  }
+  val sessionResources = context.project.service<SessionResources>()
+  val outputs = context.state.keep { AudioOutputs().also { sessionResources.onEnd(it::closeAll) } }
+  val inputs = context.state.keep { AudioInputs(context.send).also { sessionResources.onEnd(it::closeAll) } }
   val close: IdeHandler = { data ->
     val audioId = data.requireInt(Field.AUDIO_ID)
     outputs.close(audioId)
     inputs.close(audioId)
     JsonNull
   }
-  return outputs.handlers + inputs.handlers + (MessageType.CLOSE_AUDIO to close)
+  return outputs.handlers() + inputs.handlers() + (MessageType.CLOSE_AUDIO to close)
 }

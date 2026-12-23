@@ -133,8 +133,10 @@ private suspend fun scrollTo(
  */
 internal fun documentHandlers(context: IdeContext): Map<String, IdeHandler> {
   val project = context.project
-  val watcher = DocumentWatcher(context)
-  project.service<SessionResources>().onEnd { watcher.watch(false) }
+  val watcher =
+    context.state.keep {
+      DocumentWatcher(context).also { made -> project.service<SessionResources>().onEnd { made.watch(false) } }
+    }
   return mapOf(
     MessageType.READ_DOCUMENT to { data -> readAction { readDocument(data) } },
     MessageType.APPLY_EDITS to { data -> applyEdits(project, data) },

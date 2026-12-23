@@ -12,5 +12,7 @@ internal class IdeContext(
   val project: Project,
   val send: HostSender,
   val scope: CoroutineScope,
-  val parent: Disposable
+  val parent: Disposable,
+  /** Where an area makes what it holds beyond one call. */
+  val state: HandlerState
 )

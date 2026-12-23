@@ -47,7 +47,7 @@ internal fun describeFailure(failure: Throwable): String = failure.message ?: fa
  */
 internal class Messenger(
   private val sendLine: (String) -> Unit,
-  private val handler: RequestHandler,
+  @Volatile private var handler: RequestHandler,
   private val log: (String) -> Unit,
   firstId: Int = 0
 ) {
@@ -55,6 +55,11 @@ internal class Messenger(
   private val answers = ConcurrentHashMap<Int, CompletableFuture<JsonValue>>()
   private val waiting = mutableListOf<String>()
   private var isOpen = false
+
+  /** Hands every request from here on to [next]; one that is being answered is answered by whoever took it. */
+  fun handleWith(next: RequestHandler) {
+    handler = next
+  }
 
   fun send(
     type: String,

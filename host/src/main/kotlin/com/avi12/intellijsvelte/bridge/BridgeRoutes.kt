@@ -44,14 +44,14 @@ internal const val ALLOW_INTERNAL_PROPERTY = "bridge.allowInternal"
 internal fun bridgeRoutes(
   context: IdeContext,
   calls: ConcurrentCalls
-): Map<String, RequestHandler> = BridgeRoutes(context, calls).routes
+): Map<String, RequestHandler> = BridgeRoutes(calls, context.state.keep { BridgeParts(context) }).table()
 
-private class BridgeRoutes(
-  private val context: IdeContext,
-  private val calls: ConcurrentCalls
+/** What the bridge's calls share: the objects the app holds, its callbacks and what it subscribed to. */
+private class BridgeParts(
+  private val context: IdeContext
 ) {
-  private val session = context.project.service<BridgeSession>()
-  private val handles = session.handles
+  val session = context.project.service<BridgeSession>()
+  val handles = session.handles
   private val encoder = ValueEncoder(handles)
   private val policy = ApiPolicy(HostSettings.valueOf(ALLOW_INTERNAL_PROPERTY) == "true")
   private val resolver = MemberResolver(userClasses::loader)
@@ -60,23 +60,13 @@ private class BridgeRoutes(
       context.project.service<SessionResources>().onEnd(it::clear)
     }
   }
-  private val threads by lazy { PlatformThreads(context.project) }
-  private val engine by lazy { CallEngine(handles, resolver, policy, callbacks, ::root) }
-  private val subscriptions by lazy {
+  val threads by lazy { PlatformThreads(context.project) }
+  val engine by lazy { CallEngine(handles, resolver, policy, callbacks, ::root) }
+  val subscriptions by lazy {
     Subscriptions(context.project, context.parent, resolver, policy, encoder, context.send).also {
       context.project.service<SessionResources>().onEnd(it::unsubscribeAll)
     }
   }
-
-  val routes: Map<String, RequestHandler> =
-    mapOf(
-      MessageType.BRIDGE_CALL to calling(Field.VALUE) { data -> listOf(data.member(Field.CALL)) },
-      MessageType.BRIDGE_BATCH to calling(Field.VALUES) { data -> data.member(Field.CALLS).itemsOrEmpty() },
-      MessageType.BRIDGE_RELEASE to immediate { data -> handles.release(data.member(Field.HANDLES).intItems()) },
-      MessageType.BRIDGE_SUBSCRIBE to immediate(::subscribe),
-      MessageType.BRIDGE_UNSUBSCRIBE to
-        immediate { data -> subscriptions.unsubscribe(data.requireInt(Field.SUBSCRIPTION_ID)) }
-    )
 
   private fun root(name: String): Any? =
     when (name) {
@@ -84,10 +74,25 @@ private class BridgeRoutes(
       "application" -> ApplicationManager.getApplication()
       else -> null
     }
+}
+
+private class BridgeRoutes(
+  private val calls: ConcurrentCalls,
+  private val parts: BridgeParts
+) {
+  fun table(): Map<String, RequestHandler> =
+    mapOf(
+      MessageType.BRIDGE_CALL to calling(Field.VALUE) { data -> listOf(data.member(Field.CALL)) },
+      MessageType.BRIDGE_BATCH to calling(Field.VALUES) { data -> data.member(Field.CALLS).itemsOrEmpty() },
+      MessageType.BRIDGE_RELEASE to immediate { data -> parts.handles.release(data.member(Field.HANDLES).intItems()) },
+      MessageType.BRIDGE_SUBSCRIBE to immediate(::subscribe),
+      MessageType.BRIDGE_UNSUBSCRIBE to
+        immediate { data -> parts.subscriptions.unsubscribe(data.requireInt(Field.SUBSCRIPTION_ID)) }
+    )
 
   private fun subscribe(data: JsonValue) {
     val scope = data.requireString(Field.SCOPE).let { name -> TopicScope.entries.first { it.wireName == name } }
-    subscriptions.subscribe(
+    parts.subscriptions.subscribe(
       data.requireInt(Field.SUBSCRIPTION_ID),
       TopicRef(
         data.requireString(Field.TOPIC_CLASS),
@@ -108,8 +113,8 @@ private class BridgeRoutes(
     callsOf: (JsonValue) -> List<JsonValue>
   ) = RequestHandler { request, reply ->
     val specs = { callsOf(request.data).map(CallSpec::parse) }
-    val made = CallHandles(handles)
-    val runner = CallRunner(engine, ValueEncoder(made), threads)
+    val made = CallHandles(parts.handles)
+    val runner = CallRunner(parts.engine, ValueEncoder(made), parts.threads)
 
     // The app never hears of the objects of a call that failed, so it could not let go of them
     fun answerOf(outcome: Result<List<JsonValue>>): Result<JsonValue> =
@@ -126,7 +131,7 @@ private class BridgeRoutes(
           specs()
         },
         runner = runner,
-        threads = threads,
+        threads = parts.threads,
         settle = {
           val isHeard = reply.settle(answerOf(it))
           if (!isHeard) {
@@ -138,7 +143,7 @@ private class BridgeRoutes(
         dispatch = { call.start() }
       )
     val invocationId = request.data.member(Field.INVOCATION_ID).intOrNull()
-    val isTaken = invocationId != null && session.invocations.offer(invocationId, nested)
+    val isTaken = invocationId != null && parts.session.invocations.offer(invocationId, nested)
     if (!isTaken) {
       call.start()
     }

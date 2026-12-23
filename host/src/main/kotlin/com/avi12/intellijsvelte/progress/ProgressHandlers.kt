@@ -29,9 +29,11 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 
 internal fun progressHandlers(context: IdeContext): Map<String, IdeHandler> {
-  val handlers = ProgressHandlers(context.project, context.send)
-  Disposer.register(context.parent) { handlers.endAll() }
-  return handlers.handlers
+  val progress =
+    context.state.keep {
+      ProgressHandlers(context.project, context.send).also { Disposer.register(context.parent, it::endAll) }
+    }
+  return progress.handlers()
 }
 
 /**
@@ -81,7 +83,7 @@ private class ProgressHandlers(
 ) {
   private val running = ConcurrentHashMap<Int, RunningProgress>()
 
-  val handlers: Map<String, IdeHandler> =
+  fun handlers(): Map<String, IdeHandler> =
     mapOf(
       MessageType.START_PROGRESS to { data -> start(data) },
       MessageType.REPORT_PROGRESS to { data -> report(data) },

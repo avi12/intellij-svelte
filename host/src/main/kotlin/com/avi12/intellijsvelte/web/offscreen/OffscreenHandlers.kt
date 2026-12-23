@@ -61,10 +61,14 @@ private class OffscreenDocument(
 
 /** The messages of chrome.offscreen. */
 internal fun IdeContext.offscreenHandlers(): Map<String, IdeHandler> {
-  val document = OffscreenDocument(this)
-  project.service<SessionResources>().onEnd {
-    ApplicationManager.getApplication().invokeLater(document::close, ModalityState.any())
-  }
+  val document =
+    state.keep {
+      OffscreenDocument(this).also { made ->
+        project.service<SessionResources>().onEnd {
+          ApplicationManager.getApplication().invokeLater(made::close, ModalityState.any())
+        }
+      }
+    }
   return mapOf(
     OffscreenMessage.OPEN_OFFSCREEN_DOCUMENT to { data ->
       withContext(Dispatchers.EDT) { document.open(data) }

@@ -5,6 +5,7 @@ import com.intellij.openapi.diagnostic.logger
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 
 /**
@@ -19,6 +20,21 @@ internal object DevConsole {
   private val exchange by lazy { DevProperties.valueOf(HOTSWAP_PROPERTY)?.let { Path.of(it) } }
 
   fun say(line: String) = appendTo(FILE, line)
+
+  /** Writes a file of the exchange folder whole, so nobody reads half of it; outside a development run nothing. */
+  fun replace(
+    name: String,
+    text: String
+  ) {
+    val target = exchange?.resolve(name) ?: return
+    val pending = target.resolveSibling("$name.tmp")
+    try {
+      Files.writeString(pending, text)
+      Files.move(pending, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    } catch (unwritten: IOException) {
+      log.debug(unwritten)
+    }
+  }
 
   /** Appends one line to a file of the exchange folder, outside a development run nothing. */
   fun appendTo(

@@ -25,7 +25,7 @@ private fun payloadOf(occurrence: Occurrence): JsonValue =
 
 /** What the plugin's indexes answer: where a key occurs, and which keys there are. Each waits for an index up to its limit. */
 internal fun indexHandlers(context: IdeContext): Map<String, IdeHandler> {
-  val reader = IndexReader(context.project)
+  val reader = context.state.keep { IndexReader(context.project) }
   return mapOf(
     MessageType.QUERY_INDEX to { data ->
       val key = data.member(Field.KEY).stringOrNull()

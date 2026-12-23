@@ -65,11 +65,13 @@ internal fun followChanges(
 internal fun capabilityHandlers(context: IdeContext): Map<String, IdeHandler> {
   val project = context.project
   val capabilities = project.service<ProjectCapabilities>()
-  followChanges(context.scope, splitSide(), capabilities.changingStates()) { capability, state ->
-    // The handlers are made while the host still is, and asking for the service waits until it can send
-    project.service<HostService>().send(MessageType.CAPABILITY_CHANGED, payloadOf(capability, state))
-    if (state.isAvailable) {
-      project.service<ProviderChanges>().changed()
+  context.state.once("capabilities") {
+    followChanges(context.scope, splitSide(), capabilities.changingStates()) { capability, state ->
+      // The handlers are made while the host still is, and asking for the service waits until it can send
+      project.service<HostService>().send(MessageType.CAPABILITY_CHANGED, payloadOf(capability, state))
+      if (state.isAvailable) {
+        project.service<ProviderChanges>().changed()
+      }
     }
   }
   return mapOf(

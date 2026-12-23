@@ -28,7 +28,7 @@ private fun show(
 
 /** The message of navigator.setAppBadge. The session's end takes the badge away. */
 internal fun IdeContext.badgeHandlers(): Map<String, IdeHandler> {
-  project.service<SessionResources>().onEnd { invokeLater { show(project, null) } }
+  state.once("badge") { project.service<SessionResources>().onEnd { invokeLater { show(project, null) } } }
   return mapOf(
     BadgeMessage.SET_APP_BADGE to { data ->
       val text = data.member(BadgeField.TEXT).stringOrNull()

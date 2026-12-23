@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class AudioOutputs {
   private val lines = ConcurrentHashMap<Int, AudioOutputLine>()
 
-  val handlers: Map<String, IdeHandler> =
+  fun handlers(): Map<String, IdeHandler> =
     mapOf(
       MessageType.OPEN_AUDIO_OUTPUT to { data -> open(data) },
       MessageType.WRITE_AUDIO_OUTPUT to { data -> write(data) },

@@ -141,11 +141,15 @@ private suspend fun moveEmbed(
  */
 internal fun embedHandlers(context: IdeContext): Map<String, IdeHandler> {
   val project = context.project
-  val store = EmbedStore()
-  Disposer.register(context.parent, store::clear)
-  project.service<SessionResources>().onFinalEnd {
-    ApplicationManager.getApplication().invokeLater(store::clear, ModalityState.any())
-  }
+  val store =
+    context.state.keep {
+      EmbedStore().also { made ->
+        Disposer.register(context.parent, made::clear)
+        project.service<SessionResources>().onFinalEnd {
+          ApplicationManager.getApplication().invokeLater(made::clear, ModalityState.any())
+        }
+      }
+    }
   return mapOf(
     MessageType.EMBED_SURFACE to { data -> embedSurface(project, store, data) },
     MessageType.MOVE_EMBED to { data ->

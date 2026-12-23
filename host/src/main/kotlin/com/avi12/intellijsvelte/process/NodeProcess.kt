@@ -21,6 +21,8 @@ internal class NodeProcess private constructor(
   val stderr = StderrBuffer()
   val id: Long
     get() = process.pid()
+  val isAlive: Boolean
+    get() = process.isAlive
   val input: InputStream
     get() = process.inputStream
   val output: OutputStream

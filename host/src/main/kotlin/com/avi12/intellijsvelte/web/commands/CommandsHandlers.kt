@@ -53,7 +53,7 @@ private fun openKeymap(project: Project): JsonValue {
 
 /** The messages of chrome.commands, chrome.contextMenus and chrome.action. */
 internal fun IdeContext.commandsHandlers(): Map<String, IdeHandler> {
-  val menus = ProjectMenus(this)
+  val menus = state.keep { ProjectMenus(this) }
   return mapOf(
     CommandsMessage.GET_COMMANDS to { data -> describeCommands(data) },
     CommandsMessage.OPEN_SHORTCUT_SETTINGS to { _ -> openKeymap(project) },

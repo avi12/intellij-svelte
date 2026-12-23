@@ -20,11 +20,10 @@ import kotlinx.coroutines.withContext
 
 /** The messages of chrome.runtime, chrome.management, chrome.idle and chrome.proxy. */
 internal fun IdeContext.runtimeHandlers(): Map<String, IdeHandler> {
-  val idle = IdleWatches(this)
-  val plugins = PluginWatch(this)
-  val uninstallPage = UninstallPage(this)
-  project.service<SessionResources>().onEnd(idle::stop)
-  project.service<SessionResources>().onEnd(plugins::stop)
+  val sessionResources = project.service<SessionResources>()
+  val idle = state.keep { IdleWatches(this).also { sessionResources.onEnd(it::stop) } }
+  val plugins = state.keep { PluginWatch(this).also { sessionResources.onEnd(it::stop) } }
+  val uninstallPage = state.keep { UninstallPage(this) }
   return mapOf(
     RuntimeMessage.OPEN_OPTIONS_PAGE to { withContext(Dispatchers.EDT) { openOptionsPage(project).toJson() } },
     RuntimeMessage.WATCH_IDLE to { data ->

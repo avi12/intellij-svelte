@@ -57,6 +57,20 @@ class MessengerTest {
   }
 
   @Test
+  fun `requests go to the handlers it was given last, and a new type is known`() {
+    var kept: Reply? = null
+    val messenger = messenger { _, reply -> kept = reply }
+    messenger.receive("""{"id":1,"type":"slow"}""")
+
+    messenger.handleWith(RequestRouter(mapOf("new" to RequestHandler { _, reply -> reply.succeed(2.toJson()) })))
+    messenger.receive("""{"id":2,"type":"new"}""")
+    // What an old handler took it still answers
+    kept?.succeed(1.toJson())
+
+    assertEquals(listOf<Frame>(ResponseFrame(2, 2.toJson()), ResponseFrame(1, 1.toJson())), sent)
+  }
+
+  @Test
   fun `logs a bad line and an error answer without failing`() {
     val messenger = messenger { _, reply -> reply.succeed() }
     messenger.receive("garbage")

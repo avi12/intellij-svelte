@@ -20,6 +20,10 @@ internal class SurfaceRegistry(
   private val clearing = HashMap<String, Timer>()
   private var failure: String? = null
 
+  /** Whether the places say why there is no app instead of showing it. */
+  val isFailing: Boolean
+    get() = failure != null
+
   fun open(surface: String): SurfaceView {
     val view = SurfaceView()
     views[surface] = view
@@ -109,6 +113,13 @@ internal class SurfaceRegistry(
   fun recover() {
     roots.clear()
     reannounce()
+  }
+
+  /** The app got through to the host: what it failed with before is over, and it is told which places are open. */
+  fun healed() {
+    if (isFailing) {
+      reannounce()
+    }
   }
 
   /** A new run of the app takes over what is on show, and is told which places are open. */

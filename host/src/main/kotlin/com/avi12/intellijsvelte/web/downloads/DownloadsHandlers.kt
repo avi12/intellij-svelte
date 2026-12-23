@@ -28,16 +28,22 @@ import java.util.concurrent.ConcurrentHashMap
 
 private const val SAVE_TITLE = "Save As"
 
+/** The transfers that run, by the app's own number for each. */
+private class Transfers {
+  val running = ConcurrentHashMap<Int, Transfer>()
+
+  fun abandonAll() {
+    running.values.forEach(Transfer::abandon)
+    running.clear()
+  }
+}
+
 /**
  * The messages of chrome.downloads: transfers as background tasks of the IDE, its save dialog, and the system's
  * file manager. The app keeps the list of downloads; every transfer is abandoned when the app ends.
  */
 internal fun IdeContext.downloadsHandlers(): Map<String, IdeHandler> {
-  val transfers = ConcurrentHashMap<Int, Transfer>()
-  project.service<SessionResources>().onEnd {
-    transfers.values.forEach(Transfer::abandon)
-    transfers.clear()
-  }
+  val transfers = state.keep { Transfers().also { project.service<SessionResources>().onEnd(it::abandonAll) } }.running
   return mapOf(
     DownloadsMessage.START_TRANSFER to { data -> startTransfer(transfers, TransferRequest.from(data)) },
     DownloadsMessage.STOP_TRANSFER to { data ->

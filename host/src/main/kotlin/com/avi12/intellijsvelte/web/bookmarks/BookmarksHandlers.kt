@@ -10,9 +10,8 @@ import com.intellij.openapi.components.service
 
 /** The messages of chrome.bookmarks, chrome.history and chrome.sessions. */
 internal fun IdeContext.bookmarksHandlers(): Map<String, IdeHandler> {
-  val closed = ClosedFiles()
-  val watches = Watches(this, closed)
-  project.service<SessionResources>().onEnd(watches::clear)
+  val closed = state.keep { ClosedFiles() }
+  val watches = state.keep { Watches(this, closed).also { project.service<SessionResources>().onEnd(it::clear) } }
   return mapOf(
     BookmarksMessage.READ_BOOKMARKS to { _ -> readAction { readGroups(project) } },
     BookmarksMessage.ADD_BOOKMARK_GROUP to { data -> addGroup(project, data) },

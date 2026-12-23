@@ -16,10 +16,14 @@ import kotlinx.coroutines.withContext
 
 /** The messages of documentPictureInPicture. */
 internal fun IdeContext.pictureInPictureHandlers(): Map<String, IdeHandler> {
-  val floating = FloatingWindow(this)
-  project.service<SessionResources>().onEnd {
-    ApplicationManager.getApplication().invokeLater(floating::close, ModalityState.any())
-  }
+  val floating =
+    state.keep {
+      FloatingWindow(this).also { made ->
+        project.service<SessionResources>().onEnd {
+          ApplicationManager.getApplication().invokeLater(made::close, ModalityState.any())
+        }
+      }
+    }
   return mapOf(
     PictureInPictureMessage.OPEN_PICTURE_IN_PICTURE to { data ->
       withContext(Dispatchers.EDT) { floating.open(data) }

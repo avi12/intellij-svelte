@@ -36,6 +36,7 @@ internal object SwapRedraw {
     // Any modality, as Settings is a modal dialog; this only lays out and paints
     ApplicationManager.getApplication().invokeLater(
       {
+        openHosts().forEach { it.codeSwapped() }
         renewWidgets()
         redrawViews(Window.getWindows().asList()) { it.javaClass.classLoader === pluginLoader }
       },
@@ -46,6 +47,8 @@ internal object SwapRedraw {
   }
 
   // A tool window that is hidden is out of every window, so its widgets are reached through the projects' hosts
-  private fun renewWidgets() =
-    openProjects().forEach { project -> project.getServiceIfCreated(HostService::class.java)?.ui?.renew() }
+  private fun renewWidgets() = openHosts().forEach { it.ui.renew() }
+
+  private fun openHosts(): List<HostService> =
+    openProjects().mapNotNull { project -> project.getServiceIfCreated(HostService::class.java) }
 }
