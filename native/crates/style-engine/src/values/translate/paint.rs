@@ -1,4 +1,4 @@
-//! Colours, fonts, borders and cursors: the translators that paint.
+//! Colours, fonts and borders: the translators that paint.
 
 use crate::javascript::number::js_number;
 use crate::javascript::number::js_trim;
@@ -8,12 +8,9 @@ use crate::values::keys::wire;
 use crate::values::translate::keyword;
 use crate::values::translate::line_height;
 use crate::values::translate::single;
-use crate::values::translate::AUTO;
 use crate::values::translate::BORDER_PARTS;
-use crate::values::translate::CURSORS;
 use crate::values::translate::DECORATIONS;
 use crate::values::translate::GENERIC_FAMILIES;
-use crate::values::translate::INHERIT;
 use crate::values::value::parse_color;
 use crate::values::value::parse_length;
 use crate::values::value::split_value;
@@ -173,38 +170,6 @@ pub(crate) fn border(value: &str) -> Translation {
     Ok(object)
 }
 
-/// `scrollbar-color`: `auto`, or the thumb's color and the track's.
-pub(crate) fn scrollbar_color(value: &str) -> Translation {
-    let parts = split_value(value);
-    let mut object = JsObject::new();
-    let is_auto = parts.len() == 1
-        && parts
-            .first()
-            .is_some_and(|part| part.to_lowercase() == AUTO);
-    if is_auto {
-        object.insert(wire::SCROLLBAR_THUMB, WireValue::Null);
-        object.insert(wire::SCROLLBAR_TRACK, WireValue::Null);
-        return Ok(object);
-    }
-
-    let colors: Vec<String> = parts.iter().filter_map(|part| parse_color(part)).collect();
-    let [thumb, track] = colors.as_slice() else {
-        return Err(format!(
-            "\"{value}\" is not \"auto\" or \"<thumb color> <track color>\""
-        ));
-    };
-    let is_unpaired = parts.len() != 2;
-    if is_unpaired {
-        return Err(format!(
-            "\"{value}\" is not \"auto\" or \"<thumb color> <track color>\""
-        ));
-    }
-
-    object.insert(wire::SCROLLBAR_THUMB, WireValue::Text(thumb.clone()));
-    object.insert(wire::SCROLLBAR_TRACK, WireValue::Text(track.clone()));
-    Ok(object)
-}
-
 /// `text-decoration`: its line, `none`, `underline` or `line-through`.
 pub(crate) fn text_decoration(value: &str) -> Translation {
     let parts = split_value(value);
@@ -214,14 +179,4 @@ pub(crate) fn text_decoration(value: &str) -> Translation {
         parts.first().map_or("", String::as_str),
         false,
     )
-}
-
-/// `cursor`: a keyword; `inherit` writes nothing, so the inherited one stays.
-pub(crate) fn cursor(value: &str) -> Translation {
-    let is_inherit = js_trim(value).to_lowercase() == INHERIT;
-    if is_inherit {
-        return Ok(JsObject::new());
-    }
-
-    keyword(CURSORS, wire::CURSOR, value, false)
 }

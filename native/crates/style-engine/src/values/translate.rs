@@ -6,6 +6,7 @@ mod containers;
 pub(crate) mod content;
 mod effects;
 mod gradient;
+mod interaction;
 mod layout;
 mod paint;
 mod placement;
@@ -43,6 +44,9 @@ pub(crate) use effects::text_indent;
 pub(crate) use effects::text_shadow;
 pub(crate) use effects::text_transform;
 pub(crate) use effects::word_spacing;
+pub(crate) use interaction::cursor;
+pub(crate) use interaction::scrollbar_color;
+pub(crate) use interaction::SCROLLBAR_WIDTHS;
 pub(crate) use layout::align_self;
 pub(crate) use layout::aspect_ratio;
 pub(crate) use layout::box_sides;
@@ -53,12 +57,10 @@ pub(crate) use layout::size;
 pub(crate) use layout::{flex, flex_grow, flex_shrink};
 pub(crate) use paint::border;
 pub(crate) use paint::color;
-pub(crate) use paint::cursor;
 pub(crate) use paint::font;
 pub(crate) use paint::font_family;
 pub(crate) use paint::font_weight;
 pub(crate) use paint::letter_spacing;
-pub(crate) use paint::scrollbar_color;
 pub(crate) use paint::text_decoration;
 pub(crate) use placement::flex_flow;
 pub(crate) use placement::flex_wrap;
@@ -94,8 +96,6 @@ const CONTAINER_NAME_MAX: usize = 4;
 
 const AUTO: &str = "auto";
 
-const INHERIT: &str = "inherit";
-
 pub(crate) const DISPLAYS: &[&str] = &["block", "flex", "grid", "none"];
 
 pub(crate) const DIRECTIONS: &[&str] = &["row", "column"];
@@ -106,27 +106,11 @@ pub(crate) const JUSTIFIES: &[&str] = &["start", "center", "end"];
 
 pub(crate) const FONT_STYLES: &[&str] = &["normal", "italic"];
 
-pub(crate) const SCROLLBAR_WIDTHS: &[&str] = &["auto", "thin", "none"];
-
 const DECORATIONS: &[&str] = &["none", "underline", "line-through"];
 
 pub(crate) const TEXT_ALIGNS: &[&str] = &["start", "center", "end", "left", "right"];
 
 pub(crate) const WHITE_SPACES: &[&str] = &["normal", "pre-wrap", "pre", "nowrap"];
-
-const CURSORS: &[&str] = &[
-    AUTO,
-    "default",
-    "pointer",
-    "text",
-    "wait",
-    "progress",
-    "not-allowed",
-    "crosshair",
-    "move",
-    "grab",
-    "grabbing",
-];
 
 const CONTAINER_TYPES: &[&str] = &["normal", "size", "inline-size"];
 
