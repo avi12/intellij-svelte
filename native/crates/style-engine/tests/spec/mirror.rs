@@ -5,9 +5,7 @@ use std::collections::BTreeSet;
 use style_engine::selectors::parts::HostState;
 use style_engine::values::registry;
 
-const WIRE_KEYS_TS: &str = include_str!("../../../../../src/protocol/names/wire-keys.ts");
 const PARTS_TS: &str = include_str!("../../../../../src/protocol/names/parts.ts");
-const KEYS_RS: &str = include_str!("../../src/values/keys.rs");
 
 // The text in double quotes on each line that `is_wanted` picks.
 fn quoted(text: &str, is_wanted: impl Fn(&str) -> bool) -> BTreeSet<&str> {
@@ -21,14 +19,6 @@ fn block<'a>(text: &'a str, start: &str, end: &str) -> &'a str {
     let from = text.find(start).unwrap();
     let rest = &text[from..];
     &rest[..rest.find(end).unwrap()]
-}
-
-#[test]
-fn the_wire_keys_agree() {
-    let wire = block(KEYS_RS, "pub mod wire {", "pub mod engine {");
-    let ours = quoted(wire, |line| line.contains("pub const"));
-    let theirs = quoted(WIRE_KEYS_TS, |line| line.contains(": \""));
-    assert_eq!(ours, theirs);
 }
 
 #[test]

@@ -12,6 +12,8 @@ const CAPABILITY_SOURCE: &str = "src/protocol/names/capability.ts";
 const TAG_SOURCE: &str = "src/protocol/names/tag.ts";
 const WIRE_KEY_SOURCE: &str = "src/protocol/names/wire-keys.ts";
 const AREA_PREFIX: &str = "#src/protocol/areas/";
+const STYLE_KEY_FOLDER: &str = "src/protocol/names/";
+const STYLE_KEY_PREFIX: &str = "./";
 const MODULE_EXTENSION: &str = ".js";
 
 /// One area's messages, in declaration order.
@@ -54,6 +56,32 @@ fn area(root: &Path, constant: String, specifier: &str) -> Result<Area> {
     })
 }
 
+/// The style keys: the ones each area file declares where the aggregator spreads it, and its own.
+fn style_keys(root: &Path) -> Result<Vec<Constant>> {
+    let unknown = |constant: &str| Error::UnknownArea {
+        file: WIRE_KEY_SOURCE,
+        constant: constant.to_owned(),
+    };
+    let groups = Module::read(root, WIRE_KEY_SOURCE)?.parse(|program| {
+        program
+            .object("WireKey")?
+            .members()?
+            .into_iter()
+            .map(|member| match member {
+                Member::Constant(constant) => Ok(vec![constant]),
+                Member::Spread(name) => {
+                    let path = program
+                        .import_source(name)
+                        .and_then(|specifier| specifier.strip_prefix(STYLE_KEY_PREFIX))
+                        .ok_or_else(|| unknown(name))?;
+                    constants(root, &format!("{STYLE_KEY_FOLDER}{path}"), name)
+                }
+            })
+            .collect::<Result<Vec<_>>>()
+    })?;
+    Ok(groups.into_iter().flatten().collect())
+}
+
 pub(crate) fn load(root: &Path) -> Result<WireNames> {
     let (spreads, version) = Module::read(root, AGGREGATOR)?.parse(|program| {
         let spreads = program
@@ -85,6 +113,6 @@ pub(crate) fn load(root: &Path) -> Result<WireNames> {
         version,
         capabilities: constants(root, CAPABILITY_SOURCE, "Capability")?,
         tags: constants(root, TAG_SOURCE, "Tag")?,
-        keys: constants(root, WIRE_KEY_SOURCE, "WireKey")?,
+        keys: style_keys(root)?,
     })
 }

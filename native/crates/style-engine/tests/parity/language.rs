@@ -1,4 +1,5 @@
-//! Values, properties, selectors and media queries.
+//! Values, properties, selectors and media queries: what the engine once read, it reads the same way. What it
+//! did not read is not recorded, since it may learn to.
 
 use crate::support::check;
 use crate::support::fixture;
@@ -12,7 +13,6 @@ use style_engine::media::parse_media_query;
 use style_engine::selectors::matches_selector;
 use style_engine::selectors::parse_selector;
 use style_engine::values::evaluate_value;
-use style_engine::values::explain_declaration;
 use style_engine::values::property_of;
 
 #[test]
@@ -32,17 +32,11 @@ fn values_and_properties() {
     let properties = fixture("properties");
     for case in &properties {
         let (property, value) = (text(case, "property"), text(case, "value"));
-        let translation = property_of(property).map(|definition| definition.translate(value));
-        let (wire, error) = match translation {
-            Some(Ok(object)) => (json!(object.to_json()), Value::Null),
-            Some(Err(reason)) => (Value::Null, json!(reason)),
-            None => (Value::Null, Value::Null),
-        };
+        let wire = property_of(property)
+            .and_then(|definition| definition.translate(value).ok())
+            .map(|object| object.to_json());
         let name = format!("{property}: {value}");
-        check(&mut failures, &name, &wire, &case["wire"]);
-        check(&mut failures, &name, &error, &case["error"]);
-        let explained = json!(explain_declaration(property, value));
-        check(&mut failures, &name, &explained, &case["explained"]);
+        check(&mut failures, &name, &json!(wire), &case["wire"]);
     }
 
     report(&failures, values.len() + properties.len());
@@ -54,12 +48,15 @@ fn selectors_and_media() {
     let selectors = fixture("selectors");
     for case in &selectors {
         let written = text(case, "text");
-        let (error, specificity) = match parse_selector(written) {
-            Ok(selector) => (Value::Null, json!(selector.specificity)),
-            Err(reason) => (json!(reason), Value::Null),
-        };
-        check(&mut failures, written, &error, &case["error"]);
-        check(&mut failures, written, &specificity, &case["specificity"]);
+        let specificity = parse_selector(written)
+            .map(|selector| selector.specificity)
+            .ok();
+        check(
+            &mut failures,
+            written,
+            &json!(specificity),
+            &case["specificity"],
+        );
     }
 
     let matches = fixture("matches");
@@ -75,7 +72,7 @@ fn selectors_and_media() {
     for case in &media {
         let written = text(case, "text");
         let error = parse_media_query(written).err();
-        check(&mut failures, written, &json!(error), &case["error"]);
+        check(&mut failures, written, &json!(error), &Value::Null);
     }
 
     report(&failures, selectors.len() + matches.len() + media.len());

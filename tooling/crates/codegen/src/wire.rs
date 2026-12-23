@@ -1,4 +1,4 @@
-//! The host's Kotlin wire names, from the `TypeScript` modules of `src/protocol/names`.
+//! The host's Kotlin wire names and the style engine's keys, from the `TypeScript` modules of `src/protocol/names`.
 
 mod render;
 mod source;
@@ -15,7 +15,9 @@ const CAPABILITY_FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/wir
 const TAG_FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/ui/Tag.kt";
 const STYLE_KEY_FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/ui/style/StyleKey.kt";
 
-pub(crate) fn outputs(root: &Path) -> Result<[Output; 5]> {
+const ENGINE_KEY_FILE: &str = "native/crates/style-engine/src/values/keys/wire.rs";
+
+pub(crate) fn outputs(root: &Path) -> Result<[Output; 6]> {
     let names = source::load(root)?;
     Ok([
         Output {
@@ -37,6 +39,10 @@ pub(crate) fn outputs(root: &Path) -> Result<[Output; 5]> {
         Output {
             path: STYLE_KEY_FILE,
             text: render::style_key(&names.keys)?,
+        },
+        Output {
+            path: ENGINE_KEY_FILE,
+            text: render::engine_keys(&names.keys)?,
         },
     ])
 }

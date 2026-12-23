@@ -1,4 +1,4 @@
-//! Whole stylesheets.
+//! Whole stylesheets that the engine reads without a problem.
 
 use crate::support::check;
 use crate::support::declarations;
@@ -62,12 +62,7 @@ fn stylesheets() {
         let name = text(source, "css");
         let expected = &case["expected"];
         check(&mut failures, name, &json!(rules), &expected["rules"]);
-        check(
-            &mut failures,
-            name,
-            &json!(sheet.problems),
-            &expected["problems"],
-        );
+        check(&mut failures, name, &json!(sheet.problems), &json!([]));
         check(
             &mut failures,
             name,

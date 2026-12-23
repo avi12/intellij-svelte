@@ -1,15 +1,13 @@
 //! What the engine understands, as data: the properties, pseudo-classes and pseudo-elements an
 //! editor offers and the README lists.
 
-mod docs;
-
 use serde::Serialize;
 
 use crate::selectors::parts::PSEUDO_ELEMENTS;
 use crate::selectors::SimplePseudo;
 use crate::selectors::SIMPLE_PSEUDOS;
 use crate::values::properties::property_of;
-use docs::DOCS;
+use crate::values::properties::table::docs;
 
 const CHECKABLE: &[&str] = &["check-box", "switch", "tab"];
 const PROGRESS: &[&str] = &["progress-bar"];
@@ -110,7 +108,7 @@ fn tags_of(pseudo: SimplePseudo) -> Option<&'static [&'static str]> {
 }
 
 fn properties() -> Vec<PropertyEntry> {
-    DOCS.iter()
+    docs()
         .flat_map(|&(names, accepts, effect)| {
             names.iter().filter_map(move |&name| {
                 property_of(name).map(|property| PropertyEntry {
@@ -153,12 +151,12 @@ pub fn registry() -> Registry {
 
 #[cfg(test)]
 mod tests {
-    use crate::values::properties::table::PROPERTIES;
-    use crate::values::registry::{registry, DOCS};
+    use crate::values::properties::table::{docs, PROPERTIES};
+    use crate::values::registry::registry;
 
     #[test]
     fn documents_every_property_once() {
-        let documented: usize = DOCS.iter().map(|(names, ..)| names.len()).sum();
+        let documented: usize = docs().map(|(names, ..)| names.len()).sum();
         assert_eq!(documented, PROPERTIES.len());
         assert_eq!(registry().properties.len(), PROPERTIES.len());
     }

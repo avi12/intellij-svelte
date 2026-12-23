@@ -2,30 +2,25 @@
 
 use crate::values::evaluate::evaluate_value;
 use crate::values::properties::property_of;
+use crate::values::properties::table::impossible;
 use crate::values::translate::impossible_value;
 use crate::values::units::{resolve_units, Units};
 
-/// What web CSS has and a native IDE surface cannot do, with the reason.
-const IMPOSSIBLE: [(&str, &str); 5] = [
-    (
-        "backdrop-filter",
-        "Swing paints straight to the window, so what is behind an element cannot be read back and filtered",
-    ),
-    ("mix-blend-mode", "Swing only composites one picture over another, it has no blend modes"),
-    ("perspective", "an IDE paints in two dimensions"),
-    ("transform-style", "an IDE paints in two dimensions"),
-    ("backface-visibility", "an IDE paints in two dimensions"),
-];
-
 /// Whether no value could work, so a stylesheet that has it is warned about and still builds.
 pub(crate) fn cannot_work(property: &str, value: &str) -> bool {
-    impossible_value(property, value).is_some()
-        || IMPOSSIBLE.iter().any(|(name, _)| *name == property)
+    impossible_value(property, value).is_some() || reason_of(property).is_some()
+}
+
+/// Why a property of web CSS cannot work on a native IDE surface, `None` for any other.
+fn reason_of(property: &str) -> Option<&'static str> {
+    impossible()
+        .find(|(names, _)| names.contains(&property))
+        .map(|(_, reason)| *reason)
 }
 
 /// Why a property does nothing: one that cannot work here, or one the engine does not know.
 pub fn unsupported_reason(property: &str) -> String {
-    if let Some((_, reason)) = IMPOSSIBLE.iter().find(|(name, _)| *name == property) {
+    if let Some(reason) = reason_of(property) {
         return format!("the property \"{property}\" cannot work here: {reason}");
     }
 

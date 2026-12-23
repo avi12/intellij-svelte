@@ -26,7 +26,7 @@ fn is_constant_name(name: &str) -> bool {
     starts_upper && is_upper_snake
 }
 
-fn constant(Constant { name, value }: &Constant) -> Result<String> {
+fn checked(Constant { name, value }: &Constant) -> Result<(&str, &str)> {
     if !is_constant_name(name) {
         return Err(Error::ConstantName(name.clone()));
     }
@@ -36,6 +36,11 @@ fn constant(Constant { name, value }: &Constant) -> Result<String> {
             value: value.clone(),
         });
     }
+    Ok((name, value))
+}
+
+fn constant(entry: &Constant) -> Result<String> {
+    let (name, value) = checked(entry)?;
     Ok(format!("{INDENT}const val {name} = \"{value}\""))
 }
 
@@ -130,4 +135,25 @@ pub(crate) fn style_key(keys: &[Constant]) -> Result<String> {
         "StyleKey",
         keys,
     )
+}
+
+/// `values/keys/wire.rs` of the style engine: the same keys, as it writes them.
+pub(crate) fn engine_keys(keys: &[Constant]) -> Result<String> {
+    let lines = keys
+        .iter()
+        .map(|key| {
+            checked(key).map(|(name, value)| {
+                format!("/// `{value}`.\npub const {name}: &str = \"{value}\";")
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(format!(
+        "//! The keys of the `style` attribute's object; `null` takes a key back out.
+//!
+//! Generated from `src/protocol/names/style-keys`. Do not edit: run `bun run gen:wire`.
+
+{}
+",
+        lines.join("\n")
+    ))
 }
