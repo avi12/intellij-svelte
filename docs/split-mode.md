@@ -21,6 +21,9 @@ wire, lines of text, between the two machines:
 - A process that loads only the frontend module is the frontend; only the backend module, the backend; both, a local IDE
 - The app runs on the backend. Messages for the screen (UI commits, dialogs, notifications, canvas, clipboard, audio,
   icons) go to the frontend (`split/SplitRouting.kt`); the rest, the bridge included, is answered on the backend
+- What the project has or lacks (`hasCapability`, `onCapabilityChanged`) comes from the backend alone, except the browser:
+  a web view draws on the screen, so the frontend answers for it. `offscreen` and `documentPictureInPicture` open on the
+  backend and reject when that side has no browser
 - `src/split` is a Gradle build of its own on Kotlin 2.4.0, the version the `rpc` compiler plugin works with, and Java 25.
   Its first build needs the network
 

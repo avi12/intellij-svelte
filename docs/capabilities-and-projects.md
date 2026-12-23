@@ -13,11 +13,11 @@ not in Focus
 A capability is something a project may not have right now, in any IDE. There is one way to ask for it, one error for a
 call that lacked it and one limit for a call that waits for it, whichever capability it is
 
-| Capability   | A project lacks it                                                                                                                                          | What still works                                                                                                                                                                                  |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"index"`    | while the IDE builds its index, and for good where the IDE builds none                                                                                      | everything that asks your app: see [below](#what-works-without-an-index). `queryIndex`, `allIndexKeys` and `resolveReferences` reject                                                             |
-| `"browser"`  | in an IDE that ships without one (Android Studio), or that runs with it off                                                                                 | everything but web pages: a `WebView` shows why and reports `onunavailable` with `missing: "browser"`; `offscreen` and `documentPictureInPicture` reject with a `NotSupportedError` as on the web |
-| `"terminal"` | while the Terminal plugin is off, shortly after the project opens, in the New Project wizard, and in a plugin that never imports `intellij-svelte/terminal` | everything but `createTerminal` and `terminals`, which reject                                                                                                                                     |
+| Capability   | A project lacks it                                                                                                                                          | What still works                                                                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"index"`    | while the IDE builds its index, and for good where the IDE builds none                                                                                      | everything that asks your app: see [below](#what-works-without-an-index). `queryIndex`, `allIndexKeys` and `resolveReferences` reject                    |
+| `"browser"`  | in an IDE that ships without one (Android Studio), or that runs with it off                                                                                 | everything but web pages: a `WebView` shows why and reports `onunavailable` with `missing: "browser"`; `offscreen` and `documentPictureInPicture` reject |
+| `"terminal"` | while the Terminal plugin is off, shortly after the project opens, in the New Project wizard, and in a plugin that never imports `intellij-svelte/terminal` | everything but `createTerminal` and `terminals`, which reject                                                                                            |
 
 ```ts
 import { CapabilityUnavailableError, hasCapability, onCapabilityChanged, queryIndex } from "intellij-svelte/ide";
@@ -35,8 +35,8 @@ try {
 
 - `CapabilityUnavailableError` means the call did not run. Nothing was searched, so it does not mean "no matches": do the
   work another way, or say what is missing
-- Any call of `intellij-svelte/ide`, `intellij-svelte/terminal` or `intellij-svelte/bridge` may reject with it: the host
-  names what was missing in the failed answer, and the link raises the error in one place
+- Any call of `intellij-svelte/ide`, `intellij-svelte/terminal`, `intellij-svelte/bridge` or `intellij-svelte/web-apis`
+  may reject with it: the host names what was missing in the failed answer, and the link raises the error in one place
 - The browser is there or not for as long as the IDE runs, so `onCapabilityChanged("browser", ...)` never calls back
 - The names are `Capability.INDEX`, `Capability.BROWSER` and `Capability.TERMINAL`, or their plain strings
 
@@ -51,7 +51,8 @@ const imported = await resolveReferences("C:/app/src/main.ts", { signal }); // o
 ```
 
 - Inside a provider (a completion, a hover) the limit is `0` when left out: the IDE asks while the user types. A provider
-  that lets the error through answers nothing and is not reported as broken
+  that lets the error through answers nothing and is not reported as broken. The IDE asks it again once the project gets
+  what it lacked
 - `timeoutMs: Infinity` waits with no limit, which in a project that never gets an index is forever
 - A call that waits holds up no other call of the app, and an aborted one ends in the IDE too
 
@@ -110,7 +111,8 @@ error report, an extension of the whole IDE. The host picks one the same way for
 (`projectOfCall`, `host/.../projects/`):
 
 1. a project the call names
-2. the project that owns the editor, file, element or component it is about; of several, the one last worked in
+2. the project that owns the editor, file, element or component it is about; of several, the one last worked in, and
+   when you work in none of those, no project
 3. the project last worked in
 4. the only one open
 

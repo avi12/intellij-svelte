@@ -11657,7 +11657,7 @@ await replaceSelection("// TODO: ");
 
 ### `resolveReferences`
 
-function. The files a file refers to (its imports, the classes and assets it names), as the IDE's own code insight resolves them, which takes the project's index. While there is none it waits for one, up to a minute unless `options` says otherwise; a provider does not wait. An empty answer means the file refers to nothing.
+function. The files a file refers to (its imports, the classes and assets it names), as the IDE's own code insight resolves them, which takes the project's index. While there is none it waits for one, up to a minute unless `options` says otherwise; a provider does not wait. An empty answer means the file refers to nothing: a file the IDE needs over five seconds for rejects, which happens to a large one while the user types, as each edit starts it again.
 
 ```ts
 function resolveReferences(path: string, options?: CapabilityWaitOptions): Promise<string[]>;
@@ -20807,6 +20807,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   }[];
   postedToDocument: unknown[];
   closedDocuments: true[];
+  failDocument(next: Error | null): void;
   sendFromDocument(message: Record<string, string | number>): Promise<void>;
   openSidePanels: Set<string>;
   searchQueries: {
@@ -20821,6 +20822,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     height: number;
   }[];
   closedWindows: true[];
+  failWindow(next: Error | null): void;
   closeWindowByHand(): Promise<void>;
   printJobs: {
     printerId: string;

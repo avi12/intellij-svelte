@@ -151,7 +151,7 @@ How a component looks and where it sits is [CSS](styling.md), not props
 A `WebView` shows a page in the IDE's browser; using it is all the plugin does, the build adds the browser dependency
 The dependency is optional: in an IDE with no built-in browser, such as Android Studio, the plugin still loads, the view
 says why it is empty, and `onunavailable` hears `missing: "browser"` and the message; `offscreen.createDocument` and
-`documentPictureInPicture.requestWindow` reject there with a `NotSupportedError`
+`documentPictureInPicture.requestWindow` reject there with a `CapabilityUnavailableError` that names the same
 
 ## Declarative contributions
 
