@@ -7,6 +7,7 @@ export {
   declarationProblemSchema,
   flushSchema,
   mediaAnswerSchema,
-  stylesheetCheckSchema
+  stylesheetCheckSchema,
+  stylesheetImportsSchema
 } from "./exports.ts";
 export type { AddonExports, StyleEngine } from "./exports.ts";

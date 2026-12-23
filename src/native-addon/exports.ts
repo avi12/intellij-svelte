@@ -55,6 +55,17 @@ export const stylesheetCheckSchema = z.strictObject({
   errors: z.array(z.string()).default([])
 });
 
+/** What `stylesheetImports` answers. */
+export const stylesheetImportsSchema = z.strictObject({
+  imports: z.array(
+    z.strictObject({
+      specifier: z.string(),
+      conditions: z.array(z.string())
+    })
+  ),
+  css: z.string()
+});
+
 /** What `matchMedia` answers. */
 export const mediaAnswerSchema = z.strictObject({
   isMatching: z.boolean(),
@@ -113,6 +124,8 @@ const addonExportsSchema = z.looseObject({
     ),
   checkStylesheet:
     addonFunction<(input: { file: string; css: string; isScoped: boolean }) => unknown>("checkStylesheet"),
+  // Optional so a build from before `@import` was read by the engine still loads
+  stylesheetImports: addonFunction<(css: string) => unknown>("stylesheetImports").optional(),
   matchMedia: addonFunction<(query: string, isDark: boolean, environment?: string) => unknown>("matchMedia"),
   // Optional so a build from before the sniffer still loads; callers fall back to the extension
   sniffMedia: addonFunction<(head: Uint8Array) => string | null>("sniffMedia").optional(),

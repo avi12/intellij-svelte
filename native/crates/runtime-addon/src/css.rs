@@ -85,6 +85,41 @@ pub fn check_stylesheet(input: StylesheetInput) -> StylesheetCheck {
     }
 }
 
+/// One `@import` of a stylesheet.
+#[napi(object)]
+pub struct StylesheetImport {
+    /// What it names, as written.
+    pub specifier: String,
+    /// The at-rules around the imported rules, the outermost first: `@layer base`, `@media print`.
+    pub conditions: Vec<String>,
+}
+
+/// The `@import`s of a stylesheet, and its text without them.
+#[napi(object)]
+pub struct StylesheetImports {
+    /// The imports, in order.
+    pub imports: Vec<StylesheetImport>,
+    /// The text without them.
+    pub css: String,
+}
+
+/// Reads the `@import`s of a stylesheet for the build.
+#[napi]
+#[must_use]
+pub fn stylesheet_imports(css: String) -> StylesheetImports {
+    let (imports, css) = stylesheet::imports_of(&css);
+    StylesheetImports {
+        imports: imports
+            .into_iter()
+            .map(|import| StylesheetImport {
+                specifier: import.specifier,
+                conditions: import.conditions,
+            })
+            .collect(),
+        css,
+    }
+}
+
 /// What a media query answers.
 #[napi(object)]
 pub struct MediaAnswer {

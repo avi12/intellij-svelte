@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 
 import { stylesheetModule } from "./module.ts";
@@ -71,6 +74,50 @@ test("@import and plain css: the module imports what @import names and registers
   assert.match(component.code, /^import "\.\/shared\.css";\nimport "\.\/more\.css";\n/u);
   assert.match(component.scope ?? "", /^svelte-/u);
   assert.deepEqual(component.warnings, []);
+});
+
+test("@import under a layer or a query is a sheet of its own, with what it imports and its pictures written in", () => {
+  const folder = mkdtempSync(path.join(tmpdir(), "stylesheet-imports-"));
+  const files = {
+    "base.css": '@import "inner.css"; .base { gap: 1px; background-image: url("dot.png") }',
+    "inner.css": ".inner { gap: 2px }",
+    "late.css": ".late { gap: 3px }",
+    "dot.png": "x"
+  };
+  try {
+    for (const [name, text] of Object.entries(files)) {
+      writeFileSync(path.join(folder, name), text);
+    }
+
+    const { code, warnings } = stylesheetModule({
+      file: path.join(folder, "a.css"),
+      css: `@import "plain.css";
+        @import url(base.css) layer(base) supports(gap: 1px) (width > 100px);
+        @import "late.css";
+        .own { gap: 4px }`
+    });
+    assert.deepEqual(warnings, []);
+    assert.match(code, /^import "plain\.css";\nimport \{ registerStylesheet \}/u);
+    const [base = "", late = "", own = ""] = code.split("registerStylesheet(").slice(1);
+    assert.match(
+      base,
+      /@layer base \{\\n@supports \(gap: 1px\) \{\\n@media \(width > 100px\) \{\\n\.inner.*\.base.*data:image\/png/u
+    );
+    assert.match(late, /\.late/u);
+    assert.match(own, /\.own/u);
+    assert.throws(
+      () =>
+        stylesheetModule({
+          file: path.join(folder, "a.css"),
+          css: '@import "./none.css" layer(x);'
+        }),
+      /names no file/u
+    );
+  } finally {
+    rmSync(folder, {
+      recursive: true
+    });
+  }
 });
 
 test("registry: a file registers once and a hot update replaces its sheet, shared css included", () => {

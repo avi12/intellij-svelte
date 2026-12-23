@@ -3,7 +3,10 @@
 
 import { unwatchFile, watchFile } from "node:fs";
 
+import { runtimeAddon } from "#src/native-addon/index.js";
+
 import { inlineAssets, saveFonts, type StylesheetAssets } from "./assets.ts";
+import { importedStylesheet, type StylesheetImport } from "./imports.ts";
 
 const ASSET_POLL_MILLISECONDS = 500;
 
@@ -37,8 +40,14 @@ function registry() {
   return globalThis.intellijSvelteStylesheets;
 }
 
-function watchAssets({ assets, onChange }: { assets: StylesheetAssets; onChange: () => void }) {
-  const files = Object.values(assets);
+/** An `@import` under `dev`, read from its file again whenever that changes. */
+export interface WatchedImport extends StylesheetImport {
+  /** The stylesheet with the `@import`. */
+  readonly importer: string;
+  readonly root: string;
+}
+
+function watchFiles({ files, onChange }: { files: readonly string[]; onChange: () => void }) {
   for (const file of files) {
     watchFile(
       file,
@@ -61,23 +70,37 @@ function watchAssets({ assets, onChange }: { assets: StylesheetAssets; onChange:
  * Registers a stylesheet; the build writes a call to this at the top of every `.css` module and component with
  * a `<style>`.
  *
- * @param options - The text, the file it came from, and under `dev` the files its `url()` calls name.
+ * @param options - The text, the file it came from, and under `dev` the files its `url()` calls name, or the `@import`
+ *   it stands for.
  */
 export function registerStylesheet({
   file,
   css,
   scope,
-  assets
+  assets,
+  imported
 }: {
   file: string;
   css: string;
   scope?: string | undefined;
   assets?: StylesheetAssets | undefined;
+  imported?: WatchedImport | undefined;
 }) {
+  function importedText() {
+    return (
+      imported &&
+      importedStylesheet({
+        ...imported,
+        addon: runtimeAddon(),
+        imported
+      })
+    );
+  }
+
   function publish() {
     const inlined =
       assets === undefined
-        ? css
+        ? (importedText()?.css ?? css)
         : inlineAssets({
             css,
             assets
@@ -96,11 +119,12 @@ export function registerStylesheet({
   registry().watched.get(file)?.();
   registry().watched.delete(file);
 
-  if (assets !== undefined) {
+  const files = assets === undefined ? importedText()?.files : Object.values(assets);
+  if (files) {
     registry().watched.set(
       file,
-      watchAssets({
-        assets,
+      watchFiles({
+        files,
         onChange: publish
       })
     );
