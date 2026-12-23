@@ -36,12 +36,10 @@ internal class AxisContent(
 
   private fun calculated(size: Size.Calculated): Int? {
     val basis = (lengthOf(size.basis) ?: natural()) - edges
-    val own = LengthBasis(room?.toDouble(), devicePixel()) { call -> basis.toDouble().takeIf { call.name == SIZE } }
+    val own = LengthBasis(basis.toDouble(), devicePixel())
     return size.length.on(own)?.let { it.roundToInt().coerceAtLeast(0) + edges }
   }
 }
-
-private const val SIZE = "size"
 
 /** CSS pixels as the IDE's scale draws them. */
 internal fun scaled(pixels: Int): Int = JBUIScale.scale(pixels)

@@ -64,7 +64,6 @@ internal data class BoxStyle(
   val marginTrim: Set<TrimmedSide> = emptySet()
 ) {
   companion object {
-    private const val INLINE = "inline"
     private const val CONTENT_BOX = "content-box"
     private const val RIGHT_TO_LEFT = "rtl"
 
@@ -95,7 +94,12 @@ internal data class BoxStyle(
         rowGap = gap(StyleKey.ROW_GAP),
         columnGap = gap(StyleKey.COLUMN_GAP),
         isRightToLeft = json.member(StyleKey.DIRECTION).stringOrNull() == RIGHT_TO_LEFT,
-        isInline = json.member(StyleKey.DISPLAY_OUTSIDE).stringOrNull() == INLINE,
+        isInline =
+          json
+            .member(StyleKey.DISPLAY)
+            .stringOrNull()
+            .orEmpty()
+            .startsWith(Display.INLINE_PREFIX),
         visibility = Visibility.entries.firstOrNull { it.wireName == visibility } ?: Visibility.VISIBLE,
         marginTrim = TrimmedSide.entries.filter { it.wireName in trimmed }.toSet()
       )

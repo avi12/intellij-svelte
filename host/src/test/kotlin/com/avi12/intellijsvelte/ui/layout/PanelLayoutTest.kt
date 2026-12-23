@@ -76,7 +76,7 @@ class PanelLayoutTest {
         "fit-content",
         "stretch",
         "fit-content(40%)",
-        "calc-size(max-content, calc(0.5 * size() + 1 * 5px))"
+        "calc-size(max-content, calc(50% + 5px))"
       )
     val panel = panelOf("{}", *asked.map { content(60, 5) to """{"width":"$it"}""" }.toTypedArray())
     assertEquals(listOf(60, 30, 50, 50, 30, 35), panel.laidOut(50, 100).map { it.width })
@@ -167,7 +167,7 @@ class PanelLayoutTest {
 
   @Test
   fun `inline children stand on lines, between the blocks around them`() {
-    val inline = """{"displayOutside":"inline"}"""
+    val inline = """{"display":"inline-block"}"""
     val panel =
       panelOf(
         "{}",

@@ -28,7 +28,7 @@ internal sealed interface Size {
     val length: Length
   ) : Size
 
-  /** `calc-size()`: a length worked out from what [basis] comes to, which it calls `size()`. */
+  /** `calc-size()`: a length worked out from what [basis] comes to, which is its 100%. */
   data class Calculated(
     val basis: Size,
     val length: Length

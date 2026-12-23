@@ -20,7 +20,18 @@ internal enum class Display(
   BLOCK("block"),
   FLEX("flex"),
   GRID("grid"),
-  NONE("none"),
+  NONE("none");
+
+  companion object {
+    /** What comes before the kind of a box that shares lines with its neighbours: `inline-flex`. */
+    const val INLINE_PREFIX = "inline-"
+
+    /** The kind of box a word names; a block for one this host does not know. */
+    fun of(word: String?): Display {
+      val kind = word?.removePrefix(INLINE_PREFIX)
+      return entries.firstOrNull { it.wireName == kind } ?: BLOCK
+    }
+  }
 }
 
 internal enum class Direction(
@@ -139,7 +150,7 @@ internal data class Style(
       ): T = values.firstOrNull { name(it) == json.member(key).stringOrNull() } ?: default
 
       return Style(
-        display = keyword(StyleKey.DISPLAY, Display.entries, Display::wireName, Display.BLOCK),
+        display = Display.of(json.member(StyleKey.DISPLAY).stringOrNull()),
         direction = keyword(StyleKey.FLEX_DIRECTION, Direction.entries, Direction::wireName, Direction.ROW),
         grow = json.numberOr(StyleKey.FLEX_GROW, 0.0),
         shrink = json.numberOr(StyleKey.FLEX_SHRINK, 1.0),
