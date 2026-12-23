@@ -15,6 +15,8 @@ const TIMED_TEXT = "no component shows timed text such as captions";
 const HEADING = "no component is a heading: give the `Label` a class";
 const FIELD_CHECKS = "the fields of an IDE's own windows check neither spelling nor grammar";
 
+const NO_SVG_TEXT = "an SVG is drawn whole from its text: no stylesheet reaches a `<text>` inside it";
+
 /** A rule with a selector the engine must read. */
 function selects(selector: string) {
   return works(`${selector} { gap: 1px }`);
@@ -101,7 +103,13 @@ const SELECTORS: Claims = {
   "css.selectors.child": selects("panel > .a"),
   "css.selectors.class": selects(".a\\:b"),
   "css.selectors.descendant": selects("panel .a"),
+  "css.selectors.after": works('label::after { content: " *"; color: red }'),
+  "css.selectors.before": works('panel::before { content: "a"; padding: 1px }'),
   "css.selectors.dir": selects(":dir(ltr)"),
+  "css.selectors.first-letter": works("label::first-letter { color: red }"),
+  "css.selectors.first-letter.svg_text_element": never({ reason: NO_SVG_TEXT }),
+  "css.selectors.first-line": works("label:first-line { color: red }"),
+  "css.selectors.first-line.svg_text_element": never({ reason: NO_SVG_TEXT }),
   "css.selectors.has": selects(".a:has(> .b, + .c)"),
   "css.selectors.id": selects("#a"),
   "css.selectors.indeterminate.checkbox": never({
@@ -111,6 +119,7 @@ const SELECTORS: Claims = {
   "css.selectors.is.*": selects(":is(.a, .b)"),
   "css.selectors.lang.*": selects(':lang("*-CH", he)'),
   "css.selectors.list": selects(".a, .b"),
+  "css.selectors.marker": works("panel::marker { color: red }"),
   "css.selectors.namespace": works("@namespace ui url(http://www.w3.org/1999/xhtml); ui|button, *|label { gap: 1px }"),
   "css.selectors.nesting.*": works(".a { &.b, .c & { gap: 1px } @scope (& > .d) { & .e { gap: 1px } } }"),
   "css.selectors.next-sibling": selects(".a + .b"),
@@ -120,6 +129,7 @@ const SELECTORS: Claims = {
   "css.selectors.nth-last-of-type": selects(":nth-last-of-type(2)"),
   "css.selectors.nth-of-type": selects(":nth-of-type(odd)"),
   "css.selectors.picker": works("combo-box::picker(select) { background-color: black; color: white }"),
+  "css.selectors.picker-icon": works("combo-box::picker-icon { color: red } .a::picker-icon { display: none }"),
   "css.selectors.placeholder": works("text-field::placeholder { color: red }"),
   "css.selectors.scope.dom_api": never({ reason: "a component has no `querySelector()`: `bind:this` names one" }),
   "css.selectors.selection": works("text-field::selection { background-color: red; color: white }"),
@@ -215,6 +225,7 @@ const IMPOSSIBLE_ELEMENTS: Claims = {
 
 const AT_RULES: Claims = {
   "css.at-rules.charset": works('@charset "utf-8"; button { gap: 1px }'),
+  "css.properties.container-type.weak_containment": works("panel { container-type: inline-size }"),
   "css.at-rules.container": asksContainer("card (width > 20em)"),
   "css.at-rules.container.container-query_optional": asksContainer("card"),
   "css.at-rules.container.style_queries_for_custom_properties.*": asksContainer("style(--gap > 10px)"),

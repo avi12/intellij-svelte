@@ -31,10 +31,12 @@ pub enum Part {
     Checkmark,
     /// `::picker(select)`: the list a combo box opens.
     Picker,
+    /// `::picker-icon`: the arrow of a combo box.
+    PickerIcon,
 }
 
 /// The pseudo-element each part is written as, in the order the error names them.
-pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 11] = [
+pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 12] = [
     ("placeholder", Part::Placeholder),
     ("selection", Part::Selection),
     ("-webkit-progress-bar", Part::Track),
@@ -46,6 +48,7 @@ pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 11] = [
     ("backdrop", Part::Backdrop),
     ("checkmark", Part::Checkmark),
     ("picker(select)", Part::Picker),
+    ("picker-icon", Part::PickerIcon),
 ];
 
 /// The part a pseudo-element (lower case) names; `argument` is what its parentheses hold.
@@ -167,6 +170,7 @@ impl Part {
             Self::Backdrop => "backdrop",
             Self::Checkmark => "checkmark",
             Self::Picker => "picker",
+            Self::PickerIcon => "picker-icon",
         }
     }
 
@@ -180,7 +184,7 @@ impl Part {
             Self::Before | Self::After => GENERATING,
             Self::Backdrop => &["dialog", "popup"],
             Self::Checkmark => &["check-box"],
-            Self::Picker => &["combo-box"],
+            Self::Picker | Self::PickerIcon => &["combo-box"],
         }
     }
 
@@ -201,6 +205,7 @@ impl Part {
             Self::Backdrop => &[wire::BACKGROUND_COLOR],
             Self::Checkmark => &[wire::COLOR],
             Self::Picker => &[wire::BACKGROUND_COLOR, wire::COLOR],
+            Self::PickerIcon => &[wire::COLOR, wire::DISPLAY],
         }
     }
 

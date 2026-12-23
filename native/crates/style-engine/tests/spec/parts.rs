@@ -199,7 +199,8 @@ fn a_dialog_a_check_box_and_a_combo_box_have_parts_of_their_own() {
     let css = "dialog { --shade: #00000080 }
         dialog::backdrop { background-color: var(--shade) }
         check-box::checkmark { color: red }
-        combo-box::picker(select) { background-color: black; color: white }";
+        combo-box::picker(select) { background-color: black; color: white }
+        combo-box::picker-icon { color: red }";
     let mut dom = Dom::default();
     let expected = [
         (
@@ -209,7 +210,10 @@ fn a_dialog_a_check_box_and_a_combo_box_have_parts_of_their_own() {
         ("check-box", json!({"checkmark": {"color": "#ff0000"}})),
         (
             "combo-box",
-            json!({"picker": {"backgroundColor": "#000000", "color": "#ffffff"}}),
+            json!({
+                "picker": {"backgroundColor": "#000000", "color": "#ffffff"},
+                "picker-icon": {"color": "#ff0000"}
+            }),
         ),
     ];
     for (tag, parts) in expected {

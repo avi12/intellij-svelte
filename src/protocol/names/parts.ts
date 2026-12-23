@@ -12,7 +12,8 @@ export const Part = {
   AFTER: "after",
   BACKDROP: "backdrop",
   CHECKMARK: "checkmark",
-  PICKER: "picker"
+  PICKER: "picker",
+  PICKER_ICON: "picker-icon"
 } as const;
 
 /** The pseudo-classes the host drives with events; the others come from an element's own attributes. */
