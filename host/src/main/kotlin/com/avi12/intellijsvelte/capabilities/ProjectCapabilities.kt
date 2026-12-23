@@ -27,7 +27,7 @@ internal class ProjectCapabilities(
     sources.mapValues { (_, source) -> lazy { CapabilityStates(source).also { it.follow(this) } } }
 
   /** The capabilities that come and go while the project is open. */
-  val changing: List<String> = sources.values.filter { it.listen != null }.map { it.capability }
+  private val changing: List<String> = sources.values.filter { it.listen != null }.map { it.capability }
 
   private fun sourceOf(capability: String): CapabilitySource =
     requireNotNull(sources[capability]) { "No capability is named $capability" }
@@ -45,8 +45,8 @@ internal class ProjectCapabilities(
   /** The state now, also when the event that tells of it is still on its way. */
   fun current(capability: String): CapabilityState = statesOf(capability).refresh()
 
-  /** The states from now on, for whoever tells the app of a change. */
-  fun states(capability: String): StateFlow<CapabilityState> = statesOf(capability).states
+  /** The states from now on of each capability that comes and goes, by its name, for whoever acts on a change. */
+  fun changingStates(): Map<String, StateFlow<CapabilityState>> = changing.associateWith { statesOf(it).states }
 
   /**
    * What [read] returns in one read action, which fails when the project lacks [capability]. A write restarts it, so

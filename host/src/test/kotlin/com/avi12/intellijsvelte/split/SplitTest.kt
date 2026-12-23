@@ -1,5 +1,9 @@
 package com.avi12.intellijsvelte.split
 
+import com.avi12.intellijsvelte.json.jsonObject
+import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.wire.Capability
+import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.FrameCodec
 import com.avi12.intellijsvelte.wire.MessageType
 import com.avi12.intellijsvelte.wire.RequestFrame
@@ -20,6 +24,17 @@ class SplitTest {
     assertFalse(SplitRouting.isForFrontend(read))
     assertTrue(SplitRouting.isForFrontend(FrameCodec.encode(ResponseFrame(SplitRouting.FRONTEND_FIRST_ID))))
     assertFalse(SplitRouting.isForFrontend(FrameCodec.encode(ResponseFrame(0))))
+  }
+
+  @Test
+  fun `the side with the screen says whether there is a browser, the side with the project the rest`() {
+    fun isAskedOfFrontend(capability: String): Boolean {
+      val question = jsonObject(Field.CAPABILITY to capability.toJson())
+      return SplitRouting.isForFrontend(FrameCodec.encode(RequestFrame(3, MessageType.READ_CAPABILITY, question)))
+    }
+    assertTrue(isAskedOfFrontend(Capability.BROWSER))
+    assertFalse(isAskedOfFrontend(Capability.INDEX))
+    assertFalse(isAskedOfFrontend(Capability.TERMINAL))
   }
 
   @Test

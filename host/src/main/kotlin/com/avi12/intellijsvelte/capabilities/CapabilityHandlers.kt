@@ -9,9 +9,13 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.process.HostService
+import com.avi12.intellijsvelte.split.SplitSide
+import com.avi12.intellijsvelte.split.splitSide
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.components.service
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -32,25 +36,35 @@ internal fun payloadOf(
     Field.REVISION to state.revision.toJson()
   )
 
-/** Tells the app of each change after this call. One coroutine sends them all, so they leave in their order. */
-private fun reportChanges(
-  context: IdeContext,
-  capabilities: ProjectCapabilities,
-  capability: String
+/**
+ * Tells [onChange] of each change after this call, except on a frontend of remote development. The backend has the
+ * project and answers for what comes and goes with it, and a second host would count the changes in a sequence of its
+ * own, which the app cannot compare. One coroutine tells of all the changes of a capability, so they keep their order.
+ */
+internal fun followChanges(
+  scope: CoroutineScope,
+  side: SplitSide,
+  states: Map<String, StateFlow<CapabilityState>>,
+  onChange: (capability: String, state: CapabilityState) -> Unit
 ) {
-  val first = capabilities.current(capability)
-  context.scope.launch {
-    capabilities.states(capability).dropWhile { it == first }.collect {
-      // The handlers are made while the host still is, and asking for the service waits until it can send
-      context.project.service<HostService>().send(MessageType.CAPABILITY_CHANGED, payloadOf(capability, it))
-    }
+  val isFrontend = side == SplitSide.FRONTEND
+  if (isFrontend) {
+    return
+  }
+  for ((capability, changing) in states) {
+    val first = changing.value
+    scope.launch { changing.dropWhile { it == first }.collect { onChange(capability, it) } }
   }
 }
 
 /** Whether the project has a capability, for the app to ask; from here on the app also hears when that changes. */
 internal fun capabilityHandlers(context: IdeContext): Map<String, IdeHandler> {
-  val capabilities = context.project.service<ProjectCapabilities>()
-  capabilities.changing.forEach { reportChanges(context, capabilities, it) }
+  val project = context.project
+  val capabilities = project.service<ProjectCapabilities>()
+  followChanges(context.scope, splitSide(), capabilities.changingStates()) { capability, state ->
+    // The handlers are made while the host still is, and asking for the service waits until it can send
+    project.service<HostService>().send(MessageType.CAPABILITY_CHANGED, payloadOf(capability, state))
+  }
   return mapOf(
     MessageType.READ_CAPABILITY to { data ->
       val capability = data.requireString(Field.CAPABILITY)

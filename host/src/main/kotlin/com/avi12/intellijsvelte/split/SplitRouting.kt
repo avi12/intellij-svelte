@@ -1,5 +1,9 @@
 package com.avi12.intellijsvelte.split
 
+import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.wire.Capability
+import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.FrameCodec
 import com.avi12.intellijsvelte.wire.MessageType
 import com.avi12.intellijsvelte.wire.RequestFrame
@@ -43,6 +47,14 @@ internal object SplitRouting {
       MessageType.CLOSE_AUDIO
     )
 
+  /** The browser draws web views on the screen, so its side says whether there is one. */
+  private val SCREEN_CAPABILITIES = setOf(Capability.BROWSER)
+
+  private fun isAboutScreen(request: RequestFrame): Boolean {
+    val isAsking = request.type == MessageType.READ_CAPABILITY
+    return isAsking && request.data.member(Field.CAPABILITY).stringOrNull() in SCREEN_CAPABILITIES
+  }
+
   fun firstId(side: SplitSide): Int {
     val isFrontend = side == SplitSide.FRONTEND
     return if (isFrontend) {
@@ -56,7 +68,7 @@ internal object SplitRouting {
     val frame = runCatching { FrameCodec.decode(line) }.getOrNull() ?: return false
     val isRequest = frame is RequestFrame
     return if (isRequest) {
-      frame.type in SCREEN_TYPES
+      frame.type in SCREEN_TYPES || isAboutScreen(frame)
     } else {
       frame.id >= FRONTEND_FIRST_ID
     }
