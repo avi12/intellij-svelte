@@ -477,7 +477,7 @@ class Plain { name = 1; }",
         );
         // Its public field is filled in on an instance that lacks it, from its own initializer
         assert!(converted
-            .contains("if(!(\"name\" in o)){o[\"name\"]=(function(){return (1);}).call(o);}"));
+            .contains("if(!(\"name\" in __vite_ssr_instance__)){__vite_ssr_instance__[\"name\"]=(function(){return (1);}).call(__vite_ssr_instance__);}"));
         // And the newest class is told after its declaration
         assert!(
             converted.contains("__vite_ssr_class__(\"Panel\", Panel)"),

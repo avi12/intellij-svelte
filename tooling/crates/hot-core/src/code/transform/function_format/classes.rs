@@ -24,6 +24,8 @@ const TRACK: &str = "__vite_ssr_track__";
 const CLASS: &str = "__vite_ssr_class__";
 /// The key of the field of each instance that tells the evaluator of it, shared by every evaluator.
 const INSTANCE_KEY: &str = "Symbol.for(\"vscode-svelte.instance\")";
+/// What the instance is called where its fields are filled in: a name that no initializer means.
+const INSTANCE: &str = "__vite_ssr_instance__";
 /// The key of the static method that fills in public fields an instance lacks.
 const FIELDS_KEY: &str = "Symbol.for(\"vscode-svelte.fields\")";
 
@@ -100,7 +102,7 @@ fn fills(source: &str, class: &Class<'_>) -> String {
         // `this` in the initializer is the instance, as it is while a field is initialized
         let _ = write!(
             text,
-            "if(!({key} in o)){{o[{key}]=(function(){{return ({value});}}).call(o);}}"
+            "if(!({key} in {INSTANCE})){{{INSTANCE}[{key}]=(function(){{return ({value});}}).call({INSTANCE});}}"
         );
     }
     text
@@ -116,7 +118,7 @@ pub(super) fn tracking(source: &str, program: &Program<'_>) -> Vec<Edit> {
         let private = has_private(class);
         let body_start = class.body.span.start.saturating_add(1);
         let field = format!(
-            "[{INSTANCE_KEY}]=typeof {TRACK}===\"function\"?{TRACK}(this,{},{private}):undefined;static [{FIELDS_KEY}](o){{{}}}",
+            "[{INSTANCE_KEY}]=typeof {TRACK}===\"function\"?{TRACK}(this,{},{private}):undefined;static [{FIELDS_KEY}]({INSTANCE}){{{}}}",
             quoted(&name),
             fills(source, class)
         );
