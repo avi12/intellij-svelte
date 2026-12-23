@@ -239,3 +239,41 @@ export default { preprocess: { markup: ({ content }) => ({ code: mark + content 
     let code = served.served();
     assert!(code.contains("second<style>"), "{code}");
 }
+
+#[test]
+fn the_text_of_any_file_is_a_module_beside_the_file_itself() {
+    let files = [
+        ("note.md", "# \"hi\""),
+        (
+            "main.js",
+            "import note from \"./note.md\" with { type: \"text\" };\n\
+             import source from \"./code.js\" with { type: \"text\" };\n\
+             import { one } from \"./code.js\"; console.log(note, source, one);",
+        ),
+        ("code.js", "export const one = 1;"),
+    ];
+    let served = Served::start_asking("unrelated.js", "", &files, &[]);
+    let code = served.module("main.js");
+    assert!(!code.contains("with {"), "{code}");
+    assert!(served.module("note.md?text").contains(r##""# \"hi\"""##));
+    let text = served.module("code.js?text");
+    assert!(
+        text.contains(r#"export default "export const one = 1;""#),
+        "{text}"
+    );
+    assert!(served.module("code.js").contains("export const one = 1;"));
+}
+
+#[test]
+fn a_source_with_a_line_separator_reaches_the_compiler_whole() {
+    let transform = "export default ({ id, source }) =>
+      id.endsWith(\".mdx\") ? { code: `export default ${JSON.stringify(source)};` } : undefined;";
+    let files = [
+        ("hook.mjs", transform),
+        ("doc.mdx", "a\u{2028}b\u{2029}c"),
+        ("main.js", "import \"./doc.mdx\";"),
+    ];
+    let served = Served::start_asking("unrelated.js", "", &files, &["--transform", "hook.mjs"]);
+    let code = served.module("doc.mdx");
+    assert!(code.contains("a\u{2028}b\u{2029}c"), "{code}");
+}

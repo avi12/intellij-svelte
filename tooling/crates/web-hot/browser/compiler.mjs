@@ -1,7 +1,6 @@
 // Compiles components and rune modules with the project's own Svelte, for `web-hot`: one JSON request per line.
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import path from "node:path";
-import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 
 const root = process.argv[1];
@@ -86,11 +85,7 @@ function keepingComponent(code) {
   return `${KEEP}${kept}`;
 }
 
-const requests = createInterface({ input: process.stdin });
-// The server holds the other end: once it is gone, nothing waits for an answer, and a preprocessor that never
-// finishes must not keep this process alive
-requests.on("close", () => process.exit());
-requests.on("line", async line => {
+async function answerTo(line) {
   const { requestId, ...job } = JSON.parse(line);
   const { id } = job;
   let answer;
@@ -111,4 +106,18 @@ requests.on("line", async line => {
       ...answer
     })}\n`
   );
+}
+
+let begun = "";
+process.stdin.setEncoding("utf8");
+// Only a line feed ends a request: `node:readline` ends one at U+2028 and U+2029 too, which a source may hold
+process.stdin.on("data", chunk => {
+  const lines = `${begun}${chunk}`.split("\n");
+  begun = lines.pop() ?? "";
+  for (const line of lines) {
+    void answerTo(line);
+  }
 });
+// The server holds the other end: once it is gone, nothing waits for an answer, and a preprocessor that never
+// finishes must not keep this process alive
+process.stdin.on("close", () => process.exit());
