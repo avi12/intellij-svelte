@@ -102,6 +102,10 @@ internal class StyledScrollPane :
     revalidate()
   }
 
+  override fun naturalSize(): Dimension = super.getPreferredSize()
+
+  override fun naturalMinimum(): Dimension = super.getMinimumSize()
+
   override fun getPreferredSize(): Dimension = bounded(super.getPreferredSize(), sizes)
 
   override fun getMinimumSize(): Dimension {

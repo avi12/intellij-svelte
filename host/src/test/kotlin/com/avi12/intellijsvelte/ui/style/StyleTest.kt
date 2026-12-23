@@ -26,8 +26,8 @@ class StyleTest {
     assertEquals(0.0, style.shrink)
     assertEquals(4 to 8, style.rowGap to style.columnGap)
     assertEquals(listOf(1.0, 0.0, 2.0), style.columnWeights)
-    assertEquals(Alignment.CENTER, style.alignItems)
-    assertEquals(Alignment.END, style.justifyContent)
+    assertEquals(Align(AlignKeyword.CENTER), style.alignment.alignItems)
+    assertEquals(Align(AlignKeyword.END), style.alignment.justifyContent)
     assertEquals(Edges(1, 2, 3, 4), style.padding)
     assertEquals(Edges(top = 5), style.margin)
     assertEquals(120, style.width)
@@ -57,9 +57,9 @@ class StyleTest {
     assertEquals(50.0, style.widthPercent)
     assertEquals(10.5, style.minWidthPercent)
     assertEquals(100.0, style.maxWidthPercent)
-    assertEquals(Alignment.CENTER, style.alignSelf)
+    assertEquals(Align(AlignKeyword.CENTER), style.alignment.alignSelf)
     assertTrue(style.hasSize)
-    assertNull(parse("""{"alignSelf":"baseline"}""").alignSelf)
-    assertNull(Style().alignSelf)
+    assertNull(parse("""{"alignSelf":"sideways"}""").alignment.alignSelf)
+    assertNull(Style().alignment.alignSelf)
   }
 }

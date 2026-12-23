@@ -147,6 +147,7 @@ internal object StyleApplier {
     component.preferredSize = resized(component.preferredSize, style.width, style.height)
     component.minimumSize = resized(component.minimumSize, style.minWidth, style.minHeight)
     component.maximumSize = resized(component.maximumSize, style.maxWidth, style.maxHeight)
+    component.isSizedByStyle = style.hasSize
   }
 
   private fun Int?.orPlain() = this ?: Font.PLAIN

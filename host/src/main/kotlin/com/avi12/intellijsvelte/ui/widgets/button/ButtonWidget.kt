@@ -104,13 +104,18 @@ internal class StyledButton :
 
   override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this)
 
-  override fun getPreferredSize(): Dimension {
+  override fun naturalSize(): Dimension {
     val own = super.getPreferredSize()
     // The superclass asks while it is still being built
     val isComposed = componentCount > 0
-    val natural = layout?.takeIf { isComposed }?.preferredLayoutSize(this) ?: iconOnlySize() ?: own
-    return bounded(natural, sizes)
+    return layout?.takeIf { isComposed }?.preferredLayoutSize(this) ?: iconOnlySize() ?: own
   }
+
+  // CSS's `min-width: auto`: a flex line short of room never shrinks a button below its content, whose text and icon
+  // do not wrap; a stylesheet's `min-width` still wins
+  override fun naturalMinimum(): Dimension = naturalSize()
+
+  override fun getPreferredSize(): Dimension = bounded(naturalSize(), sizes)
 
   // The look and feel widens every button to its 72px minimum; one with only an icon is the icon and its padding, as
   // in the IDE's toolbars
@@ -123,8 +128,6 @@ internal class StyledButton :
     )
   }
 
-  // CSS's `min-width: auto`: a flex line short of room never shrinks a button below its content, whose text and icon
-  // do not wrap; a stylesheet's `min-width` still wins
   override fun getMinimumSize(): Dimension {
     val content = preferredSize
     val width = sizes?.minWidth ?: return content

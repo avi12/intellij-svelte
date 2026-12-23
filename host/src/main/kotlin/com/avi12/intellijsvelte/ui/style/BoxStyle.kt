@@ -1,0 +1,121 @@
+package com.avi12.intellijsvelte.ui.style
+
+import com.avi12.intellijsvelte.json.JsonString
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.doubleOrNull
+import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.length.Length
+
+/** One value for each side of a box. */
+internal data class Sides<T>(
+  val top: T,
+  val right: T,
+  val bottom: T,
+  val left: T
+)
+
+/** The four sizes of an axis that are not plain pixels, null for one that is or that is not set. */
+internal data class AxisSizes(
+  val preferred: Size? = null,
+  val least: Size? = null,
+  val most: Size? = null
+)
+
+/** `visibility`: a hidden element keeps its room, a collapsed one in a flex panel or a table gives it up. */
+internal enum class Visibility(
+  val wireName: String
+) {
+  VISIBLE("visible"),
+  HIDDEN("hidden"),
+  COLLAPSE("collapse")
+}
+
+/** The sides `margin-trim` takes the outer margins of the first and the last child off. */
+internal enum class TrimmedSide(
+  val wireName: String
+) {
+  BLOCK_START("block-start"),
+  BLOCK_END("block-end"),
+  INLINE_START("inline-start"),
+  INLINE_END("inline-end")
+}
+
+/** What the stylesheets say of an element's box beyond the pixels [Style] holds itself. */
+internal data class BoxStyle(
+  val width: AxisSizes = AxisSizes(),
+  val height: AxisSizes = AxisSizes(),
+  val flexBasis: Size? = null,
+  /** Width over height, for the side the style leaves to the layout. */
+  val aspectRatio: Double? = null,
+  /** `box-sizing: content-box`: the sizes leave the padding and the border out. */
+  val isContentBox: Boolean = false,
+  /** The margins that are `auto` or need the panel's width; null where [Style.margin] says it all. */
+  val margin: Sides<Size?> = NO_SIDES,
+  /** The paddings that need the panel's width. */
+  val padding: Sides<Size?> = NO_SIDES,
+  val rowGap: Length? = null,
+  val columnGap: Length? = null,
+  /** `display: inline-…`: the element flows with its neighbours in lines of a block panel. */
+  val isInline: Boolean = false,
+  /** `direction: rtl`: what starts a line is at its right. */
+  val isRightToLeft: Boolean = false,
+  val visibility: Visibility = Visibility.VISIBLE,
+  val marginTrim: Set<TrimmedSide> = emptySet()
+) {
+  companion object {
+    private const val INLINE = "inline"
+    private const val CONTENT_BOX = "content-box"
+    private const val RIGHT_TO_LEFT = "rtl"
+
+    fun parse(json: JsonValue): BoxStyle {
+      // A number of pixels is the style's own field, which a transition can move
+      fun size(key: String) = (json.member(key) as? JsonString)?.let(Size::parse)
+
+      fun gap(key: String) = (json.member(key) as? JsonString)?.let(Length::of)
+
+      fun sides(prefix: String) =
+        Sides(size("${prefix}Top"), size("${prefix}Right"), size("${prefix}Bottom"), size("${prefix}Left"))
+
+      val trimmed =
+        json
+          .member(StyleKey.MARGIN_TRIM)
+          .stringOrNull()
+          ?.split(' ')
+          .orEmpty()
+      val visibility = json.member(StyleKey.VISIBILITY).stringOrNull()
+      return BoxStyle(
+        width = AxisSizes(size(StyleKey.WIDTH), size(StyleKey.MIN_WIDTH), size(StyleKey.MAX_WIDTH)),
+        height = AxisSizes(size(StyleKey.HEIGHT), size(StyleKey.MIN_HEIGHT), size(StyleKey.MAX_HEIGHT)),
+        flexBasis = Size.parse(json.member(StyleKey.FLEX_BASIS)),
+        aspectRatio = json.member(StyleKey.ASPECT_RATIO).doubleOrNull()?.takeIf { it > 0 },
+        isContentBox = json.member(StyleKey.BOX_SIZING).stringOrNull() == CONTENT_BOX,
+        margin = sides("margin"),
+        padding = sides("padding"),
+        rowGap = gap(StyleKey.ROW_GAP),
+        columnGap = gap(StyleKey.COLUMN_GAP),
+        isRightToLeft = json.member(StyleKey.DIRECTION).stringOrNull() == RIGHT_TO_LEFT,
+        isInline = json.member(StyleKey.DISPLAY_OUTSIDE).stringOrNull() == INLINE,
+        visibility = Visibility.entries.firstOrNull { it.wireName == visibility } ?: Visibility.VISIBLE,
+        marginTrim = TrimmedSide.entries.filter { it.wireName in trimmed }.toSet()
+      )
+    }
+  }
+}
+
+private val NO_SIDES = Sides<Size?>(null, null, null, null)
+
+/** Whether the width is more than a number of pixels, which gives way when a panel is narrower: a share, or a content's. */
+internal val Style.isWidthFirm: Boolean
+  get() = widthPercent != null || (box.width.preferred ?: Size.Auto) != Size.Auto
+
+/** Whether no height is set, so a panel may stretch it. */
+internal val Style.isHeightOpen: Boolean
+  get() = height == null && (box.height.preferred ?: Size.Auto) == Size.Auto
+
+/** Whether the children stand side by side, so their panel's height is what they stretch to. */
+internal val Style.isFlexRow: Boolean
+  get() = display == Display.FLEX && direction.isRow
+
+internal val Style.hasNegativeMargin: Boolean
+  get() = minOf(minOf(margin.top, margin.right), minOf(margin.bottom, margin.left)) < 0

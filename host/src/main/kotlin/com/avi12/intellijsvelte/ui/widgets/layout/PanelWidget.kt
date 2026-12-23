@@ -11,7 +11,8 @@ import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
-import com.avi12.intellijsvelte.ui.style.resized
+import com.avi12.intellijsvelte.ui.style.leastOf
+import com.avi12.intellijsvelte.ui.style.mostOf
 import com.intellij.ui.components.JBPanel
 import java.awt.Dimension
 import java.awt.Graphics
@@ -47,6 +48,10 @@ internal class StyledPanel :
     revalidate()
   }
 
+  override fun naturalSize(): Dimension = super.getPreferredSize()
+
+  override fun naturalMinimum(): Dimension = super.getMinimumSize()
+
   override fun getPreferredSize(): Dimension = bounded(super.getPreferredSize(), sizes)
 
   // As [EffectsPanel] does, which this class cannot extend: a running IDE cannot change a class's superclass
@@ -60,17 +65,11 @@ internal class StyledPanel :
 
   override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this)
 
-  // Positioned children may overlap, so a repaint of one must repaint what lies over it
-  override fun isOptimizedDrawingEnabled(): Boolean = (layout as? FlexLayout)?.hasPositioned != true
-
-  override fun getMinimumSize(): Dimension = styled(super.getMinimumSize(), sizes?.minWidth, sizes?.minHeight)
-
-  override fun getMaximumSize(): Dimension = styled(super.getMaximumSize(), sizes?.maxWidth, sizes?.maxHeight)
+  // Children may lie over each other, so a repaint of one must repaint what lies over it
+  override fun isOptimizedDrawingEnabled(): Boolean = (layout as? FlexLayout)?.hasOverlaps != true
 
   // The superclass asks for these while it is still being built, before the styled sizes exist
-  private fun styled(
-    natural: Dimension,
-    width: Int?,
-    height: Int?
-  ): Dimension = resized(natural, width, height) ?: natural
+  override fun getMinimumSize(): Dimension = sizes?.leastOf(super.getMinimumSize()) ?: super.getMinimumSize()
+
+  override fun getMaximumSize(): Dimension = sizes?.mostOf(super.getMaximumSize()) ?: super.getMaximumSize()
 }

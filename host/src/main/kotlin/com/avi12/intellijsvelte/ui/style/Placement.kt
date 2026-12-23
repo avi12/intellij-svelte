@@ -19,7 +19,16 @@ internal enum class Wrap(
 ) {
   NOWRAP("nowrap"),
   WRAP("wrap"),
-  WRAP_REVERSE("wrap-reverse")
+  WRAP_REVERSE("wrap-reverse"),
+  BALANCE("balance"),
+  BALANCE_REVERSE("wrap-reverse balance");
+
+  val isReverse: Boolean
+    get() = this == WRAP_REVERSE || this == BALANCE_REVERSE
+
+  /** Whether the lines are to be about as long as each other. */
+  val isBalanced: Boolean
+    get() = this == BALANCE || this == BALANCE_REVERSE
 }
 
 /** The offsets of a positioned element, CSS pixels; null is `auto`. */

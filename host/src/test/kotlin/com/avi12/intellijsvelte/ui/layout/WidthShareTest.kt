@@ -1,7 +1,8 @@
 package com.avi12.intellijsvelte.ui.layout
 
-import com.avi12.intellijsvelte.ui.style.Alignment
-import com.avi12.intellijsvelte.ui.style.Edges
+import com.avi12.intellijsvelte.ui.style.Align
+import com.avi12.intellijsvelte.ui.style.AlignKeyword
+import com.avi12.intellijsvelte.ui.style.BoxAlignment
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.widgets.WrappingEditorPane
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -12,18 +13,16 @@ import java.awt.Dimension
 import javax.swing.JPanel
 
 class WidthShareTest {
-  private val start = CellAnchor(Alignment.START, Alignment.START)
-
   private fun place(
     child: Component,
     style: Style,
     width: Int,
-    anchor: CellAnchor = start
+    side: AlignKeyword = AlignKeyword.START
   ) {
-    val layout = FlexLayout()
+    val layout = FlexLayout().apply { panel = Style(alignment = BoxAlignment(alignItems = Align(side))) }
     val panel = JPanel(layout)
     panel.add(child)
-    layout.setCell(child, Cell(0, 0, 1.0, 1.0, CellFill.NONE, anchor, Edges(), style))
+    layout.setCell(child, LayoutPlanner.plan(layout.panel, listOf(style)).first())
     panel.setSize(width, 100)
     panel.doLayout()
   }
@@ -63,7 +62,7 @@ class WidthShareTest {
       object : JPanel() {
         override fun getPreferredSize() = Dimension(250, 20)
       }
-    place(child, Style(maxWidthPercent = 50.0), 300, CellAnchor(Alignment.END, Alignment.START))
+    place(child, Style(maxWidthPercent = 50.0), 300, AlignKeyword.END)
     assertEquals(150, child.width)
     assertEquals(300, child.x + child.width)
   }

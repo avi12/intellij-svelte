@@ -26,7 +26,15 @@ internal enum class Direction(
   val wireName: String
 ) {
   ROW("row"),
-  COLUMN("column")
+  COLUMN("column"),
+  ROW_REVERSE("row-reverse"),
+  COLUMN_REVERSE("column-reverse");
+
+  val isRow: Boolean
+    get() = this == ROW || this == ROW_REVERSE
+
+  val isReverse: Boolean
+    get() = this == ROW_REVERSE || this == COLUMN_REVERSE
 }
 
 internal enum class Alignment(
@@ -61,9 +69,8 @@ internal data class Style(
   val gridAreas: List<List<String>> = emptyList(),
   val wrap: Wrap = Wrap.NOWRAP,
   val placement: Placement = Placement(),
-  val alignItems: Alignment = Alignment.STRETCH,
-  val alignSelf: Alignment? = null,
-  val justifyContent: Alignment = Alignment.START,
+  val alignment: BoxAlignment = BoxAlignment(),
+  val box: BoxStyle = BoxStyle(),
   val padding: Edges = Edges(),
   val margin: Edges = Edges(),
   val width: Int? = null,
@@ -146,9 +153,8 @@ internal data class Style(
         gridAreas = Placement.areasOf(json),
         wrap = Placement.wrapOf(json),
         placement = Placement.parse(json),
-        alignItems = keyword(StyleKey.ALIGN_ITEMS, Alignment.entries, Alignment::wireName, Alignment.STRETCH),
-        alignSelf = Alignment.entries.firstOrNull { it.wireName == json.member(StyleKey.ALIGN_SELF).stringOrNull() },
-        justifyContent = keyword(StyleKey.JUSTIFY_CONTENT, Alignment.entries, Alignment::wireName, Alignment.START),
+        alignment = BoxAlignment.parse(json),
+        box = BoxStyle.parse(json),
         padding = edges("padding"),
         margin = edges("margin"),
         width = int(StyleKey.WIDTH),

@@ -1,7 +1,9 @@
 package com.avi12.intellijsvelte.ui.layout
 
 import com.avi12.intellijsvelte.ui.style.Alignment
+import com.avi12.intellijsvelte.ui.style.Display
 import com.avi12.intellijsvelte.ui.style.Edges
+import com.avi12.intellijsvelte.ui.style.Style
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.awt.Dimension
@@ -45,23 +47,8 @@ class LineFitTest {
   }
 
   @Test
-  fun `a row one pixel short in height keeps the widths`() {
-    val layout = FlexLayout()
-    val panel = JPanel(layout)
-    val children = List(2) { box() }
-    children.forEachIndexed { index, child ->
-      panel.add(child)
-      val anchor = CellAnchor(Alignment.START, Alignment.START)
-      layout.setCell(child, Cell(index, 0, 0.0, 1.0, CellFill.NONE, anchor, Edges()))
-    }
-    panel.setSize(100, 19)
-    panel.doLayout()
-    assertEquals(listOf(40 to 19, 40 to 19), children.map { it.width to it.height })
-  }
-
-  @Test
   fun `a grid of two rows one pixel short in height keeps the widths and loses one pixel`() {
-    val layout = FlexLayout()
+    val layout = FlexLayout().apply { panel = Style(display = Display.GRID) }
     val panel = JPanel(layout)
     val children = List(4) { box() }
     children.forEachIndexed { index, child ->
