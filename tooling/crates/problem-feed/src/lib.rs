@@ -9,6 +9,7 @@
 //! place each problem is raised: this crate is a sink beside the console and the balloon.
 
 mod applied;
+mod apps;
 mod feed;
 mod location;
 mod query;
@@ -22,6 +23,7 @@ pub use applied::{
     read_applied, read_recent, records_folder, summarize_restart, summarize_update, Applied, Kind,
     RECORD_FILES,
 };
+pub use apps::{read_apps, App, AppState, APPS_FILE};
 pub use feed::{Feed, Report};
 pub use location::{error_code, locate, Location};
 pub use query::{read, Answer, Query};

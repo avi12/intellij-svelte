@@ -13,6 +13,7 @@ use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::Changes;
 use crate::host::plan::{Action, Plan};
 use crate::host::snapshot::Host;
+use crate::jvm::attach::exchange::Exchange;
 use crate::jvm::attach::ide::is_ide_running;
 use crate::jvm::attach::install::{installed_jar, move_jars_aside, sandbox_jar, swap_folder};
 use crate::jvm::attach::sandbox::composed_jar;
@@ -26,6 +27,8 @@ const COPY_FAILED: &str = "Could not copy file";
 pub(super) enum Classes {
     /// All there, or there were none to bring; the classes whose instances are to be made again.
     Arrived(BTreeMap<String, String>),
+    /// The IDE ran this build already: nothing was swapped.
+    Same,
     Waiting(Failure, BTreeMap<String, String>),
     /// The build did not finish: why, for the pending line.
     BuildFailed(Failure),
@@ -37,6 +40,7 @@ impl Classes {
         match self {
             Self::BuildFailed(_) => None,
             Self::Arrived(renewed) => Some((None, renewed)),
+            Self::Same => Some((None, BTreeMap::new())),
             Self::Waiting(failure, renewed) => Some((Some(failure), renewed)),
         }
     }
@@ -111,16 +115,13 @@ impl Session<'_> {
         let installed = installed_jar(plugins, &self.report.plugin_name);
         let built = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
         let swapped = match installed.zip(built) {
-            Some((installed, built)) => {
-                let exchange = swap_folder(plugins, &self.report.plugin_name);
-                swap(
-                    &exchange,
-                    &installed,
-                    &built,
-                    self.options.is_hot_fields,
-                    self.ide_started(),
-                )?
-            }
+            Some((installed, built)) => swap(
+                &Exchange::for_run(&self.report),
+                &installed,
+                &built,
+                self.options.is_hot_fields,
+                self.ide_started(),
+            )?,
             None => Swapped::Refused,
         };
         Ok(arrived(&swapped))
@@ -146,7 +147,7 @@ impl Session<'_> {
                 let is_hot_fields = self.options.is_hot_fields;
                 let started = Instant::now();
                 let swapped = swap(
-                    &self.report.exchange,
+                    &Exchange::for_run(&self.report),
                     &installed,
                     &built,
                     is_hot_fields,
@@ -227,6 +228,7 @@ impl Session<'_> {
             // Said as what waits, so the app stays on the build the running host speaks
             return self.say_pending(failure);
         }
+        let is_same = matches!(classes, Classes::Same);
         let Some((waiting, renewed)) = classes.waiting_and_renewed() else {
             return Ok(());
         };
@@ -254,7 +256,10 @@ impl Session<'_> {
                 self.attempted = Some(after);
             }
             None if is_applied => {
-                self.record_applied(plan, started);
+                let is_news = !is_same || has_files;
+                if is_news {
+                    self.record_applied(plan, started);
+                }
                 self.took(after);
             }
             None => {}
@@ -263,9 +268,23 @@ impl Session<'_> {
     }
 }
 
+/// Whether the agent, which says `redefined=2 added=0`, had nothing to do.
+fn is_nothing(said: &str) -> bool {
+    said.split_whitespace()
+        .filter_map(|word| word.split_once('='))
+        .all(|(_, count)| count == "0")
+}
+
 fn arrived(swapped: &Swapped) -> Classes {
     let mut found = BTreeMap::new();
     if let Swapped::Yes { said, renewed, .. } = swapped {
+        let is_same = said.as_deref().is_some_and(is_nothing)
+            && renewed.is_empty()
+            && shortfall(swapped).is_none();
+        if is_same {
+            println!("The IDE already runs this build of the host");
+            return Classes::Same;
+        }
         if let Some(said) = said {
             println!("Host classes swapped in place: {said}");
         }

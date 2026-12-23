@@ -47,6 +47,33 @@ test("a fresh status says alive and what waits", () => {
   );
 });
 
+test("a dead app is said, however well the last swap went", () => {
+  const status = {
+    ...only(
+      readStatuses({
+        root: plugin(new Date().toISOString()),
+        isAll: false
+      })
+    ),
+    apps: [
+      {
+        project: "shop",
+        state: "running",
+        protocol: "50"
+      },
+      {
+        project: "edge",
+        state: "failed",
+        reason: "The app speaks 50, the host 49\nrest"
+      }
+    ]
+  } satisfies DevStatus;
+  assert.match(
+    formatStatus(status),
+    /last swap 1 ok redefined=3 added=0, app running in shop, app DOWN in edge: The app speaks 50, the host 49, waiting/u
+  );
+});
+
 test("an old status says the run stopped", () => {
   const status = only(
     readStatuses({

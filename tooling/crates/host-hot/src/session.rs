@@ -14,6 +14,7 @@ use crate::host::changes::{fingerprint, Edits};
 use crate::host::failure::Failure;
 use crate::host::plan::Plan;
 use crate::host::snapshot::{self, Host};
+use crate::jvm::attach::exchange::Exchange;
 use crate::jvm::attach::hot::rewrite_installed;
 use crate::jvm::attach::ide::{ide_started, is_agent_alive, is_ide_running};
 use crate::jvm::attach::install::{attach_app, attach_plugin, installed_jar, swap_folder};
@@ -160,12 +161,20 @@ impl<'a> Session<'a> {
             .ide_epoch
             .zip(started)
             .is_some_and(|(before, now)| now > before)
-            || is_resync;
+            && !is_resync;
         self.ide_epoch = started.or(self.ide_epoch);
-        let is_new_restart = is_restarted && self.awaited_agent.is_none();
-        if is_new_restart {
+        let is_swap_due = (is_restarted || is_resync) && self.awaited_agent.is_none();
+        if is_swap_due {
             self.awaited_agent = Some(restart::Awaited::new());
             self.running_protocol = Some(UNKNOWN_PROTOCOL.to_owned());
+        }
+        // A run that is new beside an IDE that is not: what that was given before is not known here
+        let is_only_catching_up = is_swap_due && !is_restarted;
+        if is_only_catching_up {
+            println!("The newest host is swapped into the IDE that runs, as far as it is behind");
+        }
+        let is_restart_news = is_swap_due && is_restarted;
+        if is_restart_news {
             println!("The IDE runs the jar it installed, so the newest host is swapped in");
             self.problems.raise(&Problem {
                 source: Source::Protocol,
@@ -324,7 +333,7 @@ impl<'a> Session<'a> {
         let mut debouncer = Debouncer::default();
         let mut batch = Batch::default();
         let mut notices = Notices::default();
-        let exchange = watching::exchange_of(&self.report);
+        let exchange = Exchange::for_run(&self.report).host;
         let mut console = Tail::new(&exchange, APP_LOG);
         let mut app_problems = AppProblems::new(&exchange);
         loop {

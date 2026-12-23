@@ -13,6 +13,7 @@ use hotswap_agent::exchange::{
 use crate::error::{Error, Result};
 use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::rename_when_free;
+use crate::jvm::attach::exchange::{replace, Exchange};
 use crate::jvm::attach::ide::{is_agent_alive, is_lock_held};
 use crate::jvm::classes::fields::PlatformOverride;
 use crate::jvm::classes::{hold, jar};
@@ -226,7 +227,7 @@ fn missing_agent(exchange: &Path) -> Swapped {
 /// that fails the whole swap on classes it cannot define (a supertype of a module the plugin's
 /// loader lacks) is answered by holding exactly those and handing the rest again.
 pub(crate) fn swap(
-    exchange: &Path,
+    exchange: &Exchange,
     installed: &Path,
     built: &Path,
     is_hot_fields: bool,
@@ -258,7 +259,7 @@ struct Handing {
 }
 
 fn swap_refusing(
-    exchange: &Path,
+    folders: &Exchange,
     installed: &Path,
     built: &Path,
     handing: &Handing,
@@ -269,6 +270,7 @@ fn swap_refusing(
         refused,
     } = handing;
     let (is_hot_fields, ide_started) = (*is_hot_fields, *ide_started);
+    let exchange = folders.agent.as_path();
     if !is_agent_alive(exchange) {
         return Ok(missing_agent(exchange));
     }
@@ -310,7 +312,7 @@ fn swap_refusing(
     // There may be none yet
     let _ = std::fs::remove_file(exchange.join(ANSWER_FILE));
     // Before the classes, so that what the runtime reads finds them when they arrive
-    write_platform_overrides(exchange, &platform)?;
+    write_platform_overrides(&folders.host, &platform)?;
     hand(exchange, &handed)?;
     let said = answer(exchange, ANSWER_TIMEOUT);
     let is_refused = matches!(said, Some(Err(_)));
@@ -334,7 +336,8 @@ fn swap_refusing(
             println!("Note: {note}");
         }
         // After the classes: the runtime runs the new code on the objects that live
-        write_wake(exchange, &wake)?;
+        write_wake(&folders.host, &wake)?;
+        folders.tell_host()?;
     }
     Ok(outcome(said, held, renewed))
 }
@@ -358,10 +361,7 @@ fn write_platform_overrides(exchange: &Path, platform: &[PlatformOverride]) -> R
 /// (`host/src/hot/.../HotInstances.kt`). The host reads the file whenever it changes, so it
 /// arrives whole.
 fn write_wake(exchange: &Path, wake: &[String]) -> Result<()> {
-    let file = exchange.join(WAKE_FILE);
-    let pending = file.with_extension("tmp");
-    std::fs::write(&pending, wake.join("\n")).map_err(|source| Error::file(&pending, source))?;
-    std::fs::rename(&pending, &file).map_err(|source| Error::file(&file, source))
+    replace(&exchange.join(WAKE_FILE), wake.join("\n").as_bytes())
 }
 
 /// What the agent's answer, or its silence, means.
@@ -564,8 +564,12 @@ mod tests {
     fn with_no_agent_nothing_is_handed() {
         let folder = tempfile::tempdir().unwrap();
         let jar = folder.path().join("plugin.jar");
+        let exchange = Exchange {
+            agent: folder.path().to_path_buf(),
+            host: folder.path().to_path_buf(),
+        };
         assert!(matches!(
-            swap(folder.path(), &jar, &jar, true, None),
+            swap(&exchange, &jar, &jar, true, None),
             Ok(Swapped::Refused)
         ));
     }

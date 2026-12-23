@@ -12,6 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::{Deserialize, Serialize};
 
 use crate::applied::Applied;
+use crate::apps::App;
 use crate::time::now;
 
 /// The plugin's copy, under its own folder that no watcher reads.
@@ -51,6 +52,10 @@ pub struct Status {
     pub is_agent_alive: bool,
     /// What the last swap did, as the agent said it.
     pub last_swap: Option<String>,
+    /// The plugin's app in each open project, as its host sees it: only this says whether what
+    /// the user opens shows anything.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub apps: Vec<App>,
     /// What waits, such as the held classes or a version skew, with the step that is blocked.
     pub pending: Option<String>,
     /// The last edit that was applied live, for proof that an edit arrived.
@@ -73,6 +78,7 @@ impl Status {
             running_protocol: None,
             is_agent_alive: false,
             last_swap: None,
+            apps: Vec::new(),
             pending: None,
             last_applied: None,
             recent: Vec::new(),
@@ -93,11 +99,15 @@ impl Status {
         let host = self.host_protocol.as_deref().unwrap_or("?");
         let agent = if self.is_agent_alive { "ok" } else { "absent" };
         let swap = self.last_swap.as_deref().unwrap_or("none yet");
+        let apps = self
+            .apps
+            .iter()
+            .fold(String::new(), |said, app| format!("{said}, {app}"));
         let pending = self.pending.as_deref().map_or_default(|text| {
             format!(", waiting: {}", text.lines().next().unwrap_or_default())
         });
 
-        format!("dev: {activity}, host {host}, agent {agent}, last swap {swap}{pending}")
+        format!("dev: {activity}, host {host}, agent {agent}, last swap {swap}{apps}{pending}")
     }
 
     /// Writes the plugin's copy and the machine's; a failure is said on stderr and never stops `dev`.
@@ -198,6 +208,15 @@ mod tests {
             read.line(),
             "dev: watching, host 44, agent ok, last swap none yet, waiting: the host speaks 40, the app 44"
         );
+        status.apps = vec![App {
+            project: "edge".to_owned(),
+            state: crate::AppState::Failed,
+            protocol: None,
+            reason: Some("speaks 50".to_owned()),
+        }];
+        assert!(status
+            .line()
+            .contains("last swap none yet, app DOWN in edge: speaks 50, waiting"));
     }
 }
 

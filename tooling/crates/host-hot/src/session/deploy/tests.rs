@@ -30,3 +30,23 @@ fn what_is_read_only_at_load_is_pending_and_never_swapped() {
 fn code_that_comes_with_a_new_dependency_swaps() {
     assert_eq!(reason(&plan(Action::Swap { is_applied: true })), None);
 }
+
+fn swapped(said: &str) -> Swapped {
+    Swapped::Yes {
+        said: Some(said.to_owned()),
+        held: BTreeMap::new(),
+        renewed: BTreeMap::new(),
+    }
+}
+
+#[test]
+fn a_build_the_ide_already_runs_is_no_swap() {
+    assert!(matches!(
+        arrived(&swapped("redefined=0 added=0")),
+        Classes::Same
+    ));
+    assert!(matches!(
+        arrived(&swapped("redefined=0 added=3")),
+        Classes::Arrived(_)
+    ));
+}

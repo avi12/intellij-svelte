@@ -3,10 +3,10 @@
 
 use std::time::{Duration, Instant};
 
-use problem_feed::{read_applied, read_recent, Activity, Applied, Status};
+use problem_feed::{read_applied, read_apps, read_recent, Activity, Applied, Status};
 
+use crate::jvm::attach::exchange::Exchange;
 use crate::jvm::attach::ide::is_agent_alive;
-use crate::session::watching::exchange_of;
 use crate::session::Session;
 
 /// How often the status is written while nothing changes: well within the 40 seconds after which
@@ -37,7 +37,7 @@ impl Session<'_> {
     /// console gets its line too. The time of the file is no change: a run that is idle writes only
     /// its heartbeat.
     pub(super) fn publish_status(&mut self, activity: Activity, is_said: bool) {
-        let exchange = exchange_of(&self.report);
+        let exchange = Exchange::for_run(&self.report);
         let mut status = Status::new(&self.report.sources.root, activity);
         status.host_protocol = host_protocol(&self.report.host_directory);
         status.running_protocol.clone_from(&self.running_protocol);
@@ -45,8 +45,9 @@ impl Session<'_> {
         if let Some(seen) = self.host_seen() {
             status.running_protocol = Some(seen);
         }
-        status.is_agent_alive = is_agent_alive(&exchange);
-        status.last_swap = std::fs::read_to_string(exchange.join(ANSWER_FILE))
+        status.is_agent_alive = is_agent_alive(&exchange.agent);
+        status.apps = read_apps(&exchange.host);
+        status.last_swap = std::fs::read_to_string(exchange.agent.join(ANSWER_FILE))
             .ok()
             .map(|said| said.trim().to_owned());
         status.last_applied = read_applied(&self.report.sources.root);

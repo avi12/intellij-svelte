@@ -30,6 +30,20 @@ const appliedSchema = z.object({
   summary: z.string()
 });
 
+/** Whether the plugin's app runs in a project; `tooling/crates/problem-feed/src/apps.rs` writes the same names. */
+const AppState = {
+  STARTING: "starting",
+  RUNNING: "running",
+  FAILED: "failed"
+} as const;
+
+const appSchema = z.object({
+  project: z.string(),
+  state: z.enum(AppState),
+  protocol: z.string().nullish(),
+  reason: z.string().nullish()
+});
+
 const statusSchema = z.object({
   plugin: z.string(),
   pid: z.number(),
@@ -41,7 +55,9 @@ const statusSchema = z.object({
   lastSwap: z.string().nullable(),
   pending: z.string().nullable(),
   lastApplied: appliedSchema.nullish(),
-  recent: z.array(appliedSchema).optional()
+  recent: z.array(appliedSchema).optional(),
+  /** The app in each open project, as its host sees it: a swap that went well does not say that it runs. */
+  apps: z.array(appSchema).optional()
 });
 
 /** The state of one `dev` run, as `dev` wrote it, and whether it still writes. */
@@ -132,6 +148,14 @@ function formatApplied(applied: z.infer<typeof appliedSchema>) {
   return `  ${timeOfDay} ${applied.kind} ${applied.summary}`;
 }
 
+/** The app of one project: a dead one is said loudly, with the first line of why. */
+function formatApp({ project, state, reason }: z.infer<typeof appSchema>) {
+  const isDown = state === AppState.FAILED;
+  return isDown
+    ? `app DOWN in ${project}: ${reason?.split("\n")[0] ?? "no reason given"}`
+    : `app ${state} in ${project}`;
+}
+
 /**
  * What a person reads: whether `dev` is alive and what it is doing, then the edits it applied lately, oldest first,
  * one per line (or the last one alone, from a `dev` that keeps no recent list).
@@ -151,8 +175,9 @@ export function formatStatus(status: DevStatus) {
     status.lastApplied && !hasRecent
       ? `, last applied ${status.lastApplied.summary} at ${status.lastApplied.time}`
       : "";
+  const apps = (status.apps ?? []).map(app => `, ${formatApp(app)}`).join("");
   const waiting = status.pending === null ? "" : `, waiting: ${status.pending.split("\n")[0]}`;
   const alive = status.isAlive ? "alive" : `STOPPED (last seen ${status.time})`;
-  const head = `${status.plugin}: ${alive}, ${status.activity}, host ${status.hostProtocol ?? "?"}, agent ${status.isAgentAlive ? "ok" : "absent"}, last swap ${swap}${applied}${waiting}`;
+  const head = `${status.plugin}: ${alive}, ${status.activity}, host ${status.hostProtocol ?? "?"}, agent ${status.isAgentAlive ? "ok" : "absent"}, last swap ${swap}${apps}${applied}${waiting}`;
   return hasRecent ? [head, "recently applied:", ...recent.map(formatApplied)].join("\n") : head;
 }
