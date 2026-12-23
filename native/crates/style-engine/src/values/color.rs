@@ -9,6 +9,7 @@ pub(crate) mod space;
 mod system;
 
 pub(crate) use argb::argb;
+pub(crate) use mix::Interpolation;
 pub(crate) use parse::color_of;
 pub(crate) use system::{takes_color, text_of};
 pub use system::{Palette, SystemColors};

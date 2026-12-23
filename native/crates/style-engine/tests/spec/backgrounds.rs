@@ -1,6 +1,6 @@
 //! Gradients, pictures, transforms, filters and the color functions.
 
-use crate::support::translated;
+use crate::support::{translated, written_at};
 use crate::support::{wire_of, Dom, Styling};
 use serde_json::{json, Value};
 use style_engine::values::{evaluate_value, explain_declaration, parse_color};
@@ -104,9 +104,6 @@ fn reads_transforms_and_filters() {
             {"kind": "drop-shadow", "x": 1, "y": 2, "blur": 3, "color": RED}
         ]})
     );
-    assert!(explain_declaration("transform", "rotateX(10deg)")
-        .unwrap()
-        .contains("two dimensions"));
 }
 
 #[test]
@@ -140,4 +137,123 @@ fn an_svg_picture_is_a_background() {
         written["backgroundImage"][0],
         json!({"kind": "url", "uri": "data:image/svg+xml;base64,PHN2Zy8+"})
     );
+}
+
+// A calculation as the host reads it.
+fn calc(sum: &str) -> Value {
+    written_at(
+        "background-position-x",
+        &format!("calc({sum})"),
+        "/backgroundPositionX/0",
+    )
+}
+
+fn image(value: &str) -> Value {
+    written_at("background-image", value, "/backgroundImage/0")
+}
+
+#[test]
+fn a_gradient_goes_through_another_color_space() {
+    let stops = image("linear-gradient(in hsl longer hue to right, red, blue)");
+    assert_eq!(stops["corner"], json!([1, 0]));
+    let ramp = stops["stops"][0]["ramp"].as_array().unwrap();
+    // Half way round the long side of the circle from red to blue is green
+    assert_eq!(ramp[7], json!(-16_711_936));
+    assert_eq!(stops["stops"][1].get("ramp"), None);
+    assert_eq!(
+        image("linear-gradient(red, blue)")["stops"][0].get("ramp"),
+        None
+    );
+    assert!(
+        image("linear-gradient(oklch(60% 0.2 20), blue)")["stops"][0]
+            .get("ramp")
+            .is_some()
+    );
+    assert!(image("linear-gradient(red, transparent)")["stops"][0]
+        .get("ramp")
+        .is_some());
+}
+
+#[test]
+fn a_hint_stands_between_two_stops_and_one_stop_is_enough() {
+    let stops = image("linear-gradient(red, 30%, currentcolor)")["stops"].clone();
+    assert_eq!(
+        stops[1],
+        json!({"isHint": true, "position": {"amount": 0.3, "isShare": true}})
+    );
+    assert_eq!(stops[2], json!({"color": null, "position": null}));
+    assert_eq!(
+        image("conic-gradient(red)")["stops"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    for wrong in [
+        "linear-gradient(30%, red)",
+        "linear-gradient(red, 10%, 20%, blue)",
+        "linear-gradient()",
+    ] {
+        assert!(
+            explain_declaration("background-image", wrong).is_some(),
+            "{wrong}"
+        );
+    }
+}
+
+#[test]
+fn a_picture_is_made_of_others() {
+    let set = image("image-set(url(\"data:image/png;base64,AA\") 1x, linear-gradient(red, blue) 2dppx, url(\"data:image/png;base64,BB\") type(\"image/avif\"))");
+    assert_eq!(set["options"].as_array().unwrap().len(), 2);
+    assert_eq!(set["options"][1]["resolution"], 2);
+    let faded = image("cross-fade(red 20%, linear-gradient(red, blue), blue)");
+    assert_eq!(faded["parts"][0]["share"], json!(0.2));
+    assert_eq!(faded["parts"][2]["share"], json!(0.4));
+    let filtered = image("filter(linear-gradient(red, blue), blur(2px))");
+    assert_eq!(filtered["filters"], json!([{"kind": "blur", "radius": 2}]));
+}
+
+#[test]
+fn a_layer_says_its_boxes_and_whether_it_scrolls() {
+    let written = translated(
+        "background",
+        "linear-gradient(red, blue) right 10px top / 4px fixed content-box text, currentcolor",
+    );
+    assert_eq!(written["backgroundColor"], "currentcolor");
+    assert_eq!(written["backgroundPosition"][0]["x"], calc("100% - 10px"));
+    assert_eq!(written["backgroundAttachment"], json!(["fixed", "scroll"]));
+    assert_eq!(
+        written["backgroundOrigin"],
+        json!(["content-box", "padding-box"])
+    );
+    // The color is cut to the box of its own layer, the last one
+    assert_eq!(written["backgroundClip"], json!(["text", "border-box"]));
+    assert_eq!(
+        translated("background", "red padding-box")["backgroundClip"],
+        json!(["padding-box"])
+    );
+}
+
+#[test]
+fn one_direction_of_a_position_wins_until_a_later_position() {
+    assert_eq!(
+        wire("background-position: 0 0; background-position-x: right 4px"),
+        json!({
+            "backgroundPosition": [{"x": {"amount": 0, "isShare": false}, "y": {"amount": 0, "isShare": false}}],
+            "backgroundPositionX": [calc("100% - 4px")]
+        })
+    );
+    assert_eq!(
+        wire("background-position-x: 4px; background-position: center")["backgroundPositionX"],
+        Value::Null
+    );
+}
+
+#[test]
+fn a_picture_repeats_one_way_across_and_another_down() {
+    assert_eq!(
+        translated("background-repeat", "round space, no-repeat repeat, space"),
+        json!({"backgroundRepeat": ["round space", "repeat-y", "space"]})
+    );
+    assert!(explain_declaration("background-repeat", "repeat-x round").is_some());
 }

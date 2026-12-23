@@ -8,6 +8,7 @@ use crate::values::evaluate::{evaluate_fitted, evaluate_value, Context};
 use crate::values::properties::property_of;
 use crate::values::properties::table::impossible;
 use crate::values::properties::wide::WideKeyword;
+use crate::values::translate::images::impossible_image;
 use crate::values::translate::impossible_value;
 use crate::values::units::{resolve_units, Units};
 
@@ -16,7 +17,10 @@ static UNTHEMED: LazyLock<SystemColors> = LazyLock::new(SystemColors::default);
 
 /// Whether no value could work, so a stylesheet that has it is warned about and still builds.
 pub(crate) fn cannot_work(property: &str, value: &str) -> bool {
-    impossible_value(property, value).is_some() || reason_of(property).is_some()
+    let is_hopeless_picture = property_of(property).is_some() && impossible_image(value).is_some();
+    is_hopeless_picture
+        || impossible_value(property, value).is_some()
+        || reason_of(property).is_some()
 }
 
 /// Why a property of web CSS cannot work on a native IDE surface, `None` for any other.

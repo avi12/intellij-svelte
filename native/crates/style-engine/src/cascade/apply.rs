@@ -7,7 +7,7 @@ use crate::cascade::matching::{Match, Source};
 use crate::cascade::substitution::Substitution;
 use crate::cascade::surroundings::Surroundings;
 use crate::cascade::variables::{resolve_value, translate_in_range};
-use crate::cascade::wide::{overruled_by, Heritage};
+use crate::cascade::wide::Heritage;
 use crate::cascade::{substitution_of, Input};
 use crate::javascript::number::js_trim;
 use crate::javascript::object::{JsObject, WireValue};
@@ -17,7 +17,7 @@ use crate::values::keys::wire::CONTENT;
 use crate::values::properties::table::cascade::ALL;
 use crate::values::properties::wide::WideKeyword;
 use crate::values::units::{FontUnits, Units};
-use crate::values::{limit_of, property_of, unsupported_reason, Property};
+use crate::values::{limit_of, overruled_in_box, property_of, unsupported_reason, Property};
 
 pub(crate) const CUSTOM_PREFIX: &str = "--";
 
@@ -251,7 +251,7 @@ impl Application<'_> {
         match translation {
             Written::Wide(keyword) => self.apply_wide(run, i_found, keyword, wire),
             Written::Keys(keys) => {
-                let sides = overruled_by(property);
+                let sides = overruled_in_box(property);
                 wire.retain(|key, _| !sides.iter().any(|side| side.contains(&key)));
                 wire.assign(&keys);
             }

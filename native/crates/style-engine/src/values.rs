@@ -19,9 +19,10 @@ pub(crate) use evaluate::top_level_arguments;
 pub use evaluate::{evaluate, evaluate_value, Context, Draws, Fit};
 pub(crate) use properties::cannot_work;
 pub(crate) use properties::limit_of;
+pub(crate) use properties::vendor::standard_name;
 pub use properties::{explain_declaration, property_of, unsupported_reason, Property};
 pub use registry::{registry, PropertyEntry, PseudoClassEntry, PseudoElementEntry, Registry};
-pub(crate) use translate::border_sides::{SIDE_COLORS, SIDE_WIDTHS};
+pub(crate) use translate::boxes::borders::overruled_by as overruled_in_box;
 pub use value::{channels_of, parse_color, parse_length, split_value};
 
 use crate::javascript::object::JsObject;

@@ -31,20 +31,25 @@ const WAYS: [(&str, Way); 4] = [
 
 /// How two colors are blended, in a mix or along a gradient: what `in oklch longer hue` says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Interpolation {
+pub(crate) struct Interpolation {
     space: Space,
     way: Way,
 }
 
 impl Interpolation {
+    /// What a gradient of hex colors, names, `rgb()` and `hsl()` blends in.
+    pub(crate) const LEGACY: Self = Self {
+        space: Space::Srgb,
+        way: Way::Shorter,
+    };
     /// What a mix, and a gradient of the newer color functions, blends in.
-    const MODERN: Self = Self {
+    pub(crate) const MODERN: Self = Self {
         space: Space::Oklab,
         way: Way::Shorter,
     };
 
     /// Reads the words after `in`, and says how many it took.
-    fn read(words: &[impl AsRef<str>]) -> Option<(Self, usize)> {
+    pub(crate) fn read(words: &[impl AsRef<str>]) -> Option<(Self, usize)> {
         let word = |index: usize| words.get(index).map(AsRef::as_ref);
         let space = space_of(word(0)?)?;
         let is_hue = word(2) == Some("hue");
@@ -59,8 +64,13 @@ impl Interpolation {
             .then_some((Self { space, way: *way }, HUE_WORDS))
     }
 
+    /// Whether a straight line through sRGB, as a screen blends, gives the colors between two.
+    pub(crate) fn is_straight(self, first: &Color, second: &Color) -> bool {
+        self.space == Space::Srgb && first.alpha == second.alpha
+    }
+
     /// The color `progress` of the way (0 to 1) from the first to the second.
-    fn blend(self, first: Color, second: Color, progress: f64) -> Color {
+    pub(crate) fn blend(self, first: Color, second: Color, progress: f64) -> Color {
         let first = first.converted(self.space);
         let second = second.converted(self.space);
         between(first, second, progress, self.way)

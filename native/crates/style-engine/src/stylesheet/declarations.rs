@@ -2,6 +2,7 @@
 
 use crate::javascript::number::{is_js_space, js_trim};
 use crate::syntax::split_top;
+use crate::values::standard_name;
 
 const IMPORTANT: &str = "important";
 const CUSTOM_PREFIX: &str = "--";
@@ -66,7 +67,7 @@ pub fn parse_declarations(body: &str) -> Vec<Declaration> {
             property: if is_custom {
                 property.to_owned()
             } else {
-                property.to_lowercase()
+                standard_name(property.to_lowercase(), value)
             },
             value: value.to_owned(),
             is_important: stripped.is_some(),

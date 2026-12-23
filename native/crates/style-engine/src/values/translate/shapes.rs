@@ -1,6 +1,12 @@
 //! The small structures the host reads in place of words: tagged objects, lengths and points.
 
+pub(crate) mod basic;
+mod outline;
+mod path_data;
+mod shape_function;
+
 use crate::javascript::object::{JsObject, WireValue};
+use crate::values::read::{length_percentage, LengthPercentage};
 
 const PERCENT: f64 = 100.0;
 
@@ -24,20 +30,40 @@ pub(crate) fn tagged(kind: &str, entries: Entries) -> WireValue {
     object(all)
 }
 
-/// A length in px or a share, from the text `length_percent` wrote: `{amount, isShare}`, a share
-/// as a fraction of one.
-pub(crate) fn measure(text: &str) -> Option<WireValue> {
-    let (amount, is_share) = match text.strip_suffix('%') {
-        Some(share) => (share.parse::<f64>().ok()? / PERCENT, true),
-        None => (text.parse::<f64>().ok()?, false),
+/// A keyword as the host reads it.
+pub(crate) fn text(word: &str) -> WireValue {
+    WireValue::Text(word.to_owned())
+}
+
+/// A length in px or a share, `{amount, isShare}`, a share as a fraction of one; what is a
+/// calculation of both is the host's `LengthPercentage`.
+pub(crate) fn measure(length: &LengthPercentage) -> WireValue {
+    let plain = |amount: f64, is_share: bool| {
+        object(vec![
+            ("amount", WireValue::Number(amount)),
+            ("isShare", WireValue::Bool(is_share)),
+        ])
     };
-    Some(object(vec![
-        ("amount", WireValue::Number(amount)),
-        ("isShare", WireValue::Bool(is_share)),
-    ]))
+    match (length.pixels(), length.percentage()) {
+        (Some(pixels), _) => plain(pixels, false),
+        (None, Some(percentage)) => plain(percentage / PERCENT, true),
+        (None, None) => length.to_wire(),
+    }
+}
+
+/// The [`measure`] of a word that is a length, a percentage or a calculation of both.
+pub(crate) fn measured(word: &str) -> Option<WireValue> {
+    length_percentage(word).map(|length| measure(&length))
+}
+
+/// The [`measure`] of a word, unless it is below zero.
+pub(crate) fn measured_size(word: &str) -> Option<WireValue> {
+    length_percentage(word)
+        .filter(|length| !length.is_negative())
+        .map(|length| measure(&length))
 }
 
 /// A position as `{x, y}` of lengths.
-pub(crate) fn point([x, y]: &[String; 2]) -> Option<WireValue> {
-    Some(object(vec![("x", measure(x)?), ("y", measure(y)?)]))
+pub(crate) fn point([x, y]: &[LengthPercentage; 2]) -> WireValue {
+    object(vec![("x", measure(x)), ("y", measure(y))])
 }

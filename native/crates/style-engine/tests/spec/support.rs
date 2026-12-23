@@ -128,6 +128,14 @@ pub(crate) fn translated(property: &str, value: &str) -> Value {
     serde_json::from_str(&object.to_json()).unwrap()
 }
 
+/// One value of what a property writes, by its JSON pointer: `/clipPath/shape`.
+pub(crate) fn written_at(property: &str, value: &str, pointer: &str) -> Value {
+    translated(property, value)
+        .pointer(pointer)
+        .cloned()
+        .unwrap()
+}
+
 /// Why a property does not read a value.
 pub(crate) fn refused(property: &str, value: &str) -> String {
     property_of(property).unwrap().translate(value).unwrap_err()

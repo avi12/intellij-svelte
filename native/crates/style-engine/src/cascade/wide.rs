@@ -8,9 +8,7 @@ use crate::values::keys::engine;
 use crate::values::properties::table::cascade::ALL;
 use crate::values::properties::wide::{initial_of, WideKeyword};
 use crate::values::properties::{is_inherited_key, keys_read_by, Property};
-use crate::values::{property_of, SIDE_COLORS, SIDE_WIDTHS};
-
-const NOTHING: &[&str] = &[];
+use crate::values::{overruled_in_box, property_of};
 
 /// What a box starts from before its own declarations: the style above it.
 #[derive(Debug, Clone, Copy, Default)]
@@ -57,16 +55,6 @@ impl<'a> Heritage<'a> {
     }
 }
 
-/// The keys of the single sides that a declaration of all four sides writes over.
-pub(crate) fn overruled_by(property: &str) -> [&'static [&'static str]; 2] {
-    match property {
-        "border" => [&SIDE_WIDTHS, &SIDE_COLORS],
-        "border-width" => [&SIDE_WIDTHS, NOTHING],
-        "border-color" => [NOTHING, &SIDE_COLORS],
-        _ => [NOTHING, NOTHING],
-    }
-}
-
 fn set(wire: &mut JsObject, key: &'static str, value: Option<&WireValue>) {
     match value {
         Some(value) => wire.insert(key, value.clone()),
@@ -94,7 +82,7 @@ impl Application<'_> {
     ) -> Vec<&'static str> {
         let is_everything = property == ALL;
         if !is_everything {
-            let sides = overruled_by(property).into_iter().flatten();
+            let sides = overruled_in_box(property).into_iter().flatten();
             return definition.keys.iter().chain(sides).copied().collect();
         }
 

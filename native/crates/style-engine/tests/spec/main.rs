@@ -6,6 +6,7 @@
 )]
 
 mod backgrounds;
+mod borders;
 mod cascade;
 mod colors;
 mod containers;
@@ -19,6 +20,7 @@ mod parts;
 mod pseudo;
 mod scoping;
 mod selectors;
+mod shapes;
 mod substitution;
 mod support;
 mod typography;

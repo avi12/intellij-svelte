@@ -31,6 +31,27 @@ const OWN_FILL: &[&str] = &[
     "progress-bar",
 ];
 
+/// What is done to the picture of an element, which the panel around it draws.
+const PICTURED: &[&str] = &[
+    "transform",
+    "translate",
+    "rotate",
+    "scale",
+    "transform-style",
+    "perspective",
+    "backface-visibility",
+    "filter",
+    "backdrop-filter",
+    "mix-blend-mode",
+    "isolation",
+    "clip",
+    "clip-path",
+    "mask",
+    "mask-image",
+    "mask-border",
+    "mask-border-source",
+];
+
 type Limit = (
     &'static [&'static str],
     &'static [&'static str],
@@ -40,17 +61,17 @@ type Limit = (
 /// The properties, the tags and the reason.
 const LIMITS: [Limit; 11] = [
     (
-        &["transform", "translate", "rotate", "scale", "filter"],
+        PICTURED,
         NO_LAYER,
         "it is not painted inside a panel that could draw the effect: style an element inside it",
     ),
     (
-        &["transform", "translate", "rotate", "scale", "filter"],
+        PICTURED,
         NATIVE_SURFACES,
         "the browser draws in a native surface of its own: style it in the page's CSS",
     ),
     (
-        &["background", "background-image"],
+        &["background", "background-image", "background-clip", "background-blend-mode"],
         OWN_FILL,
         "it fills its own background: put the picture on a panel around it",
     ),

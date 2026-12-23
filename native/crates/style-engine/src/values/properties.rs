@@ -4,6 +4,7 @@
 mod explain;
 mod limits;
 pub(crate) mod table;
+pub(crate) mod vendor;
 pub(crate) mod wide;
 
 use crate::values::keys::engine;

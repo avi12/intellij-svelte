@@ -1,17 +1,15 @@
 //! The translators: a declaration's value in, the style keys it writes out, or the reason it cannot.
 
-mod background;
-pub(crate) mod border_sides;
+pub(crate) mod boxes;
 mod containers;
-mod effects;
-mod gradient;
+pub(crate) mod images;
 mod interaction;
 mod layout;
 mod paint;
 mod placement;
-mod shapes;
+pub(crate) mod position;
+pub(crate) mod shapes;
 pub(crate) mod text;
-mod transform;
 
 use crate::javascript::number::js_trim;
 use crate::javascript::object::JsObject;
@@ -19,26 +17,10 @@ use crate::javascript::object::WireValue;
 use crate::values::value::parse_length;
 use crate::values::Translation;
 
-pub(crate) use background::background;
-pub(crate) use background::background_image;
-pub(crate) use background::background_position;
-pub(crate) use background::background_repeat;
-pub(crate) use background::background_size;
-pub(crate) use border_sides::border_block;
-pub(crate) use border_sides::border_bottom;
-pub(crate) use border_sides::border_inline;
-pub(crate) use border_sides::border_left;
-pub(crate) use border_sides::border_right;
-pub(crate) use border_sides::border_top;
+pub(crate) use boxes::shadows::text_shadow;
 pub(crate) use containers::container;
 pub(crate) use containers::container_name;
 pub(crate) use containers::container_type;
-pub(crate) use effects::box_shadow;
-pub(crate) use effects::opacity;
-pub(crate) use effects::outline;
-pub(crate) use effects::outline_offset;
-pub(crate) use effects::outline_style;
-pub(crate) use effects::text_shadow;
 pub(crate) use interaction::cursor;
 pub(crate) use interaction::scrollbar_color;
 pub(crate) use interaction::SCROLLBAR_WIDTHS;
@@ -50,7 +32,6 @@ pub(crate) use layout::grid_rows;
 pub(crate) use layout::pair;
 pub(crate) use layout::size;
 pub(crate) use layout::{flex, flex_grow, flex_shrink};
-pub(crate) use paint::border;
 pub(crate) use paint::color;
 pub(crate) use placement::flex_flow;
 pub(crate) use placement::flex_wrap;
@@ -77,20 +58,12 @@ pub(crate) use text::text_decoration;
 pub(crate) use text::text_indent;
 pub(crate) use text::text_transform;
 pub(crate) use text::word_spacing;
-pub(crate) use transform::filter;
-pub(crate) use transform::rotate;
-pub(crate) use transform::scale;
-pub(crate) use transform::transform;
-pub(crate) use transform::transform_origin;
-pub(crate) use transform::translate;
 
 const MAX_BOX_VALUES: usize = 4;
 
 const LEFT_SIDE: usize = 3;
 
 const MAX_GAP_VALUES: usize = 2;
-
-const BORDER_PARTS: usize = 3;
 
 const CONTAINER_NAME_MAX: usize = 4;
 

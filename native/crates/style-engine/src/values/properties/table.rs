@@ -29,6 +29,7 @@ mod effects;
 mod interaction;
 mod layout;
 mod motion;
+mod pictures;
 mod placement;
 mod text;
 
@@ -50,6 +51,7 @@ pub(crate) static PROPERTIES: LazyLock<HashMap<&'static str, Property>> = LazyLo
         backgrounds::ROWS,
         borders::ROWS,
         effects::ROWS,
+        pictures::ROWS,
         text::ROWS,
         motion::ROWS,
         interaction::ROWS,
@@ -69,6 +71,7 @@ pub(crate) fn docs() -> impl Iterator<Item = &'static DocRow> {
         backgrounds::DOCS,
         borders::DOCS,
         effects::DOCS,
+        pictures::DOCS,
         text::DOCS,
         motion::DOCS,
         interaction::DOCS,
@@ -86,6 +89,7 @@ pub(crate) fn impossible() -> impl Iterator<Item = &'static ImpossibleRow> {
         backgrounds::IMPOSSIBLE,
         borders::IMPOSSIBLE,
         effects::IMPOSSIBLE,
+        pictures::IMPOSSIBLE,
         text::IMPOSSIBLE,
         motion::IMPOSSIBLE,
         interaction::IMPOSSIBLE,
