@@ -158,7 +158,7 @@ pub(crate) fn content(value: &str) -> Translation {
 mod tests {
     use crate::javascript::object::WireValue;
     use crate::values::keys::wire;
-    use crate::values::translate::content::{content, expand_attribute};
+    use crate::values::translate::text::content::{content, expand_attribute};
 
     fn text_of(value: &str) -> Option<WireValue> {
         content(value).ok()?.get(wire::CONTENT).cloned()

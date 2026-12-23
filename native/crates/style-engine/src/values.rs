@@ -18,7 +18,7 @@ pub(crate) use properties::limit_of;
 pub use properties::{explain_declaration, property_of, unsupported_reason, Property};
 pub use registry::{registry, PropertyEntry, PseudoClassEntry, PseudoElementEntry, Registry};
 pub(crate) use translate::border_sides::{SIDE_COLORS, SIDE_WIDTHS};
-pub(crate) use translate::content::expand_attribute;
+pub(crate) use translate::text::content::expand_attribute;
 pub(crate) use value::channels_of;
 pub use value::{parse_color, parse_length, split_value};
 
