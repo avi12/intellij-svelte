@@ -1,9 +1,9 @@
 import { midiPortsSchema } from "#src/web-apis/devices/addon/exports.js";
 import { devicesAddon } from "#src/web-apis/devices/addon/load.js";
 import { callAddon, deviceError, DeviceErrorName } from "#src/web-apis/devices/core/errors.js";
-import { DeviceEventTarget } from "#src/web-apis/devices/core/events.js";
 import { watchHotplug } from "#src/web-apis/devices/core/hotplug.js";
 import { MIDIPortDeviceState } from "#src/web-apis/devices/enums.js";
+import { HeldEventTarget } from "#src/web-apis/event-target.js";
 import { confirm } from "#src/web-apis/page/dialogs.js";
 
 import { MIDIInput, MIDIOutput } from "./ports.ts";
@@ -33,7 +33,7 @@ export class MIDIConnectionEvent extends Event {
  *   const access = await requestMIDIAccess();
  *   for (const input of access.inputs.values()) console.log(input.name);
  */
-export class MIDIAccess extends DeviceEventTarget {
+export class MIDIAccess extends HeldEventTarget {
   readonly inputs = new Map<string, MIDIInput>();
   readonly outputs = new Map<string, MIDIOutput>();
   readonly sysexEnabled: boolean;

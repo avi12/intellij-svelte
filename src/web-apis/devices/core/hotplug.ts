@@ -4,7 +4,7 @@ export const HOTPLUG_INTERVAL_MS = 2000;
 /**
  * Finds devices that came and went by listing them again and again, as no platform reports it the same way.
  *
- * @returns A start for `DeviceEventTarget`, which returns the stop.
+ * @returns A start for `HeldEventTarget`, which returns the stop.
  * @example
  *   super(watchHotplug({ list, keyOf: port => port.path, onChange }));
  */

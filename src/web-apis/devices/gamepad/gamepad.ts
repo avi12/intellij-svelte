@@ -1,9 +1,9 @@
 import { gamepadsSchema } from "#src/web-apis/devices/addon/exports.js";
 import { devicesAddon } from "#src/web-apis/devices/addon/load.js";
 import { callAddon } from "#src/web-apis/devices/core/errors.js";
-import { DeviceEventTarget } from "#src/web-apis/devices/core/events.js";
 import { watchHotplug } from "#src/web-apis/devices/core/hotplug.js";
 import { GamepadMappingType } from "#src/web-apis/devices/enums.js";
+import { HeldEventTarget } from "#src/web-apis/event-target.js";
 
 const CONNECTED_EVENT = "gamepadconnected";
 const DISCONNECTED_EVENT = "gamepaddisconnected";
@@ -68,7 +68,7 @@ export function getGamepads() {
  * @example
  *   gamepadEvents.addEventListener("gamepadconnected", event => console.log(event));
  */
-export const gamepadEvents = new DeviceEventTarget(
+export const gamepadEvents = new HeldEventTarget(
   watchHotplug({
     list: read,
     keyOf: entry => `${entry.index}:${entry.id}`,

@@ -1,7 +1,7 @@
 import type { DeviceData, hidDevicesSchema, NativeHidHandle } from "#src/web-apis/devices/addon/exports.js";
 import { devicesAddon, trackDevice } from "#src/web-apis/devices/addon/load.js";
 import { callAddon, deviceError, DeviceErrorName, settleAddon } from "#src/web-apis/devices/core/errors.js";
-import { DeviceEventTarget } from "#src/web-apis/devices/core/events.js";
+import { HeldEventTarget } from "#src/web-apis/event-target.js";
 
 const INPUT_REPORT_EVENT = "inputreport";
 
@@ -44,7 +44,7 @@ interface OpenDevice {
  *   await device.open();
  *   device.addEventListener("inputreport", event => console.log(event));
  */
-export class HIDDevice extends DeviceEventTarget {
+export class HIDDevice extends HeldEventTarget {
   readonly vendorId: number;
   readonly productId: number;
   readonly productName: string;

@@ -3,9 +3,9 @@ import type { DeviceData, NativeSerialHandle } from "#src/web-apis/devices/addon
 import { devicesAddon, trackDevice } from "#src/web-apis/devices/addon/load.js";
 import { matchesFilters } from "#src/web-apis/devices/core/chooser.js";
 import { callAddon, deviceError, DeviceErrorName, settleAddon } from "#src/web-apis/devices/core/errors.js";
-import { DeviceEventTarget } from "#src/web-apis/devices/core/events.js";
 import { DeviceRegistry } from "#src/web-apis/devices/core/registry.js";
 import { FlowControlType, ParityType } from "#src/web-apis/devices/enums.js";
+import { HeldEventTarget } from "#src/web-apis/event-target.js";
 
 const DEFAULT_DATA_BITS = 8;
 
@@ -45,7 +45,7 @@ interface OpenPort {
  *   await port.open({ baudRate: 115_200 });
  *   for await (const chunk of port.readable ?? []) console.log(chunk);
  */
-export class SerialPort extends DeviceEventTarget {
+export class SerialPort extends HeldEventTarget {
   readonly #entry: PortEntry;
   readonly #forget: () => void;
   #open: OpenPort | undefined;

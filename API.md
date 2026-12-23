@@ -14970,15 +14970,15 @@ mediaDevices.addEventListener("devicechange", refresh);
 
 ### `MediaQueryList`
 
-class. The web's `MediaQueryList`, answered by the style engine as the stylesheets' `@media` is: the IDE theme and setup, and the desktop's pointer and screen; a feature of a surface's size (`width`) is not known to a window of its own, and a query the IDE cannot answer never matches.
+class. The web's `MediaQueryList`, answered by the style engine as the stylesheets' `@media` is: the IDE theme and setup, and the desktop's pointer and screen; a feature of a surface's size (`width`) is not known to a window of its own, and a query the IDE cannot answer never matches. While something listens to it, it goes on telling changes even if nothing else keeps it.
 
 ```ts
-class MediaQueryList extends EventTarget {
+class MediaQueryList extends HeldEventTarget {
   readonly media: string;
-  isLastMatching: boolean;
-  onchange: ((event: MediaQueryListEvent) => void) | null;
   constructor(media: string);
   get matches(): boolean;
+  get onchange(): ((event: MediaQueryListEvent) => void) | null;
+  set onchange(handler: ((event: MediaQueryListEvent) => void) | null);
 }
 ```
 
@@ -16821,7 +16821,7 @@ class GamepadEvent extends Event {
 const. Where `gamepadconnected` and `gamepaddisconnected` are heard, which a page hears on `window`.
 
 ```ts
-const gamepadEvents: DeviceEventTarget;
+const gamepadEvents: HeldEventTarget;
 ```
 
 Example:
@@ -16935,7 +16935,7 @@ class HIDConnectionEvent extends Event {
 class. The web's `HIDDevice`: one top-level collection, as the platforms list them, without its report descriptions.
 
 ```ts
-class HIDDevice extends DeviceEventTarget {
+class HIDDevice extends HeldEventTarget {
   readonly vendorId: number;
   readonly productId: number;
   readonly productName: string;
@@ -16991,7 +16991,7 @@ class HIDInputReportEvent extends Event {
 class. The web's `MIDIAccess`.
 
 ```ts
-class MIDIAccess extends DeviceEventTarget {
+class MIDIAccess extends HeldEventTarget {
   readonly inputs: Map<string, MIDIInput>;
   readonly outputs: Map<string, MIDIOutput>;
   readonly sysexEnabled: boolean;
@@ -17174,7 +17174,7 @@ interface SerialOutputSignals {
 class. The web's `SerialPort`.
 
 ```ts
-class SerialPort extends DeviceEventTarget {
+class SerialPort extends HeldEventTarget {
   constructor({ entry, forget }: { entry: PortEntry; forget: () => void });
   get readable(): ReadableStream<Uint8Array<ArrayBufferLike>> | null;
   get writable(): WritableStream<Uint8Array<ArrayBufferLike>> | null;

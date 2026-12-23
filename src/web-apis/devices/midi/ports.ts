@@ -1,8 +1,8 @@
 import type { DeviceData, NativeMidiOutput } from "#src/web-apis/devices/addon/exports.js";
 import { devicesAddon, trackDevice } from "#src/web-apis/devices/addon/load.js";
 import { callAddon, deviceError, DeviceErrorName } from "#src/web-apis/devices/core/errors.js";
-import { DeviceEventTarget } from "#src/web-apis/devices/core/events.js";
 import { MIDIPortConnectionState, MIDIPortDeviceState, MIDIPortType } from "#src/web-apis/devices/enums.js";
+import { HeldEventTarget } from "#src/web-apis/event-target.js";
 
 const MESSAGE_EVENT = "midimessage";
 const SYSTEM_EXCLUSIVE = 0xf0;
@@ -24,7 +24,7 @@ interface PortDescription {
   readonly hasSysex: boolean;
 }
 
-abstract class MIDIPort extends DeviceEventTarget {
+abstract class MIDIPort extends HeldEventTarget {
   readonly id: string;
   readonly name: string;
   abstract readonly type: MIDIPortType;

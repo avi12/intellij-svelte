@@ -1,5 +1,6 @@
+import { HeldEventTarget } from "#src/web-apis/event-target.js";
+
 import { chooseDevice } from "./chooser.ts";
-import { DeviceEventTarget } from "./events.ts";
 import { watchHotplug } from "./hotplug.ts";
 
 const CONNECT_EVENT = "connect";
@@ -21,7 +22,7 @@ export interface DeviceKind<Entry, Device> {
  * What `navigator.serial`, `usb` and `hid` share: the devices the user chose in this run, and the `connect` and
  * `disconnect` events of those.
  */
-export class DeviceRegistry<Entry, Device> extends DeviceEventTarget {
+export class DeviceRegistry<Entry, Device> extends HeldEventTarget {
   readonly #kind: DeviceKind<Entry, Device>;
   readonly #granted: Set<string>;
   readonly #devices = new Map<string, Device>();
