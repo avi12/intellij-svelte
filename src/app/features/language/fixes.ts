@@ -4,15 +4,15 @@ import { errorText } from "#src/lib/errors.js";
 import { FixesMessageType } from "#src/protocol/areas/language/completion/fixes.js";
 import type { Fix, FixContext } from "#src/protocol/areas/language/completion/fixes.js";
 
-/** The `command` of every fix a diagnostics or intentions provider offered, until the next answer for its file. */
+/** The `command` of every fix a diagnostics or intentions provider offered, until the next answer under its key. */
 const commands = createClickRegistry<FixContext>();
 
 /**
- * Starts a new answer under `key` (a kind, a provider and a file), forgetting the old one's commands, and hands back
+ * Starts a new answer under `key` (a kind, a provider and a file, say), forgetting the old one's commands, and hands back
  * what swaps one fix's `command` for the `commandId` the host sends back with `fixCommand`.
  *
  * @example
- * const toWire = trackFixCommands("intentions:todo:/a.md");
+ * const toWire = trackFixCommands("diagnostics:todo:/a.md");
  * toWire({ title: "Done", command: () => {} });
  * // { title: "Done", commandId: "1" }
  * @param key - What the fixes belong to.

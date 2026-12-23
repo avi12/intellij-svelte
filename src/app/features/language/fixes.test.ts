@@ -140,3 +140,39 @@ test("an intention may be a command alone, and one that does nothing drops the p
   });
   assert.deepEqual(idle, []);
 });
+
+test("the command of an intention on show still runs after the same file was asked about again", async () => {
+  const ran: number[] = [];
+  const ide = await createFakeIde({
+    features: [
+      intentionsFeature({
+        notes: {
+          run: ({ offset }) => [
+            {
+              title: "Ask",
+              command() {
+                ran.push(offset);
+              }
+            }
+          ]
+        }
+      })
+    ]
+  });
+  const [left] = await ide.host.sendMessage(IntentionsMessageType.INTENTIONS, {
+    ...DOCUMENT,
+    offset: 1
+  });
+  const [right] = await ide.host.sendMessage(IntentionsMessageType.INTENTIONS, {
+    ...DOCUMENT,
+    offset: 2
+  });
+  for (const shown of [left, right]) {
+    await ide.host.sendMessage(FixesMessageType.FIX_COMMAND, {
+      commandId: shown?.commandId ?? "",
+      path: DOCUMENT.path
+    });
+  }
+
+  assert.deepEqual(ran, [1, 2]);
+});

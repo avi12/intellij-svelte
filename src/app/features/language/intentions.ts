@@ -7,6 +7,12 @@ import { IntentionsMessageType, intentionsSchema } from "#src/protocol/areas/lan
 import { trackFixCommands } from "./fixes.ts";
 import { createProviderRunner } from "./provider-runner.ts";
 
+/**
+ * How many answers keep their commands. The menu, its preview and each editor on screen ask again and again while an
+ * older answer is still on show, so a new answer must not take the commands of the last ones away.
+ */
+const ANSWERS_KEPT = 64;
+
 // A provider with nothing to offer may return nothing at all.
 const answerSchema = z.preprocess(value => value ?? [], intentionsSchema);
 
@@ -22,6 +28,7 @@ export function intentionsFeature(providers: Readonly<Record<string, Pick<CodeAc
       kind: "intentions",
       providers
     });
+    let answers = 0;
     return link.onMessage(IntentionsMessageType.INTENTIONS, async ({ data: { provider, ...position } }) => {
       await connected;
       return answer({
@@ -29,7 +36,8 @@ export function intentionsFeature(providers: Readonly<Record<string, Pick<CodeAc
         schema: answerSchema,
         fallback: [],
         async call({ run }) {
-          const toWire = trackFixCommands(`intentions:${provider}:${position.path}`);
+          answers = (answers + 1) % ANSWERS_KEPT;
+          const toWire = trackFixCommands(`intentions:${answers}`);
           return (await run(position))?.map(toWire);
         }
       });
