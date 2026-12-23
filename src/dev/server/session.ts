@@ -9,7 +9,7 @@ import { installStateKeeping } from "#src/dev/state/instances.js";
 import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
 import type { HostMirror } from "#src/dev/state/wire/mirror.js";
 import { DEV_STATUS_ENV } from "#src/dev/status.js";
-import { createReleaseScope, handOverRun, holdUntilStop, releaseSafely } from "#src/ide/session.js";
+import { handOverRun, releaseSafely, runInOwnScope } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { DEV_HOST_SEEN_FILE } from "#src/pipeline/host/host-contract.js";
 import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
@@ -134,17 +134,6 @@ async function startPlugin({
     setup: definition.setup,
     suspend,
     stop
-  };
-}
-
-/** Runs `task` in a part of the plugin of its own, and returns what undoes what it held. */
-function runInOwnScope(task: () => void) {
-  const scope = createReleaseScope();
-  const letGo = holdUntilStop(() => scope.release());
-  scope.run(task);
-  return () => {
-    letGo();
-    scope.release();
   };
 }
 

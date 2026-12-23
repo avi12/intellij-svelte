@@ -119,6 +119,11 @@ function undo(ran: Ran) {
   }
 }
 
+/** Whether a part of a setup registered anything that undoing it takes away. */
+function isRegistered(ran: Ran) {
+  return ran.undos.some(each => each.isHolding?.() ?? true);
+}
+
 /**
  * The registry of a development run's classes.
  *
@@ -138,6 +143,11 @@ export function createClassRegistry({
   const classes = new Map<string, Known>();
   const setups = new WeakMap<object, Map<string, Setup>>();
   const disposals = createDisposals();
+  // An instance nothing keeps is forgotten: a class may make thousands before it is edited, or never be
+  const collected = new FinalizationRegistry<{
+    instances: Known["instances"];
+    reference: WeakRef<object>;
+  }>(({ instances, reference }) => instances.delete(reference));
 
   function setupOf({ instance, key }: { instance: object; key: string }) {
     const byClass = setups.get(instance) ?? new Map<string, Setup>();
@@ -186,8 +196,7 @@ export function createClassRegistry({
         continue;
       }
 
-      const isRegistered = ran.undos.length > 0;
-      if (isRegistered && ran.name !== null) {
+      if (ran.name !== null && isRegistered(ran)) {
         undone.add(ran.name);
       }
 
@@ -305,7 +314,16 @@ export function createClassRegistry({
         instance,
         key
       }).parameters = parameters;
-      classes.get(key)?.instances.add(new WeakRef(instance));
+      const instances = classes.get(key)?.instances;
+      if (instances) {
+        const reference = new WeakRef(instance);
+        instances.add(reference);
+        collected.register(instance, {
+          instances,
+          reference
+        });
+      }
+
       disposals.watch(instance);
     },
     run(...[instance, key, hash, name, task]: [object, string, string, string | null, () => void]) {

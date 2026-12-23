@@ -11,6 +11,11 @@ import { IdeNotConnectedError } from "./connection.ts";
 interface Scope {
   readonly held: Set<() => void>;
   isReleased: boolean;
+  /** For a part inside another: tells the outer one that this one holds something now, or nothing any more. */
+  readonly outer?: {
+    join: () => void;
+    leave: () => void;
+  };
 }
 
 interface Session {
@@ -74,12 +79,29 @@ function releaseAll(held: Set<() => void>) {
  * @returns What lets go of it: call it once the thing was undone by hand.
  */
 export function holdUntilStop(release: () => void) {
-  const scope = scopes.getStore();
+  return holdIn({
+    scope: scopes.getStore(),
+    release
+  });
+}
+
+function holdIn({ scope, release }: { scope: Scope | undefined; release: () => void }) {
   // A scope already released holds nothing more: what its late callbacks make lasts until the stop
-  const held = scope && !scope.isReleased ? scope.held : releases;
-  held.add(release);
+  if (!scope || scope.isReleased) {
+    releases.add(release);
+    return () => {
+      releases.delete(release);
+    };
+  }
+
+  scope.held.add(release);
+  scope.outer?.join();
   return () => {
-    held.delete(release);
+    scope.held.delete(release);
+
+    if (scope.held.size === 0) {
+      scope.outer?.leave();
+    }
   };
 }
 
@@ -108,6 +130,45 @@ export function createReleaseScope() {
       releaseAll(scope.held);
     }
   };
+}
+
+/**
+ * Runs `task` as a part of its own inside the part that runs now, and is released with it. The outer part knows of it
+ * only while it holds something, so the many that never do (each field of each object, under `dev`) cost it nothing.
+ *
+ * @example
+ *   const undo = runInOwnScope(() => holdUntilStop(() => child.kill()));
+ *   undo();
+ *
+ * @returns What undoes the part, with `isHolding`, which says whether there is anything to undo now.
+ */
+export function runInOwnScope(task: () => void) {
+  const around = scopes.getStore();
+  let letGo: (() => void) | undefined;
+  const scope: Scope = {
+    held: new Set(),
+    isReleased: false,
+    outer: {
+      join() {
+        letGo ??= holdIn({
+          scope: around,
+          release: undo
+        });
+      },
+      leave() {
+        letGo?.();
+        letGo = undefined;
+      }
+    }
+  };
+  function undo() {
+    scope.isReleased = true;
+    releaseAll(scope.held);
+    scope.outer?.leave();
+  }
+
+  scopes.run(scope, task);
+  return Object.assign(undo, { isHolding: () => scope.held.size > 0 });
 }
 
 /**

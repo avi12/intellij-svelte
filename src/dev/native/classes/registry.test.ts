@@ -9,8 +9,9 @@ import { pathToFileURL } from "node:url";
 
 import { reachableClasses } from "#src/dev/native/fixtures/reachable-classes.js";
 import { trackTimers } from "#src/dev/native/loading/timers.js";
+import { runInOwnScope } from "#src/ide/session.js";
 
-import { CLASSES_KEY } from "./contract.ts";
+import { CLASSES_KEY, RELEASE_SCOPE_KEY } from "./contract.ts";
 import { createClassRegistry } from "./registry.ts";
 
 const folder = mkdtempSync(path.join(tmpdir(), "hot-classes-"));
@@ -24,6 +25,8 @@ Reflect.set(
     later: task => pending.push(task)
   })
 );
+// As a development run has it: each part of a setup runs in a scope of the framework
+Reflect.set(globalThis, Symbol.for(RELEASE_SCOPE_KEY), runInOwnScope);
 
 after(() =>
   rmSync(folder, {
@@ -65,6 +68,11 @@ type WatcherClass = new (source: EventEmitter) => Watcher;
 interface Counted {
   read?: () => number;
   ticks?: number;
+}
+
+interface Kept {
+  count: number;
+  stop: () => void;
 }
 
 interface Ticking {
@@ -128,6 +136,32 @@ describe("an edited class", () => {
     assert.equal(instance.describe(), "new old,new");
     assert.equal(instance.extra, "added");
     assert.ok(instance instanceof second.Changes);
+  });
+
+  it("keeps the value a living instance holds when only its first value was edited, and makes a held one again", async () => {
+    function code(count: number) {
+      return `import { holdUntilStop } from ${JSON.stringify(import.meta.resolve("#src/ide/session.js"))};
+export const released = globalThis.keptReleased ??= [];
+export class Kept {
+  count = ${count};
+  stop = holdUntilStop(() => released.push(${count}));
+}`;
+    }
+
+    const first = await version<Exported<"Kept", Kept> & { released: number[] }>({
+      id: "kept",
+      code: code(0)
+    });
+    const instance = new first.Kept();
+    instance.count = 7;
+    const { stop } = instance;
+    await version({
+      id: "kept",
+      code: code(1)
+    });
+    assert.equal(instance.count, 7);
+    assert.deepEqual(first.released, [0]);
+    assert.notEqual(instance.stop, stop);
   });
 
   it("adds fields and private methods to a class that had neither", async () => {

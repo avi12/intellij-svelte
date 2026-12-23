@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
-import { holdUntilStop, runningPlugin } from "./session.ts";
+import { createReleaseScope, holdUntilStop, runInOwnScope, runningPlugin } from "./session.ts";
 
 test("what is held runs when the plugin stops, unless it was let go of", async () => {
   const ide = await createFakeIde();
@@ -23,4 +23,47 @@ test("a second copy of the module, as a dev swap loads, finds the plugin that ru
   assert.equal(copy.runningPlugin(), runningPlugin());
   await ide.stop();
   assert.deepEqual(ran, ["held by the copy"]);
+});
+
+test("a part of its own is known to the one around it only while it holds something", async () => {
+  const ide = await createFakeIde();
+  const releases = globalThis.intellijSvelteIdeSession?.releases;
+  assert.ok(releases);
+  const before = releases.size;
+  const ran: string[] = [];
+  let letGo: (() => void) | undefined;
+  const undo = runInOwnScope(() => {
+    runInOwnScope(() => {
+      letGo = holdUntilStop(() => ran.push("let go of"));
+    });
+  });
+  assert.equal(releases.size, before + 1);
+  assert.equal(undo.isHolding(), true);
+  letGo?.();
+  assert.equal(releases.size, before);
+  assert.equal(undo.isHolding(), false);
+  await ide.stop();
+  assert.deepEqual(ran, []);
+});
+
+test("a part of its own is released with the one around it, also for what it held after an await", async () => {
+  const ide = await createFakeIde();
+  const ran: string[] = [];
+  const around = createReleaseScope();
+  const { promise, resolve } = Promise.withResolvers<void>();
+  let late = Promise.resolve();
+  around.run(() => {
+    runInOwnScope(() => {
+      late = promise.then(() => {
+        holdUntilStop(() => ran.push("late"));
+      });
+    });
+  });
+  resolve();
+  await late;
+  assert.deepEqual(ran, []);
+  around.release();
+  assert.deepEqual(ran, ["late"]);
+  await ide.stop();
+  assert.deepEqual(ran, ["late"]);
 });

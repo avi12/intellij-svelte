@@ -43,6 +43,8 @@ All notable changes to this project are documented in this file. The format foll
 - `dev` in your own IDE: the plugin's app comes back by itself after a host swap it did not survive, such as one that
   changes the protocol version, instead of staying on its failure until the IDE starts again; open places are redrawn
   after a swap; and the app's console and problems reach `dev`, which read them from the wrong folder
+- `dev` keeps the value a living object holds when an edit changes only the first value of its field; the edit reset it
+- `dev` no longer keeps something in memory for each object the plugin ever made
 - `intellij-svelte status` says whether the plugin's app runs in each open project, and why not
 - `dev` no longer warns that the IDE restarted when only `dev` itself did, nor reports a swap that changed nothing
 - `dev` no longer makes the IDE report startup activities of other plugins as errors when it replaces one of the host's

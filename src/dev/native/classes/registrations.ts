@@ -11,9 +11,12 @@ import { RELEASE_SCOPE_KEY } from "./contract.ts";
 // What a part of a class's setup registers, so that running a newer version of it first takes the old one away:
 // listeners, file watches, timers, and what the framework holds in the IDE.
 
+/** What takes one thing back; `isHolding` says of a scope whether anything was held in it, and so is there to undo. */
+type Undo = (() => void) & { isHolding?: () => boolean };
+
 /** What one part of a setup registered. */
 export interface Registrations {
-  undos: (() => void)[];
+  undos: Undo[];
   /** A replaced module's timers are cleared, so a part that started one runs again. */
   hasTimer: boolean;
 }
@@ -23,7 +26,7 @@ function isFunction(value: unknown) {
   return typeof value === "function";
 }
 
-const scopeSchema = z.custom<(task: () => void) => () => void>(isFunction);
+const scopeSchema = z.custom<(task: () => void) => Undo>(isFunction);
 const functionSchema = z.custom<(...parameters: unknown[]) => unknown>(isFunction);
 const watcherSchema = z.custom<files.FSWatcher>(value => value instanceof EventEmitter);
 const listenerSchema = z.custom<files.StatsListener>(isFunction);

@@ -10,8 +10,9 @@ import { runInNewContext } from "node:vm";
 
 import { reachableClasses } from "#src/dev/native/fixtures/reachable-classes.js";
 import { trackTimers } from "#src/dev/native/loading/timers.js";
+import { runInOwnScope } from "#src/ide/session.js";
 
-import { CLASSES_KEY } from "./contract.ts";
+import { CLASSES_KEY, RELEASE_SCOPE_KEY } from "./contract.ts";
 import { createClassRegistry } from "./registry.ts";
 
 // After any number of swaps only the instances in use are alive.
@@ -23,6 +24,7 @@ const timers = new Set<NodeJS.Timeout>();
 const restoreTimers = trackTimers(url => (url.includes("hot-retention-") ? timers : undefined));
 const registry = createClassRegistry();
 Reflect.set(globalThis, Symbol.for(CLASSES_KEY), registry);
+Reflect.set(globalThis, Symbol.for(RELEASE_SCOPE_KEY), runInOwnScope);
 
 after(() => {
   restoreTimers();
@@ -31,6 +33,8 @@ after(() => {
     force: true
   });
 });
+
+const DROPPED_COUNT = 1000;
 
 interface Host {
   dispose: () => void;
@@ -93,5 +97,16 @@ describe("swapping a class many times", () => {
     assert.equal(subscribers.size, 1);
     assert.equal(made.filter(reference => reference.deref()).length, 1);
     host?.dispose();
+  });
+
+  it("leaves nothing of the instances that were made and dropped", async () => {
+    const { create } = await load(8);
+    const releases = globalThis.intellijSvelteIdeSession?.releases;
+    const heldBefore = releases?.size;
+    for (let made = 0; made < DROPPED_COUNT; made++) {
+      create().dispose();
+    }
+
+    assert.equal(releases?.size, heldBefore);
   });
 });
