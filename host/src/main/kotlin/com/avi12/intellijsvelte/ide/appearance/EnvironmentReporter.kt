@@ -28,7 +28,8 @@ private fun probePlatform(): EnvironmentFeatures {
       mouseButtons = runCatching { MouseInfo.getNumberOfButtons() }.getOrNull(),
       scale = JBUIScale.sysScale().toDouble(),
       displayBitDepth = displayBitDepth(),
-      locale = DynamicBundle.getLocale().toLanguageTag()
+      locale = DynamicBundle.getLocale().toLanguageTag(),
+      systemColors = SystemColor.inTheme()
     )
   )
 }

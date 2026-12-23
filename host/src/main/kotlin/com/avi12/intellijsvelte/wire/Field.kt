@@ -217,6 +217,7 @@ internal object Field {
   const val SCRIPTING = "scripting"
   const val DISPLAY_MODE = "displayMode"
   const val COLOR_BITS = "colorBits"
+  const val SYSTEM_COLORS = "systemColors"
   const val LOCALE = "locale"
   const val IS_EXPANDED = "isExpanded"
 

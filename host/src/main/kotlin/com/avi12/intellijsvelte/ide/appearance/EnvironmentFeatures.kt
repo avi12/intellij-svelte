@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ide.appearance
 
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonNumber
+import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
@@ -18,7 +19,9 @@ internal data class PlatformFacts(
   val scale: Double,
   val displayBitDepth: Int?,
   /** The IDE's UI language as a BCP 47 tag. */
-  val locale: String
+  val locale: String,
+  /** The system colors of CSS in the IDE's theme, as hex by name. */
+  val systemColors: Map<String, String> = emptyMap()
 )
 
 /**
@@ -37,7 +40,8 @@ internal data class EnvironmentFeatures(
   val scripting: String,
   val displayMode: String,
   val colorBits: Int?,
-  val locale: String
+  val locale: String,
+  val systemColors: Map<String, String>
 ) {
   fun toJson(): JsonValue =
     jsonObject(
@@ -54,7 +58,8 @@ internal data class EnvironmentFeatures(
       Field.SCRIPTING to scripting.toJson(),
       Field.DISPLAY_MODE to displayMode.toJson(),
       Field.COLOR_BITS to (colorBits?.toJson() ?: JsonNull),
-      Field.LOCALE to locale.toJson()
+      Field.LOCALE to locale.toJson(),
+      Field.SYSTEM_COLORS to JsonObject(systemColors.mapValues { it.value.toJson() })
     )
 
   companion object {
@@ -82,7 +87,8 @@ internal data class EnvironmentFeatures(
         scripting = "enabled",
         displayMode = "standalone",
         colorBits = colorBitsOf(facts.displayBitDepth),
-        locale = facts.locale
+        locale = facts.locale,
+        systemColors = facts.systemColors
       )
     }
 
