@@ -29,9 +29,9 @@ class PanelLayoutTest {
     val container = JPanel(layout)
     val styles = children.map { style(it.second) }
     layout.panel = style(panel)
-    LayoutPlanner.plan(layout.panel, styles).forEachIndexed { index, cell ->
+    styles.forEachIndexed { index, own ->
       container.add(children[index].first)
-      layout.setCell(children[index].first, cell)
+      layout.setStyle(children[index].first, own)
     }
     return container
   }

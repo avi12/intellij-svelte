@@ -16,10 +16,10 @@ import java.awt.Rectangle
 internal object Positioned {
   fun place(
     parent: Container,
-    cells: Map<Component, Cell>
+    styleOf: (Component) -> Style?
   ) {
     for (child in parent.components.filter { it.isVisible }) {
-      val style = cells[child]?.style ?: continue
+      val style = styleOf(child) ?: continue
       val placement = style.placement
       when (placement.position) {
         Position.RELATIVE -> child.bounds = shifted(child.bounds, placement.offsets)

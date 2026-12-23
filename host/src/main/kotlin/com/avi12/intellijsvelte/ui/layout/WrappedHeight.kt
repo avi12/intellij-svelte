@@ -19,7 +19,7 @@ internal class WrappedHeight {
   ) {
     val isAsAsked = wanted.height == (asked ?: natural.height)
     asked = wanted.height
-    val isMeasuredAtWidth = (panel.parent?.layout as? FlexLayout)?.isGrid == false
+    val isMeasuredAtWidth = panel.parent?.layout is FlexLayout
     val isStale = !isAsAsked && !isMeasuredAtWidth && panel is JComponent
     if (isStale) {
       SwingUtilities.invokeLater { panel.revalidate() }

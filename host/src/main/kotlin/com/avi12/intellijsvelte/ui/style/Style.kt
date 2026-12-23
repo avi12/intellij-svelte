@@ -3,32 +3,34 @@ package com.avi12.intellijsvelte.ui.style
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.doubleOrNull
-import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.columns.ColumnStyle
+import com.avi12.intellijsvelte.ui.style.columns.FlowStyle
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.style.effects.Effects
-import com.avi12.intellijsvelte.ui.style.motion.Animation
-import com.avi12.intellijsvelte.ui.style.motion.Transitions
+import com.avi12.intellijsvelte.ui.style.grid.GridStyle
+import com.avi12.intellijsvelte.ui.style.motion.transition.Transitions
 import kotlin.math.roundToInt
 
 internal enum class Display(
-  val wireName: String
+  val wireName: String,
 ) {
   BLOCK("block"),
   FLEX("flex"),
   GRID("grid"),
-  NONE("none")
+  NONE("none"),
 }
 
 internal enum class Direction(
-  val wireName: String
+  val wireName: String,
 ) {
   ROW("row"),
   COLUMN("column"),
   ROW_REVERSE("row-reverse"),
-  COLUMN_REVERSE("column-reverse");
+  COLUMN_REVERSE("column-reverse"),
+  ;
 
   val isRow: Boolean
     get() = this == ROW || this == ROW_REVERSE
@@ -38,12 +40,12 @@ internal enum class Direction(
 }
 
 internal enum class Alignment(
-  val wireName: String
+  val wireName: String,
 ) {
   START("start"),
   CENTER("center"),
   END("end"),
-  STRETCH("stretch")
+  STRETCH("stretch"),
 }
 
 /** Pixels on each side, before the IDE's scale. */
@@ -51,7 +53,7 @@ internal data class Edges(
   val top: Int = 0,
   val right: Int = 0,
   val bottom: Int = 0,
-  val left: Int = 0
+  val left: Int = 0,
 )
 
 /** What the stylesheets resolved for one element, as the `style` attribute carries it; sizes are CSS pixels. */
@@ -63,10 +65,9 @@ internal data class Style(
   val shrink: Double = 1.0,
   val rowGap: Int = 0,
   val columnGap: Int = 0,
-  val columnWeights: List<Double> = listOf(1.0),
-  /** `grid-template-rows`: empty when the rows take what they need, the last one the spare height. */
-  val rowWeights: List<Double> = emptyList(),
-  val gridAreas: List<List<String>> = emptyList(),
+  val grid: GridStyle = GridStyle(),
+  val columns: ColumnStyle = ColumnStyle(),
+  val flow: FlowStyle = FlowStyle(),
   val wrap: Wrap = Wrap.NOWRAP,
   val placement: Placement = Placement(),
   val alignment: BoxAlignment = BoxAlignment(),
@@ -93,13 +94,10 @@ internal data class Style(
   val cursor: CursorKind? = null,
   /** The font file of an `@font-face` that names the family. */
   val fontFile: String? = null,
-  /** What the element moves from when it first shows (`@starting-style`). */
-  val startingStyle: Style? = null,
   /** The text a `::before` or `::after` generates. */
   val content: String? = null,
   val transitions: Transitions = Transitions(),
-  val animation: Animation? = null,
-  val parts: Map<Part, Style> = emptyMap()
+  val parts: Map<Part, Style> = emptyMap(),
 ) {
   /** What the stylesheets resolved for one part of the component, the default style when none did. */
   fun part(part: Part): Style = parts[part] ?: Style()
@@ -129,18 +127,16 @@ internal data class Style(
           int("${prefix}Top") ?: 0,
           int("${prefix}Right") ?: 0,
           int("${prefix}Bottom") ?: 0,
-          int("${prefix}Left") ?: 0
+          int("${prefix}Left") ?: 0,
         )
 
       fun <T> keyword(
         key: String,
         values: Iterable<T>,
         name: (T) -> String,
-        default: T
+        default: T,
       ): T = values.firstOrNull { name(it) == json.member(key).stringOrNull() } ?: default
 
-      fun tracks(key: String) = json.member(key).itemsOrEmpty().mapNotNull { trackWeight(it.stringOrNull()) }
-      val columns = tracks(StyleKey.GRID_COLUMNS)
       return Style(
         display = keyword(StyleKey.DISPLAY, Display.entries, Display::wireName, Display.BLOCK),
         direction = keyword(StyleKey.FLEX_DIRECTION, Direction.entries, Direction::wireName, Direction.ROW),
@@ -148,9 +144,9 @@ internal data class Style(
         shrink = json.numberOr(StyleKey.FLEX_SHRINK, 1.0),
         rowGap = int(StyleKey.ROW_GAP) ?: 0,
         columnGap = int(StyleKey.COLUMN_GAP) ?: 0,
-        columnWeights = columns.ifEmpty { listOf(1.0) },
-        rowWeights = tracks(StyleKey.GRID_ROWS),
-        gridAreas = Placement.areasOf(json),
+        grid = GridStyle.parse(json),
+        columns = ColumnStyle.parse(json),
+        flow = FlowStyle.parse(json),
         wrap = Placement.wrapOf(json),
         placement = Placement.parse(json),
         alignment = BoxAlignment.parse(json),
@@ -177,16 +173,14 @@ internal data class Style(
         cursor = Cursors.parse(json.member(StyleKey.CURSOR).stringOrNull()),
         content = json.member(StyleKey.CONTENT).stringOrNull(),
         fontFile = json.member(StyleKey.FONT_FILE).stringOrNull(),
-        startingStyle = (json.member(StyleKey.STARTING_STYLE) as? JsonObject)?.let(::parse),
         transitions = Transitions.parse(json),
-        animation = Animation.parse(json),
-        parts = Part.entries.mapNotNull { part -> partOf(json, part) }.toMap()
+        parts = Part.entries.mapNotNull { part -> partOf(json, part) }.toMap(),
       )
     }
 
     private fun partOf(
       json: JsonValue,
-      part: Part
+      part: Part,
     ): Pair<Part, Style>? {
       val own = json.member(StyleKey.PARTS).member(part.wireName)
       if (own !is JsonObject) {
@@ -194,15 +188,6 @@ internal data class Style(
       }
       return part to parse(own)
     }
-
-    // "2fr" is a weight of 2, "auto" takes only what it needs.
-    private fun trackWeight(track: String?): Double? =
-      when {
-        track == null -> null
-        track == "auto" -> 0.0
-        track.endsWith("fr") -> track.removeSuffix("fr").toDoubleOrNull()
-        else -> null
-      }
 
     /** `#rrggbb` or `#rrggbbaa` as ARGB, or null for anything else. */
     fun parseColor(text: String?): Int? {
@@ -221,5 +206,5 @@ internal data class Style(
 
 private fun JsonValue.numberOr(
   key: String,
-  default: Double
+  default: Double,
 ) = member(key).doubleOrNull() ?: default

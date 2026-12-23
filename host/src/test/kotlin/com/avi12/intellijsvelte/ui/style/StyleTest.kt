@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.ui.style.grid.TrackEntry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,7 +26,11 @@ class StyleTest {
     assertEquals(2.0, style.grow)
     assertEquals(0.0, style.shrink)
     assertEquals(4 to 8, style.rowGap to style.columnGap)
-    assertEquals(listOf(1.0, 0.0, 2.0), style.columnWeights)
+    assertEquals(
+      listOf(1.0, null, 2.0),
+      style.grid.columns.entries
+        .map { (it as TrackEntry.One).track.share }
+    )
     assertEquals(Align(AlignKeyword.CENTER), style.alignment.alignItems)
     assertEquals(Align(AlignKeyword.END), style.alignment.justifyContent)
     assertEquals(Edges(1, 2, 3, 4), style.padding)

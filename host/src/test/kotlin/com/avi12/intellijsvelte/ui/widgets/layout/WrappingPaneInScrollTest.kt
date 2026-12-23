@@ -1,11 +1,7 @@
 package com.avi12.intellijsvelte.ui.widgets.layout
 
-import com.avi12.intellijsvelte.ui.layout.Cell
-import com.avi12.intellijsvelte.ui.layout.CellAnchor
-import com.avi12.intellijsvelte.ui.layout.CellFill
 import com.avi12.intellijsvelte.ui.layout.FlexLayout
-import com.avi12.intellijsvelte.ui.style.Alignment
-import com.avi12.intellijsvelte.ui.style.Edges
+import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.widgets.WrappingEditorPane
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -21,10 +17,7 @@ class WrappingPaneInScrollTest {
     val layout = FlexLayout()
     val column = JPanel(layout)
     column.add(pane)
-    layout.setCell(
-      pane,
-      Cell(0, 0, 1.0, 0.0, CellFill.HORIZONTAL, CellAnchor(Alignment.START, Alignment.START), Edges())
-    )
+    layout.setStyle(pane, Style())
     val scroll =
       com.intellij.ui.components.JBScrollPane(
         FittedWidthView(column),

@@ -22,18 +22,9 @@ class WidthShareTest {
     val layout = FlexLayout().apply { panel = Style(alignment = BoxAlignment(alignItems = Align(side))) }
     val panel = JPanel(layout)
     panel.add(child)
-    layout.setCell(child, LayoutPlanner.plan(layout.panel, listOf(style)).first())
+    layout.setStyle(child, style)
     panel.setSize(width, 100)
     panel.doLayout()
-  }
-
-  @Test
-  fun `percent sizes become the share of the width the parent has`() {
-    val style = Style(widthPercent = 50.0, minWidth = 30, maxWidthPercent = 40.0)
-    val resolved = WidthShare.resolve(style, 200)
-    assertEquals(Triple(100, 30, 80), Triple(resolved.width, resolved.minWidth, resolved.maxWidth))
-    assertEquals(80, WidthShare.widthOf(style, resolved, 10))
-    assertEquals(300, WidthShare.widthOf(Style(), Style(), 300))
   }
 
   @Test

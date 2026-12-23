@@ -2,13 +2,12 @@ package com.avi12.intellijsvelte.ui.widgets.layout
 
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.layout.FlexLayout
-import com.avi12.intellijsvelte.ui.layout.LayoutPlanner
 import com.avi12.intellijsvelte.ui.layout.PaintOrder
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.style.Style
 import javax.swing.JComponent
 
-/** The children of a [container], laid out by its style and theirs: see [LayoutPlanner]. */
+/** The children of a [container], laid out by its style and theirs: see [FlexLayout]. */
 internal class FlexChildren(
   private val container: JComponent
 ) {
@@ -49,9 +48,8 @@ internal class FlexChildren(
     val layout = container.layout as? FlexLayout ?: return
     val shown = generated.attach(style, children)
     val styles = shown.map { it.style }
-    val cells = LayoutPlanner.plan(style, styles)
     layout.panel = style
-    shown.forEachIndexed { index, child -> layout.setCell(child.component, cells[index]) }
+    shown.forEach { layout.setStyle(it.component, it.style) }
     stack(shown, styles)
     container.revalidate()
     container.repaint()

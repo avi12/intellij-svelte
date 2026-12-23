@@ -1,14 +1,13 @@
 package com.avi12.intellijsvelte.ui.layout.flex
 
 import com.avi12.intellijsvelte.ui.layout.Room
-import com.avi12.intellijsvelte.ui.layout.against
-import com.avi12.intellijsvelte.ui.layout.scaled
+import com.avi12.intellijsvelte.ui.layout.columnGapIn
+import com.avi12.intellijsvelte.ui.layout.rowGapIn
 import com.avi12.intellijsvelte.ui.style.AlignKeyword
 import com.avi12.intellijsvelte.ui.style.Display
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.TrimmedSide
 import com.avi12.intellijsvelte.ui.style.Wrap
-import com.avi12.intellijsvelte.ui.style.length.Length
 
 /** Which way a flex or a block panel lays its children out, and the rules its style sets for them. */
 internal class PanelFlow(
@@ -35,8 +34,8 @@ internal class PanelFlow(
     val alignment = panel.alignment
     // The children of a block panel are its lines, so `align-content` packs them
     val packed = alignment.alignContent.takeIf { isBlock && it.keyword != AlignKeyword.NORMAL }
-    val rowGap = gapOf(panel.box.rowGap, panel.rowGap, room.height)
-    val columnGap = gapOf(panel.box.columnGap, panel.columnGap, room.width)
+    val rowGap = panel.rowGapIn(room.height)
+    val columnGap = panel.columnGapIn(room.width)
     return FlexRules(
       main = along(room.width, room.height),
       cross = along(room.height, room.width),
@@ -63,10 +62,4 @@ internal class PanelFlow(
     val inOrder = inline.takeIf { axis.isInline } ?: listOf(TrimmedSide.BLOCK_START, TrimmedSide.BLOCK_END)
     return inOrder.reversed().takeIf { axis.isReverse } ?: inOrder
   }
-
-  private fun gapOf(
-    length: Length?,
-    pixels: Int,
-    room: Int?
-  ): Int = length?.let { it.against(room) ?: 0 } ?: scaled(pixels)
 }
