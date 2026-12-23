@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.split.SplitSide
 import com.avi12.intellijsvelte.split.splitSide
@@ -57,13 +58,19 @@ internal fun followChanges(
   }
 }
 
-/** Whether the project has a capability, for the app to ask; from here on the app also hears when that changes. */
+/**
+ * Whether the project has a capability, for the app to ask. From here on the app also hears when that changes, and
+ * what its providers answered without one that came is asked for again.
+ */
 internal fun capabilityHandlers(context: IdeContext): Map<String, IdeHandler> {
   val project = context.project
   val capabilities = project.service<ProjectCapabilities>()
   followChanges(context.scope, splitSide(), capabilities.changingStates()) { capability, state ->
     // The handlers are made while the host still is, and asking for the service waits until it can send
     project.service<HostService>().send(MessageType.CAPABILITY_CHANGED, payloadOf(capability, state))
+    if (state.isAvailable) {
+      project.service<ProviderChanges>().changed()
+    }
   }
   return mapOf(
     MessageType.READ_CAPABILITY to { data ->

@@ -10,6 +10,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CountDownLatch
@@ -52,9 +53,17 @@ class CapabilityStatesTest {
   @Test
   fun `each change counts once, however often it is reported`() {
     assertEquals(CapabilityState(WHY_MISSING, revision = 0), states.states.value)
-    assertEquals(CapabilityState(missing = null, revision = 1), changed(isThere = true))
-    assertEquals(CapabilityState(missing = null, revision = 1), states.refresh())
-    assertEquals(CapabilityState(WHY_MISSING, revision = 2), changed(isThere = false))
+    assertEquals(CapabilityState(missing = null, revision = 1, arrivals = 1), changed(isThere = true))
+    assertEquals(CapabilityState(missing = null, revision = 1, arrivals = 1), states.refresh())
+    assertEquals(CapabilityState(WHY_MISSING, revision = 2, arrivals = 1), changed(isThere = false))
+  }
+
+  @Test
+  fun `work that lacked it counts as a time without it, though it is back before anyone else looked`() {
+    val before = changed(isThere = true).arrivals
+    capability.changeUnsaid(isThere = false)
+    assertThrows(CapabilityUnavailableException::class.java) { states.require() }
+    assertEquals(before + 1, changed(isThere = true).arrivals)
   }
 
   @Test

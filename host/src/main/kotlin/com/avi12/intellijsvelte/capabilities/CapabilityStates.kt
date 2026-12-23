@@ -10,15 +10,36 @@ import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 /**
- * Whether a project has a capability, or [missing] says why not, and how often that changed before: of two states the
- * app keeps the later one.
+ * Whether a project has a capability, or [missing] says why not.
+ *
+ * @property revision How often that changed before: of two states the app keeps the later one.
+ * @property arrivals How often the project got it after it lacked it: an answer given before the last time may be one
+ *   that could not look.
  */
 internal data class CapabilityState(
   val missing: String?,
-  val revision: Int
+  val revision: Int = 0,
+  val arrivals: Int = 0
 ) {
   val isAvailable: Boolean
     get() = missing == null
+
+  /** The state from now on, which says [missing]: this one when nothing changed. */
+  fun next(missing: String?): CapabilityState {
+    val isChanged = missing != this.missing
+    if (!isChanged) {
+      return this
+    }
+
+    val isArrival = missing == null
+    val arrived =
+      if (isArrival) {
+        1
+      } else {
+        0
+      }
+    return CapabilityState(missing, revision + 1, arrivals + arrived)
+  }
 }
 
 /**
@@ -28,7 +49,7 @@ internal data class CapabilityState(
 internal class CapabilityStates(
   private val source: CapabilitySource
 ) {
-  private val newest = MutableStateFlow(CapabilityState(source.whyMissing(), revision = 0))
+  private val newest = MutableStateFlow(CapabilityState(source.whyMissing()))
 
   /** The state after the last refresh; a collector gets the latest one, so it may skip some it was too slow for. */
   val states: StateFlow<CapabilityState> = newest.asStateFlow()
@@ -46,13 +67,17 @@ internal class CapabilityStates(
    */
   @Synchronized
   fun refresh(): CapabilityState {
-    val known = newest.value
-    val missing = source.whyMissing()
-    val isChanged = missing != known.missing
-    if (isChanged) {
-      newest.value = CapabilityState(missing, known.revision + 1)
-    }
-    return newest.value
+    val state = newest.value.next(source.whyMissing())
+    newest.value = state
+    return state
+  }
+
+  /**
+   * Fails naming the capability when the project does not have it now. The failure counts as a state that was, so what
+   * was answered without the capability is known to be out of date however soon the project gets it.
+   */
+  fun require() {
+    refresh().missing?.let { throw CapabilityUnavailableException(source.capability, it) }
   }
 
   /**

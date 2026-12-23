@@ -37,11 +37,7 @@ internal class FakeCapability(
   }
 
   /** What work that takes it does first. */
-  fun require() {
-    if (!isThere) {
-      throw CapabilityUnavailableException(Capability.INDEX, WHY_MISSING)
-    }
-  }
+  fun require() = states.require()
 
   override fun dispose() = Unit
 }

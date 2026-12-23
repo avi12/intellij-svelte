@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.language.documents
 
+import com.avi12.intellijsvelte.capabilities.ProjectCapabilities
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
@@ -14,13 +15,15 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 /**
- * What an answer is valid for: the document's version, the run of the app that gave it, and the refreshes of the kind
- * (of the one provider that gave it, when it is named).
+ * What an answer is valid for: the document's version, the run of the app that gave it, the refreshes of the kind (of
+ * the one provider that gave it, when it is named), and how often the project got something it lacked, such as its
+ * index: a provider that could not look answers nothing, which must not outlive the lack.
  */
 internal data class Stamp(
   val version: Long,
   val generation: Int,
-  val refreshes: Int
+  val refreshes: Int,
+  val arrivals: Int
 ) {
   companion object {
     fun of(
@@ -30,7 +33,12 @@ internal data class Stamp(
       provider: String? = null
     ): Stamp {
       val refreshes = provider?.let(kind::refreshesOf) ?: kind.refreshes
-      return Stamp(version, project.service<HostService>().generation, refreshes)
+      return Stamp(
+        version,
+        generation = project.service<HostService>().generation,
+        refreshes = refreshes,
+        arrivals = project.service<ProjectCapabilities>().arrivals
+      )
     }
 
     fun of(

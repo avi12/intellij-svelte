@@ -83,6 +83,16 @@ private val CASES =
           runCatching { require() }.onFailure { change(isThere = true) }.getOrThrow()
         }
       ),
+    "only the work saw it gone, as no event told of it" to
+      Case(
+        End.FOUND,
+        runs = 2,
+        start = there,
+        duringWork = {
+          changeUnsaid(isThere = false)
+          runCatching { require() }.onFailure { changeUnsaid(isThere = true) }.getOrThrow()
+        }
+      ),
     "the work says it lacks what was there all along, and would only say so again" to
       Case(
         End.LACKING,

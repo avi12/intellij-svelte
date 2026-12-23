@@ -38,15 +38,21 @@ internal class ProjectCapabilities(
   fun has(capability: String): Boolean = sourceOf(capability).whyMissing() == null
 
   /** Fails naming [capability] when the project does not have it now. */
-  fun require(capability: String) {
-    sourceOf(capability).whyMissing()?.let { throw CapabilityUnavailableException(capability, it) }
-  }
+  fun require(capability: String) = statesOf(capability).require()
 
   /** The state now, also when the event that tells of it is still on its way. */
   fun current(capability: String): CapabilityState = statesOf(capability).refresh()
 
   /** The states from now on of each capability that comes and goes, by its name, for whoever acts on a change. */
   fun changingStates(): Map<String, StateFlow<CapabilityState>> = changing.associateWith { statesOf(it).states }
+
+  /**
+   * How often the project got something it lacked, whichever capability it was. An answer kept from before the last time
+   * may be one that could not look, so it is out of date. One that went away changes nothing: what was found with it
+   * still holds. Cheap enough to ask as the IDE draws.
+   */
+  val arrivals: Int
+    get() = changing.sumOf { statesOf(it).states.value.arrivals }
 
   /**
    * What [read] returns in one read action, which fails when the project lacks [capability]. A write restarts it, so
