@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.ui.style.effects.TextBox
 import com.avi12.intellijsvelte.ui.widgets.button.StyledButton
 import com.intellij.util.ui.JBUI
 import java.awt.Color
+import java.awt.Cursor
 import java.awt.Font
 import javax.swing.JComponent
 import javax.swing.JTextField
@@ -39,17 +40,8 @@ internal object StyleApplier {
    * presses it, so it shows the button's cursor unless its own style asks for another.
    */
   fun applyCursor(node: UiNode) {
-    val button = SwingUtilities.getAncestorOfClass(StyledButton::class.java, node.component)
-    var pressing: CursorKind? = null
-    for (kind in CursorKind.entries) {
-      val isButtons = pressing == null && button != null && button.cursor.type == kind.awtType
-      if (isButtons) {
-        pressing = kind
-      }
-    }
-    // A tab strip's cursor is for its titles alone, which show it themselves: not the whole strip or the page below
-    val asked = (node.style.cursor ?: pressing).takeUnless { node.tag == Tag.TABS }
-    Cursors.apply(node.component, Cursors.resolve(node.tag, asked))
+    val button = SwingUtilities.getAncestorOfClass(StyledButton::class.java, node.component) as? StyledButton
+    Cursors.apply(node.component, cursorOf(node, button))
     // A button's style can arrive after what is inside it
     val isPressed = button != null || node.component is StyledButton
     if (isPressed) {
@@ -57,6 +49,23 @@ internal object StyleApplier {
         applyCursor(child)
       }
     }
+  }
+
+  private fun cursorOf(
+    node: UiNode,
+    button: StyledButton?
+  ): Cursor {
+    val style = node.style
+    // A tab strip's cursor is for its titles alone, which show it themselves: not the whole strip or the page below
+    val isStrip = node.tag == Tag.TABS
+    val pictures = style.interaction.cursorPictures
+    val picture = pictures.firstNotNullOfOrNull { it.cursor() }.takeUnless { isStrip }
+    val asked = style.cursor.takeUnless { isStrip }
+    val pressing = button?.cursor.takeIf { asked == null }
+    // As on the web, text that can be selected shows it
+    val isSelectable = node.tag == Tag.LABEL && style.interaction.userSelect == UserSelect.TEXT
+    val kind = asked ?: CursorKind.TEXT.takeIf { isSelectable }
+    return picture ?: pressing ?: Cursors.of(Cursors.resolve(node.tag, kind))
   }
 
   fun updateVisibility(node: UiNode) {

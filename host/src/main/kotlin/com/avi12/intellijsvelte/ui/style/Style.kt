@@ -92,6 +92,7 @@ internal data class Style(
   val appearance: Appearance = Appearance(),
   val effects: Effects = Effects(),
   val cursor: CursorKind? = null,
+  val interaction: Interaction = Interaction(),
   /** The font file of an `@font-face` that names the family. */
   val fontFile: String? = null,
   /** The text a `::before` or `::after` generates. */
@@ -170,7 +171,8 @@ internal data class Style(
         fontFamily = json.member(StyleKey.FONT_FAMILY).stringOrNull()?.takeIf { it.isNotBlank() },
         appearance = Appearance.parse(json),
         effects = Effects.parse(json),
-        cursor = Cursors.parse(json.member(StyleKey.CURSOR).stringOrNull()),
+        cursor = Cursors.parse(json.member(StyleKey.CURSOR)),
+        interaction = Interaction.parse(json),
         content = json.member(StyleKey.CONTENT).stringOrNull(),
         fontFile = json.member(StyleKey.FONT_FILE).stringOrNull(),
         transitions = Transitions.parse(json),

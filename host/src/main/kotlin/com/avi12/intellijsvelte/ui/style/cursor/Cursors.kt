@@ -1,27 +1,13 @@
 package com.avi12.intellijsvelte.ui.style.cursor
 
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.itemsOrEmpty
+import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.Tag
 import java.awt.Component
 import java.awt.Container
 import java.awt.Cursor
 import javax.swing.JComponent
-
-/** The mouse cursors a stylesheet can ask for, by their CSS name, each with the closest AWT cursor. */
-internal enum class CursorKind(
-  val wireName: String,
-  val awtType: Int
-) {
-  DEFAULT("default", Cursor.DEFAULT_CURSOR),
-  POINTER("pointer", Cursor.HAND_CURSOR),
-  TEXT("text", Cursor.TEXT_CURSOR),
-  WAIT("wait", Cursor.WAIT_CURSOR),
-  PROGRESS("progress", Cursor.WAIT_CURSOR),
-  NOT_ALLOWED("not-allowed", Cursor.DEFAULT_CURSOR),
-  CROSSHAIR("crosshair", Cursor.CROSSHAIR_CURSOR),
-  MOVE("move", Cursor.MOVE_CURSOR),
-  GRAB("grab", Cursor.HAND_CURSOR),
-  GRABBING("grabbing", Cursor.MOVE_CURSOR)
-}
 
 /**
  * The cursor of every component the host makes. Swing hands a component without a cursor its parent's, and the
@@ -52,8 +38,16 @@ internal object Cursors {
     requested: CursorKind?
   ) = requested ?: defaultOf(tag)
 
-  /** The kind a CSS value names; `auto` and anything unknown are `null`. */
-  fun parse(wireName: String?) = CursorKind.entries.firstOrNull { it.wireName == wireName }
+  /**
+   * The keyword of a `cursor` value, which ends it when pictures come first; `auto` and anything unknown are `null`.
+   */
+  fun parse(value: JsonValue): CursorKind? {
+    val keyword = value.stringOrNull() ?: value.itemsOrEmpty().lastOrNull()?.stringOrNull()
+    return CursorKind.entries.firstOrNull { it.wireName == keyword }
+  }
+
+  /** The system's cursor for [kind]: AWT's own, or a drawn one where it has nothing like it. */
+  fun of(kind: CursorKind): Cursor = CustomCursors.of(kind) ?: Cursor.getPredefinedCursor(kind.awtType)
 
   /**
    * Gives [root] the cursor of [kind], and every part inside it that has none of its own (the editor of a number
@@ -62,8 +56,14 @@ internal object Cursors {
   fun apply(
     root: JComponent,
     kind: CursorKind
+  ) = apply(root, of(kind))
+
+  /** As the other one, with a [cursor] made already. */
+  fun apply(
+    root: JComponent,
+    cursor: Cursor
   ) {
-    root.cursor = Cursor.getPredefinedCursor(kind.awtType)
+    root.cursor = cursor
     // Its own from now on, though a parent may have given it one before
     root.putClientProperty(OWNED, null)
     inherit(root, root.cursor)
