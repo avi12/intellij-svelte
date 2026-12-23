@@ -340,10 +340,16 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   dispatches to into a dispatch over the receiver
 - Code the build no longer has may still run and call a removed method, such as a lambda a living object holds. A stub
   whose method now only returns something else calls the new one and converts the answer. One whose parameters changed
-  has nothing to call: it leaves what it overrode, or throws. The app's requests are such a case: the table of their
-  handlers is made with the host's service, as many of them hold what is open (highlights, embeds, audio), so the
-  handlers of an edit that changes their lambdas are old ones until the project opens again, and a new request type is
-  not known until then
+  has nothing to call: it leaves what it overrode, or throws
+- Every swap ends with a live app. The host hears of it by the agent's answer (`result.txt`), which `dev` carries over
+  into the folder the host reads: in the developer's own IDE the agent answers in another (`jvm/attach/exchange.rs`), and
+  the files the runtime reads (`wake.txt`, `platform-overrides.txt`) go to the host's folder too. The host then makes the
+  handlers of the app's requests again (`HostService.codeSwapped`), as those it had may be lambdas of the old code and
+  know no new request; what they hold lives in the project's `HandlerState`, so what is open stays
+  (`src/pipeline/host/host-handlers.test.ts` keeps it there). An app that failed, or that greeted the host of another
+  protocol version, is started again 10 s later unless it came back by itself: only its Node process, never the IDE
+- The host writes how the app of each open project is doing into `apps.json` of its folder, and `status` says it
+  (`app running in shop`, `app DOWN in shop: ...`): a swap that went well says nothing of an app that is dead
 - A method the platform or the JDK calls itself (the build lists those in `intellij-svelte-overrides.txt`) is added
   the same way, and `dev` writes `platform-overrides.txt` into the exchange folder beside it. The runtime
   (`HotOverrides`, run each tick) registers each by the class that gained it in a function kept under a system
