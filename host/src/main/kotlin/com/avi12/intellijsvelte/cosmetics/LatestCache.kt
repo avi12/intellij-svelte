@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.cosmetics
 
+import com.avi12.intellijsvelte.language.RecentMap
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -7,7 +8,7 @@ import java.util.concurrent.CompletableFuture
  * keeps showing its last answer meanwhile. The least recently used keys are forgotten past [capacity].
  */
 internal class LatestCache<Key : Any, Stamp : Any, Value : Any>(
-  private val capacity: Int,
+  capacity: Int,
   private val empty: Value
 ) {
   private class Entry<Stamp, Value>(
@@ -15,11 +16,7 @@ internal class LatestCache<Key : Any, Stamp : Any, Value : Any>(
     var value: Value
   )
 
-  private val entries =
-    object : LinkedHashMap<Key, Entry<Stamp, Value>>(INITIAL_CAPACITY, LOAD_FACTOR, true) {
-      override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Entry<Stamp, Value>>): Boolean =
-        size > capacity
-    }
+  private val entries = RecentMap<Key, Entry<Stamp, Value>>(capacity)
 
   /** [onChanged] runs when an answer asked for now differs from what was shown. */
   @Synchronized
@@ -54,10 +51,5 @@ internal class LatestCache<Key : Any, Stamp : Any, Value : Any>(
       entry.value = value
     }
     return isChanged
-  }
-
-  private companion object {
-    const val INITIAL_CAPACITY = 16
-    const val LOAD_FACTOR = 0.75f
   }
 }

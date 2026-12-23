@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.JsonWriter
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.FileGlobs
+import com.avi12.intellijsvelte.language.RecentMap
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.language.documents.ProviderKey
 import com.avi12.intellijsvelte.wire.Field
@@ -20,7 +21,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Ref
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
-import java.util.concurrent.ConcurrentHashMap
+import java.util.Collections
 
 private const val ANSWER_TIMEOUT_MS = 1_000L
 private const val REMEMBERED_ANSWERS = 64
@@ -33,7 +34,7 @@ private const val REMEMBERED_ANSWERS = 64
 internal class RunProductions(
   private val project: Project
 ) {
-  private val answers = ConcurrentHashMap<ProviderKey, JsonValue>()
+  private val answers = Collections.synchronizedMap(RecentMap<ProviderKey, JsonValue>(REMEMBERED_ANSWERS))
 
   fun of(
     type: String,
@@ -49,7 +50,7 @@ internal class RunProductions(
       if (ApplicationManager.getApplication().isDispatchThread) {
         answers[key]
       } else {
-        ask(type, file.path)?.also { remember(key, it) }
+        ask(type, file.path)?.also { answers[key] = it }
       }
     return answer?.let(Production::from)
   }
@@ -66,17 +67,6 @@ internal class RunProductions(
       )
     val answer = askRunQuestion(project, MessageType.PRODUCE_RUN_CONFIGURATION, data)
     return NodeQuery.await(answer, ANSWER_TIMEOUT_MS)
-  }
-
-  private fun remember(
-    key: ProviderKey,
-    answer: JsonValue
-  ) {
-    val isFull = answers.size >= REMEMBERED_ANSWERS
-    if (isFull) {
-      answers.clear()
-    }
-    answers[key] = answer
   }
 }
 

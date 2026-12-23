@@ -24,7 +24,6 @@ private const val EDT_BOUND_MS = 50L
 internal object ExtensionCall {
   private val log = logger<ExtensionCall>()
   private val failures = ExtensionFailures(log::warn)
-  private val cache = CachedAnswers()
 
   /** For a method whose answer has no default: the IDE reports this as the extension's error. */
   fun unanswered(): Nothing =
@@ -130,6 +129,7 @@ internal object ExtensionCall {
     kind: ValueKind<Value>
   ): Value? {
     val key = AnswerKey(extensionId, method, ArgumentKey.of(arguments))
+    val cache = project.service<ExtensionAnswers>().cache
     val handles = project.service<BridgeSession>().handles
     cache.refresh(key) { held(request(extensionId, method, arguments, project), handles) }
     return cache.get(key)?.let { read(extensionId, method, kind, it) }

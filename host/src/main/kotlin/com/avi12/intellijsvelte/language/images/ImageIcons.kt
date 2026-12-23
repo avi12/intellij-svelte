@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.language.images
 
 import com.avi12.intellijsvelte.ide.appearance.IdeAppearance
+import com.avi12.intellijsvelte.language.RecentMap
 import com.avi12.intellijsvelte.media.MediaKind
 import com.avi12.intellijsvelte.media.RasterImages
 import com.github.weisj.jsvg.SVGDocument
@@ -81,12 +82,6 @@ internal object ImageIcons {
     }
     return RasterImages.read(bytes)?.let(::BitmapDrawing)
   }
-}
-
-private class RecentMap<Key, Value>(
-  private val capacity: Int
-) : LinkedHashMap<Key, Value>() {
-  override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Value>): Boolean = size > capacity
 }
 
 /** Something that fills a rectangle whose corner is the graphics' origin, and the size it has by itself. */

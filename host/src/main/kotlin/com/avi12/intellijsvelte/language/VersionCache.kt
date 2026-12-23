@@ -9,18 +9,14 @@ import java.util.concurrent.CompletableFuture
  * provider is not asked again and again.
  */
 internal class VersionCache<Key : Any, Version : Any, Value : Any>(
-  private val capacity: Int
+  capacity: Int
 ) {
   private class Entry<Version, Value>(
     val version: Version,
     val answer: CompletableFuture<Value>
   )
 
-  private val entries =
-    object : LinkedHashMap<Key, Entry<Version, Value>>(INITIAL_CAPACITY, LOAD_FACTOR, true) {
-      override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Entry<Version, Value>>): Boolean =
-        size > capacity
-    }
+  private val entries = RecentMap<Key, Entry<Version, Value>>(capacity)
 
   /** The answer for exactly this version when it has arrived, else null; never waits. */
   @Synchronized
@@ -44,10 +40,5 @@ internal class VersionCache<Key : Any, Version : Any, Value : Any>(
     val answer = load()
     entries[key] = Entry(version, answer)
     return answer
-  }
-
-  private companion object {
-    const val INITIAL_CAPACITY = 16
-    const val LOAD_FACTOR = 0.75f
   }
 }
