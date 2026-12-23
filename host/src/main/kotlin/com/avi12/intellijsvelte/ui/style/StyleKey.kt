@@ -251,6 +251,7 @@ internal object StyleKey {
   const val INITIAL_LETTER = "initialLetter"
   const val CONTENT_PIECES = "contentPieces"
   const val CONTENT_ALT = "contentAlt"
+  const val MARKER_POSITION = "markerPosition"
   const val STARTING_STYLE = "startingStyle"
   const val TRANSITIONS = "transitions"
   const val ANIMATION_DURATION = "animationDuration"
