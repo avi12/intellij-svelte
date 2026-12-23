@@ -89,6 +89,27 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 | Icons and images       | `readIcon({ name, size })`, `readImage({ source, width, height })`: a PNG or SVG of any icon, for inlays and completion |
 | Static files           | `runtime.getURL("page/index.html")`: the `file:` URL of a file of `<project>/public/`                                   |
 
+A service the plugin starts once and shares goes in `runForPluginLifetime(async ({ signal }) => ...)`: an edit of the
+entrypoint that happened to start it leaves it running, and `signal` aborts when the plugin stops. Check it after each
+`await` of the start: `dev` runs the plugin again in the same process, and a service that comes up after the stop would
+run beside the next one, with nothing left to end it.
+
+```ts
+let running: Promise<Service | undefined> | undefined;
+export const ready = () =>
+  (running ??= runForPluginLifetime(async ({ signal }) => {
+    signal.addEventListener("abort", () => (running = undefined));
+    const service = await connect({ signal });
+    if (signal.aborted) {
+      service.close();
+      return undefined;
+    }
+
+    signal.addEventListener("abort", () => service.close());
+    return service;
+  }));
+```
+
 Everything a call makes in the IDE (highlighters, embeds, listeners) is removed when the plugin stops, so a re-run under
 `dev` starts clean
 

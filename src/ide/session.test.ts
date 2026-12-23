@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
-import { createReleaseScope, holdUntilStop, runInOwnScope, runningPlugin } from "./session.ts";
+import { createReleaseScope, holdUntilStop, runForPluginLifetime, runInOwnScope, runningPlugin } from "./session.ts";
 
 test("what is held runs when the plugin stops, unless it was let go of", async () => {
   const ide = await createFakeIde();
@@ -66,4 +66,14 @@ test("a part of its own is released with the one around it, also for what it hel
   assert.deepEqual(ran, ["late"]);
   await ide.stop();
   assert.deepEqual(ran, ["late"]);
+});
+
+test("what runs for the plugin's lifetime is told when the plugin stops, and not when the part that started it is replaced", async () => {
+  const ide = await createFakeIde();
+  const part = createReleaseScope();
+  const signal = part.run(() => runForPluginLifetime(run => run.signal));
+  part.release();
+  assert.equal(signal.aborted, false);
+  await ide.stop();
+  assert.equal(signal.aborted, true);
 });

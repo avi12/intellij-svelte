@@ -15,6 +15,8 @@ All notable changes to this project are documented in this file. The format foll
 - `queryIndex`, `allIndexKeys` and `resolveReferences` take `{ timeoutMs, signal }`, and an aborted call ends in the IDE
   too
 - `defineExtension` takes `needs: ["index"]`, for an extension with nothing to say without one
+- `runForPluginLifetime` hands its task a `signal` that aborts when the plugin stops, so a start still under way then can
+  end instead of coming up beside the one of the next run
 
 ### Changed
 

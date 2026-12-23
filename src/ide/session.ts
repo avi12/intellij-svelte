@@ -176,14 +176,21 @@ export function runInOwnScope(task: () => void) {
  * and shared, like a service started on first use: without it, the first caller owns it, and under `dev` an edit of
  * that caller (an edited `background.ts`) silently stops its watchers and listeners while the service lives on.
  *
+ * The plugin may stop while the start still awaits (`dev` runs it again in the same process), so `task` gets a
+ * `signal` that aborts then: check it after each `await`, or the service comes up beside the one of the next run.
+ *
  * @param task - What starts the shared thing.
  * @returns What `task` returns.
  * @example
  *   let running: Promise<Service> | undefined;
- *   const ready = () => (running ??= runForPluginLifetime(startService));
+ *   const ready = () => (running ??= runForPluginLifetime(({ signal }) => startService(signal)));
  */
-export function runForPluginLifetime<Result>(task: () => Result) {
-  return scopes.exit(task);
+export function runForPluginLifetime<Result>(task: (run: { signal: AbortSignal }) => Result) {
+  return scopes.exit(() => {
+    const controller = new AbortController();
+    holdUntilStop(() => controller.abort());
+    return task({ signal: controller.signal });
+  });
 }
 
 /** The running plugin's renderer and surfaces; throws `IdeNotConnectedError` outside `runPlugin`. */

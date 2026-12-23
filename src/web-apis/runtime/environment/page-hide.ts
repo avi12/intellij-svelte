@@ -15,6 +15,8 @@ const listening = new Map<GlobalListener, () => void>();
 /**
  * `pagehide` runs a listener when the plugin is about to stop (the project closed, or `dev` runs it again): for what
  * the plugin started itself, like a process or a timer. `online` and `offline` follow the machine's network.
+ * A start that still awaits when the plugin stops adds its listener too late for that stop: start it with
+ * `runForPluginLifetime` of `intellij-svelte/ide`, whose `signal` aborts then.
  *
  * @example
  *   addEventListener("pagehide", () => child.kill());

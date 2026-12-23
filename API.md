@@ -11675,14 +11675,14 @@ const rightNow = await resolveReferences("C:/app/src/main.ts", { timeoutMs: 0 })
 function. Runs `task` outside the part that calls it, so what it holds lasts until the plugin stops. For what is made once and shared, like a service started on first use: without it, the first caller owns it, and under `dev` an edit of that caller (an edited `background.ts`) silently stops its watchers and listeners while the service lives on.
 
 ```ts
-function runForPluginLifetime<Result>(task: () => Result): Result;
+function runForPluginLifetime<Result>(task: (run: { signal: AbortSignal }) => Result): Result;
 ```
 
 Example:
 
 ```ts
 let running: Promise<Service> | undefined;
-const ready = () => (running ??= runForPluginLifetime(startService));
+const ready = () => (running ??= runForPluginLifetime(({ signal }) => startService(signal)));
 ```
 
 ### `ScrollTarget`
@@ -13189,7 +13189,7 @@ type ActionClickInfo = ActionContext & {
 
 ### `addEventListener`
 
-function. `pagehide` runs a listener when the plugin is about to stop (the project closed, or `dev` runs it again): for what the plugin started itself, like a process or a timer. `online` and `offline` follow the machine's network.
+function. `pagehide` runs a listener when the plugin is about to stop (the project closed, or `dev` runs it again): for what the plugin started itself, like a process or a timer. `online` and `offline` follow the machine's network. A start that still awaits when the plugin stops adds its listener too late for that stop: start it with `runForPluginLifetime` of `intellij-svelte/ide`, whose `signal` aborts then.
 
 ```ts
 function addEventListener(type: GlobalEventType, listener: GlobalListener): void;
