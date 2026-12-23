@@ -35,6 +35,7 @@ All notable changes to this project are documented in this file. The format foll
   Apply button
 - An extension's cached answer and a log column's commits stay in their own project
 - A cancelled build-system sync shows as cancelled
+- `dev` no longer makes the IDE report startup activities of other plugins as errors when it replaces one of the host's
 
 ## [0.0.3]
 
