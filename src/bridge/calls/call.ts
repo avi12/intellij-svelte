@@ -1,5 +1,6 @@
 import type { CallSpec } from "#src/bridge/types.js";
 import { ideLink } from "#src/ide/connection.js";
+import { untilAborted } from "#src/lib/abort.js";
 import type { BridgeValue } from "#src/protocol/areas/platform/bridge.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 
@@ -86,21 +87,11 @@ export async function cancellable<Answer>({
 }) {
   signal?.throwIfAborted();
   const callId = lastCallId++;
-  function onAbort() {
-    ideLink().notify(BridgeMessageType.BRIDGE_CANCEL, { callId });
-  }
-
-  signal?.addEventListener("abort", onAbort, { once: true });
-  try {
-    return await Promise.race([
-      send(callId),
-      ...(signal
-        ? [new Promise<never>((_resolve, reject) => signal.addEventListener("abort", () => reject(signal.reason)))]
-        : [])
-    ]);
-  } finally {
-    signal?.removeEventListener("abort", onAbort);
-  }
+  return untilAborted({
+    work: send(callId),
+    signal,
+    onAbort: () => ideLink().notify(BridgeMessageType.BRIDGE_CANCEL, { callId })
+  });
 }
 
 /**
