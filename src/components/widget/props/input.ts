@@ -22,6 +22,8 @@ export interface TextFieldProps extends WidgetProps {
   isPassword?: boolean;
   /** The hint shown while the field is empty. */
   placeholder?: string;
+  /** Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet. */
+  isRequired?: boolean;
   /** Auto completion: a list of those that hold what is typed; choosing one reports it as `onsubmit`. */
   suggestions?: readonly string[];
   /** Called as the user types. */
@@ -60,6 +62,8 @@ export interface TextAreaProps extends WidgetProps {
   placeholder?: string;
   /** Shows the text without letting it be changed; the user can still select and copy it. */
   isReadOnly?: boolean;
+  /** Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet. */
+  isRequired?: boolean;
   /** Called as the user types. */
   oninput?(event: ValueEvent): void;
   /** Called when the user presses Enter without Shift. */
@@ -72,6 +76,8 @@ export interface TextAreaProps extends WidgetProps {
 export interface CheckBoxProps extends TextProps {
   /** Whether the box is checked. */
   isSelected?: boolean;
+  /** Whether it must be checked: an unchecked one is `:required` and `:invalid` to a stylesheet. */
+  isRequired?: boolean;
   /** Called when the user checks or unchecks the box. */
   onchange?(event: SelectedEvent): void;
 }
@@ -112,6 +118,8 @@ export interface ComboBoxProps extends WidgetProps {
   items: readonly (string | ComboBoxItem)[];
   /** The index of the selected item, from zero. */
   selectedIndex?: number;
+  /** Whether an item must be chosen: one with none (`selectedIndex` of -1) is `:required` and `:invalid` to a stylesheet. */
+  isRequired?: boolean;
   /** Typing in the box jumps to the item that matches. */
   isSearchable?: boolean;
   /** Called when the user selects another item. */
@@ -130,6 +138,8 @@ export interface SearchFieldProps extends WidgetProps {
   value?: string;
   /** The hint shown while the field is empty. */
   placeholder?: string;
+  /** Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet. */
+  isRequired?: boolean;
   /** The searches the history list offers, newest first; pressing Enter also adds the text to it. */
   history?: readonly string[];
   /** Called as the user types. */

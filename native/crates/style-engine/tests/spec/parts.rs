@@ -193,3 +193,27 @@ fn a_change_of_an_attribute_a_rule_reads_restyles_the_element() {
         assert_eq!(styles.len(), 1, "{name}");
     }
 }
+
+#[test]
+fn a_dialog_a_check_box_and_a_combo_box_have_parts_of_their_own() {
+    let css = "dialog { --shade: #00000080 }
+        dialog::backdrop { background-color: var(--shade) }
+        check-box::checkmark { color: red }
+        combo-box::picker(select) { background-color: black; color: white }";
+    let mut dom = Dom::default();
+    let expected = [
+        (
+            "dialog",
+            json!({"backdrop": {"backgroundColor": "#00000080"}}),
+        ),
+        ("check-box", json!({"checkmark": {"color": "#ff0000"}})),
+        (
+            "combo-box",
+            json!({"picker": {"backgroundColor": "#000000", "color": "#ffffff"}}),
+        ),
+    ];
+    for (tag, parts) in expected {
+        let id = dom.add(tag, &json!({}), None);
+        assert_eq!(styled(css, &dom, id)["parts"], parts, "{tag}");
+    }
+}

@@ -1,6 +1,8 @@
 //! The parts of a component a stylesheet can reach with a pseudo-element, and the states only the
 //! host knows: the one place that says which exist; `src/protocol/names/parts.ts` mirrors the names.
 
+use std::borrow::Cow;
+
 use serde::{Deserialize, Serialize};
 
 use crate::values::keys::wire;
@@ -23,10 +25,16 @@ pub enum Part {
     Before,
     /// `::after` (or `:after`).
     After,
+    /// `::backdrop`: what is laid over the window behind an open dialog or popup.
+    Backdrop,
+    /// `::checkmark`: the tick of a check box.
+    Checkmark,
+    /// `::picker(select)`: the list a combo box opens.
+    Picker,
 }
 
 /// The pseudo-element each part is written as, in the order the error names them.
-pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 8] = [
+pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 11] = [
     ("placeholder", Part::Placeholder),
     ("selection", Part::Selection),
     ("-webkit-progress-bar", Part::Track),
@@ -35,13 +43,21 @@ pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 8] = [
     ("-intellij-tooltip", Part::Tooltip),
     ("before", Part::Before),
     ("after", Part::After),
+    ("backdrop", Part::Backdrop),
+    ("checkmark", Part::Checkmark),
+    ("picker(select)", Part::Picker),
 ];
 
 /// The part a pseudo-element (lower case) names; `argument` is what its parentheses hold.
 pub(crate) fn part_named(name: &str, argument: &str) -> Option<Part> {
+    let written = if argument.is_empty() {
+        Cow::Borrowed(name)
+    } else {
+        Cow::Owned(format!("{name}({argument})"))
+    };
     PSEUDO_ELEMENTS
         .iter()
-        .find(|(known, _)| *known == name && argument.is_empty())
+        .find(|(known, _)| *known == written)
         .map(|(_, part)| *part)
 }
 
@@ -148,6 +164,9 @@ impl Part {
             Self::Tooltip => "tooltip",
             Self::Before => "before",
             Self::After => "after",
+            Self::Backdrop => "backdrop",
+            Self::Checkmark => "checkmark",
+            Self::Picker => "picker",
         }
     }
 
@@ -159,6 +178,9 @@ impl Part {
             Self::Track | Self::Fill => PROGRESS,
             Self::Tooltip => TAGS,
             Self::Before | Self::After => GENERATING,
+            Self::Backdrop => &["dialog", "popup"],
+            Self::Checkmark => &["check-box"],
+            Self::Picker => &["combo-box"],
         }
     }
 
@@ -176,6 +198,9 @@ impl Part {
             Self::Fill => &[wire::BACKGROUND_COLOR, wire::BORDER_RADIUS],
             Self::Tooltip => &[wire::MAX_WIDTH],
             Self::Before | Self::After => GENERATED_BOX_KEYS,
+            Self::Backdrop => &[wire::BACKGROUND_COLOR],
+            Self::Checkmark => &[wire::COLOR],
+            Self::Picker => &[wire::BACKGROUND_COLOR, wire::COLOR],
         }
     }
 

@@ -10,7 +10,9 @@ const ADDRESS: &str = "a tool window has no address with a #fragment to point at
 const VIEW_TRANSITIONS: &str =
     "there is no document to photograph for a view transition: use transition or @starting-style";
 const INTEREST: &str = "no component has an interest target: use :hover, or a Tooltip";
-const SCROLL_MARKERS: &str = "a native scroll pane has no scroll markers";
+const SCROLL_BOXES: &str =
+    "a native scroll pane draws no buttons, markers or columns of its own beside what it scrolls";
+const FIELD_CHECKS: &str = "the fields of an IDE's own windows check neither spelling nor grammar";
 const TIMED: &str = "no component shows timed text such as captions";
 
 const CLASSES: &[Reason] = &[
@@ -46,7 +48,7 @@ const CLASSES: &[Reason] = &[
     (&["target", "target-within"], ADDRESS),
     (
         &["target-current", "target-before", "target-after"],
-        SCROLL_MARKERS,
+        SCROLL_BOXES,
     ),
     (&["local-link"], ADDRESS),
     (
@@ -86,7 +88,23 @@ const ELEMENTS: &[Reason] = &[
         VIEW_TRANSITIONS,
     ),
     (&["interest-button"], INTEREST),
-    (&["scroll-marker", "scroll-marker-group"], SCROLL_MARKERS),
+    (
+        &["column", "scroll-button", "scroll-marker", "scroll-marker-group"],
+        SCROLL_BOXES,
+    ),
+    (&["spelling-error", "grammar-error"], FIELD_CHECKS),
+    (
+        &["highlight"],
+        "there is no document whose ranges CSS.highlights could name: highlight the text of an editor instead",
+    ),
+    (
+        &["details-content"],
+        "a Reveal is one box: style it, or the component inside it",
+    ),
+    (
+        &["field-content"],
+        "a native field has no box around its text apart from itself: style the field",
+    ),
     (
         &["file-selector-button", "-webkit-file-upload-button"],
         "no component picks files by itself: use a Button and showOpenFilePicker()",

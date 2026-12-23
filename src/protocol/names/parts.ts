@@ -9,7 +9,10 @@ export const Part = {
   FILL: "fill",
   TOOLTIP: "tooltip",
   BEFORE: "before",
-  AFTER: "after"
+  AFTER: "after",
+  BACKDROP: "backdrop",
+  CHECKMARK: "checkmark",
+  PICKER: "picker"
 } as const;
 
 /** The pseudo-classes the host drives with events; the others come from an element's own attributes. */

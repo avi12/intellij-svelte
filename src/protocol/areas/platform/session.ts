@@ -47,7 +47,12 @@ const environmentSchema = z.object({
   /** The IDE's UI language as a BCP 47 tag (`en-US`, `he`): what `i18n.getUILanguage()` answers. */
   locale: z.string().min(1),
   /** Bits per color channel (`color`). */
-  colorBits: z.int().nonnegative().nullable()
+  colorBits: z.int().nonnegative().nullable(),
+  /** `inverted-colors`; an older host does not send it, nor the screen. */
+  invertedColors: z.enum(["none", "inverted"]).nullable().optional(),
+  /** The main screen in CSS pixels (`device-width`). */
+  screenWidth: z.number().positive().nullable().optional(),
+  screenHeight: z.number().positive().nullable().optional()
 });
 
 /** The id of the request that is given up, as its frame carries it. */
