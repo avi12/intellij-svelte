@@ -7,10 +7,12 @@ mod keyframes;
 mod layers;
 mod matching;
 mod scoping;
+mod substitution;
 mod variables;
 mod wide;
 
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
 use crate::environment::Environment;
 use crate::javascript::object::{JsObject, WireValue};
@@ -22,12 +24,15 @@ use crate::values::units::{Extent, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use containers::own_container;
 use matching::Phase;
+use substitution::Substitution;
 use wide::Heritage;
 
 pub use containers::{ContainerRef, ContainerStyle, Containment};
 pub use index::RuleSet;
+pub(crate) use substitution::has_substitution;
 
 const HALF: f64 = 0.5;
+static NO_CUSTOM: LazyLock<HashMap<String, String>> = LazyLock::new(HashMap::new);
 const ANIMATION_PREFIX: &str = "animation";
 const ITALIC: &str = "italic";
 const NORMAL_WEIGHT: u16 = 400;
@@ -243,10 +248,25 @@ fn heritage_of<'a>(input: &Input<'a>) -> Heritage<'a> {
     }
 }
 
+// What the functions of a value read of the element, but for its own custom properties.
+fn substitution_of<'a>(input: &Input<'a>, units: &'a Units) -> Substitution<'a> {
+    Substitution {
+        custom: &NO_CUSTOM,
+        custom_above: input.parent.map(|parent| &parent.custom),
+        registered: input.rules.registered(),
+        functions: input.rules.functions(),
+        tree: input.tree,
+        element: input.id,
+        environment: input.environment,
+        units,
+    }
+}
+
 fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
     Application {
         tag: input.tree.tag(input.id).unwrap_or_default(),
         attributes: input.tree.node(input.id).map(|node| &node.attributes),
+        input: *input,
         is_dark: input.environment.is_dark,
         units,
         inherited_font_size: units.font_size,
@@ -303,6 +323,11 @@ pub fn compute_style(input: Input<'_>) -> Computation {
         wire.insert(keys::STARTING_STYLE, WireValue::Object(starting));
     }
 
+    let custom = Substitution {
+        custom: &custom,
+        ..substitution_of(&input, &units)
+    }
+    .settled();
     let mut style = ComputedStyle {
         custom,
         wire,

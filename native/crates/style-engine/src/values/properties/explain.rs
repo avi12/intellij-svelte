@@ -1,5 +1,6 @@
 //! Why a declaration does nothing.
 
+use crate::cascade::has_substitution;
 use crate::values::evaluate::evaluate_value;
 use crate::values::properties::property_of;
 use crate::values::properties::table::impossible;
@@ -39,7 +40,7 @@ pub fn explain_declaration(property: &str, value: &str) -> Option<String> {
     let Some(definition) = property_of(property) else {
         return Some(unsupported_reason(property));
     };
-    let is_read_later = value.contains("var(") || WideKeyword::of_value(value).is_some();
+    let is_read_later = has_substitution(value) || WideKeyword::of_value(value).is_some();
     if is_read_later {
         return None;
     }

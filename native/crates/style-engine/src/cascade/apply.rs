@@ -1,13 +1,17 @@
 //! Writes the winning declarations into an element's wire style, and its parts'.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 
 use serde_json::Value;
 
 use crate::cascade::matching::{Match, Source};
+use crate::cascade::substitution::Substitution;
 use crate::cascade::variables::resolve_value;
 use crate::cascade::wide::{overruled_by, Heritage};
+use crate::cascade::{substitution_of, Input};
 use crate::javascript::js_string;
+use crate::javascript::number::js_trim;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::selectors::parts::Part;
 use crate::stylesheet::Registered;
@@ -25,6 +29,8 @@ const FONT_SIZING: [&str; 2] = ["font-size", "font"];
 /// What every declaration of one element is applied with.
 pub(crate) struct Application<'a> {
     pub(crate) tag: &'a str,
+    /// What the element is styled from.
+    pub(crate) input: Input<'a>,
     /// The element's attributes, what `attr()` reads.
     pub(crate) attributes: Option<&'a HashMap<String, Value>>,
     pub(crate) is_dark: bool,
@@ -37,6 +43,18 @@ pub(crate) struct Application<'a> {
     /// `@property`, which says what a custom property may hold.
     pub(crate) registered: &'a HashMap<String, Registered>,
     pub(crate) problems: Vec<String>,
+}
+
+// Why the functions of a value give nothing on this element.
+fn missing_reason(value: &str) -> &'static str {
+    let has_only_variables = !["attr(", "env(", "if(", "inherit(", "--", "sibling-"]
+        .iter()
+        .any(|other| value.replace("var(--", "").contains(other));
+    if has_only_variables {
+        "uses a custom property that is not set"
+    } else {
+        "asks for a custom property, an attribute or a function that is not there, or for one of another type"
+    }
 }
 
 fn tag_list(tags: &[&str]) -> String {
@@ -86,8 +104,7 @@ enum Written {
 }
 
 impl Application<'_> {
-    /// Sets a custom property. A value its `@property` syntax does not allow is dropped, so the
-    /// one before stays.
+    /// Sets a custom property. One whose value its `@property` syntax does not allow is unset.
     pub(crate) fn set_custom(&mut self, run: &Run<'_, '_>, i_found: usize) {
         let Some(found) = run.own.get(i_found) else {
             return;
@@ -100,7 +117,15 @@ impl Application<'_> {
         }
 
         let refused = self.registered.get(property).filter(|registered| {
-            resolve_value(value, &self.custom, self.is_dark, &self.units)
+            let substitution = Substitution {
+                custom: &self.custom,
+                ..substitution_of(&self.input, &self.units)
+            };
+            substitution
+                .expanded(value)
+                .and_then(|expanded| {
+                    resolve_value(&expanded, &self.custom, self.is_dark, &self.units)
+                })
                 .is_some_and(|resolved| !registered.allows(&resolved))
         });
         let Some(registered) = refused else {
@@ -113,6 +138,7 @@ impl Application<'_> {
             found.source.written(),
             registered.syntax
         ));
+        self.set_custom_wide(run, i_found, WideKeyword::Unset);
     }
 
     /// Applies one declaration of a run.
@@ -140,13 +166,29 @@ impl Application<'_> {
             self.units
         };
         let written = || format!("{} {{ {property}: {value} }}", found.source.written());
-        let Some(resolved) = resolve_value(value, &self.custom, self.is_dark, &units) else {
-            self.problems.push(format!(
-                "{} uses a custom property that is not set",
-                written()
-            ));
+        let substitution = Substitution {
+            custom: &self.custom,
+            ..substitution_of(&self.input, &units)
+        };
+        let expanded = substitution.expanded(value);
+        let is_written_over = matches!(expanded, Some(Cow::Owned(_)));
+        let resolved = expanded
+            .as_ref()
+            .and_then(|expanded| resolve_value(expanded, &self.custom, self.is_dark, &units));
+        let Some(resolved) = resolved else {
+            self.problems
+                .push(format!("{} {}", written(), missing_reason(value)));
+            // As on the web, the value before it is not found again: the property is unset.
+            self.apply_wide(run, i_found, WideKeyword::Unset, wire);
             return;
         };
+
+        // An `if()` of which no condition holds says nothing, and nothing is wrong with that.
+        let is_silent = is_written_over && js_trim(&resolved).is_empty();
+        if is_silent {
+            self.apply_wide(run, i_found, WideKeyword::Unset, wire);
+            return;
+        }
 
         let is_content = property == CONTENT;
         let resolved = if is_content {
@@ -167,13 +209,16 @@ impl Application<'_> {
             failed => {
                 // A sheet's unsupported declaration is named once, when the sheet is read.
                 let is_inline = matches!(found.source, Source::Inline(_));
-                let is_variable = resolved != value;
-                let is_worth_naming = is_inline || is_variable;
+                let is_worth_naming = is_inline || is_written_over;
                 if is_worth_naming {
                     let reason = failed
                         .and_then(|(_, translation)| translation.err())
                         .unwrap_or_else(|| unsupported_reason(property));
                     self.problems.push(format!("{} {reason}", written()));
+                }
+
+                if is_written_over {
+                    self.apply_wide(run, i_found, WideKeyword::Unset, wire);
                 }
 
                 return;

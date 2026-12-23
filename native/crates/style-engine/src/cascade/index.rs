@@ -1,15 +1,13 @@
 //! The sheets with their rules filed by what their rightmost compound names, as a browser files
 //! them, so an element is only matched against rules that could pick it.
 
-use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use crate::cascade::layers::LayerOrder;
+use crate::cascade::substitution::Reads;
 use crate::selectors::{ComplexSelector, FilingKey};
-use crate::stylesheet::{FontFace, Registered, Rule, Stylesheet};
-use crate::values::expand_attribute;
-use crate::values::keys::wire::CONTENT;
+use crate::stylesheet::{CustomFunction, FontFace, Registered, Rule, Stylesheet};
 
 #[derive(Debug, Clone, Copy)]
 struct Place {
@@ -52,6 +50,8 @@ pub struct RuleSet {
     fonts: Vec<FontFace>,
     // `@property`; a later one of a name replaces the earlier.
     registered: HashMap<String, Registered>,
+    // `@function`; a later one of a name replaces the earlier.
+    functions: HashMap<String, CustomFunction>,
     // The attributes a selector or an `attr()` reads, so a change of one restyles the element.
     read_attributes: HashSet<String>,
 }
@@ -67,6 +67,7 @@ impl RuleSet {
     /// Indexes the sheets, in the order they were registered.
     pub fn new(sheets: Vec<Arc<Stylesheet>>) -> Self {
         let mut set = Self::default();
+        let mut reads = Reads::default();
         let layers = LayerOrder::new(sheets.iter().map(AsRef::as_ref));
         for (i_sheet, sheet) in sheets.iter().enumerate() {
             for (i_rule, rule) in sheet.rules.iter().enumerate() {
@@ -83,18 +84,17 @@ impl RuleSet {
                     selector.add_read_attributes(&mut set.read_attributes);
                 }
 
-                let contents = rule
-                    .declarations
-                    .iter()
-                    .filter(|declaration| declaration.property == CONTENT);
-                for declaration in contents {
-                    // Looking nothing up leaves the value as it was, noting every name asked.
-                    let asked = RefCell::new(&mut set.read_attributes);
-                    expand_attribute(&declaration.value, |name| {
-                        asked.borrow_mut().insert(name.to_owned());
-                        None
-                    });
+                for declaration in &rule.declarations {
+                    reads.add(&declaration.value);
                 }
+            }
+
+            for (name, function) in &sheet.functions {
+                for step in &function.steps {
+                    reads.add(&step.value);
+                }
+
+                set.functions.insert(name.clone(), function.clone());
             }
 
             set.has_relational |= sheet.has_relational;
@@ -104,6 +104,8 @@ impl RuleSet {
                 .extend(registered.map(|(name, found)| (name.clone(), found.clone())));
         }
 
+        set.has_relational |= reads.is_counting_siblings;
+        set.read_attributes.extend(reads.attributes);
         set.sheets = sheets;
         set
     }
@@ -167,6 +169,10 @@ impl RuleSet {
 
     pub(crate) fn fonts(&self) -> &[FontFace] {
         &self.fonts
+    }
+
+    pub(crate) fn functions(&self) -> &HashMap<String, CustomFunction> {
+        &self.functions
     }
 
     pub(crate) fn registered(&self) -> &HashMap<String, Registered> {

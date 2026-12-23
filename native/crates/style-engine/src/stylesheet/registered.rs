@@ -2,6 +2,7 @@
 
 use crate::javascript::number::{is_decimal, js_trim};
 use crate::stylesheet::declarations::parse_declarations;
+use crate::syntax::split_top;
 use crate::values::{parse_color, parse_length, split_value};
 
 const ANY_SYNTAX: &str = "*";
@@ -49,29 +50,36 @@ fn is_of(component: &str, value: &str) -> bool {
     }
 }
 
+/// Whether a value is one a syntax (`<length> | auto`, `<color>#`, `*`) allows.
+pub(crate) fn is_of_syntax(syntax: &str, value: &str) -> bool {
+    let value = js_trim(value);
+    let is_any = syntax == ANY_SYNTAX;
+    if is_any {
+        return true;
+    }
+
+    syntax.split(ALTERNATIVE).map(js_trim).any(|component| {
+        if let Some(item) = component.strip_suffix(SPACE_LIST) {
+            return split_value(value).iter().all(|part| is_of(item, part));
+        }
+
+        if let Some(item) = component.strip_suffix(COMMA_LIST) {
+            return split_top(value, b',').iter().all(|part| is_of(item, part));
+        }
+
+        is_of(component, value)
+    })
+}
+
 impl Registered {
     /// Whether a resolved value is one the syntax allows.
     pub(crate) fn allows(&self, value: &str) -> bool {
-        let value = js_trim(value);
-        let is_syntax_any_syntax = self.syntax == ANY_SYNTAX;
-        if is_syntax_any_syntax {
-            return true;
-        }
+        is_of_syntax(&self.syntax, value)
+    }
 
-        self.syntax
-            .split(ALTERNATIVE)
-            .map(js_trim)
-            .any(|component| {
-                if let Some(item) = component.strip_suffix(SPACE_LIST) {
-                    return split_value(value).iter().all(|part| is_of(item, part));
-                }
-
-                if let Some(item) = component.strip_suffix(COMMA_LIST) {
-                    return value.split(',').all(|part| is_of(item, js_trim(part)));
-                }
-
-                is_of(component, value)
-            })
+    /// Whether it has a type, so its value is worked out where it is set.
+    pub(crate) fn is_typed(&self) -> bool {
+        self.syntax != ANY_SYNTAX
     }
 }
 

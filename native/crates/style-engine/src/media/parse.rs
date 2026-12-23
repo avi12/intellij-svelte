@@ -4,6 +4,7 @@ use crate::javascript::number::js_trim;
 use crate::media::feature::{supported_features, Feature, Kind};
 use crate::media::style::StyleTest;
 use crate::media::{Amount, Comparison, ContainerQuery, CustomMedia, MediaQuery, Operand, Test};
+use crate::stylesheet::supports;
 use crate::syntax::{call_argument, identifier, parenthesized, split_top, words};
 
 const MEDIA_TYPES: [(&str, bool); 4] = [
@@ -49,6 +50,8 @@ enum Query<'a> {
     Container,
     /// What the parentheses of `style()` hold.
     Style,
+    /// A condition of an `if()`.
+    Branch,
 }
 
 impl Query<'_> {
@@ -59,7 +62,7 @@ impl Query<'_> {
                 .iter()
                 .find(|(written, _)| name.eq_ignore_ascii_case(written))
                 .and_then(|(_, answer)| Feature::named(answer)),
-            Self::Style => None,
+            Self::Style | Self::Branch => None,
         }
     }
 
@@ -350,7 +353,32 @@ fn operand_test(token: &str, query: Query<'_>) -> Result<Test, String> {
         Query::Style => Err(format!(
             "\"{token}\" inside style() needs parentheses of its own"
         )),
+        Query::Branch => if_operand(token),
     }
+}
+
+// `style(...)`, `media(...)` or `supports(...)`, one term of the condition of an `if()`.
+fn if_operand(token: &str) -> Result<Test, String> {
+    if let Some(inner) = call_argument(token, "style") {
+        return style_condition(inner);
+    }
+
+    if let Some(condition) = call_argument(token, "supports") {
+        let is_supported = supports(condition) || supports(&format!("({condition})"));
+        return Ok(Test::Type(is_supported));
+    }
+
+    let query = call_argument(token, "media").ok_or_else(|| {
+        format!("\"{token}\" is not a condition: write style(), media(), supports() or else")
+    })?;
+    // `media(width > 100px)` leaves out the parentheses of a lone feature.
+    let is_bare = !query.starts_with('(') && query.contains([':', '<', '>', '=']);
+    let written = if is_bare {
+        format!("({query})")
+    } else {
+        query.to_owned()
+    };
+    parse_media_query(&written).map(Test::Media)
 }
 
 fn style_condition(inner: &str) -> Result<Test, String> {
@@ -474,6 +502,15 @@ pub(crate) fn parse_custom_media(
         None => parse_media_query_with(query, custom)?,
     };
     Ok((name.into_owned(), read))
+}
+
+/// Reads the condition of a branch of an `if()`.
+pub(crate) fn parse_if_condition(condition: &str) -> Result<MediaQuery, String> {
+    let asked = condition_test(&words(condition), Query::Branch)?;
+    Ok(MediaQuery {
+        queries: vec![asked],
+        notes: Vec::new(),
+    })
 }
 
 // A container's name, and the condition after it.

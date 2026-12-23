@@ -12,6 +12,7 @@ use crate::selectors::{
 };
 use crate::stylesheet::declarations::{parse_declarations, Declaration};
 use crate::stylesheet::font_face::{read_font_face, FontFace};
+use crate::stylesheet::function::{read_function, CustomFunction};
 use crate::stylesheet::keyframes::{keyframes_name, read_steps, Keyframe};
 use crate::stylesheet::pieces::{pieces, Piece};
 use crate::stylesheet::places::{place_of, Place};
@@ -71,6 +72,8 @@ pub struct Stylesheet {
     pub fonts: Vec<FontFace>,
     /// `@property` by name.
     pub registered: IndexMap<String, Registered>,
+    /// `@function` by name.
+    pub functions: IndexMap<String, CustomFunction>,
     /// Whether a rule's match depends on other elements (`:has()`, siblings, positions).
     pub has_relational: bool,
 }
@@ -85,6 +88,7 @@ pub(crate) struct Reader<'a> {
     keyframes: IndexMap<String, Vec<Keyframe>>,
     registered: IndexMap<String, Registered>,
     fonts: Vec<FontFace>,
+    functions: IndexMap<String, CustomFunction>,
     pub(crate) custom_media: CustomMedia,
     pub(crate) namespaces: Arc<Namespaces>,
     /// Whether a rule or a block was read: `@charset`, `@import` and `@namespace` go before them.
@@ -246,6 +250,17 @@ fn read_at_block(reader: &mut Reader<'_>, prelude: &str, body: &str) -> bool {
         return true;
     }
 
+    if let Some(written) = after_word(prelude, "@function") {
+        match read_function(written, body, &reader.custom_media) {
+            Ok((name, function)) => {
+                reader.functions.insert(name, function);
+            }
+            Err(reason) => reader.problem(&format!("{prelude} is skipped: {reason}")),
+        }
+
+        return true;
+    }
+
     if after_word(prelude, "@font-face").is_some() {
         match read_font_face(body) {
             Ok(face) => reader.fonts.push(face),
@@ -325,6 +340,7 @@ pub fn parse_stylesheet(css: &str, file: &str, scope: Option<&str>) -> Styleshee
         keyframes: IndexMap::new(),
         registered: IndexMap::new(),
         fonts: Vec::new(),
+        functions: IndexMap::new(),
         custom_media: CustomMedia::default(),
         namespaces: Arc::default(),
         has_begun: false,
@@ -341,6 +357,7 @@ pub fn parse_stylesheet(css: &str, file: &str, scope: Option<&str>) -> Styleshee
         layers: reader.layers,
         keyframes: reader.keyframes,
         registered: reader.registered,
+        functions: reader.functions,
         fonts: reader.fonts,
         has_relational,
     }

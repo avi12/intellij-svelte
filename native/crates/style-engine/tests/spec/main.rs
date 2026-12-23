@@ -17,6 +17,7 @@ mod parts;
 mod pseudo;
 mod scoping;
 mod selectors;
+mod substitution;
 mod support;
 mod typography;
 mod units;

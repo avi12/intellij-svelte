@@ -215,6 +215,16 @@ pub(crate) fn call_argument<'a>(text: &'a str, name: &str) -> Option<&'a str> {
         .and_then(parenthesized)
 }
 
+/// An argument without the braces that let it hold commas: `{ a, b }`.
+pub(crate) fn unbraced(text: &str) -> &str {
+    let is_braced = text.starts_with('{') && closing(text, 0) == Some(text.len() - 1);
+    if !is_braced {
+        return text;
+    }
+
+    js_trim(text.trim_start_matches('{').trim_end_matches('}'))
+}
+
 /// The text after a word at its start, in any case; `None` when a name goes on after it.
 pub(crate) fn after_word<'a>(text: &'a str, word: &str) -> Option<&'a str> {
     let is_named = text

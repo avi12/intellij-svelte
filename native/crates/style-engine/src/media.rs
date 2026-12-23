@@ -11,8 +11,8 @@ use crate::environment::{Environment, HostEnvironment};
 use crate::values::units::Units;
 use feature::{Feature, Kind, Reading};
 
-pub(crate) use parse::parse_custom_media;
 pub use parse::{parse_container_query, parse_media_query, parse_media_query_with};
+pub(crate) use parse::{parse_custom_media, parse_if_condition};
 pub(crate) use style::{StyleSource, StyleTest};
 
 /// The `@custom-media` rules of a stylesheet, by name.
@@ -63,6 +63,8 @@ pub(crate) enum Test {
     Range(Feature, Vec<Operand>, Vec<Comparison>),
     /// `style(...)`.
     Style(StyleTest),
+    /// `media(...)` in an `if()`.
+    Media(MediaQuery),
     Group {
         operands: Vec<Test>,
         is_or: bool,
@@ -107,7 +109,7 @@ impl Test {
             | Self::Keyword(feature, _)
             | Self::Compare(feature, ..)
             | Self::Range(feature, ..) => Some(*feature),
-            Self::Type(_) | Self::Style(_) | Self::Group { .. } => None,
+            Self::Type(_) | Self::Style(_) | Self::Media(_) | Self::Group { .. } => None,
         }
     }
 
@@ -170,6 +172,7 @@ impl Test {
                     .zip(comparisons)
                     .all(|((left, right), comparison)| comparison.holds(*left, *right))
             }
+            Self::Media(query) => query.holds(asked, unanswered),
             Self::Style(test) => asked.style.is_some_and(|style| test.matches(style)),
             Self::Group {
                 operands,
