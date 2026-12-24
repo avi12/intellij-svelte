@@ -2,6 +2,7 @@
 
 use serde_json::json;
 use serde_json::Value;
+use style_engine::environment::Reduction;
 use style_engine::stylesheet::parse_stylesheet;
 use style_engine::stylesheet::stylesheet_problems;
 use style_engine::values::explain_declaration;
@@ -332,6 +333,30 @@ fn a_hue_goes_round_the_circle_and_an_untyped_custom_property_changes_half_way()
 }
 
 #[test]
+fn a_transition_of_a_hue_goes_round_the_circle_from_the_one_it_was() {
+    let css = "@property --hue { syntax: '<number>'; inherits: true; initial-value: 0 }
+        .box { color: hsl(var(--hue) 100% 50%); width: calc(var(--hue) * 1px); transition: --hue 1s }
+        .on { --hue: 120 }";
+    let mut dom = Dom::default();
+    let off = dom.classed("panel", "box", None);
+    let on = dom.classed("panel", "box on", None);
+    let mut styling = Styling::from_css(css);
+    let before = styling.compute(&dom, off);
+    assert_eq!(wire_of(&before).get("transitionPaths"), None);
+    styling.before = Some(&before.style);
+    let after = wire_of(&styling.compute(&dom, on));
+    assert_eq!(
+        after["transitionPaths"]["color"][3],
+        json!([0.5, "#ffff00"])
+    );
+    assert_eq!(after["transitionPaths"].get("width"), None);
+    assert_eq!(
+        wire_of(&styling.compute(&dom, off)).get("transitionPaths"),
+        None
+    );
+}
+
+#[test]
 fn a_child_goes_with_what_it_takes_from_a_moving_parent() {
     let css = "@property --size { syntax: '<length>'; inherits: true; initial-value: 10px }
         @keyframes k { to { --size: 30px; color: #0000ff; width: 1px } }
@@ -513,4 +538,22 @@ fn a_part_moves_by_rules_of_its_own() {
         wire["keyframes"][1]["100"]["parts"]["after"]["width"],
         json!(30)
     );
+}
+
+#[test]
+fn a_user_who_asks_for_less_motion_gets_none_where_the_stylesheet_says_so() {
+    let css = "@keyframes k { to { width: 1px } }
+        .box { animation: k 1s; transition: all 1s }
+        @media (prefers-reduced-motion: reduce) { .box { animation: none; transition: none } }";
+    let mut dom = Dom::default();
+    let panel = dom.classed("panel", "box", None);
+    let mut styling = Styling::from_css(css);
+    assert!(wire_of(&styling.compute(&dom, panel))
+        .get("keyframes")
+        .is_some());
+    styling.environment.motion = Reduction::Reduce;
+    let still = wire_of(&styling.compute(&dom, panel));
+    for key in ["keyframes", "transitions", "animationDuration"] {
+        assert_eq!(still.get(key), None, "{key}");
+    }
 }

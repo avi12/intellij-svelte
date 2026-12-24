@@ -2,6 +2,8 @@
 export const MOTION_KEYS = {
   STARTING_STYLE: "startingStyle",
   TRANSITIONS: "transitions",
+  /** A key's values on the way to this style, when a moving custom property does not take it there in a straight line. */
+  TRANSITION_PATHS: "transitionPaths",
   ANIMATION_DURATION: "animationDuration",
   ANIMATION_DELAY: "animationDelay",
   ANIMATION_EASING: "animationEasing",

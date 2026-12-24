@@ -113,6 +113,7 @@ fn cascades() {
                 .and_then(|found| u32::try_from(found).ok())
                 .unwrap_or(u32::MAX),
             parent: parent.as_ref(),
+            before: None,
             rules: &cascade::RuleSet::new(parsed),
             environment: &environment,
             sizes: &sizes,

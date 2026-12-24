@@ -82,6 +82,8 @@ pub struct Input<'a> {
     pub container_id: u32,
     /// Its parent's style.
     pub parent: Option<&'a ComputedStyle>,
+    /// The style it had, `None` for a new element.
+    pub before: Option<&'a ComputedStyle>,
     /// The stylesheets, indexed.
     pub rules: &'a RuleSet,
     /// What media queries ask.

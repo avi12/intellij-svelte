@@ -40,6 +40,7 @@ impl Engine {
             id,
             container_id: id,
             parent,
+            before: self.computed.get(&id),
             rules: &self.sheets.rules,
             environment,
             sizes: &self.sizes,

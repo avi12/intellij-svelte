@@ -246,6 +246,7 @@ internal object StyleKey {
   const val CONTENT_ALT = "contentAlt"
   const val STARTING_STYLE = "startingStyle"
   const val TRANSITIONS = "transitions"
+  const val TRANSITION_PATHS = "transitionPaths"
   const val ANIMATION_DURATION = "animationDuration"
   const val ANIMATION_DELAY = "animationDelay"
   const val ANIMATION_EASING = "animationEasing"

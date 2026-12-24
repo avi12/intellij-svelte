@@ -167,6 +167,24 @@ pub(crate) fn taken_line(movement: &Movement, scene: &Scene<'_>, facts: &Facts) 
     (!taken.is_empty()).then(|| movement.line(&taken.join(",")))
 }
 
+/// The registered custom properties a transition of the element or of a box above it moves.
+pub(crate) fn moved_customs<'a>(
+    above: &[Movement],
+    own: &[Movement],
+    scene: &'a Scene<'_>,
+) -> Vec<&'a String> {
+    let registered = scene.input.rules.registered();
+    registered
+        .keys()
+        .filter(|name| {
+            let is_moved_by =
+                |movement: &Movement| movement.property == ALL || movement.property == **name;
+            let is_taken = scene.is_passed_on(name) && above.iter().any(is_moved_by);
+            is_taken || own.iter().any(is_moved_by)
+        })
+        .collect()
+}
+
 /// What the children of an element take of its movements and of those above it; a later one of the
 /// same property wins, and `all` over every one before.
 pub(crate) fn passed_movements(

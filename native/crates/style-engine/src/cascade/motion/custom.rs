@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use crate::cascade::motion::facts::Facts;
 use crate::cascade::motion::keyframes::{place_of, step_at, Target};
 use crate::cascade::motion::Scene;
+use crate::cascade::variables::with_variables;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::values::keys::wire as keys;
 use crate::values::motion::movable::{is_on_line, mix_custom};
@@ -189,6 +190,36 @@ fn merge(steps: &mut JsObject, moved: &JsObject) {
 
         steps.insert(place.clone(), WireValue::Object(step));
     }
+}
+
+/// What each key goes through while custom properties move from the values they had, for the keys
+/// that do not go there in a straight line. `names` are the ones a transition moves.
+pub(crate) fn paths_from(
+    before: &HashMap<String, String>,
+    target: Target<'_>,
+    scene: &Scene<'_>,
+    facts: &Facts,
+    names: &[&String],
+) -> JsObject {
+    let turned: HashMap<String, String> = names
+        .iter()
+        .filter_map(|name| {
+            let had = with_variables(before.get(*name)?, before)?;
+            let has = with_variables(scene.custom.get(*name)?, scene.custom)?;
+            (had != has).then(|| ((*name).clone(), had))
+        })
+        .collect();
+    if turned.is_empty() {
+        return JsObject::new();
+    }
+
+    let start = CustomFrame {
+        offset: START,
+        range: None,
+        custom: turned,
+    };
+    let steps = derived_steps(target, scene, facts, &[start], Level::Own);
+    step_at(&step_at(&steps, &place_of(None, START)), keys::PATHS)
 }
 
 fn range_at(frames: &[CustomFrame], offset: f64) -> Option<&str> {

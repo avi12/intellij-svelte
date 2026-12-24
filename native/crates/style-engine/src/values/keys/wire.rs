@@ -488,6 +488,8 @@ pub const CONTENT_ALT: &str = "contentAlt";
 pub const STARTING_STYLE: &str = "startingStyle";
 /// `transitions`.
 pub const TRANSITIONS: &str = "transitions";
+/// `transitionPaths`.
+pub const TRANSITION_PATHS: &str = "transitionPaths";
 /// `animationDuration`.
 pub const ANIMATION_DURATION: &str = "animationDuration";
 /// `animationDelay`.

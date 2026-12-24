@@ -17,9 +17,9 @@ use crate::values::keys::{engine, wire as keys};
 use crate::values::motion::list::{cycled, listed, members_of};
 use crate::values::motion::transition::movements;
 use crate::values::units::Units;
-use custom::Level;
+use custom::{paths_from, Level};
 use facts::Facts;
-use inheritance::{lines_of, passed_movements, taken_line, PassedAnimation};
+use inheritance::{lines_of, moved_customs, passed_movements, taken_line, PassedAnimation};
 use keyframes::{steps_of, Steps, Target};
 use parts::{steps_within, taken_from, PartMotion};
 
@@ -209,6 +209,15 @@ pub(crate) fn compose(
     let lines: Vec<String> = taken.chain(own_lines).chain(part_lines).collect();
     if !lines.is_empty() {
         wire.insert(keys::TRANSITIONS, WireValue::List(lines));
+    }
+
+    if let Some(before) = scene.input.before {
+        let names = moved_customs(above, &own, scene);
+        let target = Target { wire, part: None };
+        let paths = paths_from(&before.custom, target, scene, &facts, &names);
+        if !paths.is_empty() {
+            wire.insert(keys::TRANSITION_PATHS, WireValue::Object(paths));
+        }
     }
 
     let movements = passed_movements(above, own, scene);

@@ -78,6 +78,7 @@ pub(crate) struct Styling<'a> {
     pub(crate) sheets: Vec<(&'a str, Option<&'a str>)>,
     pub(crate) environment: Environment,
     pub(crate) parent: Option<&'a ComputedStyle>,
+    pub(crate) before: Option<&'a ComputedStyle>,
     pub(crate) container_id: u32,
     pub(crate) sizes: HashMap<u32, BoxSize>,
 }
@@ -88,6 +89,7 @@ impl<'a> Styling<'a> {
             sheets: vec![(css, None)],
             environment: light(),
             parent: None,
+            before: None,
             container_id: u32::MAX,
             sizes: HashMap::new(),
         }
@@ -105,6 +107,7 @@ impl<'a> Styling<'a> {
             id,
             container_id: self.container_id,
             parent: self.parent,
+            before: self.before,
             rules: &rules,
             environment: &self.environment,
             sizes: &self.sizes,
