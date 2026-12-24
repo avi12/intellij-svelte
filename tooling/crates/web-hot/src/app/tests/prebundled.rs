@@ -84,3 +84,29 @@ fn an_import_through_a_barrel_loads_only_the_file_it_names() {
     assert_eq!(event["type"], "update", "{event}");
     assert_eq!(run(&served), "<i>phone</i>");
 }
+
+#[test]
+fn a_package_that_imports_the_text_of_a_file_is_bundled_too() {
+    let files = [
+        (
+            "node_modules/query/package.json",
+            r#"{"name":"query","type":"module","exports":"./index.js"}"#,
+        ),
+        (
+            "node_modules/query/index.js",
+            "import text from \"./all.sql\" with { type: \"text\" };\n\
+             import list from \"./list.data\" with { type: \"json\" };\n\
+             export const query = `${text}${list[0]}`;",
+        ),
+        ("node_modules/query/all.sql", "select * from "),
+        ("node_modules/query/list.data", "[\"t\"]"),
+        (
+            "main.js",
+            "import { query } from \"query\"; console.log(query);",
+        ),
+    ];
+    let served = Served::start_among("unrelated.js", "", &files);
+    let index = served.module("node_modules/query/index.js");
+    assert!(index.contains("export * from \"/@dep/"), "{index}");
+    assert_eq!(run(&served), "select * from t");
+}

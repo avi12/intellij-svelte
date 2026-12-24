@@ -13,7 +13,10 @@ use std::time::{Instant, SystemTime};
 
 use hot_core::{Define, Packages};
 use rolldown::plugin::__inner::SharedPluginable;
-use rolldown::{Bundler, BundlerOptions, InputItem, Platform, ResolveOptions, SourceMapType};
+use rolldown::{
+    Bundler, BundlerOptions, ExperimentalOptions, InputItem, Platform, ResolveOptions,
+    SourceMapType,
+};
 use rolldown_common::{Output, OutputChunk};
 use tokio::runtime::Runtime;
 
@@ -122,7 +125,8 @@ fn files_of(entry: &OutputChunk, chunks: &HashMap<&str, &OutputChunk>) -> Vec<Pa
         if !seen.insert(chunk.filename.as_str()) {
             continue;
         }
-        let modules = chunk.module_ids.iter().map(|id| PathBuf::from(id.as_str()));
+        // Without the attributes of the import, which are part of the id
+        let modules = chunk.module_ids.iter().map(|id| PathBuf::from(id.raw_id()));
         // The bundler's own runtime is no file
         files.extend(modules.filter(|file| file.is_file()));
         let imported = chunk
@@ -272,6 +276,11 @@ impl Dependencies {
             entry_filenames: Some("[name]-[hash].js".to_owned().into()),
             chunk_filenames: Some("chunk-[hash].js".to_owned().into()),
             sourcemap: Some(SourceMapType::Inline),
+            // A file imported with a `type` is what that says, whatever its extension
+            experimental: Some(ExperimentalOptions {
+                import_attributes: Some(true),
+                ..ExperimentalOptions::default()
+            }),
             ..BundlerOptions::default()
         };
         // A runtime of its own per build: bundling is rare, and an idle one held a thread per core
