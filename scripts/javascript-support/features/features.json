@@ -1,0 +1,1136 @@
+{
+  "date": "2026-12-23",
+  "sources": {
+    "proposals": "https://github.com/tc39/proposals/blob/main/finished-proposals.md",
+    "webFeatures": "3.51.0"
+  },
+  "proposals": [
+    {
+      "name": "Import Text",
+      "edition": null
+    },
+    {
+      "name": "Dynamic Code Brand Checks",
+      "edition": 2027
+    },
+    {
+      "name": "iterator chunking",
+      "edition": 2027
+    },
+    {
+      "name": "Iterator Includes",
+      "edition": 2027
+    },
+    {
+      "name": "Iterator Join",
+      "edition": 2027
+    },
+    {
+      "name": "Explicit Resource Management",
+      "edition": 2027
+    },
+    {
+      "name": "Atomics.pause",
+      "edition": 2027
+    },
+    {
+      "name": "Joint Iteration",
+      "edition": 2027
+    },
+    {
+      "name": "Temporal",
+      "edition": 2027
+    },
+    {
+      "name": "Upsert",
+      "edition": 2026
+    },
+    {
+      "name": "JSON.parse source text access",
+      "edition": 2026
+    },
+    {
+      "name": "Iterator Sequencing",
+      "edition": 2026
+    },
+    {
+      "name": "Uint8Array to/from Base64",
+      "edition": 2026
+    },
+    {
+      "name": "Math.sumPrecise",
+      "edition": 2026
+    },
+    {
+      "name": "Error.isError",
+      "edition": 2026
+    },
+    {
+      "name": "Array.fromAsync",
+      "edition": 2026
+    },
+    {
+      "name": "RegExp.escape",
+      "edition": 2025
+    },
+    {
+      "name": "Redeclarable global eval-introduced vars",
+      "edition": 2025
+    },
+    {
+      "name": "Float16 on TypedArrays, DataView, Math.f16round",
+      "edition": 2025
+    },
+    {
+      "name": "Promise.try",
+      "edition": 2025
+    },
+    {
+      "name": "Sync Iterator helpers",
+      "edition": 2025
+    },
+    {
+      "name": "JSON Modules",
+      "edition": 2025
+    },
+    {
+      "name": "Import Attributes",
+      "edition": 2025
+    },
+    {
+      "name": "RegExp Modifiers",
+      "edition": 2025
+    },
+    {
+      "name": "New Set methods",
+      "edition": 2025
+    },
+    {
+      "name": "Duplicate named capture groups",
+      "edition": 2025
+    },
+    {
+      "name": "ArrayBuffer transfer",
+      "edition": 2024
+    },
+    {
+      "name": "Promise.withResolvers",
+      "edition": 2024
+    },
+    {
+      "name": "Array Grouping",
+      "edition": 2024
+    },
+    {
+      "name": "Resizable and growable ArrayBuffers",
+      "edition": 2024
+    },
+    {
+      "name": "RegExp v flag with set notation + properties of strings",
+      "edition": 2024
+    },
+    {
+      "name": "Atomics.waitAsync",
+      "edition": 2024
+    },
+    {
+      "name": "Well-Formed Unicode Strings",
+      "edition": 2024
+    },
+    {
+      "name": "Change Array by Copy",
+      "edition": 2023
+    },
+    {
+      "name": "Symbols as WeakMap keys",
+      "edition": 2023
+    },
+    {
+      "name": "Hashbang Grammar",
+      "edition": 2023
+    },
+    {
+      "name": "Array find from last",
+      "edition": 2023
+    },
+    {
+      "name": "Error Cause",
+      "edition": 2022
+    },
+    {
+      "name": "Class Static Block",
+      "edition": 2022
+    },
+    {
+      "name": "Accessible Object.prototype.hasOwnProperty",
+      "edition": 2022
+    },
+    {
+      "name": ".at()",
+      "edition": 2022
+    },
+    {
+      "name": "Ergonomic brand checks for Private Fields",
+      "edition": 2022
+    },
+    {
+      "name": "Top-level await",
+      "edition": 2022
+    },
+    {
+      "name": "RegExp Match Indices",
+      "edition": 2022
+    },
+    {
+      "name": "Class fields, Private methods, and Static class features",
+      "edition": 2022
+    },
+    {
+      "name": "Numeric separators",
+      "edition": 2021
+    },
+    {
+      "name": "Logical Assignment Operators",
+      "edition": 2021
+    },
+    {
+      "name": "WeakRefs",
+      "edition": 2021
+    },
+    {
+      "name": "Promise.any",
+      "edition": 2021
+    },
+    {
+      "name": "String.prototype.replaceAll",
+      "edition": 2021
+    },
+    {
+      "name": "import.meta",
+      "edition": 2020
+    },
+    {
+      "name": "Nullish coalescing Operator",
+      "edition": 2020
+    },
+    {
+      "name": "Optional Chaining",
+      "edition": 2020
+    },
+    {
+      "name": "for-in mechanics",
+      "edition": 2020
+    },
+    {
+      "name": "globalThis",
+      "edition": 2020
+    },
+    {
+      "name": "Promise.allSettled",
+      "edition": 2020
+    },
+    {
+      "name": "BigInt",
+      "edition": 2020
+    },
+    {
+      "name": "import()",
+      "edition": 2020
+    },
+    {
+      "name": "String.prototype.matchAll",
+      "edition": 2020
+    },
+    {
+      "name": "Array.prototype.{flat,flatMap}",
+      "edition": 2019
+    },
+    {
+      "name": "String.prototype.{trimStart,trimEnd}",
+      "edition": 2019
+    },
+    {
+      "name": "Well-formed JSON.stringify",
+      "edition": 2019
+    },
+    {
+      "name": "Object.fromEntries",
+      "edition": 2019
+    },
+    {
+      "name": "Function.prototype.toString revision",
+      "edition": 2019
+    },
+    {
+      "name": "Symbol.prototype.description",
+      "edition": 2019
+    },
+    {
+      "name": "JSON superset",
+      "edition": 2019
+    },
+    {
+      "name": "Optional catch binding",
+      "edition": 2019
+    },
+    {
+      "name": "Asynchronous Iteration",
+      "edition": 2018
+    },
+    {
+      "name": "Promise.prototype.finally",
+      "edition": 2018
+    },
+    {
+      "name": "RegExp Unicode Property Escapes",
+      "edition": 2018
+    },
+    {
+      "name": "RegExp Lookbehind Assertions",
+      "edition": 2018
+    },
+    {
+      "name": "Rest/Spread Properties",
+      "edition": 2018
+    },
+    {
+      "name": "RegExp named capture groups",
+      "edition": 2018
+    },
+    {
+      "name": "s (dotAll) flag for regular expressions",
+      "edition": 2018
+    },
+    {
+      "name": "Lifting template literal restriction",
+      "edition": 2018
+    },
+    {
+      "name": "Shared memory and atomics",
+      "edition": 2017
+    },
+    {
+      "name": "Async functions",
+      "edition": 2017
+    },
+    {
+      "name": "Trailing commas in function parameter lists and calls",
+      "edition": 2017
+    },
+    {
+      "name": "Object.getOwnPropertyDescriptors",
+      "edition": 2017
+    },
+    {
+      "name": "String padding",
+      "edition": 2017
+    },
+    {
+      "name": "Object.values/Object.entries",
+      "edition": 2017
+    },
+    {
+      "name": "Exponentiation operator",
+      "edition": 2016
+    },
+    {
+      "name": "Array.prototype.includes",
+      "edition": 2016
+    }
+  ],
+  "webFeatures": [
+    {
+      "id": "accessor-methods",
+      "name": "Accessor methods"
+    },
+    {
+      "id": "arguments-callee",
+      "name": "arguments.callee"
+    },
+    {
+      "id": "array",
+      "name": "Array (initial support)"
+    },
+    {
+      "id": "array-at",
+      "name": "Array at()"
+    },
+    {
+      "id": "array-by-copy",
+      "name": "Array by copy"
+    },
+    {
+      "id": "array-copywithin",
+      "name": "Array copyWithin()"
+    },
+    {
+      "id": "array-fill",
+      "name": "Array fill()"
+    },
+    {
+      "id": "array-find",
+      "name": "Array find() and findIndex()"
+    },
+    {
+      "id": "array-findlast",
+      "name": "Array findLast() and findLastIndex()"
+    },
+    {
+      "id": "array-flat",
+      "name": "Array flat() and flatMap()"
+    },
+    {
+      "id": "array-from",
+      "name": "Array.from()"
+    },
+    {
+      "id": "array-fromasync",
+      "name": "Array.fromAsync()"
+    },
+    {
+      "id": "array-group",
+      "name": "Array grouping"
+    },
+    {
+      "id": "array-includes",
+      "name": "Array includes()"
+    },
+    {
+      "id": "array-isarray",
+      "name": "Array.isArray()"
+    },
+    {
+      "id": "array-iteration-methods",
+      "name": "Array iteration methods"
+    },
+    {
+      "id": "array-iterators",
+      "name": "Array iterators"
+    },
+    {
+      "id": "array-of",
+      "name": "Array.of()"
+    },
+    {
+      "id": "array-splice",
+      "name": "Array splice()"
+    },
+    {
+      "id": "async-await",
+      "name": "Async functions"
+    },
+    {
+      "id": "async-generators",
+      "name": "Async generators"
+    },
+    {
+      "id": "async-iterators",
+      "name": "Async iterators and the for await..of loop"
+    },
+    {
+      "id": "atomics-pause",
+      "name": "Atomics.pause()"
+    },
+    {
+      "id": "atomics-wait-async",
+      "name": "Atomics.waitAsync()"
+    },
+    {
+      "id": "bigint",
+      "name": "BigInt"
+    },
+    {
+      "id": "bigint-math",
+      "name": "BigInt math methods"
+    },
+    {
+      "id": "bigint64array",
+      "name": "BigInt64Array"
+    },
+    {
+      "id": "class-syntax",
+      "name": "Classes"
+    },
+    {
+      "id": "css-modules",
+      "name": "CSS import attributes"
+    },
+    {
+      "id": "date",
+      "name": "Date"
+    },
+    {
+      "id": "date-get-year-set-year",
+      "name": "getYear() and setYear()"
+    },
+    {
+      "id": "date-to-gmt-string",
+      "name": "toGMTString()"
+    },
+    {
+      "id": "destructuring",
+      "name": "Destructuring"
+    },
+    {
+      "id": "error-cause",
+      "name": "Error cause"
+    },
+    {
+      "id": "escape-unescape",
+      "name": "escape() and unescape()"
+    },
+    {
+      "id": "explicit-resource-management",
+      "name": "Explicit resource management"
+    },
+    {
+      "id": "exponentiation",
+      "name": "Exponentiation operator"
+    },
+    {
+      "id": "float16array",
+      "name": "Float16Array"
+    },
+    {
+      "id": "functions",
+      "name": "Functions"
+    },
+    {
+      "id": "functions-caller-arguments",
+      "name": "Function caller and arguments"
+    },
+    {
+      "id": "generators",
+      "name": "Generators"
+    },
+    {
+      "id": "getorinsert",
+      "name": "Map getOrInsert()"
+    },
+    {
+      "id": "globalthis",
+      "name": "globalThis"
+    },
+    {
+      "id": "hashbang-comments",
+      "name": "Hashbang comments"
+    },
+    {
+      "id": "html-wrapper-methods",
+      "name": "HTML wrapper methods"
+    },
+    {
+      "id": "import-assertions",
+      "name": "Import assertions"
+    },
+    {
+      "id": "import-defer",
+      "name": "import defer"
+    },
+    {
+      "id": "intl",
+      "name": "Intl"
+    },
+    {
+      "id": "intl-display-names",
+      "name": "Intl.DisplayNames"
+    },
+    {
+      "id": "intl-duration-format",
+      "name": "Intl.DurationFormat"
+    },
+    {
+      "id": "intl-list-format",
+      "name": "Intl.ListFormat"
+    },
+    {
+      "id": "intl-locale",
+      "name": "Intl.Locale"
+    },
+    {
+      "id": "intl-locale-info",
+      "name": "Intl.Locale info"
+    },
+    {
+      "id": "intl-plural-rules",
+      "name": "Intl.PluralRules"
+    },
+    {
+      "id": "intl-relative-time-format",
+      "name": "Intl.RelativeTimeFormat"
+    },
+    {
+      "id": "intl-segmenter",
+      "name": "Intl.Segmenter"
+    },
+    {
+      "id": "is-error",
+      "name": "Error.isError()"
+    },
+    {
+      "id": "iterator-concat",
+      "name": "Iterator.concat()"
+    },
+    {
+      "id": "iterator-includes",
+      "name": "Iterator includes()"
+    },
+    {
+      "id": "iterator-join",
+      "name": "Iterator join()"
+    },
+    {
+      "id": "iterator-methods",
+      "name": "Iterator methods"
+    },
+    {
+      "id": "iterator-zip-zipkeyed",
+      "name": "Iterator.zip() and Iterator.zipKeyed()"
+    },
+    {
+      "id": "iterators",
+      "name": "Iterators and the for...of loop"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript (initial core language support)"
+    },
+    {
+      "id": "js-modules",
+      "name": "JavaScript modules"
+    },
+    {
+      "id": "js-modules-service-workers",
+      "name": "JavaScript modules in service workers"
+    },
+    {
+      "id": "js-modules-workers",
+      "name": "JavaScript modules in workers"
+    },
+    {
+      "id": "json",
+      "name": "JSON"
+    },
+    {
+      "id": "json-modules",
+      "name": "JSON import attributes"
+    },
+    {
+      "id": "json-raw",
+      "name": "JSON source text access"
+    },
+    {
+      "id": "let-const",
+      "name": "Let and const"
+    },
+    {
+      "id": "logical-assignments",
+      "name": "Logical assignments"
+    },
+    {
+      "id": "map",
+      "name": "Map (initial support)"
+    },
+    {
+      "id": "math-sum-precise",
+      "name": "Math.sumPrecise()"
+    },
+    {
+      "id": "nullish-coalescing",
+      "name": "Nullish coalescing"
+    },
+    {
+      "id": "number",
+      "name": "Math and numbers"
+    },
+    {
+      "id": "numeric-separators",
+      "name": "Numeric separators"
+    },
+    {
+      "id": "object-hasown",
+      "name": "Object.hasOwn()"
+    },
+    {
+      "id": "object-object",
+      "name": "Object"
+    },
+    {
+      "id": "optional-catch-binding",
+      "name": "Optional catch binding"
+    },
+    {
+      "id": "promise",
+      "name": "Promise (initial support)"
+    },
+    {
+      "id": "promise-allsettled",
+      "name": "Promise.allSettled()"
+    },
+    {
+      "id": "promise-any",
+      "name": "Promise.any()"
+    },
+    {
+      "id": "promise-finally",
+      "name": "Promise finally()"
+    },
+    {
+      "id": "promise-try",
+      "name": "Promise.try()"
+    },
+    {
+      "id": "promise-withresolvers",
+      "name": "Promise.withResolvers()"
+    },
+    {
+      "id": "proto",
+      "name": "__proto__"
+    },
+    {
+      "id": "proxy-reflect",
+      "name": "Proxy and Reflect"
+    },
+    {
+      "id": "regexp",
+      "name": "Regular expressions"
+    },
+    {
+      "id": "regexp-compile",
+      "name": "RegExp compile()"
+    },
+    {
+      "id": "regexp-escape",
+      "name": "RegExp.escape()"
+    },
+    {
+      "id": "regexp-static-properties",
+      "name": "RegExp static properties"
+    },
+    {
+      "id": "resizable-buffers",
+      "name": "Resizable buffers"
+    },
+    {
+      "id": "retriable-module-loading",
+      "name": "Retriable module loading"
+    },
+    {
+      "id": "serializable-errors",
+      "name": "Serializable errors"
+    },
+    {
+      "id": "set",
+      "name": "Set (initial support)"
+    },
+    {
+      "id": "set-methods",
+      "name": "Set methods"
+    },
+    {
+      "id": "shared-memory",
+      "name": "SharedArrayBuffer and Atomics"
+    },
+    {
+      "id": "spread",
+      "name": "Spread syntax"
+    },
+    {
+      "id": "stable-array-sort",
+      "name": "Stable array sort"
+    },
+    {
+      "id": "string-at",
+      "name": "String at()"
+    },
+    {
+      "id": "string-codepoint",
+      "name": "String codePointAt() and fromCodePoint()"
+    },
+    {
+      "id": "string-includes",
+      "name": "String includes()"
+    },
+    {
+      "id": "string-matchall",
+      "name": "String matchAll()"
+    },
+    {
+      "id": "string-normalize",
+      "name": "String normalize()"
+    },
+    {
+      "id": "string-pad",
+      "name": "String padStart() and padEnd()"
+    },
+    {
+      "id": "string-raw",
+      "name": "String raw()"
+    },
+    {
+      "id": "string-repeat",
+      "name": "String repeat()"
+    },
+    {
+      "id": "string-replaceall",
+      "name": "String replaceAll()"
+    },
+    {
+      "id": "string-startsends-with",
+      "name": "String startsWith() and endsWith()"
+    },
+    {
+      "id": "string-substr",
+      "name": "String substr()"
+    },
+    {
+      "id": "string-trim-leftright",
+      "name": "String trimLeft() and trimRight()"
+    },
+    {
+      "id": "string-trim-startend",
+      "name": "String trimStart() and trimEnd()"
+    },
+    {
+      "id": "string-wellformed",
+      "name": "String isWellFormed() and toWellFormed()"
+    },
+    {
+      "id": "strings",
+      "name": "String (initial support)"
+    },
+    {
+      "id": "symbol",
+      "name": "Symbol"
+    },
+    {
+      "id": "template-literals",
+      "name": "Template literals"
+    },
+    {
+      "id": "temporal",
+      "name": "Temporal"
+    },
+    {
+      "id": "text-modules",
+      "name": "Text import attributes"
+    },
+    {
+      "id": "top-level-await",
+      "name": "Top-level await"
+    },
+    {
+      "id": "transferable-arraybuffer",
+      "name": "Transferable ArrayBuffer"
+    },
+    {
+      "id": "typed-array-iteration-methods",
+      "name": "Typed array iteration methods"
+    },
+    {
+      "id": "typed-array-iterators",
+      "name": "Typed array iterators"
+    },
+    {
+      "id": "typed-arrays",
+      "name": "Typed arrays (initial support)"
+    },
+    {
+      "id": "uint8array-base64-hex",
+      "name": "Uint8Array base64 and hex conversion"
+    },
+    {
+      "id": "unicode-point-escapes",
+      "name": "Unicode point escapes"
+    },
+    {
+      "id": "weak-references",
+      "name": "Weak references"
+    },
+    {
+      "id": "weakmap",
+      "name": "WeakMap"
+    },
+    {
+      "id": "weakset",
+      "name": "WeakSet"
+    },
+    {
+      "id": "with",
+      "name": "with"
+    }
+  ],
+  "node": {
+    "version": "24.5.0",
+    "missing": [
+      "javascript.builtins.BigInt.abs",
+      "javascript.builtins.BigInt.cbrt",
+      "javascript.builtins.BigInt.max",
+      "javascript.builtins.BigInt.min",
+      "javascript.builtins.BigInt.pow",
+      "javascript.builtins.BigInt.sign",
+      "javascript.builtins.BigInt.sqrt",
+      "javascript.builtins.Map.getOrInsert",
+      "javascript.builtins.Map.getOrInsertComputed",
+      "javascript.builtins.WeakMap.getOrInsert",
+      "javascript.builtins.WeakMap.getOrInsertComputed",
+      "javascript.builtins.Iterator.concat",
+      "javascript.builtins.Iterator.includes",
+      "javascript.builtins.Iterator.join",
+      "javascript.builtins.Iterator.zip",
+      "javascript.builtins.Iterator.zipKeyed",
+      "javascript.builtins.Math.sumPrecise",
+      "javascript.builtins.Date.toTemporalInstant",
+      "javascript.builtins.Temporal",
+      "javascript.builtins.Temporal.Duration",
+      "javascript.builtins.Temporal.Duration.Duration",
+      "javascript.builtins.Temporal.Duration.abs",
+      "javascript.builtins.Temporal.Duration.add",
+      "javascript.builtins.Temporal.Duration.blank",
+      "javascript.builtins.Temporal.Duration.compare",
+      "javascript.builtins.Temporal.Duration.days",
+      "javascript.builtins.Temporal.Duration.from",
+      "javascript.builtins.Temporal.Duration.hours",
+      "javascript.builtins.Temporal.Duration.microseconds",
+      "javascript.builtins.Temporal.Duration.milliseconds",
+      "javascript.builtins.Temporal.Duration.minutes",
+      "javascript.builtins.Temporal.Duration.months",
+      "javascript.builtins.Temporal.Duration.nanoseconds",
+      "javascript.builtins.Temporal.Duration.negated",
+      "javascript.builtins.Temporal.Duration.round",
+      "javascript.builtins.Temporal.Duration.seconds",
+      "javascript.builtins.Temporal.Duration.sign",
+      "javascript.builtins.Temporal.Duration.subtract",
+      "javascript.builtins.Temporal.Duration.toJSON",
+      "javascript.builtins.Temporal.Duration.toLocaleString",
+      "javascript.builtins.Temporal.Duration.toString",
+      "javascript.builtins.Temporal.Duration.total",
+      "javascript.builtins.Temporal.Duration.valueOf",
+      "javascript.builtins.Temporal.Duration.weeks",
+      "javascript.builtins.Temporal.Duration.with",
+      "javascript.builtins.Temporal.Duration.years",
+      "javascript.builtins.Temporal.Instant",
+      "javascript.builtins.Temporal.Instant.Instant",
+      "javascript.builtins.Temporal.Instant.add",
+      "javascript.builtins.Temporal.Instant.compare",
+      "javascript.builtins.Temporal.Instant.epochMilliseconds",
+      "javascript.builtins.Temporal.Instant.epochNanoseconds",
+      "javascript.builtins.Temporal.Instant.equals",
+      "javascript.builtins.Temporal.Instant.from",
+      "javascript.builtins.Temporal.Instant.fromEpochMilliseconds",
+      "javascript.builtins.Temporal.Instant.fromEpochNanoseconds",
+      "javascript.builtins.Temporal.Instant.round",
+      "javascript.builtins.Temporal.Instant.since",
+      "javascript.builtins.Temporal.Instant.subtract",
+      "javascript.builtins.Temporal.Instant.toJSON",
+      "javascript.builtins.Temporal.Instant.toLocaleString",
+      "javascript.builtins.Temporal.Instant.toString",
+      "javascript.builtins.Temporal.Instant.toZonedDateTimeISO",
+      "javascript.builtins.Temporal.Instant.until",
+      "javascript.builtins.Temporal.Instant.valueOf",
+      "javascript.builtins.Temporal.Now",
+      "javascript.builtins.Temporal.Now.instant",
+      "javascript.builtins.Temporal.Now.plainDateISO",
+      "javascript.builtins.Temporal.Now.plainDateTimeISO",
+      "javascript.builtins.Temporal.Now.plainTimeISO",
+      "javascript.builtins.Temporal.Now.timeZoneId",
+      "javascript.builtins.Temporal.Now.zonedDateTimeISO",
+      "javascript.builtins.Temporal.PlainDate",
+      "javascript.builtins.Temporal.PlainDate.PlainDate",
+      "javascript.builtins.Temporal.PlainDate.add",
+      "javascript.builtins.Temporal.PlainDate.calendarId",
+      "javascript.builtins.Temporal.PlainDate.compare",
+      "javascript.builtins.Temporal.PlainDate.day",
+      "javascript.builtins.Temporal.PlainDate.dayOfWeek",
+      "javascript.builtins.Temporal.PlainDate.dayOfYear",
+      "javascript.builtins.Temporal.PlainDate.daysInMonth",
+      "javascript.builtins.Temporal.PlainDate.daysInWeek",
+      "javascript.builtins.Temporal.PlainDate.daysInYear",
+      "javascript.builtins.Temporal.PlainDate.equals",
+      "javascript.builtins.Temporal.PlainDate.era",
+      "javascript.builtins.Temporal.PlainDate.eraYear",
+      "javascript.builtins.Temporal.PlainDate.from",
+      "javascript.builtins.Temporal.PlainDate.inLeapYear",
+      "javascript.builtins.Temporal.PlainDate.month",
+      "javascript.builtins.Temporal.PlainDate.monthCode",
+      "javascript.builtins.Temporal.PlainDate.monthsInYear",
+      "javascript.builtins.Temporal.PlainDate.since",
+      "javascript.builtins.Temporal.PlainDate.subtract",
+      "javascript.builtins.Temporal.PlainDate.toJSON",
+      "javascript.builtins.Temporal.PlainDate.toLocaleString",
+      "javascript.builtins.Temporal.PlainDate.toPlainDateTime",
+      "javascript.builtins.Temporal.PlainDate.toPlainMonthDay",
+      "javascript.builtins.Temporal.PlainDate.toPlainYearMonth",
+      "javascript.builtins.Temporal.PlainDate.toString",
+      "javascript.builtins.Temporal.PlainDate.toZonedDateTime",
+      "javascript.builtins.Temporal.PlainDate.until",
+      "javascript.builtins.Temporal.PlainDate.valueOf",
+      "javascript.builtins.Temporal.PlainDate.weekOfYear",
+      "javascript.builtins.Temporal.PlainDate.with",
+      "javascript.builtins.Temporal.PlainDate.withCalendar",
+      "javascript.builtins.Temporal.PlainDate.year",
+      "javascript.builtins.Temporal.PlainDate.yearOfWeek",
+      "javascript.builtins.Temporal.PlainDateTime",
+      "javascript.builtins.Temporal.PlainDateTime.PlainDateTime",
+      "javascript.builtins.Temporal.PlainDateTime.add",
+      "javascript.builtins.Temporal.PlainDateTime.calendarId",
+      "javascript.builtins.Temporal.PlainDateTime.compare",
+      "javascript.builtins.Temporal.PlainDateTime.day",
+      "javascript.builtins.Temporal.PlainDateTime.dayOfWeek",
+      "javascript.builtins.Temporal.PlainDateTime.dayOfYear",
+      "javascript.builtins.Temporal.PlainDateTime.daysInMonth",
+      "javascript.builtins.Temporal.PlainDateTime.daysInWeek",
+      "javascript.builtins.Temporal.PlainDateTime.daysInYear",
+      "javascript.builtins.Temporal.PlainDateTime.equals",
+      "javascript.builtins.Temporal.PlainDateTime.era",
+      "javascript.builtins.Temporal.PlainDateTime.eraYear",
+      "javascript.builtins.Temporal.PlainDateTime.from",
+      "javascript.builtins.Temporal.PlainDateTime.hour",
+      "javascript.builtins.Temporal.PlainDateTime.inLeapYear",
+      "javascript.builtins.Temporal.PlainDateTime.microsecond",
+      "javascript.builtins.Temporal.PlainDateTime.millisecond",
+      "javascript.builtins.Temporal.PlainDateTime.minute",
+      "javascript.builtins.Temporal.PlainDateTime.month",
+      "javascript.builtins.Temporal.PlainDateTime.monthCode",
+      "javascript.builtins.Temporal.PlainDateTime.monthsInYear",
+      "javascript.builtins.Temporal.PlainDateTime.nanosecond",
+      "javascript.builtins.Temporal.PlainDateTime.round",
+      "javascript.builtins.Temporal.PlainDateTime.second",
+      "javascript.builtins.Temporal.PlainDateTime.since",
+      "javascript.builtins.Temporal.PlainDateTime.subtract",
+      "javascript.builtins.Temporal.PlainDateTime.toJSON",
+      "javascript.builtins.Temporal.PlainDateTime.toLocaleString",
+      "javascript.builtins.Temporal.PlainDateTime.toPlainDate",
+      "javascript.builtins.Temporal.PlainDateTime.toPlainTime",
+      "javascript.builtins.Temporal.PlainDateTime.toString",
+      "javascript.builtins.Temporal.PlainDateTime.toZonedDateTime",
+      "javascript.builtins.Temporal.PlainDateTime.until",
+      "javascript.builtins.Temporal.PlainDateTime.valueOf",
+      "javascript.builtins.Temporal.PlainDateTime.weekOfYear",
+      "javascript.builtins.Temporal.PlainDateTime.with",
+      "javascript.builtins.Temporal.PlainDateTime.withCalendar",
+      "javascript.builtins.Temporal.PlainDateTime.withPlainTime",
+      "javascript.builtins.Temporal.PlainDateTime.year",
+      "javascript.builtins.Temporal.PlainDateTime.yearOfWeek",
+      "javascript.builtins.Temporal.PlainMonthDay",
+      "javascript.builtins.Temporal.PlainMonthDay.PlainMonthDay",
+      "javascript.builtins.Temporal.PlainMonthDay.calendarId",
+      "javascript.builtins.Temporal.PlainMonthDay.day",
+      "javascript.builtins.Temporal.PlainMonthDay.equals",
+      "javascript.builtins.Temporal.PlainMonthDay.from",
+      "javascript.builtins.Temporal.PlainMonthDay.monthCode",
+      "javascript.builtins.Temporal.PlainMonthDay.toJSON",
+      "javascript.builtins.Temporal.PlainMonthDay.toLocaleString",
+      "javascript.builtins.Temporal.PlainMonthDay.toPlainDate",
+      "javascript.builtins.Temporal.PlainMonthDay.toString",
+      "javascript.builtins.Temporal.PlainMonthDay.valueOf",
+      "javascript.builtins.Temporal.PlainMonthDay.with",
+      "javascript.builtins.Temporal.PlainTime",
+      "javascript.builtins.Temporal.PlainTime.PlainTime",
+      "javascript.builtins.Temporal.PlainTime.add",
+      "javascript.builtins.Temporal.PlainTime.compare",
+      "javascript.builtins.Temporal.PlainTime.equals",
+      "javascript.builtins.Temporal.PlainTime.from",
+      "javascript.builtins.Temporal.PlainTime.hour",
+      "javascript.builtins.Temporal.PlainTime.microsecond",
+      "javascript.builtins.Temporal.PlainTime.millisecond",
+      "javascript.builtins.Temporal.PlainTime.minute",
+      "javascript.builtins.Temporal.PlainTime.nanosecond",
+      "javascript.builtins.Temporal.PlainTime.round",
+      "javascript.builtins.Temporal.PlainTime.second",
+      "javascript.builtins.Temporal.PlainTime.since",
+      "javascript.builtins.Temporal.PlainTime.subtract",
+      "javascript.builtins.Temporal.PlainTime.toJSON",
+      "javascript.builtins.Temporal.PlainTime.toLocaleString",
+      "javascript.builtins.Temporal.PlainTime.toString",
+      "javascript.builtins.Temporal.PlainTime.until",
+      "javascript.builtins.Temporal.PlainTime.valueOf",
+      "javascript.builtins.Temporal.PlainTime.with",
+      "javascript.builtins.Temporal.PlainYearMonth",
+      "javascript.builtins.Temporal.PlainYearMonth.PlainYearMonth",
+      "javascript.builtins.Temporal.PlainYearMonth.add",
+      "javascript.builtins.Temporal.PlainYearMonth.calendarId",
+      "javascript.builtins.Temporal.PlainYearMonth.compare",
+      "javascript.builtins.Temporal.PlainYearMonth.daysInMonth",
+      "javascript.builtins.Temporal.PlainYearMonth.daysInYear",
+      "javascript.builtins.Temporal.PlainYearMonth.equals",
+      "javascript.builtins.Temporal.PlainYearMonth.era",
+      "javascript.builtins.Temporal.PlainYearMonth.eraYear",
+      "javascript.builtins.Temporal.PlainYearMonth.from",
+      "javascript.builtins.Temporal.PlainYearMonth.inLeapYear",
+      "javascript.builtins.Temporal.PlainYearMonth.month",
+      "javascript.builtins.Temporal.PlainYearMonth.monthCode",
+      "javascript.builtins.Temporal.PlainYearMonth.monthsInYear",
+      "javascript.builtins.Temporal.PlainYearMonth.since",
+      "javascript.builtins.Temporal.PlainYearMonth.subtract",
+      "javascript.builtins.Temporal.PlainYearMonth.toJSON",
+      "javascript.builtins.Temporal.PlainYearMonth.toLocaleString",
+      "javascript.builtins.Temporal.PlainYearMonth.toPlainDate",
+      "javascript.builtins.Temporal.PlainYearMonth.toString",
+      "javascript.builtins.Temporal.PlainYearMonth.until",
+      "javascript.builtins.Temporal.PlainYearMonth.valueOf",
+      "javascript.builtins.Temporal.PlainYearMonth.with",
+      "javascript.builtins.Temporal.PlainYearMonth.year",
+      "javascript.builtins.Temporal.ZonedDateTime",
+      "javascript.builtins.Temporal.ZonedDateTime.ZonedDateTime",
+      "javascript.builtins.Temporal.ZonedDateTime.add",
+      "javascript.builtins.Temporal.ZonedDateTime.calendarId",
+      "javascript.builtins.Temporal.ZonedDateTime.compare",
+      "javascript.builtins.Temporal.ZonedDateTime.day",
+      "javascript.builtins.Temporal.ZonedDateTime.dayOfWeek",
+      "javascript.builtins.Temporal.ZonedDateTime.dayOfYear",
+      "javascript.builtins.Temporal.ZonedDateTime.daysInMonth",
+      "javascript.builtins.Temporal.ZonedDateTime.daysInWeek",
+      "javascript.builtins.Temporal.ZonedDateTime.daysInYear",
+      "javascript.builtins.Temporal.ZonedDateTime.epochMilliseconds",
+      "javascript.builtins.Temporal.ZonedDateTime.epochNanoseconds",
+      "javascript.builtins.Temporal.ZonedDateTime.equals",
+      "javascript.builtins.Temporal.ZonedDateTime.era",
+      "javascript.builtins.Temporal.ZonedDateTime.eraYear",
+      "javascript.builtins.Temporal.ZonedDateTime.from",
+      "javascript.builtins.Temporal.ZonedDateTime.getTimeZoneTransition",
+      "javascript.builtins.Temporal.ZonedDateTime.hour",
+      "javascript.builtins.Temporal.ZonedDateTime.hoursInDay",
+      "javascript.builtins.Temporal.ZonedDateTime.inLeapYear",
+      "javascript.builtins.Temporal.ZonedDateTime.microsecond",
+      "javascript.builtins.Temporal.ZonedDateTime.millisecond",
+      "javascript.builtins.Temporal.ZonedDateTime.minute",
+      "javascript.builtins.Temporal.ZonedDateTime.month",
+      "javascript.builtins.Temporal.ZonedDateTime.monthCode",
+      "javascript.builtins.Temporal.ZonedDateTime.monthsInYear",
+      "javascript.builtins.Temporal.ZonedDateTime.nanosecond",
+      "javascript.builtins.Temporal.ZonedDateTime.offset",
+      "javascript.builtins.Temporal.ZonedDateTime.offsetNanoseconds",
+      "javascript.builtins.Temporal.ZonedDateTime.round",
+      "javascript.builtins.Temporal.ZonedDateTime.second",
+      "javascript.builtins.Temporal.ZonedDateTime.since",
+      "javascript.builtins.Temporal.ZonedDateTime.startOfDay",
+      "javascript.builtins.Temporal.ZonedDateTime.subtract",
+      "javascript.builtins.Temporal.ZonedDateTime.timeZoneId",
+      "javascript.builtins.Temporal.ZonedDateTime.toInstant",
+      "javascript.builtins.Temporal.ZonedDateTime.toJSON",
+      "javascript.builtins.Temporal.ZonedDateTime.toLocaleString",
+      "javascript.builtins.Temporal.ZonedDateTime.toPlainDate",
+      "javascript.builtins.Temporal.ZonedDateTime.toPlainDateTime",
+      "javascript.builtins.Temporal.ZonedDateTime.toPlainTime",
+      "javascript.builtins.Temporal.ZonedDateTime.toString",
+      "javascript.builtins.Temporal.ZonedDateTime.until",
+      "javascript.builtins.Temporal.ZonedDateTime.valueOf",
+      "javascript.builtins.Temporal.ZonedDateTime.weekOfYear",
+      "javascript.builtins.Temporal.ZonedDateTime.with",
+      "javascript.builtins.Temporal.ZonedDateTime.withCalendar",
+      "javascript.builtins.Temporal.ZonedDateTime.withPlainTime",
+      "javascript.builtins.Temporal.ZonedDateTime.withTimeZone",
+      "javascript.builtins.Temporal.ZonedDateTime.year",
+      "javascript.builtins.Temporal.ZonedDateTime.yearOfWeek",
+      "javascript.builtins.Uint8Array.fromBase64",
+      "javascript.builtins.Uint8Array.fromHex",
+      "javascript.builtins.Uint8Array.setFromBase64",
+      "javascript.builtins.Uint8Array.setFromHex",
+      "javascript.builtins.Uint8Array.toBase64",
+      "javascript.builtins.Uint8Array.toHex",
+      "javascript.builtins.Iterator.chunks",
+      "javascript.builtins.Iterator.windows"
+    ]
+  }
+}
