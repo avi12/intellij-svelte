@@ -19,22 +19,28 @@ fn free_port() -> u16 {
     socket.local_addr().unwrap().port()
 }
 
+/// How often another program may take the port between its choice and the server's own listening.
+const PORT_TRIES: usize = 20;
+
 /// A server on a folder with one page, and the port it listens on.
 fn serve(extra: &[&str]) -> (tempfile::TempDir, u16) {
     let folder = tempfile::tempdir().unwrap();
     std::fs::write(folder.path().join("main.js"), "export {};\n").unwrap();
     std::fs::write(folder.path().join("index.html"), "<p>page</p>").unwrap();
-    let port = free_port();
     let path = folder.path().to_str().unwrap().to_owned();
-    let port_text = port.to_string();
-    let mut arguments = vec!["--root", &path, "--pages", &path, "--port", &port_text];
-    if extra.contains(&"--remote") {
-        arguments.extend(["--bind", "127.0.0.1"]);
-    }
-    arguments.extend_from_slice(extra);
-    let args = Args::parse(arguments.into_iter().map(OsString::from)).unwrap();
-    let app = Arc::new(App::new(args).unwrap());
-    listen(&app).unwrap();
+    let listen_on = |port: u16| {
+        let port_text = port.to_string();
+        let mut arguments = vec!["--root", &path, "--pages", &path, "--port", &port_text];
+        if extra.contains(&"--remote") {
+            arguments.extend(["--bind", "127.0.0.1"]);
+        }
+        arguments.extend_from_slice(extra);
+        let args = Args::parse(arguments.into_iter().map(OsString::from)).unwrap();
+        listen(&Arc::new(App::new(args).unwrap()))
+    };
+    // A port is free only until another test, or any program, takes it
+    let mut ports = std::iter::repeat_with(free_port).take(PORT_TRIES);
+    let port = ports.find(|port| listen_on(*port).is_ok()).unwrap();
     (folder, port)
 }
 
