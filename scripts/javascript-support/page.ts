@@ -105,7 +105,8 @@ are not finished, so nothing here promises them: they can still change.`
     [
       "## Web pages",
       `A page of a web view runs in the IDE's browser, and is built by the Vite project it is in: what it can use is what that
-browser and that build have. The dev server of pages answers \`with { type: "text" }\` as \`dev\` does.`
+browser and that build have. The dev server of pages answers \`with { type: "text" }\` as \`dev\` does, \`"json"\` with the
+default export alone, and \`"css"\` with a \`CSSStyleSheet\` that an edit of the file changes in place.`
     ].join("\n\n")
   ];
   return `${sections.join("\n\n")}\n`;

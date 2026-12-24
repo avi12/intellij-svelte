@@ -205,6 +205,19 @@ public folder changed: the open pages fetch it again where they show it.
   `export *` gives are those the package has when the Node child loads it
 - `.module.css` (and `.scss`, `.sass`) names stay current in an importer as they change; plain `.scss`, `.sass` and
   `.mdx` compile with the project's `sass` and `@mdx-js/mdx`
+- Every stylesheet goes one way (`src/serve/assets/css.rs`), whether it is a `.css` file, a CSS module, the `<style>` of
+  a component or a sheet imported with `{ type: "css" }`: the `--transform` first, which is given a component's scoped
+  styles as `App.svelte.css`, then its addresses made the server's and its `@import`s parts of it. A transform answers
+  `{ css, inputs }`, with `names` (what each name of a CSS module became) when it scoped them; without `names` the
+  project's own Vite scopes a CSS module, and web-hot itself when the project has none. `{ error, inputs }`, or an error
+  with `inputs`, says what to watch until the file is mended
+- A style is in the page when its module runs, and once all ran the styles stand in the order of the modules, each after
+  what it imports, as in a build: `globalThis.webHot` is told each module's imports (`browser/styles.js`). The style of a
+  module nothing imports any more leaves the page
+- `with { type: "css" }` gives one `CSSStyleSheet` for as long as the page lives, `with { type: "json" }` a default export
+  alone. Both are forms (`?type=`) of the module the core knows. A file imported by a computed path keeps its attribute,
+  and the server answers what the browser then asks for (`Sec-Fetch-Dest`)
+- The address of a file a stylesheet or an import names says its version, so an edit of an image shows
 
 ## Fingerprint
 
