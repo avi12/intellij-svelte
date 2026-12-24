@@ -43,6 +43,11 @@ fn parsed(source: &str) -> Result<String> {
     Ok(format!("JSON.parse({})", serde_json::to_string(source)?))
 }
 
+/// The module of `with { type: "json" }`, which has a default export alone.
+pub(crate) fn typed(source: &str) -> Result<String> {
+    Ok(format!("export default {};\n", parsed(source)?))
+}
+
 /// The value as the default export, and a named export per key that is a name.
 pub(crate) fn module(source: &str) -> Result<String> {
     let mut code = format!(
@@ -73,7 +78,7 @@ fn is_name(key: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use crate::serve::assets::json::module;
+    use crate::serve::assets::json::{module, typed};
 
     #[test]
     fn json_keys_that_are_names_are_exports() {
@@ -89,10 +94,10 @@ mod tests {
     #[test]
     fn json_is_parsed_as_it_is_written() {
         for source in [r#"{"__proto__":{"a":1}}"#, r#"["\ud800"]"#, "1"] {
+            let code = typed(source).unwrap();
             let quoted = serde_json::to_string(source).unwrap();
-            let code = module(source).unwrap();
-            assert!(code.starts_with(&format!("const value = JSON.parse({quoted});\n")));
+            assert_eq!(code, format!("export default JSON.parse({quoted});\n"));
         }
-        assert!(module("{").is_err());
+        assert!(typed("{").is_err());
     }
 }

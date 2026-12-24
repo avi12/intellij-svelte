@@ -80,9 +80,11 @@ fn every_stylesheet_goes_through_the_projects_transform() {
         ("App.svelte", "<style>p { color: COLOR }</style>"),
         ("a.css", "\u{feff}b { color: COLOR }"),
         ("a.module.css", ".a { color: COLOR }"),
+        ("typed.css", "i { color: COLOR }"),
         (
             "main.js",
-            "import \"./App.svelte\"; import \"./a.css\"; import \"./a.module.css\";",
+            "import \"./App.svelte\"; import \"./a.css\"; import \"./a.module.css\";
+import sheet from \"./typed.css\" with { type: \"css\" };",
         ),
     ]);
     let component = served.module("App.svelte");
@@ -97,10 +99,16 @@ fn every_stylesheet_goes_through_the_projects_transform() {
         module.contains("get \"a\"() { return \"a_1 b_2\"; }"),
         "{module}"
     );
+    let typed = served.module("typed.css?type=css");
+    assert!(
+        typed.contains("webHotSheet(import.meta.hot, css)"),
+        "{typed}"
+    );
+    assert!(!typed.contains("webHotStyle"), "{typed}");
     // An edit of what the transform read reaches each of them
     let event = served.edit_under("App.svelte", "color.txt", "blue");
     let boundaries = event["boundaries"].as_array().unwrap();
-    assert_eq!(boundaries.len(), 3, "{event}");
+    assert_eq!(boundaries.len(), 4, "{event}");
     assert!(served.module("App.svelte").contains("color: blue"));
 }
 
@@ -164,6 +172,46 @@ fn an_imported_sheet_is_a_part_of_the_one_that_imports_it() {
     assert!(!part.contains("webHotStyle"), "{part}");
     let event = served.edit_under("a.css", "b.css", "i { color: green }");
     assert_eq!(event["type"], "update", "{event}");
+}
+
+/// The page has the module in one form, so it is told of that one alone.
+#[test]
+fn an_edit_of_a_typed_import_is_an_update_of_the_form_the_page_has() {
+    let served = Served::start_among(
+        "unrelated.js",
+        "",
+        &[
+            ("a.css", "p { color: red }"),
+            ("a.json", "{\"a\":1}"),
+            (
+                "main.js",
+                "import sheet from \"./a.css\" with { type: \"css\" };
+import data from \"./a.json\" with { type: \"json\" };",
+            ),
+        ],
+    );
+    let main = served.module("main.js");
+    assert!(!main.contains("with {"), "{main}");
+    served.module("a.css?type=css");
+    let data = served.module("a.json?type=json");
+    assert!(
+        data.contains("export default JSON.parse(\"{\\\"a\\\":1}\");"),
+        "{data}"
+    );
+    assert!(!data.contains("as \"a\""), "{data}");
+    let event = served.edit_under("a.css?type=css", "a.css", "p { color: blue }");
+    let boundaries = event["boundaries"].as_array().unwrap();
+    assert_eq!(boundaries.len(), 1, "{event}");
+    let id = boundaries[0]["id"].as_str().unwrap();
+    assert!(id.ends_with("a.css?type=css"), "{event}");
+    assert!(served.module("a.css?type=css").contains("blue"));
+    let url = |code: &str| {
+        let (_, version) = code.split_once("a.json?v=").unwrap();
+        version.split_once('&').unwrap().0.to_owned()
+    };
+    std::fs::write(served.folder.path().join("a.json"), "{\"a\":2}").unwrap();
+    assert_eq!(served.next_event()["type"], "restart");
+    assert_ne!(url(&served.module("main.js")), url(&main));
 }
 
 #[test]

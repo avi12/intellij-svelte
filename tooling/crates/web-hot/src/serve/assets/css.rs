@@ -111,6 +111,16 @@ pub(crate) fn with_addresses(source: &str, style: Style<'_>) -> (String, Vec<Pat
     (written, files)
 }
 
+/// The module of `with { type: "css" }`, from the module that puts the same sheet in the page: one
+/// `CSSStyleSheet` for as long as the page lives. `None` when the module is no stylesheet's.
+pub(crate) fn constructed(module: &str) -> Option<String> {
+    // No text of the sheet holds a line end that is not escaped
+    let (text, _) = module.split_once(PUT)?;
+    Some(format!(
+        "{text}\nexport default globalThis.webHotSheet(import.meta.hot, css);\n{ACCEPT}"
+    ))
+}
+
 impl Sheet {
     /// Reads a stylesheet: its addresses lead to the server's files from any page, and its imports are
     /// apart.

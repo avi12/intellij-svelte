@@ -4,13 +4,16 @@ use std::path::Path;
 
 pub(super) const JAVASCRIPT: &str = "text/javascript; charset=utf-8";
 
+pub(super) const JSON: &str = "application/json";
+pub(super) const CSS: &str = "text/css; charset=utf-8";
+
 pub(super) fn content_type(file: &Path) -> &'static str {
     let extension = file.extension().and_then(|extension| extension.to_str());
     match extension.unwrap_or_default() {
         "js" | "mjs" | "ts" | "mts" => JAVASCRIPT,
         "html" => "text/html; charset=utf-8",
-        "css" => "text/css; charset=utf-8",
-        "json" => "application/json",
+        "css" => CSS,
+        "json" => JSON,
         "svg" => "image/svg+xml",
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",

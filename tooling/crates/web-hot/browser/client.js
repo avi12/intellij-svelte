@@ -151,6 +151,20 @@ function updateStyle(id, css) {
   staging?.undo.push(takeBack);
 }
 
+/** The one `CSSStyleSheet` of a module, which holds the newest text for whatever adopted it. */
+function updateSheet(hot, css) {
+  const { data } = hot;
+  const before = data.css ?? "";
+  data.sheet ??= new CSSStyleSheet();
+  data.sheet.replaceSync(css);
+  data.css = css;
+  staging?.undo.push(() => {
+    data.sheet.replaceSync(before);
+    data.css = before;
+  });
+  return data.sheet;
+}
+
 /** Runs the dispose callbacks of the modules about to be replaced, and forgets what they accepted. */
 async function retire(ids) {
   for (const id of ids) {
@@ -443,5 +457,6 @@ export function start({ url, path }) {
   origin = new URL(url).origin;
   globalThis.webHot = createHot;
   globalThis.webHotStyle = updateStyle;
+  globalThis.webHotSheet = updateSheet;
   listen(`${origin}/@web-hot/events?path=${encodeURIComponent(path)}`);
 }

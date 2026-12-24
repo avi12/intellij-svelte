@@ -74,9 +74,13 @@ mod tests {
         let code = "import \"C:/a.css\";import b from\"C:/b.js\";\n\
                     const later = () => import(/* a chunk */ \"C:/c.js\");\n\
                     export * from \"C:/d.js\";\nimport.meta.hot.accept(\"C:/b.js\", () => {});\n\
-                    import.meta.hot.accept([\"C:/a.css\", \"C:/d.js\"], () => {});";
+                    import.meta.hot.accept([\"C:/a.css\", \"C:/d.js\"], () => {});\n\
+                    import sheet from \"C:/e.css\" with { type: \"css\" };";
         let found = Imports::read(&module_id("C:/m.js").unwrap(), code).unwrap();
-        assert_eq!(found.imports, ["C:/a.css", "C:/b.js", "C:/d.js"]);
+        assert_eq!(
+            found.imports,
+            ["C:/a.css", "C:/b.js", "C:/d.js", "C:/e.css?type=css"]
+        );
         assert_eq!(found.loads.into_iter().collect::<Vec<_>>(), ["C:/c.js"]);
     }
 }

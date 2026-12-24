@@ -272,7 +272,7 @@ mod tests {
     }
 
     #[test]
-    fn javascript_by_url_drops_the_whole_json_clause() {
+    fn javascript_by_url_asks_for_the_type_without_the_clause() {
         let source = r#"
             import english from "./a.json" with { type: "json" };
             export { default as b } from './b.json' with { type: 'json' };
@@ -317,14 +317,11 @@ mod tests {
             assert_eq!(
                 code.matches("with").count(),
                 1,
-                "only the css one stays: {code}"
+                "only the computed one stays: {code}"
             );
+            assert!(code.contains("from \"./e.css?type=css\";"), "{code}");
             assert!(
-                !code.contains("json\" }") && !code.contains("'json'"),
-                "{code}"
-            );
-            assert!(
-                code.contains("import(\"./d.json\")") && code.contains("import(name)"),
+                code.contains("import(\"./d.json?type=json\")") && code.contains("import(name, {"),
                 "{code}"
             );
         }

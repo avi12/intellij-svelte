@@ -18,7 +18,7 @@ use crate::remount::remounting;
 use crate::serve::assets;
 use crate::serve::assets::css_module::{is_css_module, CSS_MODULE_PATH};
 use crate::serve::page::{Compile, Page};
-use crate::urls::{split, DEPENDENCIES};
+use crate::urls::{split, typed, DEPENDENCIES};
 use crate::wire::ToPage;
 
 mod files;
@@ -179,6 +179,11 @@ impl App {
     /// A module's code with the specifiers the core gives.
     fn code(&self, page: &Page, id: &str) -> Result<(ModuleId, String)> {
         let module = module_id(id)?;
+        if let Some((behind, kind)) = typed(id) {
+            // The core knows the module it is a form of, and so says when that changes
+            let code = page.fetch(&behind)?;
+            return Ok((module, assets::typed_module(&behind, kind, &code)?));
+        }
         let (path, query) = split(id);
         let is_url = query == Some("url");
         let code = if is_url {

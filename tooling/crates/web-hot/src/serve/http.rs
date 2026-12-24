@@ -13,13 +13,13 @@ use crate::app::{App, COMPONENTS_PATH, MOUNTS_PATH};
 use crate::error::{Error, Result};
 use crate::serve::assets::css_module::CSS_MODULE_PATH;
 use crate::serve::auth::{Grant, Presented, HEADER};
-use crate::urls::{decode, module_of, DEPENDENCIES, FILES, MODULES};
+use crate::urls::{decode, module_of, split, DEPENDENCIES, FILES, MODULES};
 use crate::wire::PageMessage;
 
 mod content;
 mod pool;
 
-use content::{bootstrap, content_type, JAVASCRIPT};
+use content::{bootstrap, content_type, CSS, JAVASCRIPT, JSON};
 use pool::{Pool, Streams};
 
 const CLIENT: &str = include_str!("../../browser/client.js");
@@ -55,6 +55,19 @@ const FORBIDDEN: u16 = 403;
 const FAILED: u16 = 500;
 const SUCCESS: u16 = 200;
 const NO_CONTENT: u16 = 204;
+
+/// What a request says it is for, when the browser reads the answer by itself: a module with a `type`
+/// that only the running code named, so the import still has it.
+const DESTINATION: &str = "Sec-Fetch-Dest";
+const NATIVE_KINDS: [(&str, &str); 2] = [("json", JSON), ("style", CSS)];
+
+/// What is asked of the server.
+struct Asked<'a> {
+    path: &'a str,
+    query: &'a str,
+    /// The kind of content the browser makes a module of itself.
+    native: Option<&'static str>,
+}
 
 /// What a request is answered with.
 struct Reply {
@@ -231,7 +244,19 @@ fn answer(app: &App, mut request: Request) {
     let reply = match request.method() {
         Method::Options => Reply::status(NO_CONTENT, ""),
         Method::Post if path == MESSAGE_PATH => receive(app, &mut request),
-        _ => get(app, path, query),
+        _ => {
+            let destination = header_of(&request, DESTINATION);
+            let native = NATIVE_KINDS
+                .iter()
+                .find(|(kind, _)| destination == Some(*kind))
+                .map(|(_, content)| *content);
+            let asked = Asked {
+                path,
+                query,
+                native,
+            };
+            get(app, &asked)
+        }
     };
     let mut response = Response::from_data(reply.body).with_status_code(reply.status);
     let cookies = cookie.as_deref().map(|value| ("Set-Cookie", value));
@@ -329,7 +354,8 @@ fn read(file: &Path) -> Reply {
     }
 }
 
-fn get(app: &App, path: &str, query: &str) -> Reply {
+fn get(app: &App, asked: &Asked<'_>) -> Reply {
+    let path = asked.path;
     if let Some((_, script)) = SCRIPTS.iter().find(|(known, _)| *known == path) {
         return Reply::new(JAVASCRIPT, *script);
     }
@@ -340,7 +366,7 @@ fn get(app: &App, path: &str, query: &str) -> Reply {
         );
     }
     if path.starts_with(MODULES) {
-        return module(app, path, query);
+        return module(app, asked);
     }
     let route = app
         .args
@@ -377,18 +403,23 @@ fn get(app: &App, path: &str, query: &str) -> Reply {
         )
 }
 
-fn module(app: &App, path: &str, query: &str) -> Reply {
-    let asked = module_of(path, query).and_then(|(index, id)| Some((app.page(index)?, id)));
-    let Some((page, id)) = asked else {
+fn module(app: &App, asked: &Asked<'_>) -> Reply {
+    let named = module_of(asked.path, asked.query);
+    let Some((page, id)) = named.and_then(|(index, id)| Some((app.page(index)?, id))) else {
         return Reply::status(NOT_FOUND, "no such module");
     };
-    if !page.is_known(&id) {
-        // A relative URL of a module, such as `new URL("./a.wasm", import.meta.url)`
-        let file = Path::new(&id);
-        return if app.is_served_file(file) {
-            read(file)
-        } else {
-            Reply::status(FORBIDDEN, "not a module of the page")
+    let is_file = asked.native.is_some() || !page.is_known(&id);
+    if is_file {
+        // Also a relative URL of a module, such as `new URL("./a.wasm", import.meta.url)`
+        let file = Path::new(split(&id).0);
+        if !app.is_served_file(file) {
+            return Reply::status(FORBIDDEN, "not a module of the page");
+        }
+        let reply = read(file);
+        let is_found = reply.status == SUCCESS;
+        return match asked.native {
+            Some(kind) if is_found => Reply { kind, ..reply },
+            _ => reply,
         };
     }
     match app.serve_module(&page, &id) {

@@ -12,8 +12,8 @@ use hot_core::Config;
 
 use crate::bundle::compiler::Compiled;
 use crate::error::{Error, Result};
-use crate::urls::{module_url, split};
-use crate::wire::{Built, FromCore, PageBoundary, PageReport, ToCore, ToPage};
+use crate::urls::{module_behind, module_url, split, typed};
+use crate::wire::{Boundary, Built, FromCore, PageBoundary, PageReport, ToCore, ToPage};
 
 /// How long the core has for one module, its compile included.
 const FETCH_TIMEOUT: Duration = Duration::from_secs(90);
@@ -211,15 +211,11 @@ impl Page {
                 boundaries.sort_by_key(|boundary| self.is_mounting(&boundary.id));
                 let boundaries = boundaries
                     .into_iter()
-                    .map(|boundary| PageBoundary {
-                        url: self.url(&boundary.id),
-                        id: boundary.id,
-                        accepted_by: boundary.accepted_by,
-                    })
+                    .flat_map(|boundary| self.page_boundaries(boundary))
                     .collect();
                 self.command(&ToPage::Update {
                     boundaries,
-                    invalidated,
+                    invalidated: self.all_forms(&invalidated),
                 });
             }
             FromCore::Restart {
@@ -231,9 +227,52 @@ impl Page {
                 }
                 self.bump(&invalidated);
                 let entry = self.url(&self.entry);
-                self.command(&ToPage::Restart { invalidated, entry });
+                self.command(&ToPage::Restart {
+                    invalidated: self.all_forms(&invalidated),
+                    entry,
+                });
             }
         }
+    }
+
+    /// The forms in which the page has a module of the core: as it is, and by the `type` of an import. A
+    /// module it never asked for stands for itself.
+    fn forms(&self, id: &str) -> Vec<String> {
+        let state = self.state();
+        let is_form = |known: &&String| typed(known).is_some_and(|(module, _)| module == id);
+        let mut forms: Vec<String> = state.known.iter().filter(is_form).cloned().collect();
+        let is_plain = forms.is_empty() || state.known.contains(id);
+        if is_plain {
+            forms.push(id.to_owned());
+        }
+        forms
+    }
+
+    fn all_forms(&self, ids: &[String]) -> Vec<String> {
+        ids.iter().flat_map(|id| self.forms(id)).collect()
+    }
+
+    /// A boundary of the core as the page has it: a module that takes its own updates does so in
+    /// each of its forms.
+    fn page_boundaries(&self, boundary: Boundary) -> Vec<PageBoundary> {
+        let Boundary { id, accepted_by } = boundary;
+        let is_taken_by_another = id != accepted_by;
+        if is_taken_by_another {
+            let url = self.url(&id);
+            return vec![PageBoundary {
+                id,
+                accepted_by,
+                url,
+            }];
+        }
+        let forms = self.forms(&id).into_iter();
+        forms
+            .map(|form| PageBoundary {
+                url: self.url(&form),
+                accepted_by: form.clone(),
+                id: form,
+            })
+            .collect()
     }
 
     /// Whether a command cannot run, so no browser is told: a module of it that is still a file
@@ -297,7 +336,8 @@ impl Page {
     pub(crate) fn url(&self, id: &str) -> String {
         let mut state = self.state();
         state.known.insert(id.to_owned());
-        let version = state.versions.get(id).copied().unwrap_or_default();
+        let version = state.versions.get(&module_behind(id));
+        let version = version.copied().unwrap_or_default();
         module_url(self.index, id, &format!("{}-{version}", self.instance))
     }
 
@@ -370,12 +410,19 @@ impl Page {
 
     pub(crate) fn report(&self, report: &PageReport) {
         match report {
-            PageReport::Accepts { id, dependency } => self.tell_core(&ToCore::Accepts {
-                id,
-                dependency: dependency.as_deref(),
-            }),
+            // The core knows a typed import by the module behind it, of whose updates it was told when that was made
+            PageReport::Accepts { id, .. } if typed(id).is_some() => {}
+            PageReport::Accepts { id, dependency } => {
+                let dependency = dependency.as_deref().map(module_behind);
+                self.tell_core(&ToCore::Accepts {
+                    id,
+                    dependency: dependency.as_deref(),
+                });
+            }
             PageReport::Applied { is_ok, message } => self.applied(*is_ok, message.as_deref()),
-            PageReport::Invalidate { id } => self.tell_core(&ToCore::Invalidate { id }),
+            PageReport::Invalidate { id } => self.tell_core(&ToCore::Invalidate {
+                id: &module_behind(id),
+            }),
             PageReport::Broken => {
                 self.state().is_behind = true;
                 self.tell_core(&ToCore::Broken);

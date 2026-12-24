@@ -16,12 +16,17 @@ use crate::module_id::Query;
 /// What the `type` attribute of an import asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Asked {
+    Css,
     Json,
     Text,
 }
 
 impl Asked {
-    const ALL: [(&str, Self); 2] = [("json", Self::Json), ("text", Self::Text)];
+    const ALL: [(&str, Self); 3] = [
+        ("css", Self::Css),
+        ("json", Self::Json),
+        ("text", Self::Text),
+    ];
 
     fn named(name: &str) -> Option<Self> {
         let found = Self::ALL.into_iter().find(|(known, _)| *known == name);
@@ -33,6 +38,15 @@ impl Asked {
         let mut entries = clause.with_entries.iter();
         let kind = entries.find(|entry| is_type(entry.key.as_js_str().as_str()))?;
         kind.value.value.as_str().and_then(Self::named)
+    }
+
+    /// `specifier` asking for this kind of module, for a server that answers every kind as
+    /// `JavaScript`: the import has no attribute left to say it.
+    fn asked_of(self, specifier: &str) -> String {
+        let kind = Self::ALL.into_iter().find(|(_, asked)| *asked == self);
+        let kind = kind.map_or_default(|(name, _)| name);
+        let separator = if specifier.contains('?') { '&' } else { '?' };
+        format!("{specifier}{separator}type={kind}")
     }
 
     /// What the options of a dynamic import ask for: `{ with: { type: "json" } }`.
@@ -56,7 +70,8 @@ pub(super) struct Rewriter<'a, 'r, 'f> {
     pub(super) allocator: &'a Allocator,
     pub(super) rewrite: &'r mut Rewrite<'f>,
     pub(super) edits: Vec<Edit>,
-    /// Whether `with { type: "json" }` is taken out, for a server that answers JSON as `JavaScript`.
+    /// Whether `with { type: "json" }` and `"css"` are taken out and asked for in the specifier
+    /// instead, for a server that answers both as `JavaScript`.
     pub(super) is_dropping_json_type: bool,
     pub(super) failure: Option<Error>,
 }
@@ -74,7 +89,8 @@ impl<'a> Rewriter<'a, '_, '_> {
         };
         let wanted = match asked {
             Some(Asked::Text) => Query::Text.asked_of(specifier),
-            Some(Asked::Json) | None => specifier.to_owned(),
+            Some(kind) if self.is_answered(asked) => kind.asked_of(specifier),
+            Some(Asked::Json | Asked::Css) | None => specifier.to_owned(),
         };
         match (self.rewrite)(&wanted) {
             Ok(replacement) => {
@@ -92,11 +108,11 @@ impl<'a> Rewriter<'a, '_, '_> {
 
 impl<'a> Rewriter<'a, '_, '_> {
     /// Whether the attribute goes with the literal: text is always a module of `JavaScript` here,
-    /// JSON is where the server answers it as one.
+    /// JSON and stylesheets are where the server answers them as one.
     fn is_answered(&self, asked: Option<Asked>) -> bool {
         match asked {
             Some(Asked::Text) => true,
-            Some(Asked::Json) => self.is_dropping_json_type,
+            Some(Asked::Json | Asked::Css) => self.is_dropping_json_type,
             None => false,
         }
     }
@@ -165,13 +181,12 @@ impl<'a> VisitMut<'a> for Rewriter<'a, '_, '_> {
 
     fn visit_import_expression(&mut self, expression: &mut ImportExpression<'a>) {
         let asked = expression.options.as_ref().and_then(Asked::of_options);
-        let mut is_rewritten = false;
+        // The type of a computed specifier stays: by it the browser says what it wants
+        let mut is_answered = false;
         if let Expression::StringLiteral(source) = &mut expression.source {
             self.replace(source, asked);
-            is_rewritten = true;
+            is_answered = self.is_answered(asked);
         }
-        // The host reads what a computed specifier asks for: only its text is not known here
-        let is_answered = self.is_answered(asked) && (is_rewritten || asked == Some(Asked::Json));
         let source_end = expression.source.span().end;
         if let Some(options) = expression.options.take_if(|_| is_answered) {
             // The comma between the two arguments goes with the second
@@ -193,4 +208,51 @@ fn is_hot_accept(callee: &Expression<'_>) -> bool {
     accept.property.name == "accept"
         && hot.property.name == "hot"
         && matches!(hot.object, Expression::ImportMeta(_))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::code::transform::{transform, Language};
+    use crate::config::Defines;
+    use crate::module_id::ModuleId;
+
+    /// The code with each specifier in brackets, and what was asked for.
+    fn rewritten(code: &str, language: Language) -> (String, Vec<String>) {
+        let id: ModuleId = serde_json::from_str("\"C:/project/main.js\"").unwrap();
+        let mut asked = Vec::new();
+        let mut rewrite = |specifier: &str| {
+            asked.push(specifier.to_owned());
+            Ok(format!("[{specifier}]"))
+        };
+        let defines = Defines::default();
+        let code = transform(&id, code, language, &defines, Some(&mut rewrite)).unwrap();
+        (code, asked)
+    }
+
+    const TYPED: &str = "import sheet from \"./a.css\" with { type: \"css\" };\n\
+                         export { default } from \"./b.json\" with { type: \"json\" };\n\
+                         import(\"./c.css\", { with: { type: \"css\" } });\n";
+
+    #[test]
+    fn a_server_that_answers_by_url_is_asked_for_the_type() {
+        let (code, asked) = rewritten(TYPED, Language::JavaScriptByUrl);
+        let expected = ["./a.css?type=css", "./b.json?type=json", "./c.css?type=css"];
+        assert_eq!(asked, expected);
+        assert!(!code.contains("with"), "{code}");
+    }
+
+    #[test]
+    fn a_runtime_that_reads_the_type_itself_keeps_it() {
+        let (code, asked) = rewritten(TYPED, Language::JavaScript);
+        assert_eq!(asked, ["./a.css", "./b.json", "./c.css"]);
+        assert_eq!(code.matches("type").count(), 3, "{code}");
+    }
+
+    /// Only the browser knows the file, so only it can say by the attribute what it wants of it.
+    #[test]
+    fn a_computed_import_keeps_its_type() {
+        let source = "import(`./${name}.json`, { with: { type: \"json\" } });";
+        let (code, asked) = rewritten(source, Language::JavaScriptByUrl);
+        assert_eq!((code.as_str(), asked.len()), (source, 0));
+    }
 }

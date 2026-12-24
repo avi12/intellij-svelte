@@ -174,3 +174,23 @@ fn a_web_view_may_open_the_event_stream_with_the_headers_an_event_source_sends()
         assert!(allowed.split(", ").any(|name| name == header), "{header}");
     }
 }
+
+/// An import whose specifier or options only the running code knows keeps its type.
+#[test]
+fn a_browser_that_makes_a_module_of_json_itself_gets_the_json() {
+    let (folder, port) = serve(&[]);
+    std::fs::write(folder.path().join("a.data"), "[1]").unwrap();
+    // Any request of the page's opens it
+    request(port, "GET", &format!("{EVENTS_PATH}?path=/main.js"), &[]);
+    let path = crate::urls::slashed(folder.path());
+    let target = format!("{MODULES}0/{path}/a.data");
+    let answer = request(port, "GET", &target, &["Sec-Fetch-Dest: json"]);
+    assert!(status(&answer).contains(" 200 "), "{answer}");
+    assert!(
+        answer.contains("Content-Type: application/json"),
+        "{answer}"
+    );
+    let outside = format!("{MODULES}0/{path}/../a.data");
+    let refused = request(port, "GET", &outside, &["Sec-Fetch-Dest: json"]);
+    assert!(status(&refused).contains(" 403 "), "{refused}");
+}
