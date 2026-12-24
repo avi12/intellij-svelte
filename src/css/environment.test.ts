@@ -46,6 +46,24 @@ test("the environment message is checked: a known value, or null for what the pl
   assert.equal(
     data.safeParse({
       ...DESKTOP,
+      systemColors: {
+        canvas: "#f7f8fa"
+      }
+    }).success,
+    true
+  );
+  assert.equal(
+    data.safeParse({
+      ...DESKTOP,
+      systemColors: {
+        canvas: "white"
+      }
+    }).success,
+    false
+  );
+  assert.equal(
+    data.safeParse({
+      ...DESKTOP,
       contrast: "high"
     }).success,
     false

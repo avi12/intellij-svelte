@@ -26,7 +26,8 @@ use std::sync::LazyLock;
 use crate::environment::Environment;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::model::tree::Tree;
-use crate::values::keys::{engine, wire as keys};
+use crate::values::keys::engine;
+use crate::values::keys::wire as keys;
 use crate::values::properties::is_engine_key;
 use crate::values::units::{Extent, FontUnits, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
@@ -205,8 +206,9 @@ fn units_of(input: &Input<'_>, ancestors: &[ContainerRef]) -> Units {
         .filter(|container| container.containment == Containment::Size)
         .find_map(size_of)
         .map(|size| size.height);
+    let surroundings = Surroundings::around(input);
     let above = input.parent.map(|parent| &parent.wire);
-    let font = Surroundings::around(input).font_units(above, font_size);
+    let font = surroundings.font_units(above, font_size);
     Units {
         font_size,
         root_font_size,
@@ -385,10 +387,10 @@ fn compute_matched(input: Input<'_>, matches: &[Match<'_>], units: Units) -> Com
     }
     .settled();
     let mut style = ComputedStyle {
-        motion,
         custom,
         wire,
         engine_keys,
+        motion,
         containers: Vec::new(),
         root_font_size: Some(
             input

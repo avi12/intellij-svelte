@@ -83,7 +83,7 @@ type Limit = (
 );
 
 /// The properties, the tags and the reason. A property may be named with the one value it cannot take, as
-/// `overflow: auto`.
+/// `user-select: text`.
 const LIMITS: &[Limit] = &[
     (
         &[
