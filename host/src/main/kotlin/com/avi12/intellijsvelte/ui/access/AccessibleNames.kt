@@ -23,6 +23,10 @@ internal data class AccessibleSources(
   val text: String? = null,
   val placeholder: String? = null,
   val iconName: String? = null,
+  /** What the alternative texts of generated content say before and after the text. */
+  val generated: Pair<String?, String?> = null to null,
+  /** What the alternative text of a picture says that stands in the place of the text. */
+  val replacement: String? = null,
   val live: LiveMode? = null,
   /** `speak-as`: how the name is said. */
   val speakAs: Set<SpeakAs> = emptySet()
@@ -49,9 +53,14 @@ internal object AccessibleNames {
 
   /** The `label`, else the visible text, else the tooltip, else the placeholder, else the icon's name in words. */
   fun name(sources: AccessibleSources) =
-    listOf(sources.label, sources.text, sources.tooltip, sources.placeholder, iconWords(sources.iconName))
+    listOf(sources.label, visible(sources), sources.tooltip, sources.placeholder, iconWords(sources.iconName))
       .firstNotNullOfOrNull(::spoken)
       ?.let { Spoken.of(it, sources.speakAs) }
+
+  private fun visible(sources: AccessibleSources): String? {
+    val (before, after) = sources.generated
+    return listOfNotNull(before, sources.replacement ?: sources.text, after).mapNotNull(::spoken).joinToString(" ")
+  }
 
   /** The `description`, else the tooltip when it says more than the name does. */
   fun description(sources: AccessibleSources): String? {

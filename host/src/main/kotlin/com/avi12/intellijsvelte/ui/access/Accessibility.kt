@@ -3,7 +3,9 @@ package com.avi12.intellijsvelte.ui.access
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.SpeakAs
+import com.avi12.intellijsvelte.ui.style.Style
 import com.intellij.util.ui.accessibility.AccessibleAnnouncerUtil
 import javax.accessibility.Accessible
 
@@ -21,6 +23,13 @@ internal object Accessibility {
     node: UiNode,
     ways: Set<SpeakAs>
   ) = carry(node, node.accessible.copy(speakAs = ways))
+
+  /** Says what the alternative texts of the node's generated content say, beside its own text or in its place. */
+  fun updateGenerated(node: UiNode) {
+    fun alternativeOf(style: Style) = style.text.content?.alternative
+    val generated = alternativeOf(node.style.part(Part.BEFORE)) to alternativeOf(node.style.part(Part.AFTER))
+    carry(node, node.accessible.copy(generated = generated, replacement = alternativeOf(node.style)))
+  }
 
   private fun carry(
     node: UiNode,

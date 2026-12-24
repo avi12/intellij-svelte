@@ -65,4 +65,24 @@ class AccessibleNamesTest {
     assertTrue(AccessibleNames.shouldAnnounce(live, live.copy(text = "Done")))
     assertTrue(AccessibleNames.shouldAnnounce(AccessibleSources(live = LiveMode.POLITE), live))
   }
+
+  @Test
+  fun `an alternative text of generated content is said beside the text`() {
+    assertEquals(
+      "Name required",
+      AccessibleNames.name(AccessibleSources(text = "Name", generated = null to "required"))
+    )
+    assertEquals("Logo", AccessibleNames.name(AccessibleSources(text = "Acme", replacement = "Logo")))
+    assertEquals(
+      "Search",
+      AccessibleNames.name(
+        AccessibleSources(
+          label = "Search",
+          text = "x",
+          generated =
+            "new" to null
+        )
+      )
+    )
+  }
 }
