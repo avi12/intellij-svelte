@@ -37,7 +37,7 @@ fn the_projects_transform_makes_a_module_and_names_what_it_read() {
     let icon = served.module("icon.svg?component");
     assert!(icon.contains("icon.svg?component"), "{icon}");
     // What the transform declines is served as it would be without one
-    assert!(served.module("data.json").contains("export const a"));
+    assert!(served.module("data.json").contains("as \"a\""));
     served.edit_under("doc.mdx", "title.txt", "blue");
     let code = served.module("doc.mdx");
     assert!(code.contains("first blue"), "{code}");

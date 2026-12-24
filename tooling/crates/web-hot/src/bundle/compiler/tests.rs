@@ -27,7 +27,9 @@ fn a_compiler_whose_server_is_gone_ends_even_in_the_middle_of_a_job() {
         "export const preprocess = (source, { markup }) => markup({ content: source });",
     );
     write("svelte.config.js", HUNG);
-    let mut child = command("node", folder.path()).spawn().unwrap();
+    let mut child = command("node", folder.path(), folder.path())
+        .spawn()
+        .unwrap();
     let mut input = child.stdin.take().unwrap();
     input
         .write_all(b"{\"requestId\":1,\"id\":\"C:/a.svelte\",\"source\":\"\"}\n")

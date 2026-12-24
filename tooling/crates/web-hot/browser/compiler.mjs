@@ -3,16 +3,17 @@ import { createRequire, stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const root = process.argv[1];
+const [, root, pages] = process.argv;
 const require = createRequire(path.join(root, "package.json"));
 // The compiler's warnings and anything a preprocessor logs must not reach the protocol
 console.log = console.error;
 
 // `svelte-settings.mjs`, which the server passes along: this script has no folder to import it from
 const SHARED = `data:text/javascript,${encodeURIComponent(process.env.WEB_HOT_SETTINGS)}`;
-const { createSvelteSettings } = await import(SHARED);
+const { createSvelteSettings, describeError } = await import(SHARED);
 const settings = createSvelteSettings({
   root,
+  pages,
   transform: process.env.WEB_HOT_TRANSFORM
 });
 
@@ -23,7 +24,7 @@ async function loadCompiler() {
 
 const compiling = loadCompiler();
 
-/** `kind` is `svelte` for a component or rune module, `transform` or `names` for what the settings' thread does. */
+/** `kind` is `svelte` for a component or rune module, any other for what the settings' thread does. */
 async function build({ id, source, kind, jsxImportSource }) {
   if (kind !== "svelte") {
     return settings.process({
@@ -45,8 +46,7 @@ async function build({ id, source, kind, jsxImportSource }) {
       source,
       options: {
         ...options,
-        hmr: true,
-        css: "injected"
+        hmr: true
       }
     });
     return {
@@ -97,7 +97,10 @@ async function answerTo(line) {
 
     answer = built;
   } catch (error) {
-    answer = { error: error instanceof Error ? error.message : String(error) };
+    answer = describeError({
+      error,
+      id
+    });
   }
 
   process.stdout.write(

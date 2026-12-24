@@ -6,11 +6,13 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
 
-const { CONFIG_NAMES, digest, HASH_ARGUMENT, mapProperties } = await import(workerData.shared);
+const { CONFIG_NAMES, describeError, digest, HASH_ARGUMENT, mapProperties } = await import(workerData.shared);
 const SASS = /\.s([ac])ss$/;
 const QUERY = /\?.*$/;
 const DOCUMENT = /\.mdx$/;
 const MDX = "@mdx-js/mdx";
+/** What a component's code calls when it holds its styles itself: a custom element, or `css: "injected"`. */
+const INJECTED_STYLE = "$.append_styles(";
 /** The constants of Svelte's own hash: the seed, the shift and the base it is written in. */
 const HASH = {
   SEED: 5381,
@@ -139,17 +141,39 @@ function createTransformer({ require, transform }) {
       throw new Error(`${transform} must export a function as its default: ({ id, source }) => ({ code, inputs })`);
     }
 
-    const made = await hook({
-      id,
-      source
-    });
+    function record(inputs = []) {
+      dependencies.push(...inputs.map(input => path.resolve(path.dirname(file), input)));
+    }
+
+    let made;
+    try {
+      made = await hook({
+        id,
+        source
+      });
+    } catch (error) {
+      // What it read by then: an edit of one of those files may mend it
+      record(error?.inputs);
+      throw error;
+    }
+
     if (!made) {
       return undefined;
     }
 
-    const { code, css, inputs = [] } = made;
-    dependencies.push(...inputs.map(input => path.resolve(path.dirname(file), input)));
-    return css === undefined ? { code } : { css };
+    const { code, css, names, inputs, error } = made;
+    record(inputs);
+
+    if (error !== undefined) {
+      throw error;
+    }
+
+    return css === undefined
+      ? { code }
+      : {
+          css,
+          cssNames: names
+        };
   }
 
   return async ({ job, dependencies }) => {
@@ -190,7 +214,84 @@ function createTransformer({ require, transform }) {
   };
 }
 
-function serveSettings({ root, transform }) {
+/**
+ * What scopes the names of a CSS module: the project's own Vite, as its build does it, with the `css` settings of the
+ * config in the pages' folder or else in the root. It declines when the project has no Vite.
+ */
+function createNameScoper({ require, folders, loaded }) {
+  async function open() {
+    let entry;
+    try {
+      entry = require.resolve("vite");
+    } catch {
+      return undefined;
+    }
+
+    const vite = await import(pathToFileURL(entry).href);
+    let css = {};
+    for (const folder of folders) {
+      const found = await vite.loadConfigFromFile(
+        {
+          command: "serve",
+          mode: "development"
+        },
+        undefined,
+        folder,
+        "silent"
+      );
+      if (found) {
+        ({ css = {} } = found.config);
+        // An edit of the config replaces this thread, as one of a module it imported does
+        for (const file of [found.path, ...found.dependencies.map(name => path.resolve(name))]) {
+          loaded.set(file, digest(file));
+        }
+
+        break;
+      }
+    }
+
+    const config = await vite.resolveConfig(
+      {
+        root: folders.at(-1),
+        configFile: false,
+        logLevel: "warn",
+        css: {
+          ...css,
+          // The sheet has been through these
+          postcss: {
+            plugins: []
+          }
+        }
+      },
+      "serve"
+    );
+    return {
+      vite,
+      config
+    };
+  }
+
+  let opening;
+  return async ({ job: { id, source }, dependencies }) => {
+    opening ??= open();
+    const opened = await opening;
+    if (!opened) {
+      return { isDeclined: true };
+    }
+
+    const { vite, config } = opened;
+    // It is CSS by now, whatever the file is written in
+    const file = `${id.slice(0, id.lastIndexOf("."))}.css`;
+    const { code, modules, deps } = await vite.preprocessCSS(source, file, config);
+    dependencies.push(...(deps ?? []));
+    return {
+      css: code,
+      cssNames: modules ?? {}
+    };
+  };
+}
+
+function serveSettings({ root, pages, transform }) {
   // A preprocessor that logs must not write into a protocol that runs over stdout
   process.stdout.write = process.stderr.write.bind(process.stderr);
   console.log = console.error;
@@ -215,6 +316,11 @@ function serveSettings({ root, transform }) {
     require,
     transform
   });
+  const scopeNames = createNameScoper({
+    require,
+    folders: [pages, root],
+    loaded
+  });
 
   /** Preprocesses a component, and compiles it too when `options` are given: only here do functions among them work. */
   async function run({ job, dependencies }) {
@@ -228,6 +334,13 @@ function serveSettings({ root, transform }) {
 
     if (task === "transform") {
       return transformFile({
+        job,
+        dependencies
+      });
+    }
+
+    if (task === "cssModule") {
+      return scopeNames({
         job,
         dependencies
       });
@@ -251,7 +364,7 @@ function serveSettings({ root, transform }) {
       };
     }
 
-    const { js, warnings } = compiler.compile(code, {
+    const { js, css, warnings } = compiler.compile(code, {
       ...settings.compilerOptions,
       ...options,
       filename: id,
@@ -259,6 +372,8 @@ function serveSettings({ root, transform }) {
     });
     return {
       code: `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}`,
+      css: css?.code,
+      isStyleInjected: js.code.includes(INJECTED_STYLE),
       warnings: warnings.map(({ message }) => message)
     };
   }
@@ -297,7 +412,10 @@ function serveSettings({ root, transform }) {
         dependencies
       });
     } catch (error) {
-      answer = { error: error instanceof Error ? error.message : String(error) };
+      answer = describeError({
+        error,
+        id: job.id
+      });
     }
 
     const reply = {
@@ -320,5 +438,6 @@ function serveSettings({ root, transform }) {
 
 serveSettings({
   root: workerData.svelteSettingsRoot,
+  pages: workerData.pages ?? workerData.svelteSettingsRoot,
   transform: workerData.transform
 });

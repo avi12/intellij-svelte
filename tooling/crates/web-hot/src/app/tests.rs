@@ -17,6 +17,8 @@ mod transforms;
 
 /// How long a test waits for what an edit sends the browser.
 const EVENT_WAIT: Duration = Duration::from_secs(20);
+/// How long a test waits to say that an edit sends nothing.
+const QUIET: Duration = Duration::from_secs(2);
 
 const COMPILER: &str = r#"
 export const preprocess = (source, { markup }, { filename }) => markup({ content: source, filename });
@@ -295,4 +297,20 @@ fn a_page_is_never_told_to_reload_whether_or_not_a_module_accepts_the_edit() {
     // A module that accepts takes the next one alone
     let accepted = served.edit("_partial.scss", "green");
     assert_eq!(accepted["type"], "update", "{accepted}");
+}
+
+#[test]
+fn a_failure_of_the_compiler_says_where_it_is_and_shows_the_lines() {
+    let compiler = "export const compile = () => {
+  throw Object.assign(new Error(\"Unexpected token\"), { start: { line: 5, column: 8 }, frame: \"5: a = ;\" });
+};";
+    let files = [("node_modules/svelte/compiler.js", compiler)];
+    let served = Served::start_among("unrelated.js", "", &files);
+    let page = served.app.page(0).unwrap();
+    let failure = served.app.serve_module(&page, &served.component());
+    let message = failure.unwrap_err().to_string();
+    assert!(
+        message.contains("App.svelte:5:8: Unexpected token\n5: a = ;"),
+        "{message}"
+    );
 }

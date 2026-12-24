@@ -1,6 +1,6 @@
 //! The project's Svelte compiler, in a Node process of its own.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -41,6 +41,8 @@ pub(crate) struct Request<'a> {
     pub(crate) kind: JobKind,
     pub(crate) id: &'a str,
     pub(crate) source: &'a str,
+    /// The file a failure names.
+    pub(crate) file: &'a str,
     /// The package whose JSX runtime a document is compiled for.
     pub(crate) jsx_import_source: Option<&'a str>,
 }
@@ -53,6 +55,8 @@ pub(crate) enum JobKind {
     Svelte,
     /// Any other file: the project's transform, Sass or MDX.
     Transform,
+    /// The scoped names of a CSS module, by the project's own Vite.
+    CssModule,
     /// What a `CommonJS` module exports by name.
     Names,
 }
@@ -63,11 +67,16 @@ struct Answer {
     request_id: u64,
     code: Option<String>,
     css: Option<String>,
+    css_names: Option<BTreeMap<String, String>>,
+    #[serde(default)]
+    is_style_injected: bool,
     #[serde(default)]
     is_declined: bool,
     #[serde(default)]
     names: Vec<String>,
     error: Option<String>,
+    /// Where in the file the error is, as `line:column`.
+    position: Option<String>,
     #[serde(default)]
     inputs: Vec<ModuleId>,
 }
@@ -75,11 +84,27 @@ struct Answer {
 /// What the compiler's process made of a file.
 pub(crate) enum Made {
     /// ESM.
-    Code(String),
+    Code(Script),
     /// A stylesheet, for the server to turn into a module.
-    Css(String),
+    Css(Css),
     /// Nothing: the server answers the file itself.
     Declined,
+}
+
+/// A script the compiler's process made.
+pub(crate) struct Script {
+    pub(crate) code: String,
+    /// The scoped styles of a component.
+    pub(crate) css: Option<String>,
+    /// Whether a component's code holds its styles itself, as a custom element's does.
+    pub(crate) is_style_injected: bool,
+}
+
+/// A stylesheet the compiler's process made.
+pub(crate) struct Css {
+    pub(crate) text: String,
+    /// What each name of a CSS module became, when that is known.
+    pub(crate) names: Option<BTreeMap<String, String>>,
 }
 
 /// An answer of the compiler's process.
@@ -121,7 +146,7 @@ struct Pipe {
 }
 
 /// The Node process that runs the compiler's script.
-fn command(node: &str, root: &Path) -> Command {
+fn command(node: &str, root: &Path, pages: &Path) -> Command {
     let mut command = Command::new(node);
     command
         .args([
@@ -131,7 +156,7 @@ fn command(node: &str, root: &Path) -> Command {
             SCRIPT,
             "--",
         ])
-        .arg(root)
+        .args([root, pages])
         .env(SETTINGS_VARIABLE, SETTINGS)
         .env(SETTINGS_WORKER_VARIABLE, SETTINGS_WORKER)
         .current_dir(root)
@@ -157,12 +182,18 @@ impl Drop for Compiler {
 }
 
 impl Compiler {
-    pub(crate) fn start(node: &str, root: &Path, transform: Option<&Path>) -> Result<Self> {
+    /// `pages` is the folder a Vite config of the pages alone may be in.
+    pub(crate) fn start(
+        node: &str,
+        root: &Path,
+        pages: &Path,
+        transform: Option<&Path>,
+    ) -> Result<Self> {
         let failed = |source| Error::Start {
             what: format!("the Svelte compiler with `{node}` (is Node installed?)"),
             source,
         };
-        let mut command = command(node, root);
+        let mut command = command(node, root, pages);
         if let Some(transform) = transform {
             command.env(TRANSFORM_VARIABLE, transform);
         }
@@ -200,7 +231,7 @@ impl Compiler {
 
     /// Asks what a file is made into.
     pub(crate) fn ask(&self, request: Request<'_>) -> Reply {
-        let id = request.id;
+        let file = request.file;
         let answer = match self.send(request) {
             Ok(answer) => answer,
             Err(error) => {
@@ -211,12 +242,22 @@ impl Compiler {
             }
         };
         let made = match (answer.code, answer.css) {
-            (Some(code), _) => Ok(Made::Code(code)),
-            (None, Some(css)) => Ok(Made::Css(css)),
+            (Some(code), css) => Ok(Made::Code(Script {
+                code,
+                css,
+                is_style_injected: answer.is_style_injected,
+            })),
+            (None, Some(text)) => Ok(Made::Css(Css {
+                text,
+                names: answer.css_names,
+            })),
             (None, None) if answer.is_declined => Ok(Made::Declined),
             (None, None) => {
                 let reason = answer.error.unwrap_or_default();
-                Err(Error::Module(format!("{id}: {reason}")))
+                let position = answer
+                    .position
+                    .map_or_else(String::new, |place| format!(":{place}"));
+                Err(Error::Module(format!("{file}{position}: {reason}")))
             }
         };
         Reply {
@@ -230,6 +271,7 @@ impl Compiler {
         let request = Request {
             kind: JobKind::Names,
             id: file,
+            file,
             source: "",
             jsx_import_source: None,
         };
@@ -247,24 +289,23 @@ impl Compiler {
         }
     }
 
-    /// Compiles a component or a rune module to ESM, or says why not.
-    pub(crate) fn compile(&self, id: &str, source: &str) -> Compiled {
+    /// Compiles a component or a rune module to ESM, or says why not; with it come the other files it
+    /// was made from, those read before a failure included.
+    pub(crate) fn compile(&self, file: &str, source: &str) -> (Result<Script>, Vec<ModuleId>) {
         let Reply { made, inputs } = self.ask(Request {
             kind: JobKind::Svelte,
-            id,
+            id: file,
+            file,
             source,
             jsx_import_source: None,
         });
-        let code = made.and_then(|made| match made {
-            Made::Code(code) => Ok(code),
+        let script = made.and_then(|made| match made {
+            Made::Code(script) => Ok(script),
             Made::Css(_) | Made::Declined => {
-                Err(Error::Module(format!("{id}: the compiler made no code")))
+                Err(Error::Module(format!("{file}: the compiler made no code")))
             }
         });
-        Compiled {
-            inputs,
-            ..code.into()
-        }
+        (script, inputs)
     }
 
     fn send(&self, asked: Request<'_>) -> Result<Answer> {

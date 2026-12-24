@@ -73,6 +73,20 @@ function spellAll(files) {
   return [...new Set(files.map(spell).filter(file => file !== undefined))];
 }
 
+/**
+ * What a compiler says is wrong with the file `id`, with the lines it is in, and where that is: in Svelte's `start`, or
+ * in the `loc` of Vite and PostCSS, which may be a place in another file.
+ */
+export function describeError({ error, id }) {
+  const message = error instanceof Error ? error.message : String(error);
+  const { line, column, file } = error?.start ?? error?.loc ?? {};
+  const isHere = line !== undefined && (file === undefined || file.replaceAll("\\", "/") === id);
+  return {
+    error: [message, error?.frame].filter(Boolean).join("\n"),
+    position: isHere ? `${line}:${column}` : undefined
+  };
+}
+
 /** An argument with each function among its properties replaced, or each stand-in made the function again. */
 export function mapProperties({ argument, map }) {
   const isObject = argument !== null && typeof argument === "object";
@@ -128,11 +142,12 @@ function proxyOption({ worker, name }) {
   };
 }
 
-function startWorker({ root, transform, candidates }) {
+function startWorker({ root, pages, transform, candidates }) {
   const worker = new Worker(WORKER, {
     workerData: {
       shared: import.meta.url,
       svelteSettingsRoot: root,
+      pages,
       transform
     },
     execArgv: ["--disable-warning=ExperimentalWarning"]
@@ -231,13 +246,13 @@ function startWorker({ root, transform, candidates }) {
 
 /**
  * The settings of the project in `root`, current at every call. `transform` is the file of the project's transform
- * of files that are no component.
+ * of files that are no component, and `pages` the folder a Vite config of the pages alone may be in.
  *
  * @example
  *   const settings = createSvelteSettings({ root });
  *   const { code, compilerOptions, inputs, error } = await settings.process({ id, source });
  */
-export function createSvelteSettings({ root, transform }) {
+export function createSvelteSettings({ root, pages, transform }) {
   const candidates = CONFIG_NAMES.map(name => path.join(root, name));
   let running;
 
@@ -251,6 +266,7 @@ export function createSvelteSettings({ root, transform }) {
 
     running ??= startWorker({
       root,
+      pages,
       transform,
       candidates
     });

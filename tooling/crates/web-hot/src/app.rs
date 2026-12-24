@@ -77,10 +77,11 @@ impl App {
         let transform = args.transform.as_deref();
         let dependencies = Arc::new(Dependencies::new(args.root.clone(), &args.define_pairs));
         let files = Arc::new(Files {
-            compiler: Compiler::start(&args.node, &args.root, transform)?,
+            compiler: Compiler::start(&args.node, &args.root, &args.pages, transform)?,
             dependencies: Arc::clone(&dependencies),
             root: args.root.clone(),
             origin: format!("http://localhost:{}", args.port),
+            aliases: args.aliases.clone(),
             has_transform: transform.is_some(),
         });
         Ok(Self {
