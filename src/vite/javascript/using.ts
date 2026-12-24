@@ -18,7 +18,8 @@ const EcmaVersion = {
 } as const;
 /** Set on a parser that reads `using`, whichever copy of this module made it so. */
 const IS_READING = Symbol.for("intellij-svelte.reads-using");
-const USING_KINDS: ReadonlySet<string> = new Set(["using", "await using"]);
+/** What `web-hot` shares with the build, the same from `src/vite` and from `dist/vite`. */
+const SHARED = "../../../tooling/crates/web-hot/browser/svelte-syntax.mjs";
 
 interface Reading {
   options: { ecmaVersion: number };
@@ -28,6 +29,13 @@ interface ParserPrototype {
   isUsingKeyword?: (this: Reading, ...given: unknown[]) => boolean;
   [IS_READING]?: boolean;
 }
+
+const sharedSchema = z.object({
+  earlyDisposal: z.custom<(options: { root: Pick<AST.Root, "instance">; source: string }) => string | undefined>(
+    value => typeof value === "function"
+  )
+});
+const shared = sharedSchema.parse(createRequire(import.meta.url)(SHARED));
 
 /** The compilers that read `using`, by the file each was asked for with. */
 const reading = new Set<string>();
@@ -94,15 +102,6 @@ function readResources({ prototype, manifestFile }: { prototype: ParserPrototype
  * @example
  *   const message = earlyDisposal({ root: parse(source, { modern: true }), source });
  */
-export function earlyDisposal({ root, source }: { root: Pick<AST.Root, "instance">; source: string }) {
-  const early = root.instance?.content.body.find(
-    statement => statement.type === "VariableDeclaration" && USING_KINDS.has(statement.kind)
-  );
-  if (early?.type !== "VariableDeclaration") {
-    return undefined;
-  }
-
-  const { start } = z.object({ start: z.number() }).parse(early);
-  const line = source.slice(0, start).split("\n").length;
-  return `line ${line}: \`${early.kind}\` at the top of a component's <script> disposes the value as soon as the setup ends, before the component is drawn. Hold it with \`const\` and dispose it when the component goes, \`$effect(() => () => value[Symbol.dispose]())\`, or open it with \`${early.kind}\` in the function that uses it`;
+export function earlyDisposal(options: { root: Pick<AST.Root, "instance">; source: string }) {
+  return shared.earlyDisposal(options);
 }

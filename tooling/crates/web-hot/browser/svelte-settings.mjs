@@ -16,6 +16,10 @@ export const HASH_ARGUMENT = "$$svelteHash";
 const WORKER = process.env.WEB_HOT_SETTINGS_WORKER
   ? new URL(`data:text/javascript,${encodeURIComponent(process.env.WEB_HOT_SETTINGS_WORKER)}`)
   : new URL("./settings-worker.mjs", import.meta.url);
+/** What has Svelte's compiler read the latest JavaScript, for the thread: beside this file, or in a variable too. */
+const SYNTAX = process.env.WEB_HOT_SYNTAX
+  ? `data:text/javascript,${encodeURIComponent(process.env.WEB_HOT_SYNTAX)}`
+  : new URL("./svelte-syntax.mjs", import.meta.url).href;
 /** How long a caller that cannot wait asynchronously waits for the settings' thread. */
 const SYNC_TIMEOUT_MILLISECONDS = 60_000;
 
@@ -146,6 +150,7 @@ function startWorker({ root, pages, transform, candidates }) {
   const worker = new Worker(WORKER, {
     workerData: {
       shared: import.meta.url,
+      syntax: SYNTAX,
       svelteSettingsRoot: root,
       pages,
       transform

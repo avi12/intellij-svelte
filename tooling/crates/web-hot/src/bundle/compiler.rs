@@ -24,6 +24,9 @@ const SETTINGS_WORKER_VARIABLE: &str = "WEB_HOT_SETTINGS_WORKER";
 /// What takes the types out of a rune module.
 const STRIP_TYPES: &str = include_str!("../../browser/strip-types.mjs");
 const STRIP_TYPES_VARIABLE: &str = "WEB_HOT_STRIP_TYPES";
+/// What has Svelte's compiler read the latest `JavaScript`.
+const SYNTAX: &str = include_str!("../../browser/svelte-syntax.mjs");
+const SYNTAX_VARIABLE: &str = "WEB_HOT_SYNTAX";
 /// Where the script finds the file of the project's transform.
 const TRANSFORM_VARIABLE: &str = "WEB_HOT_TRANSFORM";
 const TIMEOUT: Duration = Duration::from_secs(60);
@@ -163,6 +166,7 @@ fn command(node: &str, root: &Path, pages: &Path) -> Command {
         .env(SETTINGS_VARIABLE, SETTINGS)
         .env(SETTINGS_WORKER_VARIABLE, SETTINGS_WORKER)
         .env(STRIP_TYPES_VARIABLE, STRIP_TYPES)
+        .env(SYNTAX_VARIABLE, SYNTAX)
         .current_dir(root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped());

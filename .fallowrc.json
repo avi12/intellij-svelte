@@ -23,6 +23,8 @@
     "tooling/crates/web-hot/browser/svelte-settings.test.mjs",
     "tooling/crates/web-hot/browser/settings-worker.mjs",
     "tooling/crates/web-hot/browser/strip-types.mjs",
+    "tooling/crates/web-hot/browser/svelte-syntax.mjs",
+    "tooling/crates/web-hot/browser/svelte-syntax.test.mjs",
     "tooling/crates/web-hot/browser/strip-types.test.mjs",
     "tooling/crates/web-hot/browser/css-module.js",
     "tooling/crates/web-hot/browser/css-module.test.mjs",

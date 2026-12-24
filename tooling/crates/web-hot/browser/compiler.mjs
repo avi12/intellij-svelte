@@ -15,6 +15,8 @@ function fromText(text) {
 
 const { createSvelteSettings, describeError } = await fromText(process.env.WEB_HOT_SETTINGS);
 const { stripTypes } = await fromText(process.env.WEB_HOT_STRIP_TYPES);
+const { readLatestSyntax } = await fromText(process.env.WEB_HOT_SYNTAX);
+readLatestSyntax();
 const settings = createSvelteSettings({
   root,
   pages,

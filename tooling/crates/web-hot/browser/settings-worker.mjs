@@ -7,6 +7,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
 
 const { CONFIG_NAMES, describeError, digest, HASH_ARGUMENT, mapProperties } = await import(workerData.shared);
+const { earlyDisposal, readLatestSyntax } = await import(workerData.syntax);
+readLatestSyntax();
 const SASS = /\.s([ac])ss$/;
 const QUERY = /\?.*$/;
 const DOCUMENT = /\.mdx$/;
@@ -364,12 +366,20 @@ function serveSettings({ root, pages, transform }) {
       };
     }
 
-    const { js, css, warnings } = compiler.compile(code, {
+    const { ast, js, css, warnings } = compiler.compile(code, {
       ...settings.compilerOptions,
       ...options,
       filename: id,
       sourcemap: map ?? undefined
     });
+    const early = earlyDisposal({
+      root: ast,
+      source: code
+    });
+    if (early) {
+      throw new Error(early);
+    }
+
     return {
       code: `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}`,
       css: css?.code,
