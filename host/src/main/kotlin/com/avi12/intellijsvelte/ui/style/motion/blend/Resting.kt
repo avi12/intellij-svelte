@@ -128,6 +128,7 @@ internal class Resting(
         StyleKey.OPACITY to JsonNumber(1.0),
         StyleKey.FLEX_SHRINK to JsonNumber(1.0),
         StyleKey.FONT_WEIGHT to JsonNumber(NORMAL_WEIGHT),
+        StyleKey.FONT_PALETTE to PaletteBlend.USUAL,
         StyleKey.FONT_WIDTH to JsonNumber(FULL_WIDTH),
         StyleKey.FILL_OPACITY to JsonNumber(1.0),
         StyleKey.STROKE_OPACITY to JsonNumber(1.0),

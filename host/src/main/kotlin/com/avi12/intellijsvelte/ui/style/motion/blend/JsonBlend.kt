@@ -34,6 +34,7 @@ internal object JsonBlend {
       return to
     }
     return when {
+      key == StyleKey.FONT_PALETTE -> PaletteBlend.blend(from, to, mix)
       Lengths.isMeasure(from) || Lengths.isMeasure(to) -> LengthBlend.measure(from, to, mix)
       from is JsonNumber && to is JsonNumber -> number(key, from.value, to.value, mix)
       from is JsonArray && to is JsonArray -> list(key, from.items, to.items, mix)
