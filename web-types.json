@@ -18231,6 +18231,14 @@
               "description": "Whether the box is checked."
             },
             {
+              "name": "isRequired",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it must be checked: an unchecked one is `:required` and `:invalid` to a stylesheet."
+            },
+            {
               "name": "isEnabled",
               "value": {
                 "kind": "expression",
@@ -18589,6 +18597,14 @@
                 "type": "number"
               },
               "description": "The index of the selected item, from zero."
+            },
+            {
+              "name": "isRequired",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether an item must be chosen: one with none (`selectedIndex` of -1) is `:required` and `:invalid` to a stylesheet."
             },
             {
               "name": "isSearchable",
@@ -19146,6 +19162,14 @@
               "description": "The hint shown while the field is empty."
             },
             {
+              "name": "isRequired",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet."
+            },
+            {
               "name": "history",
               "value": {
                 "type": "readonly string[]"
@@ -19434,6 +19458,14 @@
               "description": "Shows the text without letting it be changed; the user can still select and copy it."
             },
             {
+              "name": "isRequired",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet."
+            },
+            {
               "name": "isEnabled",
               "value": {
                 "kind": "expression",
@@ -19562,6 +19594,14 @@
                 "type": "string"
               },
               "description": "The hint shown while the field is empty."
+            },
+            {
+              "name": "isRequired",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet."
             },
             {
               "name": "suggestions",
@@ -26099,12 +26139,29 @@
       "properties": [
         {
           "name": "display",
-          "description": "block stacks children, flex lays them in a row or column, grid in columns, none hides",
+          "description": "block stacks children, flex lays them in a row or column, grid in columns; an inline one shares lines with its neighbours; contents leaves its box out; none hides",
           "values": [
             "block",
+            "inline",
+            "inline-block",
             "flex",
+            "inline-flex",
             "grid",
+            "inline-grid",
+            "flow-root",
+            "contents",
+            "list-item",
             "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "visibility",
+          "description": "hidden keeps the element's room; collapse gives it up in a flex panel or a table",
+          "values": [
+            "visible",
+            "hidden",
+            "collapse",
             "var()"
           ]
         },
@@ -26113,7 +26170,27 @@
           "description": "the direction of a flex panel",
           "values": [
             "row",
+            "row-reverse",
             "column",
+            "column-reverse",
+            "var()"
+          ]
+        },
+        {
+          "name": "flex-wrap",
+          "description": "lets a flex panel break its children onto more lines (reverse stacks them from the far side, balance makes them about as long as each other)",
+          "values": [
+            "nowrap",
+            "wrap",
+            "wrap-reverse",
+            "balance",
+            "var()"
+          ]
+        },
+        {
+          "name": "flex-flow",
+          "description": "flex-direction and flex-wrap in one",
+          "values": [
             "var()"
           ]
         },
@@ -26132,11 +26209,150 @@
           ]
         },
         {
+          "name": "flex-basis",
+          "description": "the length the child grows and shrinks from",
+          "values": [
+            "auto",
+            "content",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "var()"
+          ]
+        },
+        {
           "name": "flex",
-          "description": "the grow and shrink of the shorthand (basis 0 or auto)",
+          "description": "the grow, the shrink and the basis in one; `flex: 1` starts from nothing, so such children end up equal",
           "values": [
             "none",
             "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "order",
+          "description": "lays children out by it, lowest first, then in markup order",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "align-content",
+          "description": "how the lines of a wrapping panel, or the children of a block panel, share the space down it",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "flex-start",
+            "flex-end",
+            "stretch",
+            "space-between",
+            "space-around",
+            "space-evenly",
+            "baseline",
+            "var()"
+          ]
+        },
+        {
+          "name": "justify-content",
+          "description": "how children share the space along a panel when none of them grows",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "flex-start",
+            "flex-end",
+            "left",
+            "right",
+            "space-between",
+            "space-around",
+            "space-evenly",
+            "stretch",
+            "var()"
+          ]
+        },
+        {
+          "name": "align-items",
+          "description": "where children, or this child, sit across a flex panel; `safe` or `unsafe` before a place says what happens to one that does not fit",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "flex-start",
+            "flex-end",
+            "self-start",
+            "self-end",
+            "stretch",
+            "baseline",
+            "var()"
+          ]
+        },
+        {
+          "name": "align-self",
+          "description": "where children, or this child, sit across a flex panel; `safe` or `unsafe` before a place says what happens to one that does not fit",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "flex-start",
+            "flex-end",
+            "self-start",
+            "self-end",
+            "stretch",
+            "baseline",
+            "var()"
+          ]
+        },
+        {
+          "name": "justify-items",
+          "description": "where children, or this child, sit across a block panel or a grid's column",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "left",
+            "right",
+            "self-start",
+            "self-end",
+            "stretch",
+            "baseline",
+            "var()"
+          ]
+        },
+        {
+          "name": "justify-self",
+          "description": "where children, or this child, sit across a block panel or a grid's column",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "left",
+            "right",
+            "self-start",
+            "self-end",
+            "stretch",
+            "baseline",
+            "var()"
+          ]
+        },
+        {
+          "name": "place-content",
+          "description": "the align- and the justify- property in one",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "place-items",
+          "description": "the align- and the justify- property in one",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "place-self",
+          "description": "the align- and the justify- property in one",
+          "values": [
             "var()"
           ]
         },
@@ -26162,234 +26378,8 @@
           ]
         },
         {
-          "name": "grid-template-columns",
-          "description": "the columns of a grid, by their share of the width",
-          "values": [
-            "auto",
-            "repeat()",
-            "var()"
-          ]
-        },
-        {
-          "name": "grid-template-rows",
-          "description": "the rows of a grid, by their share of the height",
-          "values": [
-            "auto",
-            "repeat()",
-            "var()"
-          ]
-        },
-        {
-          "name": "grid-template-areas",
-          "description": "names the cells of a grid; a name over several cells makes one area",
-          "values": [
-            "none",
-            "var()"
-          ]
-        },
-        {
-          "name": "grid-area",
-          "description": "puts this child on the area of that name, across all its cells",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "flex-wrap",
-          "description": "lets a flex panel break its children onto more lines (reverse stacks them from the far side)",
-          "values": [
-            "nowrap",
-            "wrap",
-            "wrap-reverse",
-            "var()"
-          ]
-        },
-        {
-          "name": "flex-flow",
-          "description": "flex-direction and flex-wrap in one",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "order",
-          "description": "lays children out by it, lowest first, then in markup order",
-          "values": [
-            "integer",
-            "var()"
-          ]
-        },
-        {
-          "name": "position",
-          "description": "relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel",
-          "values": [
-            "static",
-            "relative",
-            "absolute",
-            "var()"
-          ]
-        },
-        {
-          "name": "top",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "right",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "bottom",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "left",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "inset-inline-start",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "inset-inline-end",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "inset-block-start",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "inset-block-end",
-          "description": "the offset from that side, for a positioned element",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "inset",
-          "description": "several offsets at once",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "inset-inline",
-          "description": "several offsets at once",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "inset-block",
-          "description": "several offsets at once",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "z-index",
-          "description": "which elements paint on top; positioned elements paint over the rest",
-          "values": [
-            "integer",
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "overflow",
-          "description": "content past the edge is cut, which Swing always does",
-          "values": [
-            "hidden",
-            "clip",
-            "var()"
-          ]
-        },
-        {
-          "name": "overflow-x",
-          "description": "content past the edge is cut, which Swing always does",
-          "values": [
-            "hidden",
-            "clip",
-            "var()"
-          ]
-        },
-        {
-          "name": "overflow-y",
-          "description": "content past the edge is cut, which Swing always does",
-          "values": [
-            "hidden",
-            "clip",
-            "var()"
-          ]
-        },
-        {
-          "name": "align-items",
-          "description": "where children sit across a flex panel",
-          "values": [
-            "start",
-            "center",
-            "end",
-            "stretch",
-            "var()"
-          ]
-        },
-        {
-          "name": "align-self",
-          "description": "where this child sits across its parent's flex direction, instead of the parent's `align-items`",
-          "values": [
-            "auto",
-            "start",
-            "center",
-            "end",
-            "stretch",
-            "var()"
-          ]
-        },
-        {
-          "name": "justify-content",
-          "description": "where children pack along a flex panel with no growing child",
-          "values": [
-            "start",
-            "center",
-            "end",
-            "var()"
-          ]
-        },
-        {
           "name": "padding",
-          "description": "the empty border inside a panel",
+          "description": "the space inside a panel's border; a share is of the width around it",
           "values": [
             "var()"
           ]
@@ -26451,69 +26441,6 @@
           ]
         },
         {
-          "name": "margin",
-          "description": "the space around a child inside its panel",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-top",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-right",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-bottom",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-left",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-inline-start",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-inline-end",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-block-start",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "margin-block-end",
-          "description": "margin on one side",
-          "values": [
-            "var()"
-          ]
-        },
-        {
           "name": "padding-inline",
           "description": "padding on both sides of an axis",
           "values": [
@@ -26524,6 +26451,77 @@
           "name": "padding-block",
           "description": "padding on both sides of an axis",
           "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "margin",
+          "description": "the space around a child inside its panel; auto takes what is left, and a negative one pulls it over its neighbour",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-top",
+          "description": "margin on one side",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-right",
+          "description": "margin on one side",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-bottom",
+          "description": "margin on one side",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-left",
+          "description": "margin on one side",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-inline-start",
+          "description": "margin on one side",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-inline-end",
+          "description": "margin on one side",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-block-start",
+          "description": "margin on one side",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "margin-block-end",
+          "description": "margin on one side",
+          "values": [
+            "auto",
             "var()"
           ]
         },
@@ -26542,114 +26540,1417 @@
           ]
         },
         {
-          "name": "inline-size",
-          "description": "the preferred, minimum or maximum size",
+          "name": "margin-trim",
+          "description": "takes the margins off the children at those edges of the panel",
           "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "min-inline-size",
-          "description": "the preferred, minimum or maximum size",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "max-inline-size",
-          "description": "the preferred, minimum or maximum size",
-          "values": [
-            "auto",
+            "none",
+            "block",
+            "inline",
+            "block-start",
+            "block-end",
+            "inline-start",
+            "inline-end",
             "var()"
           ]
         },
         {
           "name": "width",
-          "description": "the preferred, minimum or maximum size",
+          "description": "the preferred, minimum or maximum width",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
           "name": "min-width",
-          "description": "the preferred, minimum or maximum size",
+          "description": "the preferred, minimum or maximum width",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
           "name": "max-width",
-          "description": "the preferred, minimum or maximum size",
+          "description": "the preferred, minimum or maximum width",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
-          "name": "block-size",
-          "description": "the preferred, minimum or maximum size",
+          "name": "inline-size",
+          "description": "the preferred, minimum or maximum width",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
-          "name": "min-block-size",
-          "description": "the preferred, minimum or maximum size",
+          "name": "min-inline-size",
+          "description": "the preferred, minimum or maximum width",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
-          "name": "max-block-size",
-          "description": "the preferred, minimum or maximum size",
+          "name": "max-inline-size",
+          "description": "the preferred, minimum or maximum width",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
           "name": "height",
-          "description": "the preferred, minimum or maximum size",
+          "description": "the preferred, minimum or maximum height; a share is of a panel whose height is not its content's",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
           "name": "min-height",
-          "description": "the preferred, minimum or maximum size",
+          "description": "the preferred, minimum or maximum height; a share is of a panel whose height is not its content's",
           "values": [
             "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
             "var()"
           ]
         },
         {
           "name": "max-height",
-          "description": "the preferred, minimum or maximum size",
+          "description": "the preferred, minimum or maximum height; a share is of a panel whose height is not its content's",
+          "values": [
+            "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "block-size",
+          "description": "the preferred, minimum or maximum height; a share is of a panel whose height is not its content's",
+          "values": [
+            "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "min-block-size",
+          "description": "the preferred, minimum or maximum height; a share is of a panel whose height is not its content's",
+          "values": [
+            "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "max-block-size",
+          "description": "the preferred, minimum or maximum height; a share is of a panel whose height is not its content's",
+          "values": [
+            "auto",
+            "min-content",
+            "max-content",
+            "fit-content",
+            "stretch",
+            "calc-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "aspect-ratio",
+          "description": "sizes the side the style leaves out from the other one",
           "values": [
             "auto",
             "var()"
           ]
         },
         {
-          "name": "color",
-          "description": "the text color",
+          "name": "zoom",
+          "description": "makes every length and font size of an element and what is in it that many times larger; the native parts of a control keep their size",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "box-sizing",
+          "description": "whether a size includes the padding and the border; it does unless you say content-box",
+          "values": [
+            "border-box",
+            "content-box",
+            "var()"
+          ]
+        },
+        {
+          "name": "field-sizing",
+          "description": "content makes an input as large as what is typed in it",
+          "values": [
+            "fixed",
+            "content",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow",
+          "description": "scroll and auto put scroll bars on a panel; content past the edge is cut with every value, as Swing does",
+          "values": [
+            "hidden",
+            "clip",
+            "scroll",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow-x",
+          "description": "scroll and auto put scroll bars on a panel; content past the edge is cut with every value, as Swing does",
+          "values": [
+            "hidden",
+            "clip",
+            "scroll",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow-y",
+          "description": "scroll and auto put scroll bars on a panel; content past the edge is cut with every value, as Swing does",
+          "values": [
+            "hidden",
+            "clip",
+            "scroll",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow-inline",
+          "description": "scroll and auto put scroll bars on a panel; content past the edge is cut with every value, as Swing does",
+          "values": [
+            "hidden",
+            "clip",
+            "scroll",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow-block",
+          "description": "scroll and auto put scroll bars on a panel; content past the edge is cut with every value, as Swing does",
+          "values": [
+            "hidden",
+            "clip",
+            "scroll",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "contain",
+          "description": "size and inline-size leave the content out of the panel's size; the others are how every panel works already",
+          "values": [
+            "none",
+            "size",
+            "inline-size",
+            "layout",
+            "style",
+            "paint",
+            "content",
+            "strict",
+            "var()"
+          ]
+        },
+        {
+          "name": "content-visibility",
+          "description": "hidden leaves the content out as if there were none; auto changes nothing you can see, since what is off screen is never painted",
+          "values": [
+            "visible",
+            "auto",
+            "hidden",
+            "var()"
+          ]
+        },
+        {
+          "name": "contain-intrinsic-size",
+          "description": "the size a panel has in place of a content that `contain` or `content-visibility` leaves out",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "contain-intrinsic-width",
+          "description": "the size a panel has in place of a content that `contain` or `content-visibility` leaves out",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "contain-intrinsic-height",
+          "description": "the size a panel has in place of a content that `contain` or `content-visibility` leaves out",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "contain-intrinsic-inline-size",
+          "description": "the size a panel has in place of a content that `contain` or `content-visibility` leaves out",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "contain-intrinsic-block-size",
+          "description": "the size a panel has in place of a content that `contain` or `content-visibility` leaves out",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "reading-flow",
+          "description": "the order Tab goes through a panel's children in; normal is the IDE's own, by where they are",
+          "values": [
+            "normal",
+            "source-order",
+            "flex-visual",
+            "flex-flow",
+            "grid-rows",
+            "grid-columns",
+            "grid-order",
+            "var()"
+          ]
+        },
+        {
+          "name": "reading-order",
+          "description": "which child Tab reaches first, lowest first",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-collapse",
+          "description": "whether the cells of a `display: table` panel share their borders",
+          "values": [
+            "separate",
+            "collapse",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-spacing",
+          "description": "the space between the cells of a table",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "caption-side",
+          "description": "the side of a table its caption stands on",
+          "values": [
+            "top",
+            "bottom",
+            "var()"
+          ]
+        },
+        {
+          "name": "empty-cells",
+          "description": "whether a cell with nothing in it shows its box",
+          "values": [
+            "show",
+            "hide",
+            "var()"
+          ]
+        },
+        {
+          "name": "table-layout",
+          "description": "fixed takes the width of the columns from the first row",
+          "values": [
+            "auto",
+            "fixed",
+            "var()"
+          ]
+        },
+        {
+          "name": "container-type",
+          "description": "makes the element a container that its descendants' `@container` rules measure, or ask where it is scrolled",
+          "values": [
+            "normal",
+            "size",
+            "inline-size",
+            "scroll-state",
+            "var()"
+          ]
+        },
+        {
+          "name": "container-name",
+          "description": "names the container, for `@container name (...)`",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "container",
+          "description": "the name and the type of a container in one",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-template-columns",
+          "description": "the columns and the rows of a grid",
+          "values": [
+            "auto",
+            "min-content",
+            "max-content",
+            "subgrid",
+            "none",
+            "minmax()",
+            "fit-content()",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-template-rows",
+          "description": "the columns and the rows of a grid",
+          "values": [
+            "auto",
+            "min-content",
+            "max-content",
+            "subgrid",
+            "none",
+            "minmax()",
+            "fit-content()",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-template-areas",
+          "description": "names the cells of a grid; a name over several cells makes one area",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-template",
+          "description": "the tracks and the areas of a grid at once",
+          "values": [
+            "auto-flow",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid",
+          "description": "the tracks and the areas of a grid at once",
+          "values": [
+            "auto-flow",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-auto-columns",
+          "description": "the size of the columns and rows the grid adds for children past the ones it names",
+          "values": [
+            "tracks",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-auto-rows",
+          "description": "the size of the columns and rows the grid adds for children past the ones it names",
+          "values": [
+            "tracks",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-auto-flow",
+          "description": "whether children fill the grid row by row or column by column; dense goes back to fill holes",
+          "values": [
+            "row",
+            "column",
+            "dense",
+            "var()"
+          ]
+        },
+        {
+          "name": "fit-tolerance",
+          "description": "how much longer than the shortest a lane of a display: grid-lanes panel may be and still be filled in turn",
+          "values": [
+            "normal",
+            "infinite",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-row",
+          "description": "the lines this child starts and ends at",
+          "values": [
+            "span",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-column",
+          "description": "the lines this child starts and ends at",
+          "values": [
+            "span",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-row-start",
+          "description": "the lines this child starts and ends at",
+          "values": [
+            "span",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-row-end",
+          "description": "the lines this child starts and ends at",
+          "values": [
+            "span",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-column-start",
+          "description": "the lines this child starts and ends at",
+          "values": [
+            "span",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-column-end",
+          "description": "the lines this child starts and ends at",
+          "values": [
+            "span",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-area",
+          "description": "puts this child on the area of that name, or on those lines",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "position",
+          "description": "relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel; fixed places it in the whole tool window, dialog or page, above everything; sticky keeps it in view while its scroll pane scrolls",
+          "values": [
+            "static",
+            "relative",
+            "absolute",
+            "fixed",
+            "sticky",
+            "var()"
+          ]
+        },
+        {
+          "name": "top",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "right",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "bottom",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "left",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-inline-start",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-inline-end",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-block-start",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-block-end",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset",
+          "description": "several offsets at once",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-inline",
+          "description": "several offsets at once",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-block",
+          "description": "several offsets at once",
+          "values": [
+            "auto",
+            "anchor()",
+            "anchor-size()",
+            "var()"
+          ]
+        },
+        {
+          "name": "z-index",
+          "description": "which elements paint on top; positioned elements paint over the rest",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "columns",
+          "description": "lays the children of a block panel out in columns, one filled after another; a child is never cut in two between columns",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-width",
+          "description": "lays the children of a block panel out in columns, one filled after another; a child is never cut in two between columns",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-count",
+          "description": "lays the children of a block panel out in columns, one filled after another; a child is never cut in two between columns",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-height",
+          "description": "how tall the columns are, and whether those past the last one start a new row of columns",
+          "values": [
+            "nowrap",
+            "wrap",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-wrap",
+          "description": "how tall the columns are, and whether those past the last one start a new row of columns",
+          "values": [
+            "nowrap",
+            "wrap",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-fill",
+          "description": "whether the columns are about as tall as each other or filled one by one to the panel's height",
+          "values": [
+            "balance",
+            "auto",
+            "balance-all",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-span",
+          "description": "whether a child runs across every column",
+          "values": [
+            "none",
+            "all",
+            "var()"
+          ]
+        },
+        {
+          "name": "float",
+          "description": "puts a child of a block panel at that side, with the children after it beside it",
+          "values": [
+            "none",
+            "left",
+            "right",
+            "inline-start",
+            "inline-end",
+            "var()"
+          ]
+        },
+        {
+          "name": "clear",
+          "description": "starts a child below the floats of that side",
+          "values": [
+            "none",
+            "left",
+            "right",
+            "both",
+            "inline-start",
+            "inline-end",
+            "var()"
+          ]
+        },
+        {
+          "name": "shape-outside",
+          "description": "the outline of a float that the children beside it follow",
+          "values": [
+            "none",
+            "url()",
+            "var()"
+          ]
+        },
+        {
+          "name": "shape-margin",
+          "description": "how far they stay from the outline, and how opaque a picture is where it counts",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "shape-image-threshold",
+          "description": "how far they stay from the outline, and how opaque a picture is where it counts",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule",
+          "description": "the line drawn in each gap between columns, between rows, or in both",
           "values": [
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule",
+          "description": "the line drawn in each gap between columns, between rows, or in both",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule",
+          "description": "the line drawn in each gap between columns, between rows, or in both",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-width",
+          "description": "how thick the lines in the gaps are",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-width",
+          "description": "how thick the lines in the gaps are",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-width",
+          "description": "how thick the lines in the gaps are",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-style",
+          "description": "how the lines in the gaps are drawn",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-style",
+          "description": "how the lines in the gaps are drawn",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-style",
+          "description": "how the lines in the gaps are drawn",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-color",
+          "description": "the color of the lines in the gaps",
+          "values": [
+            "repeat()",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-color",
+          "description": "the color of the lines in the gaps",
+          "values": [
+            "repeat()",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-color",
+          "description": "the color of the lines in the gaps",
+          "values": [
+            "repeat()",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-break",
+          "description": "where the lines in the gaps are interrupted: by a child across the gap, never, or at every gap they cross",
+          "values": [
+            "normal",
+            "none",
+            "intersection",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-break",
+          "description": "where the lines in the gaps are interrupted: by a child across the gap, never, or at every gap they cross",
+          "values": [
+            "normal",
+            "none",
+            "intersection",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-break",
+          "description": "where the lines in the gaps are interrupted: by a child across the gap, never, or at every gap they cross",
+          "values": [
+            "normal",
+            "none",
+            "intersection",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-visibility-items",
+          "description": "whether lines are drawn beside empty cells",
+          "values": [
+            "normal",
+            "all",
+            "around",
+            "between",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-visibility-items",
+          "description": "whether lines are drawn beside empty cells",
+          "values": [
+            "normal",
+            "all",
+            "around",
+            "between",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-visibility-items",
+          "description": "whether lines are drawn beside empty cells",
+          "values": [
+            "normal",
+            "all",
+            "around",
+            "between",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-overlap",
+          "description": "which lines lie on top where they cross",
+          "values": [
+            "row-over-column",
+            "column-over-row",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-inset",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-start",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-end",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-start",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-end",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-inset-start",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-inset-end",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-cap",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-cap-start",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-cap-end",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-junction",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-junction-start",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "column-rule-inset-junction-end",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-cap",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-cap-start",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-cap-end",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-junction",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-junction-start",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "row-rule-inset-junction-end",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-inset-cap",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "rule-inset-junction",
+          "description": "how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction)",
+          "values": [
+            "overlap-join",
+            "var()"
+          ]
+        },
+        {
+          "name": "anchor-name",
+          "description": "names this element, so others can be placed by it",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "anchor-scope",
+          "description": "keeps those names to the elements inside this one",
+          "values": [
+            "none",
+            "all",
+            "var()"
+          ]
+        },
+        {
+          "name": "position-anchor",
+          "description": "the element a positioned one is placed by; auto is the panel a ::before or ::after is in",
+          "values": [
+            "normal",
+            "none",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "position-area",
+          "description": "the side of its anchor a positioned element goes to",
+          "values": [
+            "none",
+            "bottom",
+            "left",
+            "right",
+            "center",
+            "span-right",
+            "block-start",
+            "var()"
+          ]
+        },
+        {
+          "name": "position-try-fallbacks",
+          "description": "what a positioned element that does not fit tries instead, in turn",
+          "values": [
+            "none",
+            "flip-block",
+            "flip-inline",
+            "flip-start",
+            "flip-x",
+            "flip-y",
+            "var()"
+          ]
+        },
+        {
+          "name": "position-try",
+          "description": "what a positioned element that does not fit tries instead, in turn",
+          "values": [
+            "none",
+            "flip-block",
+            "flip-inline",
+            "flip-start",
+            "flip-x",
+            "flip-y",
+            "var()"
+          ]
+        },
+        {
+          "name": "position-try-order",
+          "description": "whether the place with the most room is tried first",
+          "values": [
+            "normal",
+            "most-width",
+            "most-height",
+            "most-block-size",
+            "most-inline-size",
+            "var()"
+          ]
+        },
+        {
+          "name": "position-visibility",
+          "description": "hides a positioned element whose anchor is missing or scrolled away, or that fits nowhere",
+          "values": [
+            "always",
+            "anchor-valid",
+            "anchor-visible",
+            "no-overflow",
             "var()"
           ]
         },
         {
           "name": "background-color",
-          "description": "the background, painted opaque",
+          "description": "the background, under the pictures",
           "values": [
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
             "var()"
           ]
         },
@@ -26657,9 +27958,28 @@
           "name": "background",
           "description": "the color and the picture layers in one",
           "values": [
-            "image",
+            "picture",
             "repeat",
+            "attachment",
+            "boxes",
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
             "var()"
           ]
         },
@@ -26672,6 +27992,9 @@
             "radial-gradient()",
             "conic-gradient()",
             "url()",
+            "image-set()",
+            "cross-fade()",
+            "filter()",
             "var()"
           ]
         },
@@ -26698,6 +28021,20 @@
           ]
         },
         {
+          "name": "background-position-x",
+          "description": "where each picture sits in one direction",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "background-position-y",
+          "description": "where each picture sits in one direction",
+          "values": [
+            "var()"
+          ]
+        },
+        {
           "name": "background-repeat",
           "description": "how each picture tiles",
           "values": [
@@ -26705,6 +28042,1412 @@
             "repeat-x",
             "repeat-y",
             "no-repeat",
+            "round",
+            "space",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-attachment",
+          "description": "whether a picture stays with its element, its content or the window it is in",
+          "values": [
+            "scroll",
+            "local",
+            "fixed",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-origin",
+          "description": "the box each picture is placed in",
+          "values": [
+            "border-box",
+            "padding-box",
+            "content-box",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-clip",
+          "description": "how far each picture and the color reach",
+          "values": [
+            "border-box",
+            "padding-box",
+            "content-box",
+            "text",
+            "border-area",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-blend-mode",
+          "description": "how each picture mixes with those below it and the color",
+          "values": [
+            "normal",
+            "multiply",
+            "screen",
+            "overlay",
+            "darken",
+            "lighten",
+            "color-dodge",
+            "color-burn",
+            "hard-light",
+            "soft-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "luminosity",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "box-shadow",
+          "description": "shadows around or inside the box",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline",
+          "description": "a line around the box that takes no room",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-width",
+          "description": "the width of the outline",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-style",
+          "description": "how the outline is drawn; auto is the IDE's focus ring",
+          "values": [
+            "none",
+            "auto",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-color",
+          "description": "the color of the outline; the text color when unset",
+          "values": [
+            "auto",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-offset",
+          "description": "the space between the box and its outline, or how far inside it when negative",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border",
+          "description": "the border of every side, as `1px solid #888`",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-width",
+          "description": "the width of each side",
+          "values": [
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-style",
+          "description": "how each side is drawn; a width alone draws a solid line",
+          "values": [
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-color",
+          "description": "the color of each side, the line of a separator",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-start",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-right",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-end",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-end",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-left",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-start",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline",
+          "description": "the border of one side or one axis",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-start-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-right-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-end-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-end-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-left-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-start-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-width",
+          "description": "the width of one side, or of both sides of an axis",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-start-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-right-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-end-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-end-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-left-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-start-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-style",
+          "description": "how one side is drawn, or both sides of an axis",
+          "values": [
+            "none",
+            "hidden",
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "groove",
+            "ridge",
+            "inset",
+            "outset",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-start-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-right-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-end-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-end-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-left-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-start-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-color",
+          "description": "the color of one side, or of both sides of an axis",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-radius",
+          "description": "how far the corners are cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top-left-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-start-start-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top-right-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-start-end-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom-right-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-end-end-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom-left-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-end-start-radius",
+          "description": "how far one corner is cut",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-shape",
+          "description": "the curve the corners are cut along",
+          "values": [
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-top-left-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-start-start-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-top-right-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-start-end-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-bottom-right-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-end-end-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-bottom-left-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-end-start-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-top-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-block-start-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-right-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-inline-end-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-bottom-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-block-end-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-left-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "corner-inline-start-shape",
+          "description": "the curve of one corner, or of both corners of an edge",
+          "values": [
+            "round",
+            "squircle",
+            "bevel",
+            "scoop",
+            "notch",
+            "square",
+            "superellipse()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-shape",
+          "description": "the outline the border follows, or the two it fills the space between",
+          "values": [
+            "none",
+            "xywh()",
+            "rect()",
+            "circle()",
+            "ellipse()",
+            "polygon()",
+            "path()",
+            "shape()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-image",
+          "description": "a picture cut in nine and drawn in place of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-image-source",
+          "description": "the picture",
+          "values": [
+            "none",
+            "url()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-image-slice",
+          "description": "where the picture is cut",
+          "values": [
+            "fill",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-image-width",
+          "description": "how wide its edges are drawn",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-image-outset",
+          "description": "how far beyond the box it reaches",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-image-repeat",
+          "description": "how its edges fill their sides",
+          "values": [
+            "repeat",
+            "round",
+            "space",
             "var()"
           ]
         },
@@ -26731,10 +29474,10 @@
         },
         {
           "name": "rotate",
-          "description": "turns what is painted",
+          "description": "turns what is painted, in the plane or around an axis",
           "values": [
             "none",
-            "angle",
+            "x",
             "var()"
           ]
         },
@@ -26759,6 +29502,55 @@
           ]
         },
         {
+          "name": "transform-box",
+          "description": "the box the origin and the shares of a transform are measured in",
+          "values": [
+            "border-box",
+            "content-box",
+            "fill-box",
+            "stroke-box",
+            "view-box",
+            "var()"
+          ]
+        },
+        {
+          "name": "transform-style",
+          "description": "whether what is inside turns with the element in one space",
+          "values": [
+            "flat",
+            "var()"
+          ]
+        },
+        {
+          "name": "perspective",
+          "description": "how far the eye is from what is inside: nearer makes a turn steeper",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "perspective-origin",
+          "description": "the point the eye looks at",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "top",
+            "bottom",
+            "var()"
+          ]
+        },
+        {
+          "name": "backface-visibility",
+          "description": "whether the element shows when it is turned away",
+          "values": [
+            "visible",
+            "hidden",
+            "var()"
+          ]
+        },
+        {
           "name": "filter",
           "description": "changes the picture of the element and everything in it",
           "values": [
@@ -26777,24 +29569,469 @@
           ]
         },
         {
+          "name": "backdrop-filter",
+          "description": "changes what shows through the element: the backgrounds of the panels around it and what its panel painted before it",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "opacity",
+          "description": "fades the element and everything in it",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mix-blend-mode",
+          "description": "how the element mixes with the backgrounds of the panels around it and what its panel painted before it",
+          "values": [
+            "plus-lighter",
+            "plus-darker",
+            "var()"
+          ]
+        },
+        {
+          "name": "isolation",
+          "description": "isolate keeps what is inside from mixing with what is behind",
+          "values": [
+            "auto",
+            "isolate",
+            "var()"
+          ]
+        },
+        {
+          "name": "clip-path",
+          "description": "the outline the element is cut along; clicks stay where the element is",
+          "values": [
+            "none",
+            "inset()",
+            "xywh()",
+            "rect()",
+            "circle()",
+            "ellipse()",
+            "polygon()",
+            "path()",
+            "shape()",
+            "var()"
+          ]
+        },
+        {
+          "name": "clip",
+          "description": "the older form of clip-path, for position: absolute alone",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask",
+          "description": "pictures that say how much of the element shows",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-image",
+          "description": "the pictures, the first on top",
+          "values": [
+            "none",
+            "url()",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-position",
+          "description": "where each picture sits",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "top",
+            "bottom",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-size",
+          "description": "the size of each picture",
+          "values": [
+            "cover",
+            "contain",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-repeat",
+          "description": "how each picture tiles",
+          "values": [
+            "repeat",
+            "repeat-x",
+            "repeat-y",
+            "no-repeat",
+            "round",
+            "space",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-origin",
+          "description": "the box each picture is placed in",
+          "values": [
+            "border-box",
+            "padding-box",
+            "content-box",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-clip",
+          "description": "how far each picture reaches",
+          "values": [
+            "border-box",
+            "padding-box",
+            "content-box",
+            "no-clip",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-composite",
+          "description": "how a picture is put together with those below it",
+          "values": [
+            "add",
+            "subtract",
+            "intersect",
+            "exclude",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-mode",
+          "description": "whether a picture's opacity or its lightness counts",
+          "values": [
+            "match-source",
+            "alpha",
+            "luminance",
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-border",
+          "description": "a picture cut in nine that masks the element",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-border-source",
+          "description": "a picture cut in nine that masks the element",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-border-slice",
+          "description": "a picture cut in nine that masks the element",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-border-width",
+          "description": "a picture cut in nine that masks the element",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-border-outset",
+          "description": "a picture cut in nine that masks the element",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-border-repeat",
+          "description": "a picture cut in nine that masks the element",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "mask-border-mode",
+          "description": "whether that picture's opacity or its lightness counts",
+          "values": [
+            "alpha",
+            "luminance",
+            "var()"
+          ]
+        },
+        {
+          "name": "object-fit",
+          "description": "how an SvgImage fills its box",
+          "values": [
+            "fill",
+            "contain",
+            "cover",
+            "none",
+            "scale-down",
+            "var()"
+          ]
+        },
+        {
+          "name": "object-position",
+          "description": "where in its box the picture sits",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "top",
+            "bottom",
+            "var()"
+          ]
+        },
+        {
+          "name": "object-view-box",
+          "description": "the part of the picture that is shown",
+          "values": [
+            "none",
+            "inset()",
+            "xywh()",
+            "rect()",
+            "var()"
+          ]
+        },
+        {
+          "name": "image-rendering",
+          "description": "whether an enlarged picture is smoothed or shows its pixels",
+          "values": [
+            "auto",
+            "smooth",
+            "crisp-edges",
+            "pixelated",
+            "var()"
+          ]
+        },
+        {
+          "name": "image-orientation",
+          "description": "whether a photo is turned as the camera noted",
+          "values": [
+            "from-image",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "fill",
+          "description": "the color inside the shapes of an SvgImage, and of their lines, where the SVG does not say",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke",
+          "description": "the color inside the shapes of an SvgImage, and of their lines, where the SVG does not say",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-color",
+          "description": "the color inside the shapes of an SvgImage, and of their lines, where the SVG does not say",
+          "values": [
+            "none",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "fill-opacity",
+          "description": "how much of each shows",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": "how much of each shows",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "fill-rule",
+          "description": "what of a shape that crosses itself is inside",
+          "values": [
+            "nonzero",
+            "evenodd",
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-width",
+          "description": "the width of the lines, and where in their dashes they begin",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": "the width of the lines, and where in their dashes they begin",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-linecap",
+          "description": "how a line ends",
+          "values": [
+            "butt",
+            "round",
+            "square",
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": "how two lines meet",
+          "values": [
+            "miter",
+            "round",
+            "bevel",
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-miterlimit",
+          "description": "how long the point of a sharp corner may be",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": "the lengths of the dashes and the gaps",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "paint-order",
+          "description": "which of the two is painted first",
+          "values": [
+            "normal",
+            "fill",
+            "stroke",
+            "markers",
+            "var()"
+          ]
+        },
+        {
+          "name": "color",
+          "description": "the text color",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
           "name": "font-weight",
-          "description": "bold from 600",
+          "description": "the face of the family nearest to the weight; without one, bold is drawn from 600",
           "values": [
             "normal",
             "bold",
+            "bolder",
+            "lighter",
             "var()"
           ]
         },
         {
           "name": "font-size",
-          "description": "the text size",
+          "description": "the text size; `medium` is the IDE's own 13px",
           "values": [
+            "larger",
+            "smaller",
             "var()"
           ]
         },
         {
           "name": "font-style",
-          "description": "italic text",
+          "description": "the italic face, or the upright letters leaning by the angle",
           "values": [
             "normal",
             "italic",
@@ -26803,21 +30040,263 @@
         },
         {
           "name": "font-family",
-          "description": "the first family listed",
+          "description": "the first family that is installed or that an `@font-face` names; `system-ui` is the IDE's font and `monospace` the editor's",
           "values": [
             "var()"
           ]
         },
         {
           "name": "font",
-          "description": "the style, weight, size and family in one",
+          "description": "the longhands in one, or a font of the IDE itself",
           "values": [
+            "caption",
+            "icon",
+            "menu",
+            "message-box",
+            "small-caption",
+            "status-bar",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-width",
+          "description": "the narrower or wider face of the family, where it has one",
+          "values": [
+            "normal",
+            "condensed",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-stretch",
+          "description": "the narrower or wider face of the family, where it has one",
+          "values": [
+            "normal",
+            "condensed",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-size-adjust",
+          "description": "the size at which the letters of any font are as tall (or wide) as asked",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-synthesis",
+          "description": "what may be drawn from another face when the font has none of its own",
+          "values": [
+            "none",
+            "weight",
+            "style",
+            "small-caps",
+            "position",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-synthesis-weight",
+          "description": "the same, one at a time",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-synthesis-style",
+          "description": "the same, one at a time",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-synthesis-small-caps",
+          "description": "the same, one at a time",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-synthesis-position",
+          "description": "the same, one at a time",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant",
+          "description": "the `font-variant-*` properties in one",
+          "values": [
+            "normal",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant-ligatures",
+          "description": "which letters join into one",
+          "values": [
+            "normal",
+            "none",
+            "common-ligatures",
+            "discretionary-ligatures",
+            "historical-ligatures",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant-caps",
+          "description": "small capitals, drawn from the large ones when the font has none",
+          "values": [
+            "normal",
+            "small-caps",
+            "all-small-caps",
+            "petite-caps",
+            "all-petite-caps",
+            "unicase",
+            "titling-caps",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant-numeric",
+          "description": "how the font writes digits",
+          "values": [
+            "normal",
+            "lining-nums",
+            "oldstyle-nums",
+            "proportional-nums",
+            "tabular-nums",
+            "diagonal-fractions",
+            "stacked-fractions",
+            "ordinal",
+            "slashed-zero",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant-east-asian",
+          "description": "which East Asian forms the font uses",
+          "values": [
+            "normal",
+            "simplified",
+            "traditional",
+            "full-width",
+            "proportional-width",
+            "ruby",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant-alternates",
+          "description": "other forms of the letters, by the names of `@font-feature-values`",
+          "values": [
+            "normal",
+            "historical-forms",
+            "stylistic()",
+            "styleset()",
+            "character-variant()",
+            "swash()",
+            "ornaments()",
+            "annotation()",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant-position",
+          "description": "the font's own subscript and superscript letters, or smaller ones raised or lowered",
+          "values": [
+            "normal",
+            "sub",
+            "super",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variant-emoji",
+          "description": "whether a symbol that has both is an emoji or a letter",
+          "values": [
+            "normal",
+            "text",
+            "emoji",
+            "unicode",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-feature-settings",
+          "description": "the OpenType features of the font by their tags",
+          "values": [
+            "normal",
+            "on",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-variation-settings",
+          "description": "the axes of a variable font that an `@font-face` ships",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-kerning",
+          "description": "whether pairs of letters move closer; `auto` is what the IDE does",
+          "values": [
+            "auto",
+            "normal",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-optical-sizing",
+          "description": "whether a variable font with an optical size follows the text size",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "font-palette",
+          "description": "the colors of a color font that an `@font-face` ships, or those of `@font-palette-values`",
+          "values": [
+            "normal",
+            "light",
+            "dark",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-rendering",
+          "description": "whether kerning and ligatures are used, and whether letters sit on whole pixels",
+          "values": [
+            "auto",
             "var()"
           ]
         },
         {
           "name": "letter-spacing",
           "description": "the space between letters",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "word-spacing",
+          "description": "wider or narrower spaces between words, on the same components as `text-transform`",
           "values": [
             "normal",
             "var()"
@@ -26832,45 +30311,29 @@
           ]
         },
         {
-          "name": "opacity",
-          "description": "fades the element and everything in it",
-          "values": [
-            "var()"
-          ]
-        },
-        {
           "name": "text-transform",
-          "description": "the case the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written",
+          "description": "the letters the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written",
           "values": [
             "none",
             "uppercase",
             "lowercase",
             "capitalize",
-            "var()"
-          ]
-        },
-        {
-          "name": "content",
-          "description": "the generated text of a `::before` or `::after`",
-          "values": [
-            "strings",
-            "open-quote",
-            "close-quote",
-            "none",
-            "var()"
-          ]
-        },
-        {
-          "name": "word-spacing",
-          "description": "extra space between words, on the same components as `text-transform`",
-          "values": [
-            "normal",
+            "full-width",
+            "full-size-kana",
+            "math-auto",
             "var()"
           ]
         },
         {
           "name": "text-indent",
-          "description": "the space before the text of a one-line component",
+          "description": "the space before the first line, or before every other line",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "tab-size",
+          "description": "how wide a tab is",
           "values": [
             "var()"
           ]
@@ -26881,330 +30344,1257 @@
           "values": [
             "none",
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
             "var()"
           ]
         },
         {
-          "name": "box-shadow",
-          "description": "shadows around or inside the box",
+          "name": "white-space",
+          "description": "what spaces and line breaks do; a label is one line until it asks for `normal` or another keyword that wraps",
+          "values": [
+            "normal",
+            "nowrap",
+            "pre",
+            "pre-wrap",
+            "pre-line",
+            "break-spaces",
+            "var()"
+          ]
+        },
+        {
+          "name": "white-space-collapse",
+          "description": "whether runs of spaces and line breaks are kept",
+          "values": [
+            "collapse",
+            "preserve",
+            "preserve-breaks",
+            "preserve-spaces",
+            "break-spaces",
+            "var()"
+          ]
+        },
+        {
+          "name": "white-space-trim",
+          "description": "the spaces at the ends of the text",
           "values": [
             "none",
-            "light-dark()",
+            "discard-before",
+            "discard-after",
+            "discard-inner",
             "var()"
           ]
         },
         {
-          "name": "outline",
-          "description": "a line around the box that takes no room",
+          "name": "text-wrap",
+          "description": "whether the text wraps and how its lines are filled",
+          "values": [
+            "wrap",
+            "nowrap",
+            "balance",
+            "pretty",
+            "stable",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-wrap-mode",
+          "description": "whether the text wraps",
+          "values": [
+            "wrap",
+            "nowrap",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-wrap-style",
+          "description": "lines of even width, or no last line of one short word",
+          "values": [
+            "auto",
+            "balance",
+            "pretty",
+            "stable",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow-wrap",
+          "description": "whether a word longer than the line breaks",
+          "values": [
+            "normal",
+            "break-word",
+            "anywhere",
+            "var()"
+          ]
+        },
+        {
+          "name": "word-wrap",
+          "description": "whether a word longer than the line breaks",
+          "values": [
+            "normal",
+            "break-word",
+            "anywhere",
+            "var()"
+          ]
+        },
+        {
+          "name": "word-break",
+          "description": "where a word may break",
+          "values": [
+            "normal",
+            "break-all",
+            "keep-all",
+            "break-word",
+            "var()"
+          ]
+        },
+        {
+          "name": "line-break",
+          "description": "the rules of East Asian line breaks",
+          "values": [
+            "auto",
+            "loose",
+            "normal",
+            "strict",
+            "anywhere",
+            "var()"
+          ]
+        },
+        {
+          "name": "hyphens",
+          "description": "a line may break at the soft hyphens of the text; the IDE ships no hyphenation dictionary, so `auto` does the same",
+          "values": [
+            "manual",
+            "none",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "hyphenate-character",
+          "description": "what is shown where a word is broken",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "hyphenate-limit-chars",
+          "description": "the shortest word that is broken, and the fewest letters before and after the break",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "hyphenate-limit-lines",
+          "description": "how many lines in a row may end in a broken word",
+          "values": [
+            "no-limit",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-overflow",
+          "description": "what is shown where a line is cut; a component cuts with an ellipsis by itself",
+          "values": [
+            "clip",
+            "ellipsis",
+            "var()"
+          ]
+        },
+        {
+          "name": "line-clamp",
+          "description": "the most lines shown, the last one cut with an ellipsis",
           "values": [
             "none",
-            "light-dark()",
             "var()"
           ]
         },
         {
-          "name": "outline-width",
-          "description": "the width of the outline",
-          "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "outline-style",
-          "description": "how the outline is drawn",
+          "name": "-webkit-line-clamp",
+          "description": "the most lines shown, the last one cut with an ellipsis",
           "values": [
             "none",
-            "solid",
-            "dashed",
-            "dotted",
-            "var()"
-          ]
-        },
-        {
-          "name": "outline-color",
-          "description": "the color of the outline; the text color when unset",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "outline-offset",
-          "description": "the space between the box and its outline",
-          "values": [
             "var()"
           ]
         },
         {
           "name": "text-align",
-          "description": "where one line of text sits in a label, a link, a button, a check box or a one-line input",
+          "description": "where the text sits in a label, a link, a button, a check box or a one-line input",
           "values": [
             "start",
             "center",
             "end",
             "left",
             "right",
+            "justify",
+            "match-parent",
             "var()"
           ]
         },
         {
-          "name": "white-space",
-          "description": "pre and nowrap stop a text area wrapping its lines",
+          "name": "text-align-last",
+          "description": "where the last line of a wrapped text sits",
+          "values": [
+            "auto",
+            "start",
+            "end",
+            "left",
+            "right",
+            "center",
+            "justify",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-justify",
+          "description": "which gaps grow in a justified line",
+          "values": [
+            "auto",
+            "none",
+            "inter-word",
+            "inter-character",
+            "var()"
+          ]
+        },
+        {
+          "name": "vertical-align",
+          "description": "where the text sits in a box taller than it, or how far it is raised",
+          "values": [
+            "baseline",
+            "top",
+            "middle",
+            "bottom",
+            "text-top",
+            "text-bottom",
+            "sub",
+            "super",
+            "var()"
+          ]
+        },
+        {
+          "name": "baseline-shift",
+          "description": "how far the text is raised",
+          "values": [
+            "sub",
+            "super",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-box",
+          "description": "the room above the capitals and below the baseline taken off",
           "values": [
             "normal",
-            "pre-wrap",
-            "pre",
-            "nowrap",
+            "trim-start",
+            "trim-end",
+            "trim-both",
             "var()"
           ]
         },
         {
-          "name": "border",
-          "description": "the width and color of the outline, as `1px solid #888`",
+          "name": "text-box-trim",
+          "description": "which end of the text is trimmed",
+          "values": [
+            "none",
+            "trim-start",
+            "trim-end",
+            "trim-both",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-box-edge",
+          "description": "what it is trimmed to",
+          "values": [
+            "auto",
+            "text",
+            "cap",
+            "ex",
+            "alphabetic",
+            "var()"
+          ]
+        },
+        {
+          "name": "hanging-punctuation",
+          "description": "punctuation that hangs outside the lines, in the padding",
+          "values": [
+            "none",
+            "first",
+            "last",
+            "force-end",
+            "allow-end",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-autospace",
+          "description": "the gap between ideographs and the letters and digits beside them",
+          "values": [
+            "normal",
+            "auto",
+            "no-autospace",
+            "ideograph-alpha",
+            "ideograph-numeric",
+            "insert",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-spacing-trim",
+          "description": "the empty half of full-width punctuation",
+          "values": [
+            "normal",
+            "space-all",
+            "space-first",
+            "trim-start",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-fit",
+          "description": "letters that grow or shrink until the text fills its box",
+          "values": [
+            "none",
+            "grow",
+            "shrink",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-size-adjust",
+          "description": "nothing, as in a desktop browser: only a phone enlarges text by itself",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "-webkit-text-size-adjust",
+          "description": "nothing, as in a desktop browser: only a phone enlarges text by itself",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-decoration",
+          "description": "a line under, over or through the text of a link, a label, a button, a check box or a text input; on a panel, of the labels, links, check boxes and radios in it",
+          "values": [
+            "style",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-decoration-line",
+          "description": "which lines; the two errors are the IDE's own marks",
+          "values": [
+            "none",
+            "underline",
+            "overline",
+            "line-through",
+            "spelling-error",
+            "grammar-error",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-decoration-style",
+          "description": "how the lines are drawn",
           "values": [
             "solid",
+            "double",
+            "dotted",
+            "dashed",
+            "wavy",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-decoration-color",
+          "description": "their color",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-decoration-thickness",
+          "description": "how thick they are",
+          "values": [
+            "auto",
+            "from-font",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-decoration-inset",
+          "description": "how much shorter they are than the text",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-decoration-skip-ink",
+          "description": "whether they leave a gap where a letter crosses them",
+          "values": [
+            "auto",
             "none",
-            "light-dark()",
+            "all",
             "var()"
           ]
         },
         {
-          "name": "border-width",
-          "description": "the outline's width",
+          "name": "text-underline-offset",
+          "description": "how far the underline is below the text",
           "values": [
+            "auto",
             "var()"
           ]
         },
         {
-          "name": "border-color",
-          "description": "the outline's color, the line of a separator",
+          "name": "text-underline-position",
+          "description": "which place the underline starts from",
+          "values": [
+            "auto",
+            "from-font",
+            "under",
+            "left",
+            "right",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-emphasis",
+          "description": "`text-emphasis-style` and `text-emphasis-color` in one",
           "values": [
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
             "var()"
           ]
         },
         {
-          "name": "border-top",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "text-emphasis-style",
+          "description": "a mark beside every character",
           "values": [
             "none",
-            "light-dark()",
+            "circle",
+            "double-circle",
             "var()"
           ]
         },
         {
-          "name": "border-block-start",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "text-emphasis-color",
+          "description": "its color",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-emphasis-position",
+          "description": "the side it is on",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "-webkit-text-fill-color",
+          "description": "the color that fills the letters",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "-webkit-text-stroke",
+          "description": "a line around every letter",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "-webkit-text-stroke-width",
+          "description": "its width",
+          "values": [
+            "thin",
+            "medium",
+            "thick",
+            "var()"
+          ]
+        },
+        {
+          "name": "-webkit-text-stroke-color",
+          "description": "its color",
+          "values": [
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "direction",
+          "description": "which way the text and the children of a panel run",
+          "values": [
+            "ltr",
+            "rtl",
+            "var()"
+          ]
+        },
+        {
+          "name": "unicode-bidi",
+          "description": "how letters of the two directions are ordered",
+          "values": [
+            "normal",
+            "embed",
+            "isolate",
+            "bidi-override",
+            "isolate-override",
+            "plaintext",
+            "var()"
+          ]
+        },
+        {
+          "name": "writing-mode",
+          "description": "a label, a link, a button, a check box or a radio whose text runs down or up",
+          "values": [
+            "horizontal-tb",
+            "vertical-rl",
+            "vertical-lr",
+            "sideways-rl",
+            "sideways-lr",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-orientation",
+          "description": "whether the letters of a vertical text stand",
+          "values": [
+            "mixed",
+            "upright",
+            "sideways",
+            "var()"
+          ]
+        },
+        {
+          "name": "glyph-orientation-vertical",
+          "description": "the first name of `text-orientation`",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-combine-upright",
+          "description": "a vertical text set in the square of one letter",
           "values": [
             "none",
-            "light-dark()",
+            "all",
             "var()"
           ]
         },
         {
-          "name": "border-right",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "content",
+          "description": "the generated content of a `::before`, an `::after` or a `::marker`",
+          "values": [
+            "quotes",
+            "gradients",
+            "none",
+            "counter()",
+            "counters()",
+            "url()",
+            "var()"
+          ]
+        },
+        {
+          "name": "quotes",
+          "description": "what `open-quote` and `close-quote` write at each depth",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "counter-reset",
+          "description": "counters that start at an element",
           "values": [
             "none",
-            "light-dark()",
             "var()"
           ]
         },
         {
-          "name": "border-inline-end",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "counter-increment",
+          "description": "counters that go on at an element",
           "values": [
             "none",
-            "light-dark()",
             "var()"
           ]
         },
         {
-          "name": "border-bottom",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "counter-set",
+          "description": "counters given a value at an element",
           "values": [
             "none",
-            "light-dark()",
             "var()"
           ]
         },
         {
-          "name": "border-block-end",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "list-style",
+          "description": "the three below in one",
+          "values": [
+            "type",
+            "position",
+            "picture",
+            "var()"
+          ]
+        },
+        {
+          "name": "list-style-type",
+          "description": "the mark of an element with `display: list-item`",
           "values": [
             "none",
-            "light-dark()",
+            "symbols()",
             "var()"
           ]
         },
         {
-          "name": "border-left",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "list-style-position",
+          "description": "whether the mark is in the text or before the box",
+          "values": [
+            "inside",
+            "outside",
+            "var()"
+          ]
+        },
+        {
+          "name": "list-style-image",
+          "description": "a picture in place of the mark",
           "values": [
             "none",
-            "light-dark()",
+            "gradients",
+            "url()",
             "var()"
           ]
         },
         {
-          "name": "border-inline-start",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "break-before",
+          "description": "in a panel with columns, whether a child starts a new one or stays with the child before it",
+          "values": [
+            "auto",
+            "avoid",
+            "column",
+            "var()"
+          ]
+        },
+        {
+          "name": "break-after",
+          "description": "the same for the child after it",
+          "values": [
+            "auto",
+            "avoid",
+            "column",
+            "var()"
+          ]
+        },
+        {
+          "name": "break-inside",
+          "description": "nothing more: a component is never cut between two columns",
+          "values": [
+            "auto",
+            "avoid",
+            "var()"
+          ]
+        },
+        {
+          "name": "initial-letter",
+          "description": "how tall `::first-letter` is, and how many lines it goes down",
+          "values": [
+            "normal",
+            "lines",
+            "var()"
+          ]
+        },
+        {
+          "name": "transition",
+          "description": "moves a change of any property over the time, run by the host: numbers, lengths, colors, lists and transforms are blended, and what cannot be blended changes at once (with `allow-discrete`, half way, and `display` as the web does); a change back takes only the time it was under way; a reveal opens and closes by its height",
           "values": [
             "none",
-            "light-dark()",
             "var()"
           ]
         },
         {
-          "name": "border-block",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "transition-property",
+          "description": "what the transition moves; a custom property moves with an `@property` that says its type",
+          "values": [
+            "all",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "transition-duration",
+          "description": "how long each takes",
+          "values": [
+            "times",
+            "var()"
+          ]
+        },
+        {
+          "name": "transition-timing-function",
+          "description": "the curve each follows",
+          "values": [
+            "cubic-bezier()",
+            "steps()",
+            "linear()",
+            "var()"
+          ]
+        },
+        {
+          "name": "transition-delay",
+          "description": "how long each waits; a negative one starts part way through",
+          "values": [
+            "times",
+            "var()"
+          ]
+        },
+        {
+          "name": "transition-behavior",
+          "description": "whether what cannot be blended waits for its transition too",
+          "values": [
+            "normal",
+            "allow-discrete",
+            "var()"
+          ]
+        },
+        {
+          "name": "interpolate-size",
+          "description": "whether a size moves to and from `auto`; inherited, so set it on the root",
+          "values": [
+            "numeric-only",
+            "allow-keywords",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation",
+          "description": "runs the `@keyframes` rule of each name, run by the host; a later one of a list wins",
           "values": [
             "none",
-            "light-dark()",
             "var()"
           ]
         },
         {
-          "name": "border-inline",
-          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "name": "animation-name",
+          "description": "the names of the animations",
           "values": [
             "none",
-            "light-dark()",
             "var()"
           ]
         },
         {
-          "name": "border-top-width",
-          "description": "the width of one side of the border",
+          "name": "animation-duration",
+          "description": "how long one run of each takes",
+          "values": [
+            "times",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-delay",
+          "description": "how long each waits; a negative one starts part way through",
+          "values": [
+            "times",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-timing-function",
+          "description": "the curve between two keyframes; a keyframe may set its own",
+          "values": [
+            "cubic-bezier()",
+            "steps()",
+            "linear()",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-iteration-count",
+          "description": "how many times each runs",
+          "values": [
+            "infinite",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-direction",
+          "description": "which way each run goes",
+          "values": [
+            "normal",
+            "reverse",
+            "alternate",
+            "alternate-reverse",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-fill-mode",
+          "description": "whether the first and the last keyframe hold outside the run",
+          "values": [
+            "none",
+            "forwards",
+            "backwards",
+            "both",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-play-state",
+          "description": "stops each where it is, and goes on from there",
+          "values": [
+            "running",
+            "paused",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-composition",
+          "description": "whether a keyframe's value replaces the style's own or is added to it",
+          "values": [
+            "replace",
+            "add",
+            "accumulate",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-timeline",
+          "description": "drives each animation by how far a scroll pane (or a list or a text area that scrolls) is scrolled, or by how far the element is through the visible part of one, in place of time",
+          "values": [
+            "auto",
+            "none",
+            "root",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-range",
+          "description": "the part of the timeline each animation runs over",
+          "values": [
+            "contain",
+            "entry",
+            "exit",
+            "entry-crossing",
+            "exit-crossing",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-range-start",
+          "description": "one end of the animation range",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-range-end",
+          "description": "one end of the animation range",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-timeline",
+          "description": "names the scrolling of this element, for an `animation-timeline` in it",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "view-timeline",
+          "description": "names how far this element is through the visible part of its scroll pane, for an `animation-timeline` in it",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-timeline-name",
+          "description": "the name alone",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "view-timeline-name",
+          "description": "the name alone",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "timeline-trigger-name",
+          "description": "the name alone",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-timeline-axis",
+          "description": "the axis alone",
+          "values": [
+            "block",
+            "inline",
+            "x",
+            "y",
+            "var()"
+          ]
+        },
+        {
+          "name": "view-timeline-axis",
+          "description": "the axis alone",
+          "values": [
+            "block",
+            "inline",
+            "x",
+            "y",
+            "var()"
+          ]
+        },
+        {
+          "name": "view-timeline-inset",
+          "description": "takes the ends of the visible part in by this much",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "timeline-scope",
+          "description": "lets every element in this one use a name that one of them gives",
+          "values": [
+            "all",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "trigger-scope",
+          "description": "lets every element in this one use a name that one of them gives",
+          "values": [
+            "all",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-trigger",
+          "description": "holds each animation until its trigger turns on: play, play-once, play-forwards, play-backwards, pause, reset, replay, none, first for turning on and then for turning off",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "timeline-trigger",
+          "description": "a trigger that turns on while the timeline is in the first range, and off when it leaves the second",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "timeline-trigger-source",
+          "description": "the timeline the trigger watches",
           "values": [
             "var()"
           ]
         },
         {
-          "name": "border-block-start-width",
-          "description": "the width of one side of the border",
+          "name": "timeline-trigger-activation-range",
+          "description": "where the trigger turns on",
           "values": [
             "var()"
           ]
         },
         {
-          "name": "border-right-width",
-          "description": "the width of one side of the border",
+          "name": "timeline-trigger-activation-range-start",
+          "description": "where the trigger turns on",
           "values": [
             "var()"
           ]
         },
         {
-          "name": "border-inline-end-width",
-          "description": "the width of one side of the border",
+          "name": "timeline-trigger-activation-range-end",
+          "description": "where the trigger turns on",
           "values": [
             "var()"
           ]
         },
         {
-          "name": "border-bottom-width",
-          "description": "the width of one side of the border",
+          "name": "timeline-trigger-active-range",
+          "description": "where the trigger stays on",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "timeline-trigger-active-range-start",
+          "description": "where the trigger stays on",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "timeline-trigger-active-range-end",
+          "description": "where the trigger stays on",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "will-change",
+          "description": "accepted, and does nothing: it is a hint, and the host has nothing to get ready before something moves",
+          "values": [
+            "auto",
+            "scroll-position",
+            "contents",
+            "var()"
+          ]
+        },
+        {
+          "name": "offset-path",
+          "description": "a way the element moves along, painted there as a transform is: its layout stays",
+          "values": [
+            "none",
+            "path()",
+            "shape()",
+            "ray()",
+            "var()"
+          ]
+        },
+        {
+          "name": "offset-distance",
+          "description": "how far along the way the element is; animate it to move the element",
           "values": [
             "var()"
           ]
         },
         {
-          "name": "border-block-end-width",
-          "description": "the width of one side of the border",
+          "name": "offset-rotate",
+          "description": "turns the element with the way, or by a fixed angle",
           "values": [
+            "auto",
+            "reverse",
             "var()"
           ]
         },
         {
-          "name": "border-left-width",
-          "description": "the width of one side of the border",
+          "name": "offset-anchor",
+          "description": "the point of the element that sits on the way, its transform origin for auto",
           "values": [
+            "auto",
             "var()"
           ]
         },
         {
-          "name": "border-inline-start-width",
-          "description": "the width of one side of the border",
+          "name": "offset-position",
+          "description": "where a ray(), a circle() or an ellipse() with no place of its own starts",
           "values": [
+            "normal",
+            "auto",
             "var()"
           ]
         },
         {
-          "name": "border-top-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-block-start-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-right-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-inline-end-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-bottom-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-block-end-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-left-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-inline-start-color",
-          "description": "the color of one side of the border",
-          "values": [
-            "light-dark()",
-            "var()"
-          ]
-        },
-        {
-          "name": "border-radius",
-          "description": "the corner radius of the outline and the background",
+          "name": "offset",
+          "description": "all of the way in one",
           "values": [
             "var()"
           ]
         },
         {
           "name": "accent-color",
-          "description": "the fill of a progress bar, the mark of a check box, the selected row of a combo box",
+          "description": "the fill of a progress bar, the mark of a check box and a radio, the filled part of a slider, the selected row of a combo box",
           "values": [
+            "auto",
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "none takes the native look off a button, an input, a check box, a radio, a combo box or a progress bar, so only the stylesheet draws it; base-select does too and keeps the arrow of a combo box",
+          "values": [
+            "auto",
+            "none",
+            "base-select",
             "var()"
           ]
         },
@@ -27212,7 +31602,259 @@
           "name": "caret-color",
           "description": "the text cursor of a text input",
           "values": [
+            "auto",
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "caret-shape",
+          "description": "the shape of the text cursor",
+          "values": [
+            "auto",
+            "bar",
+            "block",
+            "underscore",
+            "var()"
+          ]
+        },
+        {
+          "name": "caret-animation",
+          "description": "manual keeps the text cursor from blinking",
+          "values": [
+            "auto",
+            "manual",
+            "var()"
+          ]
+        },
+        {
+          "name": "caret",
+          "description": "the color, the shape and the blinking of the text cursor at once",
+          "values": [
+            "auto",
+            "bar",
+            "block",
+            "underscore",
+            "manual",
+            "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
+            "var()"
+          ]
+        },
+        {
+          "name": "color-scheme",
+          "description": "which side of light-dark() the element and what is in it take, and which colors its controls have, whatever theme the IDE has; light dark follows the IDE, as normal does",
+          "values": [
+            "normal",
+            "light",
+            "dark",
+            "only",
+            "var()"
+          ]
+        },
+        {
+          "name": "cursor",
+          "description": "the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link); url() takes a picture and the point of it that clicks, with keywords after it to fall back to",
+          "values": [
+            "auto",
+            "default",
+            "none",
+            "context-menu",
+            "help",
+            "pointer",
+            "progress",
+            "wait",
+            "cell",
+            "crosshair",
+            "text",
+            "vertical-text",
+            "alias",
+            "copy",
+            "move",
+            "no-drop",
+            "not-allowed",
+            "grab",
+            "grabbing",
+            "all-scroll",
+            "col-resize",
+            "row-resize",
+            "n-resize",
+            "e-resize",
+            "s-resize",
+            "w-resize",
+            "ne-resize",
+            "nw-resize",
+            "se-resize",
+            "sw-resize",
+            "ew-resize",
+            "ns-resize",
+            "nesw-resize",
+            "nwse-resize",
+            "zoom-in",
+            "zoom-out",
+            "inherit",
+            "url()",
+            "var()"
+          ]
+        },
+        {
+          "name": "pointer-events",
+          "description": "none lets clicks, hovering and the wheel through to what is under the element; the values for SVG shapes mean auto here",
+          "values": [
+            "auto",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "user-select",
+          "description": "text lets the user select a label's text and copy it, all selects it whole with one click; auto is the IDE's way: inputs and HTML can be selected, labels cannot",
+          "values": [
+            "auto",
+            "text",
+            "none",
+            "all",
+            "var()"
+          ]
+        },
+        {
+          "name": "interactivity",
+          "description": "inert keeps the pointer and the keyboard off the element and everything in it",
+          "values": [
+            "auto",
+            "inert",
+            "var()"
+          ]
+        },
+        {
+          "name": "touch-action",
+          "description": "the ways a finger on a touch screen may scroll from the element",
+          "values": [
+            "auto",
+            "none",
+            "manipulation",
+            "pan-x",
+            "pan-y",
+            "pan-left",
+            "pan-right",
+            "pan-up",
+            "pan-down",
+            "pinch-zoom",
+            "var()"
+          ]
+        },
+        {
+          "name": "resize",
+          "description": "lets the user drag the bottom right corner of the element to size it",
+          "values": [
+            "none",
+            "both",
+            "horizontal",
+            "vertical",
+            "inline",
+            "block",
+            "var()"
+          ]
+        },
+        {
+          "name": "window-drag",
+          "description": "move lets the user drag the dialog, popup or window by the element",
+          "values": [
+            "none",
+            "move",
+            "var()"
+          ]
+        },
+        {
+          "name": "frame-sizing",
+          "description": "makes a web view as tall or as wide as the page in it",
+          "values": [
+            "auto",
+            "content-height",
+            "content-width",
+            "content-block-size",
+            "content-inline-size",
+            "var()"
+          ]
+        },
+        {
+          "name": "ime-mode",
+          "description": "whether the input method for languages such as Japanese is on when the input gets the keyboard",
+          "values": [
+            "auto",
+            "normal",
+            "active",
+            "inactive",
+            "disabled",
+            "var()"
+          ]
+        },
+        {
+          "name": "speak-as",
+          "description": "how a screen reader says the text: letter by letter, digit by digit, with or without its punctuation",
+          "values": [
+            "normal",
+            "spell-out",
+            "digits",
+            "literal-punctuation",
+            "no-punctuation",
+            "var()"
+          ]
+        },
+        {
+          "name": "interest-delay-start",
+          "description": "how long the pointer rests before the tooltip shows, and how long it stays after the pointer left",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "interest-delay-end",
+          "description": "how long the pointer rests before the tooltip shows, and how long it stays after the pointer left",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "interest-delay",
+          "description": "the two delays of a tooltip at once",
+          "values": [
+            "normal",
             "var()"
           ]
         },
@@ -27222,6 +31864,23 @@
           "values": [
             "auto",
             "light-dark()",
+            "color-mix()",
+            "contrast-color()",
+            "alpha()",
+            "rgb()",
+            "hsl()",
+            "hwb()",
+            "lab()",
+            "lch()",
+            "oklab()",
+            "oklch()",
+            "color()",
+            "currentcolor",
+            "transparent",
+            "Canvas",
+            "CanvasText",
+            "AccentColor",
+            "AccentColorText",
             "var()"
           ]
         },
@@ -27236,143 +31895,349 @@
           ]
         },
         {
-          "name": "transition",
-          "description": "moves a change of a size, margin, padding, color, font size, opacity, transform, filter or background over the time, run by the host; a reveal opens and closes by its height",
+          "name": "scrollbar-gutter",
+          "description": "stable keeps the room of the scroll bar free while nothing scrolls; stable both-edges leaves as much on the other side",
           "values": [
+            "auto",
+            "stable",
+            "both-edges",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-behavior",
+          "description": "smooth glides to where scrollTo() and a snap go",
+          "values": [
+            "auto",
+            "smooth",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-axis-lock",
+          "description": "none lets a touchpad scroll down and across at the same time",
+          "values": [
+            "auto",
             "none",
             "var()"
           ]
         },
         {
-          "name": "animation",
-          "description": "runs the `@keyframes` rule of that name, run by the host",
+          "name": "overscroll-behavior",
+          "description": "contain and none keep the wheel from scrolling what is around once the end is reached",
           "values": [
-            "var()"
-          ]
-        },
-        {
-          "name": "animation-name",
-          "description": "the name of the animation",
-          "values": [
+            "auto",
+            "contain",
             "none",
             "var()"
           ]
         },
         {
-          "name": "animation-duration",
-          "description": "the duration of the animation",
+          "name": "overscroll-behavior-x",
+          "description": "contain and none keep the wheel from scrolling what is around once the end is reached",
           "values": [
-            "time",
+            "auto",
+            "contain",
+            "none",
             "var()"
           ]
         },
         {
-          "name": "animation-delay",
-          "description": "the delay of the animation",
+          "name": "overscroll-behavior-y",
+          "description": "contain and none keep the wheel from scrolling what is around once the end is reached",
           "values": [
-            "time",
+            "auto",
+            "contain",
+            "none",
             "var()"
           ]
         },
         {
-          "name": "animation-timing-function",
-          "description": "the easing of the animation",
+          "name": "overscroll-behavior-inline",
+          "description": "contain and none keep the wheel from scrolling what is around once the end is reached",
           "values": [
-            "easing",
+            "auto",
+            "contain",
+            "none",
             "var()"
           ]
         },
         {
-          "name": "animation-iteration-count",
-          "description": "the count of the animation",
+          "name": "overscroll-behavior-block",
+          "description": "contain and none keep the wheel from scrolling what is around once the end is reached",
           "values": [
-            "infinite",
+            "auto",
+            "contain",
+            "none",
             "var()"
           ]
         },
         {
-          "name": "animation-direction",
-          "description": "the direction of the animation",
+          "name": "overflow-anchor",
+          "description": "auto keeps what the user looks at in place when something above it grows; none leaves an element out of that, or a whole scroll pane",
           "values": [
-            "normal",
-            "reverse",
-            "alternate",
-            "alternate-reverse",
+            "auto",
+            "none",
             "var()"
           ]
         },
         {
-          "name": "animation-fill-mode",
-          "description": "the fill of the animation",
+          "name": "scroll-initial-target",
+          "description": "nearest opens the scroll pane at this element",
           "values": [
             "none",
-            "forwards",
-            "backwards",
+            "nearest",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-snap-type",
+          "description": "scrolling comes to rest at the elements that have a scroll-snap-align: always, or when one is near",
+          "values": [
+            "none",
+            "x",
+            "y",
+            "inline",
+            "block",
             "both",
+            "mandatory",
+            "proximity",
             "var()"
           ]
         },
         {
-          "name": "container-type",
-          "description": "makes the element a container that its descendants' `@container` rules measure",
+          "name": "scroll-snap-align",
+          "description": "which edge of the element comes to rest at that edge of the scroll pane, down and then across",
+          "values": [
+            "none",
+            "start",
+            "center",
+            "end",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-snap-stop",
+          "description": "always stops at this element however hard the user scrolls",
           "values": [
             "normal",
-            "size",
-            "inline-size",
+            "always",
             "var()"
           ]
         },
         {
-          "name": "container-name",
-          "description": "names the container, for `@container name (...)`",
-          "values": [
-            "names",
-            "none",
-            "var()"
-          ]
-        },
-        {
-          "name": "container",
-          "description": "the name and the type of a container in one",
+          "name": "scroll-margin",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
           "values": [
             "var()"
           ]
         },
         {
-          "name": "aspect-ratio",
-          "description": "sizes the other side from a width or a height in px (a box with neither is warned)",
+          "name": "scroll-margin-top",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
           "values": [
-            "ratio",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-right",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-bottom",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-left",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-block",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-inline",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-block-start",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-block-end",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-inline-start",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-margin-inline-end",
+          "description": "the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
             "auto",
             "var()"
           ]
         },
         {
-          "name": "text-decoration",
-          "description": "a line under or through the text of a link, a label, a button, a check box or a text input",
+          "name": "scroll-padding-top",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
           "values": [
-            "none",
-            "underline",
-            "line-through",
+            "auto",
             "var()"
           ]
         },
         {
-          "name": "cursor",
-          "description": "the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link)",
+          "name": "scroll-padding-right",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
           "values": [
             "auto",
-            "default",
-            "pointer",
-            "text",
-            "wait",
-            "progress",
-            "not-allowed",
-            "crosshair",
-            "move",
-            "grab",
-            "grabbing",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-bottom",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-left",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-block",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-inline",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-block-start",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-block-end",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-inline-start",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "scroll-padding-inline-end",
+          "description": "the room at the edges of the scroll pane that an element scrolled to stays out of",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "print-color-adjust",
+          "description": "nothing to see: a screen always shows the colors you wrote, and an IDE prints no page",
+          "values": [
+            "economy",
+            "exact",
+            "var()"
+          ]
+        },
+        {
+          "name": "color-adjust",
+          "description": "nothing to see: a screen always shows the colors you wrote, and an IDE prints no page",
+          "values": [
+            "economy",
+            "exact",
+            "var()"
+          ]
+        },
+        {
+          "name": "forced-color-adjust",
+          "description": "nothing to see: the IDE never puts its own colors in place of yours, whatever theme it has",
+          "values": [
+            "auto",
+            "none",
+            "preserve-parent-color",
+            "var()"
+          ]
+        },
+        {
+          "name": "dynamic-range-limit",
+          "description": "nothing to see: an IDE draws in the standard range, so no picture is ever brighter than the limit",
+          "values": [
+            "standard",
+            "no-limit",
+            "constrained",
+            "var()"
+          ]
+        },
+        {
+          "name": "all",
+          "description": "sets every property of the element at once, but not its custom properties: `all: unset` takes a component's native look away",
+          "values": [
+            "initial",
             "inherit",
+            "unset",
+            "revert",
+            "revert-layer",
+            "revert-rule",
             "var()"
           ]
         }
@@ -27381,6 +32246,22 @@
         {
           "name": "root",
           "description": "The :root selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "scope",
+          "description": "The :scope selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "defined",
+          "description": "The :defined selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "any-link",
+          "description": "The :any-link selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "link",
+          "description": "The :link selector, as the engine's selector parser admits it."
         },
         {
           "name": "disabled",
@@ -27403,6 +32284,14 @@
           "description": "The :focus selector, as the engine's selector parser admits it."
         },
         {
+          "name": "focus-visible",
+          "description": "The :focus-visible selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "focus-within",
+          "description": "The :focus-within selector, as the engine's selector parser admits it."
+        },
+        {
           "name": "checked",
           "description": "The :checked selector, as the engine's selector parser admits it."
         },
@@ -27411,12 +32300,64 @@
           "description": "The :indeterminate selector, as the engine's selector parser admits it."
         },
         {
-          "name": "focus-visible",
-          "description": "The :focus-visible selector, as the engine's selector parser admits it."
+          "name": "default",
+          "description": "The :default selector, as the engine's selector parser admits it."
         },
         {
-          "name": "focus-within",
-          "description": "The :focus-within selector, as the engine's selector parser admits it."
+          "name": "read-write",
+          "description": "The :read-write selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "read-only",
+          "description": "The :read-only selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "placeholder-shown",
+          "description": "The :placeholder-shown selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "required",
+          "description": "The :required selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "optional",
+          "description": "The :optional selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "valid",
+          "description": "The :valid selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "invalid",
+          "description": "The :invalid selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "user-valid",
+          "description": "The :user-valid selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "user-invalid",
+          "description": "The :user-invalid selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "in-range",
+          "description": "The :in-range selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "out-of-range",
+          "description": "The :out-of-range selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "open",
+          "description": "The :open selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "modal",
+          "description": "The :modal selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "popover-open",
+          "description": "The :popover-open selector, as the engine's selector parser admits it."
         },
         {
           "name": "first-child",
