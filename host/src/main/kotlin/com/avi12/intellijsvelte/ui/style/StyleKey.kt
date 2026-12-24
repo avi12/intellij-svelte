@@ -335,6 +335,7 @@ internal object StyleKey {
   const val CARET_ANIMATION = "caretAnimation"
   const val COLOR_SCHEME = "colorScheme"
   const val CURSOR = "cursor"
+  const val FRAME_SIZING = "frameSizing"
   const val IME_MODE = "imeMode"
   const val INTERACTIVITY = "interactivity"
   const val INTEREST_DELAY_START = "interestDelayStart"
