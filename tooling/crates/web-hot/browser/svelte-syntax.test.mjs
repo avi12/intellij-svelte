@@ -87,4 +87,6 @@ test("a page's component opens resources in its functions, and not at the top of
     source: "<script>\n  using file = open();\n</script>"
   });
   assert.match(top.error, /line 2: `using` at the top of a component's <script>/u);
+  assert.equal(top.position, "2:2");
+  assert.ok(top.error.endsWith("\n2:   using file = open();\n     ^"), top.error);
 });

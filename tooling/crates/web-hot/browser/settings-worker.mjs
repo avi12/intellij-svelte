@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
 
 const { CONFIG_NAMES, describeError, digest, HASH_ARGUMENT, mapProperties } = await import(workerData.shared);
-const { earlyDisposal, readLatestSyntax } = await import(workerData.syntax);
+const { readLatestSyntax, refuseEarlyDisposal } = await import(workerData.syntax);
 readLatestSyntax();
 const SASS = /\.s([ac])ss$/;
 const QUERY = /\?.*$/;
@@ -372,13 +372,10 @@ function serveSettings({ root, pages, transform }) {
       filename: id,
       sourcemap: map ?? undefined
     });
-    const early = earlyDisposal({
+    refuseEarlyDisposal({
       root: ast,
       source: code
     });
-    if (early) {
-      throw new Error(early);
-    }
 
     return {
       code: `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}`,
