@@ -36,7 +36,11 @@ const KEPT: readonly Kept[] = [
       "language.images.TextDrawing.FILES",
       "run.HostConfigurationType.handle",
       "run.before.HostBeforeRunProvider.Keys.byId",
-      "ui.style.FontFiles.loaded"
+      "ui.style.FontFiles.axes",
+      "ui.style.FontFiles.changed",
+      "ui.style.FontFiles.loaded",
+      "ui.style.font.FontFamilies.installed",
+      "ui.style.font.LetterSize.measured"
     ]
   },
   {
