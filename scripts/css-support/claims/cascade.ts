@@ -229,6 +229,7 @@ const AT_RULES: Claims = {
   "css.at-rules.container": asksContainer("card (width > 20em)"),
   "css.at-rules.container.scroll-state_queries": asksContainer("scroll-state(scrollable)"),
   "css.at-rules.container.scroll-state_queries.scrollable": asksContainer("scroll-state(scrollable: top)"),
+  "css.at-rules.container.scroll-state_queries.stuck": asksContainer("scroll-state(stuck: top)"),
   "css.at-rules.container.scroll-state_queries.scrolled": asksContainer("scroll-state(scrolled: block-end)"),
   "css.at-rules.container.container-query_optional": asksContainer("card"),
   "css.at-rules.container.style_queries_for_custom_properties.*": asksContainer("style(--gap > 10px)"),

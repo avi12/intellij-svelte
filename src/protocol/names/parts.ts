@@ -18,7 +18,8 @@ export const Part = {
 
 /**
  * What the host says of an element with events: three pseudo-classes (the others come from an element's own
- * attributes), and what `scroll-state()` asks of a scroll pane: where it can scroll to, and where it went last.
+ * attributes), and what `scroll-state()` asks: where a scroll pane can scroll to and where it went last, and at which
+ * side a sticky element is held.
  */
 export const HOST_STATES = [
   "hover",
@@ -31,7 +32,11 @@ export const HOST_STATES = [
   "scrolled-top",
   "scrolled-right",
   "scrolled-bottom",
-  "scrolled-left"
+  "scrolled-left",
+  "stuck-top",
+  "stuck-right",
+  "stuck-bottom",
+  "stuck-left"
 ] as const;
 
 /** One state the host reports. */

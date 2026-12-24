@@ -1,4 +1,5 @@
-//! `scroll-state()`: where a scroll pane can scroll to, and where it was scrolled last.
+//! `scroll-state()`: where a scroll pane can scroll to and was scrolled last, and at which side a
+//! sticky element is held.
 
 use crate::selectors::parts::{HostState, HostStates};
 
@@ -26,7 +27,7 @@ const SIDES: [(&str, &[usize]); 12] = [
 ];
 
 /// What the host reports of each side, in the order top, right, bottom, left.
-const FEATURES: [(&str, [HostState; 4]); 2] = [
+const FEATURES: [(&str, [HostState; 4]); 3] = [
     (
         "scrollable",
         [
@@ -43,6 +44,15 @@ const FEATURES: [(&str, [HostState; 4]); 2] = [
             HostState::ScrolledRight,
             HostState::ScrolledBottom,
             HostState::ScrolledLeft,
+        ],
+    ),
+    (
+        "stuck",
+        [
+            HostState::StuckTop,
+            HostState::StuckRight,
+            HostState::StuckBottom,
+            HostState::StuckLeft,
         ],
     ),
 ];
@@ -62,7 +72,7 @@ impl ScrollTest {
         let lower = name.to_ascii_lowercase();
         let Some((_, states)) = FEATURES.iter().find(|(known, _)| *known == lower) else {
             return Err(format!(
-                "scroll-state({name}) is not something the IDE says (it says scrollable and scrolled)"
+                "scroll-state({name}) is not something the IDE says (it says scrollable, scrolled and stuck)"
             ));
         };
 

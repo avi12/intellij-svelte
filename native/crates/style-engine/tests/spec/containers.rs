@@ -71,8 +71,8 @@ fn a_container_query_reads_names_range_syntax_and_block_size() {
     assert!(!holds(plain, 800.0, 100.0));
     assert!(holds("not (block-size < 10px)", 301.0, 20.0));
     contains(
-        &refusal("scroll-state(stuck: top)"),
-        "is not something the IDE says (it says scrollable and scrolled)",
+        &refusal("scroll-state(snapped: x)"),
+        "is not something the IDE says (it says scrollable, scrolled and stuck)",
     );
     contains(
         &refusal("(hover)"),
@@ -304,7 +304,8 @@ fn a_scroll_state_query_asks_where_a_scroll_pane_can_go_and_went() {
         @container scroll-state(scrollable: top) { .row { padding-top: 1px } }
         @container scroll-state((scrollable: bottom) and (scrolled: block-end)) { .row { padding-left: 2px } }
         @container scroll-state(scrolled: none) { .row { margin-top: 3px } }
-        @container not scroll-state(scrollable) { .row { margin-left: 4px } }";
+        @container not scroll-state(scrollable) { .row { margin-left: 4px } }
+        @container scroll-state(stuck: top) { .row { opacity: 0.5 } }";
     let mut engine = Engine::new();
     engine.set_stylesheets(&[Source {
         file: "a.css",
@@ -332,11 +333,15 @@ fn a_scroll_state_query_asks_where_a_scroll_pane_can_go_and_went() {
             HostState::ScrollableTop,
             HostState::ScrollableBottom,
             HostState::ScrolledBottom,
+            HostState::StuckTop,
         ],
     );
     assert_eq!(
         engine.flush().styles,
-        [(2, Some("{\"paddingTop\":1,\"paddingLeft\":2}".to_owned()))]
+        [(
+            2,
+            Some("{\"paddingTop\":1,\"paddingLeft\":2,\"opacity\":0.5}".to_owned())
+        )]
     );
 }
 

@@ -252,10 +252,18 @@ pub enum HostState {
     ScrolledBottom,
     /// It was last scrolled towards the left.
     ScrolledLeft,
+    /// It is sticky, and held at the top of its scroll pane.
+    StuckTop,
+    /// It is sticky, and held at the right of its scroll pane.
+    StuckRight,
+    /// It is sticky, and held at the bottom of its scroll pane.
+    StuckBottom,
+    /// It is sticky, and held at the left of its scroll pane.
+    StuckLeft,
 }
 
 impl HostState {
-    const EVERY: [Self; 11] = [
+    const EVERY: [Self; 15] = [
         Self::Hover,
         Self::Active,
         Self::Focus,
@@ -267,6 +275,10 @@ impl HostState {
         Self::ScrolledRight,
         Self::ScrolledBottom,
         Self::ScrolledLeft,
+        Self::StuckTop,
+        Self::StuckRight,
+        Self::StuckBottom,
+        Self::StuckLeft,
     ];
 
     // Each state is the bit of its place in the list.

@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use style_engine::selectors::parts::HostState;
 use style_engine::values::registry;
 
-// The last state a new one follows: `HostState::ScrolledLeft`.
-const HOST_STATE_COUNT: usize = 11;
+// The last state a new one follows: `HostState::StuckLeft`.
+const HOST_STATE_COUNT: usize = 15;
 const PARTS_TS: &str = include_str!("../../../../../src/protocol/names/parts.ts");
 
 // The text in double quotes on each line that `is_wanted` picks.
