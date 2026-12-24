@@ -33,6 +33,19 @@ export const both = () => first() + second();
 `,
   "parts/second.ts": `import { first } from "./first.ts";
 export const second = () => " after " + first();
+`,
+  // No semicolon ends a line, and what is under it starts as something a line may go on with
+  "parts/unended.js": `import { one, raise } from "./values.ts"
+const list = [one]
+raise()
+import * as all from "./values.ts"
+;(raise)()
+export { list }
+[one].forEach(each => list.push(each + 1))
+const count = list.length
+String(count).split("").forEach(each => list.push(each))
+export const size = all.one + count
+raise()
 `
 } as const;
 
@@ -128,7 +141,13 @@ import { one as loaded } from "./parts/values.ts";
 const waited = "waited";`,
     body: "return [slow, waited, loaded];",
     expected: ["slow", "waited", 1],
-    note: "in a module; a component's script cannot wait, which is Svelte's rule: use `{#await}`"
+    note: "in a module; a component's script cannot wait, which is Svelte's rule: use `{#await}`. Under `dev`, as in Vite, modules imported side by side that wait do so one after the other"
+  },
+  {
+    title: "Automatic semicolon insertion around imports, exports and imported calls",
+    top: 'import { list, size } from "./parts/unended.js";',
+    body: "return [list, size];",
+    expected: [[1, 2, "2"], 3]
   },
   {
     title: "Hashbang comments",

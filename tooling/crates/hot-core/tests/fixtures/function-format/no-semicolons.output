@@ -1,0 +1,21 @@
+__vite_ssr_exportName__("one", () => one);__vite_ssr_exportName__("two", () => two);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/make.js", {"importedNames":["make","tag"]});"use strict";
+
+const five = [5];
+(0,__vite_ssr_import_0__.make)().then(done => {
+  const inner = done;
+  (0,__vite_ssr_import_0__.tag)`x${inner}`;
+  return done;
+})
+;(0,__vite_ssr_import_0__.make)`y`;
+const one = 1;
+
+[0];
+const two = one;
+(0,__vite_ssr_import_0__.make)(two);
+if (one)
+  (0,__vite_ssr_import_0__.make)();
+else
+  (0,__vite_ssr_import_0__.make)(1);
+do (0,__vite_ssr_import_0__.make)();
+while (five.pop());
+(0,__vite_ssr_import_0__.make)();

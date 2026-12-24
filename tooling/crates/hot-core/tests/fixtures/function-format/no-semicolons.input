@@ -1,0 +1,21 @@
+"use strict"
+import { make, tag } from "/project/make.js"
+const five = [5]
+make().then(done => {
+  const inner = done
+  tag`x${inner}`
+  return done
+})
+;make`y`
+const one = 1
+export { one }
+[0]
+export const two = one
+make(two)
+if (one)
+  make()
+else
+  make(1)
+do make()
+while (five.pop())
+make()

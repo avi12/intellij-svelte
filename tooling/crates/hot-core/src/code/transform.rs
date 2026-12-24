@@ -154,17 +154,32 @@ pub(crate) fn transform(
 /// A literal to replace, and the quoted text that replaces it.
 pub(crate) type Edit = (Span, String);
 
+/// Puts edits in the order of the text. One that only inserts comes before one that starts at the
+/// same place; two that insert at one place keep their order.
+pub(crate) fn sort(edits: &mut [Edit]) {
+    edits.sort_by_key(|(span, _)| (span.start, span.end));
+}
+
+/// `source` with every edit made.
 pub(crate) fn splice(source: &str, mut edits: Vec<Edit>) -> Option<String> {
-    edits.sort_by_key(|(span, _)| span.start);
-    let mut code = String::with_capacity(source.len());
-    let mut copied = 0;
-    for (span, replacement) in edits {
-        let start = usize::try_from(span.start).ok()?;
-        code.push_str(source.get(copied..start)?);
-        code.push_str(&replacement);
-        copied = usize::try_from(span.end).ok()?;
+    sort(&mut edits);
+    let whole = Span::new(0, u32::try_from(source.len()).ok()?);
+    splice_within(source, whole, &edits)
+}
+
+/// The part of `source` at `span`, with the edits made that lie in it. `edits` are sorted.
+pub(crate) fn splice_within(source: &str, span: Span, edits: &[Edit]) -> Option<String> {
+    let mut copied = usize::try_from(span.start).ok()?;
+    let end = usize::try_from(span.end).ok()?;
+    let mut code = String::with_capacity(end.saturating_sub(copied));
+    let first = edits.partition_point(|(edited, _)| edited.start < span.start);
+    let within = edits.get(first..)?.iter();
+    for (edited, replacement) in within.take_while(|(edited, _)| edited.end <= span.end) {
+        code.push_str(source.get(copied..usize::try_from(edited.start).ok()?)?);
+        code.push_str(replacement);
+        copied = usize::try_from(edited.end).ok()?;
     }
-    code.push_str(source.get(copied..)?);
+    code.push_str(source.get(copied..end)?);
     Some(code)
 }
 
