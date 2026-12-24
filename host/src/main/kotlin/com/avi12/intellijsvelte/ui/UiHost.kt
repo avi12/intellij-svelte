@@ -68,6 +68,7 @@ internal class UiHost(
     nodes.commitApplied()
     awaitSwap()
     sizes.watchResized(commit.ops, nodes::get)
+    nodes.tellStates(commit.ops)
     val root = commit.root ?: return
     surfaces.mountSoon(root.surface, root.id?.let(nodes::get)?.component)
   }

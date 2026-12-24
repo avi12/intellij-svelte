@@ -10,6 +10,7 @@ import java.awt.event.FocusListener
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import javax.swing.JComponent
+import javax.swing.JScrollPane
 import javax.swing.SwingUtilities
 
 /** The states of a component only the IDE sees; mirrors `HOST_STATES` in `src/protocol/names/parts.ts`. */
@@ -18,12 +19,22 @@ internal enum class HostState(
 ) {
   HOVER("hover"),
   ACTIVE("active"),
-  FOCUS("focus")
+  FOCUS("focus"),
+  SCROLLABLE_TOP("scrollable-top"),
+  SCROLLABLE_RIGHT("scrollable-right"),
+  SCROLLABLE_BOTTOM("scrollable-bottom"),
+  SCROLLABLE_LEFT("scrollable-left"),
+  SCROLLED_TOP("scrolled-top"),
+  SCROLLED_RIGHT("scrolled-right"),
+  SCROLLED_BOTTOM("scrolled-bottom"),
+  SCROLLED_LEFT("scrolled-left")
 }
 
 /** Which [HostState]s hold now, and the payload of the `state` event that tells the app when one changed. */
 internal class HostStateSet {
   private val active = linkedSetOf<HostState>()
+  val isAny: Boolean
+    get() = active.isNotEmpty()
 
   /** Returns whether the state was not already in that position, so the caller reports only a real change. */
   fun set(
@@ -43,12 +54,16 @@ internal class HostStateSet {
   }
 }
 
-/** Watches a component's pointer and focus and reports each change as a `state` event. */
+/**
+ * Watches a component's pointer, its focus and where it is scrolled, and reports each change as a `state` event. What
+ * installing it gives back reports the states that hold now.
+ */
 internal object HostStateReporter {
   fun install(
     control: JComponent,
+    box: JComponent,
     report: (name: String, payload: JsonValue) -> Unit
-  ) {
+  ): () -> Unit {
     val states = HostStateSet()
 
     fun change(
@@ -59,6 +74,7 @@ internal object HostStateReporter {
         report(EventName.STATE, states.payload())
       }
     }
+    (box as? JScrollPane)?.let { ScrollStates(it, ::change) }
     control.addMouseListener(
       object : MouseAdapter() {
         override fun mouseEntered(event: MouseEvent) = change(HostState.HOVER, true)
@@ -81,5 +97,10 @@ internal object HostStateReporter {
         override fun focusLost(event: FocusEvent) = change(HostState.FOCUS, false)
       }
     )
+    return {
+      if (states.isAny) {
+        report(EventName.STATE, states.payload())
+      }
+    }
   }
 }
