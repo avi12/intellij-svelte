@@ -90,8 +90,8 @@ fn layout_sizes_grid_flex_shorthand_and_auto_resetting_a_size() {
 #[test]
 fn declarations_the_host_cannot_use_are_explained_by_property_and_value() {
     contains(
-        &explained("float", "left"),
-        "\"float\" is not supported (the README lists",
+        &explained("flow", "left"),
+        "\"flow\" is not supported (the README lists",
     );
     contains(
         &explained("display", "sideways"),
@@ -191,24 +191,6 @@ fn position_offsets_order_and_z_index_reach_the_host() {
         translated("flex-flow", "column wrap"),
         json!({"flexDirection": "column", "flexWrap": "wrap"})
     );
-}
-
-#[test]
-fn grid_rows_and_named_areas_reach_the_host() {
-    assert_eq!(
-        translated("grid-template-rows", "auto repeat(2, 1fr)"),
-        json!({"gridRows": ["auto", "1fr", "1fr"]})
-    );
-    assert_eq!(
-        translated("grid-template-areas", "\"head head\" 'side main'"),
-        json!({"gridAreas": ["head head", "side main"]})
-    );
-    contains(
-        &explained("grid-template-areas", "\"a b\" \"c\""),
-        "the same number of columns",
-    );
-    assert_eq!(translated("grid-area", "main"), json!({"gridArea": "main"}));
-    contains(&explained("grid-area", "1 / 2"), "the name of an area");
 }
 
 #[test]

@@ -19,6 +19,7 @@ macro_rules! spaced {
 mod backgrounds;
 mod borders;
 pub(crate) mod cascade;
+mod columns;
 mod effects;
 mod interaction;
 mod layout;
@@ -42,6 +43,7 @@ pub(crate) static PROPERTIES: LazyLock<HashMap<&'static str, Property>> = LazyLo
     [
         layout::ROWS,
         placement::ROWS,
+        columns::ROWS,
         backgrounds::ROWS,
         borders::ROWS,
         effects::ROWS,
@@ -62,6 +64,7 @@ pub(crate) fn docs() -> impl Iterator<Item = &'static DocRow> {
     [
         layout::DOCS,
         placement::DOCS,
+        columns::DOCS,
         backgrounds::DOCS,
         borders::DOCS,
         effects::DOCS,
@@ -80,6 +83,7 @@ pub(crate) fn impossible() -> impl Iterator<Item = &'static ImpossibleRow> {
     [
         layout::IMPOSSIBLE,
         placement::IMPOSSIBLE,
+        columns::IMPOSSIBLE,
         backgrounds::IMPOSSIBLE,
         borders::IMPOSSIBLE,
         effects::IMPOSSIBLE,

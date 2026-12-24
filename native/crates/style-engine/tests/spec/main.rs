@@ -18,6 +18,7 @@ mod mirror;
 mod motion;
 mod nesting;
 mod parts;
+mod placement;
 mod pseudo;
 mod scoping;
 mod selectors;

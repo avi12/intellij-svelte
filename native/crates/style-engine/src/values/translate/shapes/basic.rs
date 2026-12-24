@@ -270,7 +270,7 @@ pub(crate) fn basic_shape(written: &str) -> Option<WireValue> {
 }
 
 // A shape, a box, or a shape in a box; `None` when it is neither.
-fn shape_in_box(words: &[String], boxes: &[&str]) -> Option<WireValue> {
+pub(crate) fn shape_in_box(words: &[String], boxes: &[&str]) -> Option<WireValue> {
     let mut entries: Entries = Vec::new();
     for word in words {
         let lower = word.to_lowercase();

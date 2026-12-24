@@ -1,6 +1,10 @@
 //! Where an element sits outside the flow of its panel, which line it takes, what paints on top,
 //! and the named areas of a grid.
 
+pub(crate) mod columns;
+pub(crate) mod float_shape;
+pub(crate) mod rules;
+
 use crate::javascript::number::is_decimal;
 use crate::javascript::number::js_number;
 use crate::javascript::number::js_trim;
@@ -117,129 +121,4 @@ pub(crate) fn order(value: &str) -> Translation {
         || Err(format!("\"{value}\" is not an integer")),
         |number| single(wire::ORDER, WireValue::Number(number)),
     )
-}
-
-/// `grid-template-areas`: one quoted row of names each, every row as wide; `none` takes it out.
-pub(crate) fn grid_template_areas(value: &str) -> Translation {
-    let is_none = js_trim(value).to_lowercase() == "none";
-    if is_none {
-        return single(wire::GRID_AREAS, WireValue::Null);
-    }
-
-    let mut rows = Vec::new();
-    let mut width = None;
-    for part in split_value(value) {
-        let unquoted = part
-            .strip_prefix('"')
-            .and_then(|rest| rest.strip_suffix('"'))
-            .or_else(|| {
-                part.strip_prefix('\'')
-                    .and_then(|rest| rest.strip_suffix('\''))
-            });
-        let Some(row) = unquoted else {
-            return Err(format!("{part} is not a quoted row of area names"));
-        };
-
-        let names: Vec<&str> = row.split_whitespace().collect();
-        let is_ragged = width.is_some_and(|columns| columns != names.len()) || names.is_empty();
-        if is_ragged {
-            return Err(format!(
-                "the rows of \"{value}\" do not all have the same number of columns"
-            ));
-        }
-
-        width = Some(names.len());
-        rows.push(names.join(" "));
-    }
-
-    if rows.is_empty() {
-        return Err("no row was given".to_owned());
-    }
-
-    single(wire::GRID_AREAS, WireValue::List(rows))
-}
-
-/// `grid-area`: the name of an area of the parent's `grid-template-areas`; `auto` takes it out.
-pub(crate) fn grid_area(value: &str) -> Translation {
-    let text = js_trim(value);
-    let is_text_to_lowercase_auto = text.to_lowercase() == AUTO;
-    if is_text_to_lowercase_auto {
-        return single(wire::GRID_AREA, WireValue::Null);
-    }
-
-    let is_name = text
-        .chars()
-        .next()
-        .is_some_and(|first| first.is_alphabetic() || first == '_')
-        && text
-            .chars()
-            .all(|character| character.is_alphanumeric() || character == '-' || character == '_');
-    if !is_name {
-        return Err(format!(
-            "\"{value}\" is not supported (supported: the name of an area of the parent's grid-template-areas)"
-        ));
-    }
-
-    single(wire::GRID_AREA, WireValue::Text(text.to_owned()))
-}
-
-fn is_track(track: &str) -> bool {
-    track == AUTO
-        || track
-            .strip_suffix("fr")
-            .is_some_and(|amount| is_decimal(amount, false))
-}
-
-// `repeat(3, 1fr)`: the count and the track.
-fn repeat_of(part: &str) -> Option<(f64, &str)> {
-    let inner = part.strip_prefix("repeat(")?.strip_suffix(')')?;
-    if inner.contains(')') {
-        return None;
-    }
-
-    let (count, track) = inner.split_once(',')?;
-    let count = js_trim(count);
-    let track = js_trim(track);
-    let is_count = !count.is_empty() && count.bytes().all(|byte| byte.is_ascii_digit());
-    (is_count && !track.is_empty()).then(|| (js_number(count), track))
-}
-
-/// `grid-template-columns`: shares of the width, written out one per column.
-pub(crate) fn grid_columns(value: &str) -> Translation {
-    grid_tracks(wire::GRID_COLUMNS, "column", value)
-}
-
-/// `grid-template-rows`: shares of the height, written out one per row.
-pub(crate) fn grid_rows(value: &str) -> Translation {
-    grid_tracks(wire::GRID_ROWS, "row", value)
-}
-
-fn grid_tracks(key: &'static str, noun: &str, value: &str) -> Translation {
-    let mut tracks = Vec::new();
-    for part in split_value(value) {
-        let (count, track) = repeat_of(&part).unwrap_or((1.0, part.as_str()));
-        let is_unusable = !is_track(track) || count < 1.0;
-        if is_unusable {
-            return Err(format!(
-                "\"{part}\" is not supported (supported: \"<n>fr\", \"auto\" and \"repeat(<count>, <n>fr|auto)\")"
-            ));
-        }
-
-        let mut written = 0.0;
-        loop {
-            let is_short = written < count;
-            if !is_short {
-                break;
-            }
-
-            tracks.push(track.to_owned());
-            written += 1.0;
-        }
-    }
-
-    if tracks.is_empty() {
-        return Err(format!("no {noun} was given"));
-    }
-
-    single(key, WireValue::List(tracks))
 }

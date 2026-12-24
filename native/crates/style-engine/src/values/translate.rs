@@ -2,12 +2,13 @@
 
 pub(crate) mod boxes;
 mod containers;
+pub(crate) mod grid;
 pub(crate) mod images;
 mod impossible;
 mod interaction;
 pub(crate) mod layout;
 mod paint;
-mod placement;
+pub(crate) mod placement;
 pub(crate) mod position;
 pub(crate) mod shapes;
 pub(crate) mod text;
@@ -28,10 +29,6 @@ pub(crate) use interaction::SCROLLBAR_WIDTHS;
 pub(crate) use layout::sides::{sides, Spacing};
 pub(crate) use layout::sizes::size;
 pub(crate) use paint::color;
-pub(crate) use placement::grid_area;
-pub(crate) use placement::grid_columns;
-pub(crate) use placement::grid_rows;
-pub(crate) use placement::grid_template_areas;
 pub(crate) use placement::inset;
 pub(crate) use placement::inset_block;
 pub(crate) use placement::inset_inline;

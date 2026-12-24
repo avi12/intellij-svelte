@@ -119,12 +119,12 @@ fn custom_properties_inherit_and_var_takes_a_fallback() {
 #[test]
 fn an_inline_declaration_that_does_nothing_is_reported() {
     let mut dom = Dom::default();
-    let target = dom.add("panel", &json!({"style": "float: left; gap: 4px"}), None);
+    let target = dom.add("panel", &json!({"style": "flow: left; gap: 4px"}), None);
     let result = Styling::from_css("").compute(&dom, target);
     assert_eq!(wire_of(&result), gap(4));
     contains(
         &result.problems.join(","),
-        "style=\"float: left; gap: 4px\" { float: left } the property \"float\" is not supported",
+        "style=\"flow: left; gap: 4px\" { flow: left } the property \"flow\" is not supported",
     );
 }
 
