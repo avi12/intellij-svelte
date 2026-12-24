@@ -6,6 +6,8 @@ use crate::cascade::motion::custom::{derived_steps, CustomFrame, CustomFrames, L
 use crate::cascade::motion::facts::Facts;
 use crate::cascade::motion::Scene;
 use crate::cascade::readings::text_color;
+use crate::cascade::substitution::Substitution;
+use crate::cascade::substitution_of;
 use crate::cascade::surroundings::Surroundings;
 use crate::cascade::variables::{resolve_value, translate_in_range, with_variables};
 use crate::javascript::number::format_number;
@@ -129,7 +131,12 @@ fn entries_of(
         scene.current_color
     };
     let context = surroundings.context(property, &units, current);
-    let resolved = resolve_value(&declaration.value, custom, &context)?;
+    let substitution = Substitution {
+        custom,
+        ..substitution_of(scene.input, &units)
+    };
+    let written = substitution.expanded(&declaration.value)?;
+    let resolved = resolve_value(&written, custom, &context)?;
     let movable = movable_keys(definition);
     let is_of_step = STEP_PROPERTIES.contains(&property);
     let is_fixed = movable.is_empty() && !is_of_step;
@@ -147,7 +154,7 @@ fn entries_of(
 
     let translate = |text: &str| definition.translate(text).ok();
     let translation = translate(&resolved)
-        .or_else(|| translate_in_range(&declaration.value, custom, &context, translate))?;
+        .or_else(|| translate_in_range(&written, custom, &context, translate))?;
     Some(without_other_units(&translation))
 }
 
@@ -159,8 +166,12 @@ fn custom_frame(frame: &Keyframe, scene: &Scene<'_>) -> CustomFrame {
             declaration.property.starts_with(CUSTOM_PREFIX) && !declaration.is_important
         })
         .filter_map(|declaration| {
-            let value = with_variables(&declaration.value, scene.custom)?;
-            Some((declaration.property.clone(), value))
+            let substitution = Substitution {
+                custom: scene.custom,
+                ..substitution_of(scene.input, scene.units)
+            };
+            let value = substitution.expanded(&declaration.value)?;
+            Some((declaration.property.clone(), value.into_owned()))
         })
         .collect();
     CustomFrame {

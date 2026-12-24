@@ -211,3 +211,17 @@ fn a_value_that_waits_for_the_element_is_not_judged_before() {
 
     assert!(explain_declaration("width", "attribute(x)").is_some());
 }
+
+#[test]
+fn a_step_of_an_animation_reads_the_same_functions() {
+    let css = "@function --far(--by) { result: calc(var(--by) * 3px) }
+        @keyframes grow { to { width: attr(size px); height: --far(2); opacity: if(media(print): 0; else: 0.5) } }
+        label { animation: grow 1s }";
+    let wire = labelled(css, &json!({"size": 7}));
+    let step = &wire["keyframes"]["100"];
+    assert_eq!(
+        (&step["width"], &step["height"], &step["opacity"]),
+        (&json!(7), &json!(6), &json!(0.5)),
+        "{wire}"
+    );
+}
