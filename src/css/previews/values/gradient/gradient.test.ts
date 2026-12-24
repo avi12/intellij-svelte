@@ -76,3 +76,13 @@ test("a color that is not known here draws no gradient, never a wrong one", () =
     assert.equal(drawn(value), "none", value);
   }
 });
+
+test("a gradient a browser rejects has no picture", () => {
+  for (const value of ["linear-gradient(to top bottom, red, blue)", "linear-gradient(90deg, 10% red, blue 90%)"]) {
+    const picture = valuePicture({
+      property: "background-image",
+      value
+    });
+    assert.equal(picture, undefined, value);
+  }
+});
