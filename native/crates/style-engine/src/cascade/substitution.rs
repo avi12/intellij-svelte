@@ -48,6 +48,11 @@ fn is_name_byte(byte: u8) -> bool {
 
 /// The first call of a value that is written over, an outer one before those inside it.
 pub(super) fn first_call(text: &str) -> Option<Call<'_>> {
+    // Most values hold no call at all, and every custom property of every element is asked.
+    if !text.contains('(') {
+        return None;
+    }
+
     marks(text)
         .filter(|mark| mark.byte == b'(')
         .find_map(|mark| {
