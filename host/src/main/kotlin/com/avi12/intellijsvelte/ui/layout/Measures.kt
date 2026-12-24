@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.layout
 
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
+import com.avi12.intellijsvelte.ui.style.fields.isContentSized
 import com.avi12.intellijsvelte.ui.style.isSizedByStyle
 import java.awt.Component
 import java.awt.Container
@@ -119,19 +120,19 @@ private object Unstyled {
   ): Int? =
     when (component) {
       is HeightForWidth -> component.heightAt(width)
-      is JTextArea -> textHeight(component, width).takeIf { component.lineWrap }
+      is JTextArea -> component.textHeightAt(width).takeIf { component.lineWrap }
       else -> null
     }
-
-  private fun textHeight(
-    area: JTextArea,
-    width: Int
-  ): Int {
-    val edge = area.insets
-    val view = (area.ui as TextUI).getRootView(area)
-    view.setSize((width - edge.left - edge.right).coerceAtLeast(1).toFloat(), Int.MAX_VALUE.toFloat())
-    val text = view.getPreferredSpan(View.Y_AXIS).toInt() + edge.top + edge.bottom
-    val rows = area.rows * area.getFontMetrics(area.font).height + edge.top + edge.bottom
-    return maxOf(text, rows)
-  }
 }
+
+/** How tall the text of an area is in a [width], and no less than the rows it is told to have. */
+internal fun JTextArea.textHeightAt(width: Int): Int {
+  val edge = insets
+  val view = (ui as TextUI).getRootView(this)
+  view.setSize((width - edge.left - edge.right).coerceAtLeast(1).toFloat(), Int.MAX_VALUE.toFloat())
+  val rowHeight = getFontMetrics(font).height
+  val least = rowHeight * rows.takeIf { !isContentSized }.orOne()
+  return maxOf(view.getPreferredSpan(View.Y_AXIS).toInt(), least) + edge.top + edge.bottom
+}
+
+private fun Int?.orOne() = this ?: 1

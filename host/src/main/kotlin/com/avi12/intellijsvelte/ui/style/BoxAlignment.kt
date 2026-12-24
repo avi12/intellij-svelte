@@ -66,11 +66,19 @@ internal data class BoxAlignment(
   val justifySelf: Align? = null
 ) {
   companion object {
+    /** Where a table's cell puts its content, by its `vertical-align`. */
+    private fun inCell(json: JsonValue): Align? {
+      val isCell = json.member(StyleKey.DISPLAY).stringOrNull() == Display.TABLE_CELL.wireName
+      return IN_CELL[json.member(StyleKey.VERTICAL_ALIGN).stringOrNull()]?.takeIf { isCell }?.let { Align(it) }
+    }
+
+    private val IN_CELL = mapOf("middle" to AlignKeyword.CENTER, "bottom" to AlignKeyword.END)
+
     fun parse(json: JsonValue): BoxAlignment {
       fun align(key: String) = Align.parse(json.member(key).stringOrNull())
 
       return BoxAlignment(
-        alignContent = align(StyleKey.ALIGN_CONTENT) ?: Align(),
+        alignContent = align(StyleKey.ALIGN_CONTENT) ?: inCell(json) ?: Align(),
         justifyContent = align(StyleKey.JUSTIFY_CONTENT) ?: Align(),
         alignItems = align(StyleKey.ALIGN_ITEMS) ?: Align(),
         justifyItems = align(StyleKey.JUSTIFY_ITEMS) ?: Align(),

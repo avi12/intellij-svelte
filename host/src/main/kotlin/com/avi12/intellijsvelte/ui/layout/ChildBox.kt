@@ -45,14 +45,14 @@ internal class ChildBox(
   override fun naturalHeight(width: Int): Int = measures.heightAt(component, width)
 
   override fun widthLimits(): Limits =
-    limitsOf(sizes.leastWidth(), sizes.mostWidth(), setWidth(), measures.leastOf(component).width)
+    limitsOf(sizes.leastWidth(), sizes.mostWidth(), setWidth(), measures.leastOf(component).width.keptBy(style))
 
   override fun heightLimits(width: Int): Limits =
     limitsOf(
       sizes.leastHeight(width),
       sizes.mostHeight(width),
       setHeight(width),
-      measures.leastHeightAt(component, width)
+      measures.leastHeightAt(component, width).keptBy(style)
     )
 
   override fun baseline(
@@ -76,3 +76,6 @@ private fun limitsOf(
   val atMost = most ?: Int.MAX_VALUE
   return Limits(least ?: minOf(content, set ?: Int.MAX_VALUE, atMost), atMost, least != null)
 }
+
+// What scrolls, or is cut, does not hold a line open
+private fun Int.keptBy(style: Style) = takeUnless { style.box.overflow.isContainer } ?: 0

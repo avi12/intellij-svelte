@@ -5,17 +5,11 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.box.BySide
+import com.avi12.intellijsvelte.ui.style.fields.FieldSizing
 import com.avi12.intellijsvelte.ui.style.length.Length
 
-/** One value for each side of a box. */
-internal data class Sides<T>(
-  val top: T,
-  val right: T,
-  val bottom: T,
-  val left: T
-)
-
-/** The four sizes of an axis that are not plain pixels, null for one that is or that is not set. */
+/** The sizes of an axis that are not plain pixels, null for one that is or that is not set. */
 internal data class AxisSizes(
   val preferred: Size? = null,
   val least: Size? = null,
@@ -51,9 +45,9 @@ internal data class BoxStyle(
   /** `box-sizing: content-box`: the sizes leave the padding and the border out. */
   val isContentBox: Boolean = false,
   /** The margins that are `auto` or need the panel's width; null where [Style.margin] says it all. */
-  val margin: Sides<Size?> = NO_SIDES,
+  val margin: BySide<Size?> = NO_SIDES,
   /** The paddings that need the panel's width. */
-  val padding: Sides<Size?> = NO_SIDES,
+  val padding: BySide<Size?> = NO_SIDES,
   val rowGap: Length? = null,
   val columnGap: Length? = null,
   /** `display: inline-…`: the element flows with its neighbours in lines of a block panel. */
@@ -61,8 +55,17 @@ internal data class BoxStyle(
   /** `direction: rtl`: what starts a line is at its right. */
   val isRightToLeft: Boolean = false,
   val visibility: Visibility = Visibility.VISIBLE,
-  val marginTrim: Set<TrimmedSide> = emptySet()
+  val marginTrim: Set<TrimmedSide> = emptySet(),
+  val fieldSizing: FieldSizing? = null,
+  val overflow: Overflow = Overflow(),
+  val containment: Containment = Containment(),
+  val reading: ReadingOrder = ReadingOrder(),
+  val table: TableStyle = TableStyle()
 ) {
+  /** Whether the element's own box does not show; something in it may. */
+  val isInvisible: Boolean
+    get() = visibility != Visibility.VISIBLE
+
   companion object {
     private const val CONTENT_BOX = "content-box"
     private const val RIGHT_TO_LEFT = "rtl"
@@ -74,7 +77,7 @@ internal data class BoxStyle(
       fun gap(key: String) = (json.member(key) as? JsonString)?.let(Length::of)
 
       fun sides(prefix: String) =
-        Sides(size("${prefix}Top"), size("${prefix}Right"), size("${prefix}Bottom"), size("${prefix}Left"))
+        BySide(size("${prefix}Top"), size("${prefix}Right"), size("${prefix}Bottom"), size("${prefix}Left"))
 
       val trimmed =
         json
@@ -101,13 +104,19 @@ internal data class BoxStyle(
             .orEmpty()
             .startsWith(Display.INLINE_PREFIX),
         visibility = Visibility.entries.firstOrNull { it.wireName == visibility } ?: Visibility.VISIBLE,
-        marginTrim = TrimmedSide.entries.filter { it.wireName in trimmed }.toSet()
+        marginTrim = TrimmedSide.entries.filter { it.wireName in trimmed }.toSet(),
+        fieldSizing =
+          FieldSizing.entries.firstOrNull { it.wireName == json.member(StyleKey.FIELD_SIZING).stringOrNull() },
+        overflow = Overflow.parse(json),
+        containment = Containment.parse(json),
+        reading = ReadingOrder.parse(json),
+        table = TableStyle.parse(json)
       )
     }
   }
 }
 
-private val NO_SIDES = Sides<Size?>(null, null, null, null)
+private val NO_SIDES = BySide<Size?>(null, null, null, null)
 
 /** Whether the width is more than a number of pixels, which gives way when a panel is narrower: a share, or a content's. */
 internal val Style.isWidthFirm: Boolean

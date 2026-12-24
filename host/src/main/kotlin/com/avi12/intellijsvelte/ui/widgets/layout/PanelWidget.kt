@@ -13,6 +13,7 @@ import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
 import com.avi12.intellijsvelte.ui.style.leastOf
 import com.avi12.intellijsvelte.ui.style.mostOf
+import com.avi12.intellijsvelte.ui.widgets.layout.scroll.PanelScroll
 import com.intellij.ui.components.JBPanel
 import java.awt.Dimension
 import java.awt.Graphics
@@ -21,20 +22,32 @@ import javax.swing.JComponent
 /** A panel lays its children out by its own style and theirs: see [FlexChildren]. */
 internal open class PanelWidget : Widget() {
   final override val component: JComponent = StyledPanel()
-  private val flex = FlexChildren(component)
+  private var flex = FlexChildren(component)
+  private val scroll = PanelScroll(component)
+  private var held = emptyList<UiNode>()
 
   override val attributes: Map<String, AttributeSetter> = emptyMap()
 
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,
     children: List<UiNode>
-  ) = flex.change(edits, children)
+  ) {
+    held = children
+    flex.change(edits, children)
+  }
 
   override fun childHintsChanged(children: List<UiNode>) = flex.refresh()
 
   override fun styleChanged(style: Style) {
     BoxPainter.apply(component, BoxLook.from(style))
-    flex.style = style
+    scroll.update(style, ::moveChildren)
+    flex.style = scroll.inner(style)
+  }
+
+  private fun moveChildren() {
+    flex.change(held.indices.reversed().map { ChildEdit.Remove(it) }, emptyList())
+    flex = FlexChildren(scroll.holder)
+    flex.change(held.mapIndexed { index, child -> ChildEdit.Insert(index, child) }, held)
   }
 }
 

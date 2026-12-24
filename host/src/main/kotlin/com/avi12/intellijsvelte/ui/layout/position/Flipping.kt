@@ -3,8 +3,8 @@ package com.avi12.intellijsvelte.ui.layout.position
 import com.avi12.intellijsvelte.ui.style.Align
 import com.avi12.intellijsvelte.ui.style.AlignKeyword
 import com.avi12.intellijsvelte.ui.style.Edges
-import com.avi12.intellijsvelte.ui.style.Sides
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.box.BySide
 import com.avi12.intellijsvelte.ui.style.length.CssCall
 import com.avi12.intellijsvelte.ui.style.length.Length
 import com.avi12.intellijsvelte.ui.style.position.AxisInsets
@@ -98,7 +98,7 @@ private fun Style.turned(): Style {
       box.copy(
         width = box.height,
         height = box.width,
-        margin = Sides(box.margin.left, box.margin.bottom, box.margin.right, box.margin.top)
+        margin = BySide(box.margin.left, box.margin.bottom, box.margin.right, box.margin.top)
       ),
     alignment = alignment.copy(alignSelf = alignment.justifySelf, justifySelf = alignment.alignSelf),
     placement =
@@ -109,10 +109,10 @@ private fun Style.turned(): Style {
   )
 }
 
-private fun <T> Sides<T>.mirrored(isAcross: Boolean) =
+private fun <T> BySide<T>.mirrored(isAcross: Boolean) =
   when {
-    isAcross -> Sides(top, left, bottom, right)
-    else -> Sides(bottom, right, top, left)
+    isAcross -> BySide(top, left, bottom, right)
+    else -> BySide(bottom, right, top, left)
   }
 
 private fun Align.opposite() = copy(keyword = ALIGN_OPPOSITES[keyword] ?: keyword)

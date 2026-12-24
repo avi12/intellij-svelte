@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.ui.layout.position.anchorNames
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.style.effects.TextBox
+import com.avi12.intellijsvelte.ui.style.fields.FieldSizer
 import com.avi12.intellijsvelte.ui.style.font.TextFonts
 import com.avi12.intellijsvelte.ui.style.text.TextDirection
 import com.avi12.intellijsvelte.ui.widgets.button.StyledButton
@@ -21,7 +22,7 @@ import javax.swing.SwingUtilities
 internal object StyleApplier {
   fun apply(node: UiNode) {
     val style = node.style
-    updateVisibility(node)
+    Showing.update(node)
     node.component.anchorNames = style.placement.anchorNames
     TextBox.strip(node.component)
     val control = node.widget.control
@@ -33,6 +34,7 @@ internal object StyleApplier {
     }
     font(control, look, style)
     sizes(node.component, look, style)
+    FieldSizer.apply(node.component, control, style)
     direction(control, node.component, style)
     ElementStyle.apply(node)
     applyCursor(node)
@@ -69,10 +71,6 @@ internal object StyleApplier {
     val isSelectable = node.tag == Tag.LABEL && style.interaction.userSelect == UserSelect.TEXT
     val kind = asked ?: CursorKind.TEXT.takeIf { isSelectable }
     return picture ?: pressing ?: Cursors.of(Cursors.resolve(node.tag, kind))
-  }
-
-  fun updateVisibility(node: UiNode) {
-    node.component.isVisible = node.isVisibleAttribute && !node.style.isHidden
   }
 
   private fun colors(

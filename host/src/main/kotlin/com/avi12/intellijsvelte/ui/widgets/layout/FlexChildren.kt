@@ -1,6 +1,8 @@
 package com.avi12.intellijsvelte.ui.widgets.layout
 
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.interaction.focus.ReadChild
+import com.avi12.intellijsvelte.ui.interaction.focus.ReadingFocusPolicy
 import com.avi12.intellijsvelte.ui.layout.FlexLayout
 import com.avi12.intellijsvelte.ui.layout.PaintOrder
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
@@ -53,6 +55,7 @@ internal class FlexChildren(
     layout.panel = style
     shown.forEach { layout.setStyle(seating.standIn(it), it.style) }
     stack(shown, styles)
+    ReadingFocusPolicy.apply(container, style, shown.map { ReadChild(seating.standIn(it), it.style) })
     container.revalidate()
     container.repaint()
   }

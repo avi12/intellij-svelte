@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.style
 
+import com.avi12.intellijsvelte.ui.style.fields.FieldSizing
 import javax.swing.JTextField
 
 /**
@@ -9,11 +10,20 @@ import javax.swing.JTextField
 internal object TextColumns {
   private const val KEY = "intellij-svelte.columns"
 
+  // How wide the web makes an input nobody sized
+  private const val WEB_COLUMNS = 20
+
   fun yieldTo(
     style: Style,
     field: JTextField
   ) {
     val own = field.getClientProperty(KEY) as? Int ?: field.columns.also { field.putClientProperty(KEY, it) }
-    field.columns = own.takeIf { style.width == null } ?: 0
+    val asked =
+      when (style.box.fieldSizing) {
+        FieldSizing.CONTENT -> 0
+        FieldSizing.FIXED -> own.takeIf { it > 0 } ?: WEB_COLUMNS
+        null -> own
+      }
+    field.columns = asked.takeIf { style.width == null } ?: 0
   }
 }

@@ -22,7 +22,27 @@ internal enum class Display(
   FLEX("flex"),
   GRID("grid"),
   GRID_LANES("grid-lanes"),
+
+  /** No box of its own: its children are laid out in its place. */
+  CONTENTS("contents"),
+  TABLE("table"),
+  TABLE_ROW_GROUP("table-row-group"),
+  TABLE_HEADER_GROUP("table-header-group"),
+  TABLE_FOOTER_GROUP("table-footer-group"),
+  TABLE_ROW("table-row"),
+  TABLE_CELL("table-cell"),
+  TABLE_COLUMN("table-column"),
+  TABLE_COLUMN_GROUP("table-column-group"),
+  TABLE_CAPTION("table-caption"),
   NONE("none");
+
+  /** Whether it holds rows of a table. */
+  val isTableGroup: Boolean
+    get() = this == TABLE_ROW_GROUP || this == TABLE_HEADER_GROUP || this == TABLE_FOOTER_GROUP
+
+  /** Whether it only says something of a table's columns. */
+  val isTableColumn: Boolean
+    get() = this == TABLE_COLUMN || this == TABLE_COLUMN_GROUP
 
   companion object {
     /** What comes before the kind of a box that shares lines with its neighbours: `inline-flex`. */

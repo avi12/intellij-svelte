@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.layout.flex
 import com.avi12.intellijsvelte.ui.layout.FlowBox
 import com.avi12.intellijsvelte.ui.style.Align
 import com.avi12.intellijsvelte.ui.style.AlignKeyword
+import com.avi12.intellijsvelte.ui.style.Display
 import com.avi12.intellijsvelte.ui.style.OverflowSafety
 import com.avi12.intellijsvelte.ui.style.isWidthFirm
 
@@ -50,9 +51,10 @@ internal class FlowSizes(
 
   fun placeOf(box: FlowBox): CrossPlace {
     val place = placeOf(alignOf(box), flow.cross, box.style.box.isRightToLeft)
-    // Lines of text run across a column, so its children share no baseline
-    val isDown = !flow.isRow && place.isBaseline
-    return CrossPlace.START.takeIf { isDown } ?: place
+    // Lines of text run across a column, so its children share no baseline; a table is as wide as its cells ask
+    val isOnItsOwn = place.isBaseline || (box.style.display == Display.TABLE && place == CrossPlace.STRETCH)
+    val isAtStart = !flow.isRow && isOnItsOwn
+    return CrossPlace.START.takeIf { isAtStart } ?: place
   }
 
   /** `justify-self` places a child across a block panel, and what a flex panel reads when that says nothing. */

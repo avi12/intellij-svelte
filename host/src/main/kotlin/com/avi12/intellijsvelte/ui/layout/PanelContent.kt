@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.layout
 
+import com.avi12.intellijsvelte.ui.style.Containment
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.isFlexRow
 import com.avi12.intellijsvelte.ui.style.isHeightOpen
@@ -20,6 +21,16 @@ internal fun Container.contentWidth(width: Int): Int = (width - insets.total(tru
 internal fun Container.around(content: Dimension): Dimension {
   val edge = insets
   return Dimension(content.width + edge.total(true), content.height + edge.total(false))
+}
+
+/** What the panel asks for: its content, but on a side `contain` keeps the content out of, what the style says there. */
+internal fun Containment.sizeOf(
+  width: Int?,
+  content: (width: Int?) -> Dimension
+): Dimension {
+  val held = width ?: scaled(this.width).takeIf { isWidthOwn }
+  val natural = content(held)
+  return Dimension(held.takeIf { isWidthOwn } ?: natural.width, scaled(height).takeIf { isHeightOwn } ?: natural.height)
 }
 
 /**

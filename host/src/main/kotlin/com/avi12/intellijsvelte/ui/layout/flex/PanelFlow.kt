@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.layout.flex
 
+import com.avi12.intellijsvelte.ui.layout.FlowBox
 import com.avi12.intellijsvelte.ui.layout.Room
 import com.avi12.intellijsvelte.ui.layout.columnGapIn
 import com.avi12.intellijsvelte.ui.layout.rowGapIn
@@ -7,6 +8,7 @@ import com.avi12.intellijsvelte.ui.style.AlignKeyword
 import com.avi12.intellijsvelte.ui.style.Display
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.TrimmedSide
+import com.avi12.intellijsvelte.ui.style.Visibility
 import com.avi12.intellijsvelte.ui.style.Wrap
 
 /** Which way a flex or a block panel lays its children out, and the rules its style sets for them. */
@@ -29,6 +31,9 @@ internal class PanelFlow(
       isRow -> row
       else -> column
     }
+
+  /** Whether a child gives up its length along the panel. */
+  fun isCollapsed(box: FlowBox): Boolean = !isBlock && box.style.box.visibility == Visibility.COLLAPSE
 
   fun rulesFor(room: Room): FlexRules {
     val alignment = panel.alignment

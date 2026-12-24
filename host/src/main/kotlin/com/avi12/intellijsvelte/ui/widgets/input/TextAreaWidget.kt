@@ -17,7 +17,6 @@ import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Style
 import com.intellij.openapi.actionSystem.CustomShortcutSet
 import com.intellij.openapi.project.DumbAwareAction
-import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import java.awt.event.ActionEvent
 import java.awt.event.InputEvent
@@ -33,7 +32,7 @@ internal class TextAreaWidget(
   context: WidgetContext
 ) : Widget() {
   private val area: JBTextArea = UiFontTextArea()
-  private val pane = JBScrollPane(area)
+  private val pane = TextAreaPane(area)
   private val paint = TextInputPaint(area)
   override val component: JComponent = pane
   override val control: JComponent

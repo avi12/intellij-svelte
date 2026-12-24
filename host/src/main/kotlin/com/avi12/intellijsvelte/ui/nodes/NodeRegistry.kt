@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.ui.interaction.Interactions
 import com.avi12.intellijsvelte.ui.ops.ChildrenDiff
 import com.avi12.intellijsvelte.ui.ops.Op
 import com.avi12.intellijsvelte.ui.paint.HostStateReporter
+import com.avi12.intellijsvelte.ui.style.Showing
 import com.avi12.intellijsvelte.ui.style.StyleApplier
 import com.avi12.intellijsvelte.ui.style.cursor.DisabledCursor
 import com.avi12.intellijsvelte.ui.tooltips.Tooltips
@@ -85,6 +86,7 @@ internal class NodeRegistry(
     (node.children - next.toSet()).forEach { it.parent = null }
     next.forEach { it.parent = node }
     node.children = next
+    Showing.updateAround(node)
     node.widget.childrenChanged(edits, next)
     // Swing cursors are per component, and a part the widget just adopted has none of its own yet
     StyleApplier.applyCursor(node)

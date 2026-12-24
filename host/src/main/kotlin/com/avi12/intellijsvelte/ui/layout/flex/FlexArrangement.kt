@@ -33,7 +33,7 @@ internal class FlexArrangement(
   }
 
   override fun leastAt(width: Int?): Dimension {
-    val boxes = boxesIn(Room(width))
+    val boxes = boxesIn(Room(width)).filterNot(flow::isCollapsed)
     val widths = boxes.map { it.horizontal.total + sizes.leastWidth(it) }
     if (flow.isWrapping) {
       val widest = widths.maxOrNull() ?: 0
@@ -109,8 +109,8 @@ internal class FlexArrangement(
 
   // The panel's width when nothing holds it: its children beside each other, or the widest of them
   private fun naturalWidth(boxes: List<FlowBox>): Int {
-    val widths = boxes.map { it.horizontal.total + sizes.askedWidth(it) }
-    return flow.along(widths.sum() + gaps(boxes.size, null), widths.maxOrNull() ?: 0)
+    val widths = boxes.filterNot(flow::isCollapsed).map { it.horizontal.total + sizes.askedWidth(it) }
+    return flow.along(widths.sum() + gaps(widths.size, null), widths.maxOrNull() ?: 0)
   }
 
   private fun gaps(

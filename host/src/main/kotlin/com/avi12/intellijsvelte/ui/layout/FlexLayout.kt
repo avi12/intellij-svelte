@@ -21,9 +21,14 @@ internal class FlexLayout : GridBagLayout() {
   /** The panel's own style. */
   var panel = Style()
 
-  /** Whether children may lie over each other: one is positioned, or a negative margin pulls it in. */
+  /**
+   * Whether children may lie over each other: one is positioned or spread out, a negative margin pulls it in, or the
+   * cells of a table share their borders.
+   */
   val hasOverlaps: Boolean
-    get() = styles.values.any { it.placement.isPositioned || it.hasNegativeMargin }
+    get() =
+      panel.box.table.isCollapsed ||
+        styles.values.any { it.placement.isPositioned || it.hasNegativeMargin || it.display == Display.CONTENTS }
 
   private val height = WrappedHeight()
 
@@ -42,9 +47,12 @@ internal class FlexLayout : GridBagLayout() {
   }
 
   override fun arrangeGrid(parent: Container) {
-    val measures = Measures()
-    arrangementOf(parent, measures).arrange(parent.contentBounds(), isHeightKnown(parent))
-    height.check(parent, wanted = measure(parent, parent.width, measures), natural = measure(parent, null, measures))
+    if (!isPlacedAbove(parent)) {
+      val measures = Measures()
+      spreadDissolved(parent)
+      arrangementOf(parent, measures).arrange(parent.contentBounds(), isHeightKnown(parent))
+      height.check(parent, wanted = measure(parent, parent.width, measures), natural = measure(parent, null, measures))
+    }
     Positioned.place(parent, ::styleOf)
   }
 
@@ -63,26 +71,27 @@ internal class FlexLayout : GridBagLayout() {
     parent: Container,
     width: Int?,
     measures: Measures
-  ): Dimension = parent.around(arrangementOf(parent, measures).sizeAt(width?.let(parent::contentWidth)))
+  ): Dimension =
+    parent.around(
+      panel.box.containment.sizeOf(width?.let(parent::contentWidth), arrangementOf(parent, measures)::sizeAt)
+    )
 
   /** The least the panel's border box can be squeezed to. */
   fun least(
     parent: Container,
     width: Int?,
     measures: Measures
-  ): Dimension = parent.around(arrangementOf(parent, measures).leastAt(width?.let(parent::contentWidth)))
+  ): Dimension =
+    parent.around(
+      panel.box.containment.sizeOf(width?.let(parent::contentWidth), arrangementOf(parent, measures)::leastAt)
+    )
 
   /** How the panel lays out what is in its flow, by the children's `order`; an absolute one is placed after them. */
   fun arrangementOf(
     parent: Container,
     measures: Measures
   ): Arrangement {
-    val items =
-      parent.components
-        .filter { it.isVisible && styleOf(it)?.placement?.isOutOfFlow != true }
-        .map { LayoutItem(it, styleOf(it) ?: Style()) }
-        .sortedBy { it.style.placement.order }
     val isInGrid = (parent.parent?.layout as? FlexLayout)?.panel?.display == Display.GRID
-    return arrangementOf(panel, items, measures, parent.inheritedTracks.takeIf { isInGrid })
+    return arrangementOf(panel, itemsOf(parent), measures, parent.inheritedTracks.takeIf { isInGrid })
   }
 }

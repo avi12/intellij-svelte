@@ -9,9 +9,9 @@ import com.avi12.intellijsvelte.ui.layout.grid.Stretch
 import com.avi12.intellijsvelte.ui.style.Align
 import com.avi12.intellijsvelte.ui.style.AlignKeyword
 import com.avi12.intellijsvelte.ui.style.AxisSizes
-import com.avi12.intellijsvelte.ui.style.Sides
 import com.avi12.intellijsvelte.ui.style.Size
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.box.BySide
 import com.avi12.intellijsvelte.ui.style.position.AxisInsets
 import com.intellij.ui.scale.JBUIScale
 import java.awt.Component
@@ -164,7 +164,7 @@ private fun Style.withKnownSizes(lengths: AnchorLengths): Style {
       box.copy(
         width = known(box.width),
         height = known(box.height),
-        margin = Sides(known(margin.top), known(margin.right), known(margin.bottom), known(margin.left))
+        margin = BySide(known(margin.top), known(margin.right), known(margin.bottom), known(margin.left))
       )
   )
 }

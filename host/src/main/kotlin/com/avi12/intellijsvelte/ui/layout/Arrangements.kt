@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.ui.layout.floats.FloatArrangement
 import com.avi12.intellijsvelte.ui.layout.grid.GridArrangement
 import com.avi12.intellijsvelte.ui.layout.grid.subgrid.InheritedTracks
 import com.avi12.intellijsvelte.ui.layout.lanes.LanesArrangement
+import com.avi12.intellijsvelte.ui.layout.table.TableArrangement
 import com.avi12.intellijsvelte.ui.style.Display
 import com.avi12.intellijsvelte.ui.style.Style
 
@@ -22,6 +23,7 @@ internal fun arrangementOf(
   when {
     panel.display == Display.GRID -> GridArrangement(panel, items, measures, handedTo(panel, inherited))
     panel.display == Display.GRID_LANES -> LanesArrangement(panel, items, measures)
+    panel.display == Display.TABLE -> TableArrangement(panel, items, measures)
     panel.display == Display.BLOCK && panel.columns.isSet -> columnsOf(panel, items, measures)
     panel.display == Display.BLOCK -> blockOf(panel, items, measures)
     else -> FlexArrangement(panel, items, measures)

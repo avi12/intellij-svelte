@@ -1,8 +1,10 @@
 package com.avi12.intellijsvelte.ui.widgets.input
 
 import com.avi12.intellijsvelte.ui.Attribute
+import com.avi12.intellijsvelte.ui.style.fields.isContentSized
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.util.text.StringUtil
+import java.awt.Dimension
 import java.awt.event.MouseEvent
 import javax.swing.JList
 import javax.swing.ToolTipManager
@@ -18,6 +20,14 @@ private const val SEPARATOR = " \u00b7 "
 internal class TruncationComboBox : ComboBox<ComboChoice>() {
   init {
     ToolTipManager.sharedInstance().registerComponent(this)
+    addItemListener { revalidate() }
+  }
+
+  /** With `field-sizing: content`, as wide as the chosen item and not as the widest one. */
+  override fun getPreferredSize(): Dimension {
+    val natural = super.getPreferredSize()
+    val chosen = (selectedItem as? ComboChoice)?.takeIf { isContentSized && !isPreferredSizeSet } ?: return natural
+    return Dimension(natural.width - widestRow() + rowWidth(chosen), natural.height)
   }
 
   override fun setToolTipText(text: String?) {
@@ -50,10 +60,11 @@ internal class TruncationComboBox : ComboBox<ComboChoice>() {
    */
   private fun cutShortChoice(): String? {
     val choice = selectedItem as? ComboChoice ?: return null
-    val widestRow = (0 until itemCount).maxOfOrNull { rowWidth(getItemAt(it)) } ?: return null
-    val around = ui.getPreferredSize(this).width - widestRow
+    val around = ui.getPreferredSize(this).width - widestRow()
     return choice.toString().takeIf { width < around + rowWidth(choice) }
   }
+
+  private fun widestRow() = (0 until itemCount).maxOfOrNull { rowWidth(getItemAt(it)) } ?: 0
 
   private fun rowWidth(choice: ComboChoice) =
     renderer.getListCellRendererComponent(JList<ComboChoice>(), choice, -1, false, false).preferredSize.width

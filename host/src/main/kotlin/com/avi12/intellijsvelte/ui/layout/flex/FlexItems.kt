@@ -1,7 +1,6 @@
 package com.avi12.intellijsvelte.ui.layout.flex
 
 import com.avi12.intellijsvelte.ui.layout.FlowBox
-import com.avi12.intellijsvelte.ui.style.Visibility
 import com.avi12.intellijsvelte.ui.style.isHeightOpen
 
 /** Reads the children of a panel as [FlexItem]s, turned to the way the panel lays them out. */
@@ -24,7 +23,7 @@ internal class FlexItems(
       shrink = box.style.shrink,
       place = sizes.placeOf(box),
       isUnsafe = sizes.isUnsafe(box),
-      isCollapsed = !flow.isBlock && box.style.box.visibility == Visibility.COLLAPSE,
+      isCollapsed = flow.isCollapsed(box),
       mainMargins = item.mainMargins.takeIf { !flow.main.isFlipped } ?: item.mainMargins.flipped(),
       crossMargins = item.crossMargins.takeIf { !flow.cross.isFlipped } ?: item.crossMargins.flipped()
     )
