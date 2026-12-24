@@ -1054,6 +1054,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `StructureOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `StyleEngine`                          | interface | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `stylesheetCheckSchema`                | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `stylesheetImportsSchema`              | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `SubmitJobRequest`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SubmittedErrorReport`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Substitutions`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
@@ -8813,6 +8814,7 @@ component. A check box with its text.
 // props: CheckBoxProps, plus every WidgetProps
 {
   isSelected?: boolean; // Whether the box is checked. (default: false) (bindable)
+  isRequired?: boolean; // Whether it must be checked: an unchecked one is `:required` and `:invalid` to a stylesheet.
   onchange?: (event: SelectedEvent) => void; // Called when the user checks or unchecks the box.
   children?: Snippet; // What is inside it.
 }
@@ -8831,6 +8833,7 @@ interface. The props of `CheckBox`; its child is the text beside the box.
 ```ts
 interface CheckBoxProps extends TextProps {
   isSelected?: boolean; // Whether the box is checked.
+  isRequired?: boolean; // Whether it must be checked: an unchecked one is `:required` and `:invalid` to a stylesheet.
   onchange?: (event: SelectedEvent) => void; // Called when the user checks or unchecks the box.
 }
 ```
@@ -8854,6 +8857,7 @@ component. A drop-down that picks one item by index.
 {
   items: readonly (string | ComboBoxItem)[]; // Each item: its text, or an object with an icon or a group's heading.
   selectedIndex?: number; // The index of the selected item, from zero. (default: 0) (bindable)
+  isRequired?: boolean; // Whether an item must be chosen: one with none (`selectedIndex` of -1) is `:required` and `:invalid` to a stylesheet.
   isSearchable?: boolean; // Typing in the box jumps to the item that matches.
   onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
   isCutOffValueInTooltip?: boolean; // While the box is too narrow for the chosen item's text, its tooltip starts with that text.
@@ -8889,6 +8893,7 @@ interface. The props of `ComboBox`: a drop-down the user picks one item from, by
 interface ComboBoxProps extends WidgetProps {
   items: readonly (string | ComboBoxItem)[]; // Each item: its text, or an object with an icon or a group's heading.
   selectedIndex?: number; // The index of the selected item, from zero.
+  isRequired?: boolean; // Whether an item must be chosen: one with none (`selectedIndex` of -1) is `:required` and `:invalid` to a stylesheet.
   isSearchable?: boolean; // Typing in the box jumps to the item that matches.
   onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
   isCutOffValueInTooltip?: boolean; // While the box is too narrow for the chosen item's text, its tooltip starts with that text.
@@ -9629,6 +9634,7 @@ component. The IDE's search field.
 {
   value?: string; // The text. (default: "") (bindable)
   placeholder?: string; // The hint shown while the field is empty.
+  isRequired?: boolean; // Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet.
   history?: readonly string[]; // The searches the history list offers, newest first; pressing Enter also adds the text to it.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
@@ -9649,6 +9655,7 @@ interface. The props of `SearchField`: the IDE's search field, with a magnifier,
 interface SearchFieldProps extends WidgetProps {
   value?: string; // The text.
   placeholder?: string; // The hint shown while the field is empty.
+  isRequired?: boolean; // Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet.
   history?: readonly string[]; // The searches the history list offers, newest first; pressing Enter also adds the text to it.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
@@ -9952,6 +9959,7 @@ component. Text over several lines.
   rows?: number; // How many lines are visible at once.
   placeholder?: string; // The hint shown while the area is empty.
   isReadOnly?: boolean; // Shows the text without letting it be changed; the user can still select and copy it.
+  isRequired?: boolean; // Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter without Shift.
   onselectionchange?: (event: SelectionRangeEvent) => void; // Called when the caret or the selection moves.
@@ -9977,6 +9985,7 @@ interface TextAreaProps extends WidgetProps {
   rows?: number; // How many lines are visible at once.
   placeholder?: string; // The hint shown while the area is empty.
   isReadOnly?: boolean; // Shows the text without letting it be changed; the user can still select and copy it.
+  isRequired?: boolean; // Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter without Shift.
   onselectionchange?: (event: SelectionRangeEvent) => void; // Called when the caret or the selection moves.
@@ -9993,6 +10002,7 @@ component. One line of text.
   value?: string; // The text. (default: "") (bindable)
   isPassword?: boolean; // Shows dots for what is typed (for a token or a key); `value` is still the text. (default: false)
   placeholder?: string; // The hint shown while the field is empty.
+  isRequired?: boolean; // Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet.
   suggestions?: readonly string[]; // Auto completion: a list of those that hold what is typed; choosing one reports it as `onsubmit`.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
@@ -10015,6 +10025,7 @@ interface TextFieldProps extends WidgetProps {
   value?: string; // The text.
   isPassword?: boolean; // Shows dots for what is typed (for a token or a key); `value` is still the text.
   placeholder?: string; // The hint shown while the field is empty.
+  isRequired?: boolean; // Whether it must be filled in: an empty one is `:required` and `:invalid` to a stylesheet.
   suggestions?: readonly string[]; // Auto completion: a list of those that hold what is typed; choosing one reports it as `onsubmit`.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
@@ -18652,24 +18663,11 @@ const marker = { offset, icon: { svg: swatchSvg("rgb(0 103 192 / 50%)") } };
 
 ### `symbolAt`
 
-function. What the text at an offset is, in a Svelte component, a stylesheet or a script: a CSS property or one of its values, a custom property, a tag, an attribute and its value, a directive, a snippet, or a script identifier, member, option key or string. It reads the file's own language blocks, so one call serves every language of a component.
+function. What the text at an offset is, in a Svelte component, a stylesheet or a script: a CSS property or one of its values, a custom property, a function, a unit, an at-rule, a pseudo-class or pseudo-element, a tag, an attribute and its value, a directive, a snippet, or a script identifier, member, option key or string. It reads the file's own language blocks, so one call serves every language of a component.
 
 ```ts
 function symbolAt({ text, path, offset }: { text: string; path?: string | undefined; offset: number }):
-  | {
-      kind: "css-custom-property" | "css-property";
-      name: string;
-      start: number;
-      end: number;
-      parent?: never;
-    }
-  | {
-      kind: "css-custom-property" | "css-value";
-      name: string;
-      parent: string;
-      start: number;
-      end: number;
-    }
+  | SymbolContext
   | {
       kind: "script-string";
       name: string;
@@ -18695,14 +18693,6 @@ function symbolAt({ text, path, offset }: { text: string; path?: string | undefi
       parent?: never;
       kind: "script-identifier";
       name: string;
-      start: number;
-      end: number;
-    }
-  | {
-      kind: SymbolKind;
-      name: string;
-      parent?: string;
-      owner?: string;
       start: number;
       end: number;
     }
@@ -18796,6 +18786,10 @@ const SymbolKind = {
   CSS_PROPERTY: "css-property",
   CSS_VALUE: "css-value",
   CSS_CUSTOM_PROPERTY: "css-custom-property",
+  CSS_FUNCTION: "css-function",
+  CSS_AT_RULE: "css-at-rule",
+  CSS_PSEUDO: "css-pseudo",
+  CSS_UNIT: "css-unit",
   MARKUP_TAG: "markup-tag",
   MARKUP_ATTRIBUTE: "markup-attribute",
   MARKUP_ATTRIBUTE_VALUE: "markup-attribute-value",
@@ -19650,7 +19644,7 @@ type TaggedMap<Key, Value> = ReadonlyMap<Key, Value>;
 
 ### `acceptedValues`
 
-function. The values a property takes, from the description of what it accepts: its keywords, its functions, `light-dark()` for a color, and `var()` for every property.
+function. The values a property takes, from the description of what it accepts: its keywords, its functions, the ways to write a color where it takes one, and `var()` for every property.
 
 ```ts
 function acceptedValues(accepts: string): string[];
@@ -20209,7 +20203,7 @@ export default defineDiagnostics({
 
 ### `cssVarFit`
 
-function. Whether a custom property of a `syntax` can be the value of a standard `property`, read from the value types the syntax names and the ones the property's grammar (mdn-data) takes. The same answer orders `var()` completion and raises the stylesheet diagnostic.
+function. Whether a custom property of a `syntax` can be the value of a standard `property`, read from the value types the syntax names and the ones the property's grammar takes. A `<custom-ident>` is unknown where the property has keywords, since it may be one of them. The same answer orders `var()` completion and raises the stylesheet diagnostic.
 
 ```ts
 function cssVarFit({
@@ -20268,7 +20262,7 @@ export default defineLineMarkers({
 
 ### `cssVarValueInlays`
 
-function. A grey hint right before every `var(--name)` in style whose property resolves to something other than a color: `[4px]var(--corner-radius)`, `[5px 11px 6px 11px]var(--padding)`, `[1 | 0.8]var(--opacity)` when the light and dark themes differ. Colors get none: their gutter swatch shows them. Each `var()` is found by {@link cssVarReferences }, so the hint, the swatch and the type-fit read the plugin's one list of custom properties.
+function. A grey hint right before every `var(--name)` in style whose property resolves to something other than a color: `[4px]var(--corner-radius)`, `[5px 11px 6px 11px]var(--padding)`, `[1 | 0.8]var(--opacity)` when the light and dark themes differ. Colors with a gutter swatch get none. Each `var()` is found by {@link cssVarReferences }, so the hint, the swatch and the type-fit read the plugin's one list of custom properties.
 
 ```ts
 function cssVarValueInlays({
@@ -20443,7 +20437,7 @@ interface CustomCursor {
 
 ### `customPropertyPicture`
 
-function. The picture of a custom property's value, drawn from what its `syntax` says it holds, for its completion row, its gutter mark and its hover alike: a `<color>` is a swatch over a checkerboard (split light | dark when the plugin gives two different values), a length on a radius property one rounded corner, one to four lengths on a property of the four sides (`padding`, `margin`, `border-width`) a box with edges that thick. Nothing for anything else.
+function. The picture of a custom property's value, drawn from what its `syntax` says it holds, for its completion row, its gutter mark and its hover alike: a `<color>`, or a color a `syntax` of any type holds, is a swatch over a checkerboard (split light | dark when the two themes differ), a length on a radius property one rounded corner, one to four lengths on a property of the four sides (`padding`, `margin`, `border-width`) a box with edges that thick. Nothing for anything else.
 
 ```ts
 function customPropertyPicture({
@@ -20492,7 +20486,7 @@ const hotspot = file?.hotspot;
 
 ### `propertyDataTypes`
 
-function. The value types a standard property takes, read from its grammar in mdn-data.
+function. The value types a standard property takes, read from its grammar in the standards and in mdn-data.
 
 ```ts
 function propertyDataTypes(property: string): string[] | undefined;
@@ -20530,7 +20524,7 @@ type ValueDecoration = Pick<CompletionItem, "image" | "imageId" | "fontFamily" |
 
 ### `valuePicture`
 
-function. The picture of a declaration's value, as an SVG document: gradients (`background`, `background-image`, `mask-image` ...), `box-shadow` and `text-shadow`, `transform`, `filter` and `backdrop-filter`, `clip-path`, the `cubic-bezier()` and `steps()` of `transition` and `animation`, and the `font` shorthand and `font-family` list set in their font.
+function. The picture of a declaration's value, as an SVG document: gradients (`background`, `background-image`, `mask-image` ...), `box-shadow` and `text-shadow`, `transform`, `translate`, `rotate` and `scale`, `filter` and `backdrop-filter`, the shapes of `clip-path`, `shape-outside`, `border-shape` and `offset-path`, `corner-shape`, the `cubic-bezier()`, `steps()` and `linear()` of `transition` and `animation`, and the `font` shorthand and `font-family` list set in their font. An `if()` is drawn as its first branch that has a picture.
 
 ```ts
 function valuePicture({
@@ -20574,7 +20568,7 @@ rows.push(fit === VarFit.FITS ? best : last);
 
 ### `varValueHint`
 
-function. The text of the hint drawn before a `var(--name)`: the value the property resolves to, or `light | dark` when the themes differ. A color gets none, since its gutter swatch already shows it, and nor does a property with no value.
+function. The text of the hint drawn before a `var(--name)`: the value the property resolves to, or `light | dark` when the themes differ. A color with a gutter swatch gets none, since the swatch already shows it ({@link customPropertyPaints }), and nor does a property with no value.
 
 ```ts
 function varValueHint(property: HintedProperty):
@@ -20591,6 +20585,7 @@ Example:
 varValueHint({ syntax: "<length>{1,4}", light: "4px" }); // "4px"
 varValueHint({ syntax: "<number>", light: "1", dark: "0.8" }); // "1 | 0.8"
 varValueHint({ syntax: "<color>", light: "#fff" }); // undefined
+varValueHint({ syntax: "<color>", light: "var(--other)" }); // "var(--other)", which no swatch can show
 ```
 
 ## Reference `intellij-svelte/testing`
@@ -21070,6 +21065,15 @@ function. The two halves of the editor setup for a plugin's `<style>`: Svelte's 
 function intellijDiagnostics(): {
   preprocess: {
     name: string;
+    script({
+      content,
+      markup
+    }: {
+      content: string;
+      attributes: Record<string, string | boolean>;
+      markup: string;
+      filename?: string;
+    }): undefined;
     style({
       markup,
       filename
@@ -22226,6 +22230,7 @@ type AddonExports = {
   checkStylesheet: (input: { file: string; css: string; isScoped: boolean }) => unknown;
   matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
   StyleEngine: AddonClass<StyleEngine>;
+  stylesheetImports?: (css: string) => unknown;
   sniffMedia?: (head: Uint8Array) => string | null;
   sniffMediaFile?: (head: Uint8Array, extension: string) => SniffedMedia | null;
   imageSize?: (bytes: Uint8Array) => { width: number; height: number } | null;
@@ -22302,6 +22307,7 @@ function runtimeAddon(): {
   declarationProblem: (property: string, value: string) => unknown;
   declarationWarning: (input: { file: string; selector: string; property: string; value: string }) => unknown;
   checkStylesheet: (input: { file: string; css: string; isScoped: boolean }) => unknown;
+  stylesheetImports?: ((css: string) => unknown) | undefined;
   matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
   sniffMedia?: ((head: Uint8Array) => string | null) | undefined;
   sniffMediaFile?: ((head: Uint8Array, extension: string) => import("./exports.ts").SniffedMedia | null) | undefined;
@@ -22346,6 +22352,14 @@ const. What `checkStylesheet` answers.
 
 ```ts
 const stylesheetCheckSchema: ZodObject;
+```
+
+### `stylesheetImportsSchema`
+
+const. What `stylesheetImports` answers.
+
+```ts
+const stylesheetImportsSchema: ZodObject;
 ```
 
 ## Internal `intellij-svelte/web-apis/storage`
