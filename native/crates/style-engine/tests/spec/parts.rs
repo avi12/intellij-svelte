@@ -84,16 +84,16 @@ fn a_state_decides_the_rule_and_a_property_the_tag_does_not_read_warns_once_name
     let button = dom.add("button", &json!({}), None);
     dom.tree
         .set_states(button, HostStates::from_states(&[HostState::Hover]));
-    let css = "button { background-color: #eee } button:hover { background-color: #ddd; accent-color: red }";
+    let css = "button { background-color: #eee } button:hover { background-color: #ddd; scrollbar-width: none }";
     let hovered = Styling::from_css(css).compute(&dom, button);
     let wire = wire_of(&hovered);
     assert_eq!(wire["backgroundColor"], "#dddddd");
-    assert_eq!(wire.get("accentColor"), None);
+    assert_eq!(wire.get("scrollbarWidth"), None);
     contains(
         &hovered.problems.join("\n"),
-        "accent-color: red } does nothing: <button> does not read it",
+        "scrollbar-width: none } does nothing: <button> does not read it",
     );
-    let broad = Styling::from_css("* { accent-color: red }").compute(&dom, button);
+    let broad = Styling::from_css("* { scrollbar-width: none }").compute(&dom, button);
     assert!(broad.problems.is_empty(), "{:?}", broad.problems);
 }
 

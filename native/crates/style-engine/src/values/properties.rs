@@ -109,7 +109,7 @@ const BORDER_COLORED: &[&str] = &[
     "separator",
 ];
 
-const SCROLLING: &[&str] = &["scroll-pane", "list", "text-area"];
+const SCROLLING: &[&str] = &["scroll-pane", "panel", "list", "tree", "table", "text-area"];
 
 /// How a property's value becomes style keys.
 #[derive(Debug, Clone, Copy)]

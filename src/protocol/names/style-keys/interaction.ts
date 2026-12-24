@@ -7,6 +7,7 @@ export const INTERACTION_KEYS = {
   CARET_ANIMATION: "caretAnimation",
   COLOR_SCHEME: "colorScheme",
   CURSOR: "cursor",
+  FRAME_SIZING: "frameSizing",
   IME_MODE: "imeMode",
   INTERACTIVITY: "interactivity",
   INTEREST_DELAY_START: "interestDelayStart",

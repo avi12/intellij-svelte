@@ -666,6 +666,8 @@ pub const CARET_ANIMATION: &str = "caretAnimation";
 pub const COLOR_SCHEME: &str = "colorScheme";
 /// `cursor`.
 pub const CURSOR: &str = "cursor";
+/// `frameSizing`.
+pub const FRAME_SIZING: &str = "frameSizing";
 /// `imeMode`.
 pub const IME_MODE: &str = "imeMode";
 /// `interactivity`.

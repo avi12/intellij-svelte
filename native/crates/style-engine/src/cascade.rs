@@ -8,6 +8,7 @@ mod logical;
 mod matching;
 mod motion;
 mod readings;
+mod scheme;
 mod scoping;
 mod substitution;
 mod surroundings;
@@ -28,7 +29,7 @@ use crate::values::properties::is_engine_key;
 use crate::values::units::{Extent, FontUnits, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use containers::own_container;
-use matching::Phase;
+use matching::{Match, Phase};
 use motion::custom::Level;
 use motion::{compose, Scene};
 use readings::text_color;
@@ -321,6 +322,27 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     let mut unanswered = Vec::new();
     let matches = matching::collect(&input, Phase::Shown, ancestors, &mut unanswered);
     let units = units_of(&input, ancestors);
+    let drawn = scheme::environment_of(&input, &matches, || {
+        application_of(&input, units).apply(&matches, None, heritage_of(&input))
+    });
+    let is_forced = drawn.is_dark != input.environment.is_dark;
+    let input = Input {
+        environment: &drawn,
+        ..input
+    };
+    let mut computation = compute_matched(input, &matches, units);
+    if is_forced {
+        let tag = input.tree.tag(input.id).unwrap_or_default();
+        scheme::dress(&mut computation.style.wire, tag, &drawn);
+    }
+
+    computation.unanswered = unanswered;
+    computation
+}
+
+// The style the declarations of `matches` make.
+fn compute_matched(input: Input<'_>, matches: &[Match<'_>], units: Units) -> Computation {
+    let ancestors = input.parent.map_or(&[][..], |parent| &parent.containers);
     let starting = input
         .rules
         .has_starting_styles()
@@ -336,8 +358,8 @@ pub fn compute_style(input: Input<'_>) -> Computation {
             application.custom.extend(animated.clone());
         }
 
-        let mut wire = application.apply(&matches, None, heritage_of(&input));
-        let parts = application.parts(&matches, &wire);
+        let mut wire = application.apply(matches, None, heritage_of(&input));
+        let parts = application.parts(matches, &wire);
         if !parts.is_empty() {
             wire.insert(keys::PARTS, WireValue::Object(parts));
         }
@@ -345,8 +367,8 @@ pub fn compute_style(input: Input<'_>) -> Computation {
         wire
     };
     let mut application = application_of(&input, units);
-    let mut wire = application.apply(&matches, None, heritage_of(&input));
-    let parts = application.parts(&matches, &wire);
+    let mut wire = application.apply(matches, None, heritage_of(&input));
+    let parts = application.parts(matches, &wire);
     let Application {
         custom,
         mut problems,
@@ -361,7 +383,7 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     let current_color = text_color(&wire);
     let scene = Scene {
         input: &input,
-        matches: &matches,
+        matches,
         custom: &custom,
         units: &units,
         current_color: current_color.as_deref(),
@@ -415,6 +437,6 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     Computation {
         style,
         problems,
-        unanswered,
+        unanswered: Vec::new(),
     }
 }

@@ -78,7 +78,7 @@ type Limit = (
 
 /// The properties, the tags and the reason. A property may be named with the one value it cannot take, as
 /// `overflow: auto`.
-const LIMITS: [Limit; 13] = [
+const LIMITS: [Limit; 18] = [
     (
         &[
             "overflow: auto",
@@ -155,6 +155,31 @@ const LIMITS: [Limit; 13] = [
         &["line-height"],
         &["list", "tree", "table", "combo-box", "tabs", "html-pane"],
         "it sizes its own rows: set the height of the elements in its cells",
+    ),
+    (
+        &["appearance: none", "appearance: base-select"],
+        &["slider", "switch", "list", "tree", "table", "tabs"],
+        "the IDE draws it whole, and it has no parts for a stylesheet to draw in its place: color it with accent-color and background-color",
+    ),
+    (
+        &["user-select: text", "user-select: all"],
+        &["list", "tree", "table", "combo-box", "tabs", "button", "check-box", "radio", "switch"],
+        "a click on its text chooses or presses it, so the text cannot be selected: put it in a label",
+    ),
+    (
+        &["user-select: none"],
+        INPUTS,
+        "what the user types can always be selected, as on the web",
+    ),
+    (
+        &["pointer-events", "interactivity"],
+        NATIVE_SURFACES,
+        "the browser takes its events in a native surface of its own: set it in the page's CSS",
+    ),
+    (
+        &["window-drag: move"],
+        NO_LAYER,
+        "it is not a component the pointer can press: set it on an element inside it",
     ),
 ];
 
