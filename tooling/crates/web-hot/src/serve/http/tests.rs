@@ -146,3 +146,25 @@ fn a_server_without_remote_asks_for_nothing() {
     let answer = request(port, "GET", "/index.html", &[]);
     assert!(status(&answer).contains(" 200 "), "{answer}");
 }
+
+#[test]
+fn a_web_view_may_open_the_event_stream_with_the_headers_an_event_source_sends() {
+    let (_folder, port) = serve(&[]);
+    let answer = request(
+        port,
+        "OPTIONS",
+        EVENTS_PATH,
+        &[
+            "Origin: vscode-webview://page",
+            "Access-Control-Request-Method: GET",
+            "Access-Control-Request-Headers: cache-control",
+        ],
+    );
+    let allowed = answer
+        .lines()
+        .find_map(|line| line.strip_prefix("Access-Control-Allow-Headers: "))
+        .unwrap_or_else(|| panic!("{answer}"));
+    for header in ["Content-Type", "Cache-Control", "Last-Event-ID"] {
+        assert!(allowed.split(", ").any(|name| name == header), "{header}");
+    }
+}

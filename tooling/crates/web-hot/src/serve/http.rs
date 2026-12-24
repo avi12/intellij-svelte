@@ -154,12 +154,16 @@ fn allowed_origin(app: &App, request: &Request) -> std::result::Result<Option<St
     is_allowed.then(|| Some(origin.to_owned())).ok_or(())
 }
 
+/// What a page may send: the last two are its `EventSource`'s own, which the service worker of a VS Code 1.105 web view
+/// asks leave for before it passes the request on.
+const ALLOWED_HEADERS: &str = "Content-Type, Cache-Control, Last-Event-ID";
+
 fn headers(kind: &str, origin: Option<&str>, extra: &[(&str, &str)]) -> Vec<Header> {
     let mut pairs = vec![("Content-Type", kind), ("Cache-Control", "no-store")];
     pairs.extend_from_slice(extra);
     if let Some(origin) = origin {
         pairs.push(("Access-Control-Allow-Origin", origin));
-        pairs.push(("Access-Control-Allow-Headers", "Content-Type"));
+        pairs.push(("Access-Control-Allow-Headers", ALLOWED_HEADERS));
     }
     pairs
         .into_iter()
@@ -207,7 +211,8 @@ fn answer(app: &App, mut request: Request) {
         let _ = request.respond(denied);
         return;
     };
-    let is_events = path == EVENTS_PATH;
+    // A browser that only asks whether it may is told so, and opens no stream
+    let is_events = path == EVENTS_PATH && *request.method() != Method::Options;
     if is_events {
         let cookie = cookie.as_deref();
         stream(app, request, (query, origin.as_deref(), cookie));
