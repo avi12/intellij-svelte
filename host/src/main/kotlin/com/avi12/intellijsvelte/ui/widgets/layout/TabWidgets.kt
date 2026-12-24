@@ -9,13 +9,13 @@ import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedTabbedPane
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.widgets.WidgetIcon
 import com.avi12.intellijsvelte.ui.widgets.input.SelectionReporter
 import com.avi12.intellijsvelte.ui.widgets.input.selectedIndexPayload
-import com.intellij.ui.components.JBTabbedPane
 import java.awt.Color
 
 /** A panel whose `title` its `tabs` parent shows on the tab strip. */
@@ -41,7 +41,7 @@ internal class TabWidget(
 internal class TabsWidget(
   context: WidgetContext
 ) : Widget() {
-  override val component = JBTabbedPane()
+  override val component = PointedTabbedPane()
   private val selection = SelectionReporter(context, EventName.CHANGE)
   private var wantedIndex: Int? = null
   private val titles = TabTitles(component) { context.emit(EventName.CLICK, selectedIndexPayload(it)) }

@@ -9,17 +9,15 @@ import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.avi12.intellijsvelte.ui.nodes.CellOwner
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
-import com.avi12.intellijsvelte.ui.paint.ScrollbarLook
-import com.avi12.intellijsvelte.ui.paint.ScrollbarPainter
 import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.widgets.input.NO_SELECTION
 import com.avi12.intellijsvelte.ui.widgets.input.clampIndex
 import com.intellij.ui.DoubleClickListener
 import com.intellij.ui.components.JBList
-import com.intellij.ui.components.JBScrollPane
 import java.awt.Color
 import java.awt.Component
 import java.awt.event.KeyEvent
@@ -47,7 +45,7 @@ internal class ListWidget(
   private var wantedIndex: Int? = null
   private var wantedIndices: List<Int> = emptyList()
 
-  private val pane = JBScrollPane(list)
+  private val pane = ScrollArea(list)
   override val component: JComponent = pane
   override val items = ListItems(list)
   override val control: JComponent
@@ -112,7 +110,6 @@ internal class ListWidget(
     val look = TextLook.from(style)
     list.selectionBackground = look.selectionBackground?.let { Color(it, true) } ?: selectionBackground
     list.selectionForeground = look.selectionForeground?.let { Color(it, true) } ?: selectionForeground
-    ScrollbarPainter.apply(pane, ScrollbarLook.from(style))
   }
 
   private fun select() {

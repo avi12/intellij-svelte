@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.language.images.ImageSource
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.Widget
+import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
 import com.avi12.intellijsvelte.ui.style.Style
 import java.awt.Dimension
 import java.awt.Graphics
@@ -80,6 +81,11 @@ internal class ScaledPicture : JComponent() {
     playback = svg?.takeIf { isAnimating }?.let { SvgPlayback.of(this, it) }
     playback?.start()
   }
+
+  override fun contains(
+    x: Int,
+    y: Int
+  ): Boolean = isPointerTarget(x, y) && super.contains(x, y)
 
   override fun addNotify() {
     super.addNotify()

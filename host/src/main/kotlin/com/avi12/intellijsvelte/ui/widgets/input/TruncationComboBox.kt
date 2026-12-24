@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.widgets.input
 
 import com.avi12.intellijsvelte.ui.Attribute
+import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
 import com.avi12.intellijsvelte.ui.style.fields.isContentSized
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.util.text.StringUtil
@@ -33,6 +34,11 @@ internal class TruncationComboBox : ComboBox<ComboChoice>() {
     val chosen = (selectedItem as? ComboChoice)?.takeIf { isContentSized && !isPreferredSizeSet } ?: return natural
     return Dimension(natural.width - widestRow() + rowWidth(chosen), natural.height)
   }
+
+  override fun contains(
+    x: Int,
+    y: Int
+  ): Boolean = isPointerTarget(x, y) && super.contains(x, y)
 
   override fun paint(graphics: Graphics) {
     super.paint(graphics)

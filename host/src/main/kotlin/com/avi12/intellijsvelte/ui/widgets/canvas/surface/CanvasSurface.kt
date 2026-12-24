@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas.surface
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
 import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CanvasQueue
 import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.Context2d
@@ -58,6 +59,11 @@ internal class CanvasSurface(
     paintOffThread { raster.resize(width, height) }
     revalidate()
   }
+
+  override fun contains(
+    x: Int,
+    y: Int
+  ): Boolean = isPointerTarget(x, y) && super.contains(x, y)
 
   override fun getPreferredSize(): java.awt.Dimension {
     val (userScale, _) = deviceScale(this)

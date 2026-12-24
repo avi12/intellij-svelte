@@ -13,6 +13,7 @@ import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.avi12.intellijsvelte.ui.nodes.CellOwner
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.widgets.collection.CellFrame
@@ -22,7 +23,6 @@ import com.avi12.intellijsvelte.wire.Field
 import com.intellij.ui.ClickListener
 import com.intellij.ui.ClientProperty
 import com.intellij.ui.DoubleClickListener
-import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.tree.ui.Control
 import com.intellij.ui.treeStructure.Tree
 import java.awt.event.KeyEvent
@@ -46,7 +46,7 @@ internal class TreeWidget(
   private val frame = CellFrame()
   private val model = DefaultTreeModel(DefaultMutableTreeNode())
   private val tree = Tree(model)
-  private val pane = JBScrollPane(tree)
+  private val pane = ScrollArea(tree)
   private val byId = HashMap<String, DefaultMutableTreeNode>()
   private val seenIds = HashSet<String>()
   private var wantedId: String? = null

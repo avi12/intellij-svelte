@@ -1,11 +1,12 @@
 package com.avi12.intellijsvelte.ui.widgets.layout.scroll
 
+import com.avi12.intellijsvelte.ui.interaction.scroll.Gutters
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.avi12.intellijsvelte.ui.layout.FlexLayout
 import com.avi12.intellijsvelte.ui.layout.HeightForWidth
 import com.avi12.intellijsvelte.ui.layout.Measures
 import com.avi12.intellijsvelte.ui.paint.effects.EffectsPanel
 import com.avi12.intellijsvelte.ui.style.Overflow
-import com.intellij.ui.components.JBScrollPane
 import java.awt.Dimension
 import java.awt.Rectangle
 import javax.swing.ScrollPaneConstants
@@ -82,7 +83,7 @@ internal class ScrolledContent :
 /** The bars around a panel's [content]; only the panel's own border is drawn. */
 internal class PanelScrollPane(
   private val content: ScrolledContent
-) : JBScrollPane(content),
+) : ScrollArea(content),
   HeightForWidth {
   init {
     isOpaque = false
@@ -105,7 +106,7 @@ internal class PanelScrollPane(
       when {
         isNever || !overflow.down.isScrolling -> ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER
         overflow.down.isAlwaysShown -> ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS
-        else -> ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED
+        else -> Gutters.policyOf(this)
       }
     horizontalScrollBarPolicy =
       when {

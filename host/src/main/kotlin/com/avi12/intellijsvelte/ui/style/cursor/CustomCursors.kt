@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.style.cursor
 
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.effects.SvgBitmap
@@ -27,10 +28,7 @@ private const val DRAWN_SHARE = 0.75
 
 /** Cursors made of a picture: the ones AWT has nothing like, drawn from one source with the CSS completion's icons. */
 internal object CustomCursors {
-  private val drawings by lazy {
-    val text = CustomCursors::class.java.getResource(DRAWINGS)?.readText()
-    text?.let { JsonReader(it).readDocument() } ?: JsonNull
-  }
+  private val drawings by lazy(::readDrawings)
   private val drawn = CursorKind.entries.associateWith { kind -> lazy { runCatching { draw(kind) }.getOrNull() } }
 
   /** The drawn cursor of [kind], or null when AWT has it or the system takes no pictures. */
@@ -47,6 +45,11 @@ internal object CustomCursors {
     return cursor(side, Point2D.Double(point.x * scale, point.y * scale), "intellij-svelte url()") { pen ->
       pen.drawImage(picture, 0, 0, (picture.width * scale).roundToInt(), (picture.height * scale).roundToInt(), null)
     }
+  }
+
+  private fun readDrawings(): JsonValue {
+    val text = CustomCursors::class.java.getResource(DRAWINGS)?.readText()
+    return text?.let { JsonReader(it).readDocument() } ?: JsonNull
   }
 
   private fun draw(kind: CursorKind): Cursor? {

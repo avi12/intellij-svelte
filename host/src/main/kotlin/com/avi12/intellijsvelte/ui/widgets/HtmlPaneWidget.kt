@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.util.ui.HTMLEditorKitBuilder
 import java.awt.Container
@@ -51,6 +52,11 @@ internal class WrappingEditorPane : JEditorPane() {
     isOpaque = false
     putClientProperty(HONOR_DISPLAY_PROPERTIES, true)
   }
+
+  override fun contains(
+    x: Int,
+    y: Int
+  ): Boolean = isPointerTarget(x, y) && super.contains(x, y)
 
   override fun getPreferredSize(): Dimension {
     val margins = insets

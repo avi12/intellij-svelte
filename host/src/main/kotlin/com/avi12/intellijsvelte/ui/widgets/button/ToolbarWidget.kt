@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedPanel
 import com.avi12.intellijsvelte.ui.menu.MenuDrawing
 import com.avi12.intellijsvelte.web.commands.MenuModel
 import com.avi12.intellijsvelte.wire.Field
@@ -19,7 +20,6 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import java.awt.BorderLayout
-import javax.swing.JPanel
 
 private const val TOOLBAR_PLACE = "intellij-svelte.Toolbar"
 
@@ -36,7 +36,7 @@ internal class ToolbarWidget(
     )
   private var toolbar: ActionToolbar? = null
 
-  override val component = JPanel(BorderLayout()).apply { isOpaque = false }
+  override val component = PointedPanel(BorderLayout())
 
   override val attributes: Map<String, AttributeSetter>
     get() =

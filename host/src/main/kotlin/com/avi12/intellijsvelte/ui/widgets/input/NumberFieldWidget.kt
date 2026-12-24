@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedSpinner
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
 import com.avi12.intellijsvelte.ui.paint.TextInputPaint
@@ -24,7 +25,7 @@ internal class NumberFieldWidget(
   context: WidgetContext
 ) : Widget() {
   private val model = SpinnerNumberModel(0.0, -Double.MAX_VALUE, Double.MAX_VALUE, 1.0)
-  override val component = JSpinner(model)
+  override val component = PointedSpinner(model)
   override val attributes: Map<String, AttributeSetter>
     get() =
       mapOf(

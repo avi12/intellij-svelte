@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.interaction.ElementInteraction
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
 import com.avi12.intellijsvelte.ui.paint.box.scaled
@@ -70,6 +71,7 @@ internal object ElementStyle {
     if (control is JTable) {
       selection(control, style.part(Part.SELECTION))
     }
+    ElementInteraction.apply(node)
   }
 
   private fun box(

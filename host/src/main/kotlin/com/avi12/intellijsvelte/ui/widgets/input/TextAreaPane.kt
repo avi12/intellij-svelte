@@ -1,9 +1,9 @@
 package com.avi12.intellijsvelte.ui.widgets.input
 
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.avi12.intellijsvelte.ui.layout.HeightForWidth
 import com.avi12.intellijsvelte.ui.layout.textHeightAt
 import com.avi12.intellijsvelte.ui.style.fields.isContentSized
-import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import java.awt.Dimension
 import java.awt.Insets
@@ -13,7 +13,7 @@ private const val CARET_WIDTH = 2
 /** The scroll pane of a text area, which `field-sizing: content` makes as large as the text, or as the placeholder. */
 internal class TextAreaPane(
   private val area: JBTextArea
-) : JBScrollPane(area),
+) : ScrollArea(area),
   HeightForWidth {
   override fun getPreferredSize(): Dimension {
     val natural = super.getPreferredSize()

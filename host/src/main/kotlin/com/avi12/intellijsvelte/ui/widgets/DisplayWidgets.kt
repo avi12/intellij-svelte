@@ -9,19 +9,19 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedLink
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedProgressBar
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedSeparator
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedSpinnerIcon
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
 import com.avi12.intellijsvelte.ui.paint.ProgressLook
 import com.avi12.intellijsvelte.ui.paint.ProgressPainter
 import com.avi12.intellijsvelte.ui.style.Style
 import com.intellij.ui.JBColor
-import com.intellij.ui.components.ActionLink
 import com.intellij.ui.components.JBLabel
-import com.intellij.util.ui.AsyncProcessIcon
 import java.awt.Color
 import java.awt.Font
-import javax.swing.JProgressBar
-import javax.swing.JSeparator
 
 internal class LabelWidget : Widget() {
   override val component: JBLabel = OverflowTooltipLabel()
@@ -42,7 +42,7 @@ internal class LabelWidget : Widget() {
 internal class LinkWidget(
   context: WidgetContext
 ) : Widget() {
-  override val component = ActionLink("") { context.emit(EventName.CLICK, JsonNull) }
+  override val component = PointedLink { context.emit(EventName.CLICK, JsonNull) }
   private val icon = WidgetIcon { component.icon = it }
   override val attributes: Map<String, AttributeSetter>
     get() =
@@ -50,7 +50,7 @@ internal class LinkWidget(
 }
 
 internal class SeparatorWidget : Widget() {
-  override val component = JSeparator()
+  override val component = PointedSeparator()
   private val lineColor = component.foreground
   override val attributes: Map<String, AttributeSetter> = emptyMap()
 
@@ -60,7 +60,7 @@ internal class SeparatorWidget : Widget() {
 }
 
 internal class ProgressBarWidget : Widget() {
-  override val component = JProgressBar(0, STEPS)
+  override val component = PointedProgressBar(STEPS)
   override val attributes: Map<String, AttributeSetter>
     get() =
       mapOf(
@@ -83,7 +83,7 @@ internal class ProgressBarWidget : Widget() {
 
 /** The IDE's own spinning icon for work of unknown length; it spins while it is shown. */
 internal class SpinnerWidget : Widget() {
-  override val component = AsyncProcessIcon("intellij-svelte spinner")
+  override val component = PointedSpinnerIcon("intellij-svelte spinner")
   override val attributes: Map<String, AttributeSetter> = emptyMap()
 }
 

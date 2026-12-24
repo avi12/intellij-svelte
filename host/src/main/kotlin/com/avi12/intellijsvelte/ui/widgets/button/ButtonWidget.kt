@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.ButtonPainter
@@ -83,6 +84,11 @@ internal class StyledButton :
     ButtonPainter.apply(this, box, color)
   }
 
+  override fun contains(
+    x: Int,
+    y: Int
+  ): Boolean = isPointerTarget(x, y) && super.contains(x, y)
+
   // A theme change swaps every component's look and feel for the theme's own, which drops the painted look (a button
   // of a stylesheet's fill and corners turned into the theme's wide, filled button, its icon squeezed out of view)
   override fun updateUI() {
@@ -119,20 +125,20 @@ internal class StyledButton :
 
   override fun getPreferredSize(): Dimension = bounded(naturalSize(), sizes)
 
-  // The look and feel widens every button to its 72px minimum; one with only an icon is the icon and its padding, as
-  // in the IDE's toolbars
-  private fun iconOnlySize(): Dimension? {
-    val shown = icon?.takeIf { text.isNullOrEmpty() && componentCount == 0 } ?: return null
-    val padding = insets
-    return Dimension(
-      shown.iconWidth + padding.left + padding.right,
-      shown.iconHeight + padding.top + padding.bottom
-    )
-  }
-
   override fun getMinimumSize(): Dimension {
     val content = preferredSize
     val width = sizes?.minWidth ?: return content
     return Dimension(JBUI.scale(width), content.height)
   }
+}
+
+// The look and feel widens every button to its 72px minimum; one with only an icon is the icon and its padding, as
+// in the IDE's toolbars
+private fun StyledButton.iconOnlySize(): Dimension? {
+  val shown = icon?.takeIf { text.isNullOrEmpty() && componentCount == 0 } ?: return null
+  val padding = insets
+  return Dimension(
+    shown.iconWidth + padding.left + padding.right,
+    shown.iconHeight + padding.top + padding.bottom
+  )
 }

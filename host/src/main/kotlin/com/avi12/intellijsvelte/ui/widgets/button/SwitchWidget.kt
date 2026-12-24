@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedPanel
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.OnOffButton
@@ -16,7 +17,6 @@ import com.intellij.util.ui.JBUI
 import java.awt.BorderLayout
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
-import javax.swing.JPanel
 
 private const val LABEL_GAP = 8
 
@@ -27,8 +27,7 @@ internal class SwitchWidget(
   private val toggle = OnOffButton()
   private val label = JBLabel()
   override val component =
-    JPanel(BorderLayout(JBUI.scale(LABEL_GAP), 0)).apply {
-      isOpaque = false
+    PointedPanel(BorderLayout(JBUI.scale(LABEL_GAP), 0)).apply {
       add(toggle, BorderLayout.LINE_START)
       add(label, BorderLayout.CENTER)
     }

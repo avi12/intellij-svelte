@@ -10,6 +10,8 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedPasswordField
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedTextField
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
 import com.avi12.intellijsvelte.ui.paint.TextInputPaint
@@ -18,8 +20,6 @@ import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.ui.DocumentAdapter
-import com.intellij.ui.components.JBPasswordField
-import com.intellij.ui.components.fields.ExtendableTextField
 import com.intellij.util.ui.ComponentWithEmptyText
 import javax.swing.JTextField
 import javax.swing.event.DocumentEvent
@@ -81,7 +81,7 @@ internal open class SingleLineWidget<Field>(
 
 internal class TextFieldWidget(
   private val context: WidgetContext
-) : SingleLineWidget<ExtendableTextField>(context, ExtendableTextField()) {
+) : SingleLineWidget<PointedTextField>(context, PointedTextField()) {
   private var completion: FieldSuggestions? = null
 
   override val attributes: Map<String, AttributeSetter>
@@ -112,4 +112,4 @@ internal class TextFieldWidget(
 /** A field that shows dots for what is typed; its value is the text all the same. */
 internal class PasswordFieldWidget(
   context: WidgetContext
-) : SingleLineWidget<JBPasswordField>(context, JBPasswordField())
+) : SingleLineWidget<PointedPasswordField>(context, PointedPasswordField())

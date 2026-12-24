@@ -7,15 +7,13 @@ import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedSplitter
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
-import com.avi12.intellijsvelte.ui.paint.ScrollbarLook
-import com.avi12.intellijsvelte.ui.paint.ScrollbarPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
 import com.avi12.intellijsvelte.ui.style.resized
-import com.intellij.ui.JBSplitter
-import com.intellij.ui.components.JBScrollPane
 import java.awt.Dimension
 import javax.swing.JComponent
 import javax.swing.ScrollPaneConstants
@@ -46,8 +44,6 @@ internal class ScrollPaneWidget : Widget() {
         }
       )
 
-  override fun styleChanged(style: Style) = ScrollbarPainter.apply(component, ScrollbarLook.from(style))
-
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,
     children: List<UiNode>
@@ -70,7 +66,7 @@ internal class ScrollPaneWidget : Widget() {
 }
 
 internal class SplitterWidget : Widget() {
-  override val component = JBSplitter(false, DEFAULT_PROPORTION)
+  override val component = PointedSplitter(DEFAULT_PROPORTION)
   override val attributes: Map<String, AttributeSetter>
     get() =
       mapOf(
@@ -93,7 +89,7 @@ internal class SplitterWidget : Widget() {
 
 /** A scroll pane a stylesheet can hold within a `max-height`, past which it scrolls. */
 internal class StyledScrollPane :
-  JBScrollPane(),
+  ScrollArea(),
   SizedByStyle {
   private var sizes: Style? = null
 

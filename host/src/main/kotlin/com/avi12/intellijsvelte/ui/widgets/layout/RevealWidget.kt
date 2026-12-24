@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
+import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.Style
@@ -80,6 +81,11 @@ internal class RevealPanel : JPanel(null) {
     revalidate()
     repaint()
   }
+
+  override fun contains(
+    x: Int,
+    y: Int
+  ): Boolean = isPointerTarget(x, y) && super.contains(x, y)
 
   // As [EffectsPanel] does, which this class cannot extend: a running IDE cannot change a class's superclass
   override fun paintChildren(g: Graphics) {

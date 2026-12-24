@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.paint
 
+import com.avi12.intellijsvelte.ui.interaction.scroll.Gutters
 import com.avi12.intellijsvelte.ui.style.ScrollbarWidth
 import com.intellij.util.ui.JBUI
 import java.awt.Color
@@ -18,6 +19,7 @@ import javax.swing.plaf.basic.BasicScrollBarUI
 private const val AUTO_THICKNESS = 12
 private const val THIN_THICKNESS = 6
 private const val THUMB_INSET = 1
+private const val HIDDEN = "intellij-svelte.scrollbarsHidden"
 private val DEFAULT_THUMB = Color(0x80, 0x80, 0x80, 0x90)
 
 /** A scroll bar with the stylesheet's thumb and track and no arrow buttons; `thin` makes it narrow. */
@@ -90,10 +92,14 @@ internal object ScrollbarPainter {
     look: ScrollbarLook
   ) {
     val isHidden = look.width == ScrollbarWidth.NONE
-    pane.verticalScrollBarPolicy =
-      JScrollPane.VERTICAL_SCROLLBAR_NEVER.takeIf { isHidden } ?: JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-    pane.horizontalScrollBarPolicy =
-      JScrollPane.HORIZONTAL_SCROLLBAR_NEVER.takeIf { isHidden } ?: JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+    val isUntouched = !isHidden && pane.getClientProperty(HIDDEN) == null
+    if (!isUntouched) {
+      pane.putClientProperty(HIDDEN, true.takeIf { isHidden })
+      pane.verticalScrollBarPolicy =
+        JScrollPane.VERTICAL_SCROLLBAR_NEVER.takeIf { isHidden } ?: Gutters.policyOf(pane)
+      pane.horizontalScrollBarPolicy =
+        JScrollPane.HORIZONTAL_SCROLLBAR_NEVER.takeIf { isHidden } ?: JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+    }
     for (bar in listOf(pane.verticalScrollBar, pane.horizontalScrollBar)) {
       paint(bar, look)
     }

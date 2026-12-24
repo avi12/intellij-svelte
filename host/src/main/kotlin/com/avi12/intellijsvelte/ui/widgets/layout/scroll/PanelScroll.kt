@@ -55,6 +55,7 @@ internal class PanelScroll(
     frame.setStyle(pane, Style(grow = 1.0, margin = overPadding, minWidth = 0, minHeight = 0))
     content.overflow = style.box.overflow
     content.border = JBUI.Borders.empty(room.top, room.left, room.bottom, room.right)
+    pane.scrollBy(style.interaction.scroll)
     val look = ScrollbarLook.from(style)
     ScrollbarPainter.apply(pane, look)
     pane.showBars(isNever = look.width == ScrollbarWidth.NONE)

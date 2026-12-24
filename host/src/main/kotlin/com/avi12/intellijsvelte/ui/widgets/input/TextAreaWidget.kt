@@ -10,8 +10,6 @@ import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
-import com.avi12.intellijsvelte.ui.paint.ScrollbarLook
-import com.avi12.intellijsvelte.ui.paint.ScrollbarPainter
 import com.avi12.intellijsvelte.ui.paint.TextInputPaint
 import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Style
@@ -95,6 +93,5 @@ internal class TextAreaWidget(
   override fun styleChanged(style: Style) {
     paint.apply(TextLook.from(style))
     BoxPainter.apply(pane, BoxLook.from(style), TEXT_PADDING)
-    ScrollbarPainter.apply(pane, ScrollbarLook.from(style))
   }
 }

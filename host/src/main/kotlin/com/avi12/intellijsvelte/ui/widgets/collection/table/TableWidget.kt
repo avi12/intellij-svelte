@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.avi12.intellijsvelte.ui.nodes.CellOwner
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.widgets.collection.CellFrame
@@ -20,7 +21,6 @@ import com.avi12.intellijsvelte.ui.widgets.collection.rowsPayload
 import com.avi12.intellijsvelte.ui.widgets.collection.selectionModeOf
 import com.avi12.intellijsvelte.ui.widgets.input.NO_SELECTION
 import com.intellij.ui.DoubleClickListener
-import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.table.JBTable
 import java.awt.Component
 import java.awt.event.KeyEvent
@@ -43,7 +43,7 @@ internal class TableWidget(
   private val frame = CellFrame()
   private val model = SpecTableModel()
   private val table = JBTable(model)
-  private val pane = JBScrollPane(table)
+  private val pane = ScrollArea(table)
   private val selection = RowSelection(context)
   private val defaultRowHeight = table.rowHeight
   private var wantedIndex: Int? = null

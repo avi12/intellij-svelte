@@ -7,12 +7,14 @@ import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
+import com.avi12.intellijsvelte.ui.interaction.scroll.IntoView
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollGlide
 import com.avi12.intellijsvelte.ui.widgets.input.TextAreaWidget
 import com.avi12.intellijsvelte.ui.widgets.layout.ScrollPaneWidget
 import com.avi12.intellijsvelte.wire.Field
 import java.awt.event.FocusEvent
 import java.awt.event.FocusListener
-import javax.swing.JScrollPane
 import javax.swing.text.JTextComponent
 
 /**
@@ -26,7 +28,13 @@ internal object ControlEvents {
   ) {
     widget.control.addFocusListener(
       object : FocusListener {
-        override fun focusGained(event: FocusEvent) = emit(EventName.FOCUS, JsonNull)
+        override fun focusGained(event: FocusEvent) {
+          emit(EventName.FOCUS, JsonNull)
+          // As on the web, an element the user pressed is not moved under the pointer
+          if (event.cause in REVEALED) {
+            IntoView.reveal(widget.component)
+          }
+        }
 
         override fun focusLost(event: FocusEvent) = emit(EventName.BLUR, JsonNull)
       }
@@ -45,6 +53,17 @@ internal object ControlEvents {
     }
   }
 
+  // The keyboard moved the focus, or the app asked for it; not a press, nor the window coming back
+  private val REVEALED =
+    setOf(
+      FocusEvent.Cause.TRAVERSAL,
+      FocusEvent.Cause.TRAVERSAL_FORWARD,
+      FocusEvent.Cause.TRAVERSAL_BACKWARD,
+      FocusEvent.Cause.TRAVERSAL_UP,
+      FocusEvent.Cause.TRAVERSAL_DOWN,
+      FocusEvent.Cause.UNKNOWN
+    )
+
   /** Hands a message to what answers it here; every other widget takes its own. */
   fun receive(
     widget: Widget,
@@ -61,11 +80,11 @@ internal object ControlEvents {
 
   /** Content the same commit added is measured first, or the bar would not reach that far yet. */
   private fun scroll(
-    pane: JScrollPane,
+    pane: ScrollArea,
     message: JsonValue
   ) {
     pane.validate()
-    pane.verticalScrollBar.value = message.requireInt(Field.SCROLL_TOP)
+    ScrollGlide.to(pane.verticalScrollBar, message.requireInt(Field.SCROLL_TOP), pane.scrolling.isSmooth)
   }
 
   /** The caret goes to the end of the range, which an equal start makes a caret alone. */
@@ -82,5 +101,5 @@ internal object ControlEvents {
 
   private fun textAreaOf(widget: Widget): JTextComponent? = (widget as? TextAreaWidget)?.control as? JTextComponent
 
-  private fun scrollPaneOf(widget: Widget): JScrollPane? = (widget as? ScrollPaneWidget)?.component
+  private fun scrollPaneOf(widget: Widget): ScrollArea? = (widget as? ScrollPaneWidget)?.component
 }
