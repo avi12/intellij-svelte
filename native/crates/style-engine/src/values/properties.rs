@@ -32,7 +32,9 @@ const TEXT_INPUTS: &[&str] = &[
 /// The components whose own text is laid out in lines.
 pub(crate) const TEXTS: &[&str] = &["label", "link", "button", "check-box", "radio"];
 
+/// What a line can be under: a text, and a panel for every text in it.
 const DECORATED: &[&str] = &[
+    "panel",
     "link",
     "label",
     "button",

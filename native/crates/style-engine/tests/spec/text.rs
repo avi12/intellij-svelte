@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use style_engine::values::explain_declaration;
 
-use crate::support::{contains, refused, styled, translated, Dom, Styling};
+use crate::support::{contains, refused, styled, translated, wire_of, Dom, Styling};
 
 fn check(cases: &[(&str, &str, Value)]) {
     for (property, value, expected) in cases {
@@ -253,6 +253,34 @@ fn the_faces_of_a_family_go_to_the_host() {
     assert_eq!(wire["fontAlternates"], json!(["ss03=1"]));
     assert_eq!(wire["fontPalette"]["base"], "dark");
     assert_eq!(wire["fontPalette"]["colors"], json!([[1, -65536]]));
+}
+
+#[test]
+fn a_line_of_a_panel_is_drawn_under_the_texts_in_it() {
+    let css = ".done { text-decoration: line-through; color: #808080 }
+        .link { text-decoration: underline wavy #ff0000 } .off { text-decoration: none; color: #000000 }
+        .out { position: absolute }";
+    let mut dom = Dom::default();
+    let row = dom.classed("panel", "done", None);
+    let inner = dom.classed("panel", "in", Some(row));
+    let above = Styling::from_css(css).compute(&dom, row);
+    let mut styling = Styling::from_css(css);
+    styling.parent = Some(&above.style);
+    let between = styling.compute(&dom, inner);
+    let mut drawn = |tag: &str, class: &str| {
+        let child = dom.classed(tag, class, Some(inner));
+        let mut styling = Styling::from_css(css);
+        styling.parent = Some(&between.style);
+        wire_of(&styling.compute(&dom, child))
+    };
+    let label = drawn("label", "off");
+    assert_eq!(label["textDecoration"], "line-through");
+    assert_eq!(label["textDecorationColor"], "#808080");
+    let link = drawn("link", "link");
+    assert_eq!(link["textDecoration"], "underline line-through");
+    assert_eq!(link["textDecorationStyle"], "wavy");
+    assert!(drawn("button", "in").get("textDecoration").is_none());
+    assert!(drawn("label", "out").get("textDecoration").is_none());
 }
 
 #[test]

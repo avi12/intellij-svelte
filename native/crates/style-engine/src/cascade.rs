@@ -2,6 +2,7 @@
 
 mod apply;
 mod containers;
+mod decoration;
 mod fonts;
 mod index;
 mod layers;
@@ -30,6 +31,7 @@ use crate::values::properties::is_engine_key;
 use crate::values::units::{Extent, FontUnits, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use containers::own_container;
+use decoration::take_lines;
 use fonts::{add_fonts, needs_a_file, with_fonts};
 use matching::{Match, Phase};
 use motion::custom::Level;
@@ -370,6 +372,7 @@ fn compute_matched(input: Input<'_>, matches: &[Match<'_>], units: Units) -> Com
 
     wire.retain(|_, value| *value != WireValue::Null);
     let zoom = apply_zoom(&mut wire, &engine_keys, &input, units.font_size);
+    take_lines(&mut wire, &input);
     add_fonts(&mut wire, input.rules);
     problems.extend(needs_a_file(&wire));
     if let Some(starting) = starting {

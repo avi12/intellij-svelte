@@ -719,7 +719,7 @@ pub(super) const DOCS: &[DocRow] = &[
     (&["text-spacing-trim"], "normal, space-all, space-first, trim-start", "the empty half of full-width punctuation"),
     (&["text-fit"], "none, grow, shrink, with a target and a limit", "letters that grow or shrink until the text fills its box"),
     (&["text-size-adjust", "-webkit-text-size-adjust"], "auto, none, %", "nothing, as in a desktop browser: only a phone enlarges text by itself"),
-    (&["text-decoration"], "the line, style, color and thickness", "a line under, over or through the text of a link, a label, a button, a check box or a text input"),
+    (&["text-decoration"], "the line, style, color and thickness", "a line under, over or through the text of a link, a label, a button, a check box or a text input; on a panel, of the labels, links, check boxes and radios in it"),
     (&["text-decoration-line"], "none, underline, overline, line-through, spelling-error, grammar-error", "which lines; the two errors are the IDE's own marks"),
     (&["text-decoration-style"], "solid, double, dotted, dashed, wavy", "how the lines are drawn"),
     (&["text-decoration-color"], "color", "their color"),
