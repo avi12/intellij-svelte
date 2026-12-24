@@ -32,8 +32,17 @@ internal class Resting(
   private val ofComponent: (key: String) -> JsonValue? = { null },
   private val sizes: RestingSize? = null
 ) {
-  /** Whether [key] is a size that moves to and from `auto`, which is measured only once it is needed. */
-  fun isMeasured(key: String): Boolean = key in SIZES && sizes?.isMeasured == true
+  /**
+   * Whether [key] is a size that moves to and from a word such as `auto`, which is measured only once it is needed: with
+   * `interpolate-size`, and always for a `calc-size()`.
+   */
+  fun isMeasured(
+    key: String,
+    vararg sides: JsonValue
+  ): Boolean {
+    val isAllowed = sizes?.isMeasured == true || (sizes != null && sides.any(Lengths::isCalculatedSize))
+    return isAllowed && key in SIZES
+  }
 
   /** The measured size of [key] before the change, or after it. */
   fun sizeOf(
@@ -85,14 +94,14 @@ internal class Resting(
         StyleKey.MIN_WIDTH,
         StyleKey.MIN_HEIGHT,
         StyleKey.MAX_WIDTH,
-        StyleKey.MAX_HEIGHT,
-        StyleKey.FLEX_BASIS
+        StyleKey.MAX_HEIGHT
       )
 
     // `auto`, `none` or `normal` where nothing is said: no number to start from
     private val words =
       SIZES +
         setOf(
+          StyleKey.FLEX_BASIS,
           StyleKey.TOP,
           StyleKey.RIGHT,
           StyleKey.BOTTOM,

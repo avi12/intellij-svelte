@@ -142,6 +142,17 @@ class StyleMotionsTest {
   }
 
   @Test
+  fun `a size of its own for a word is measured with no other leave`() {
+    val rule = "\"transitions\":[\"height 20 0 0 1 1 0\"]"
+    widget.component.setSize(PARENT_SIDE, 30)
+    set("{\"height\":30,$rule}")
+    set("{\"height\":\"calc-size(auto, size * 2)\",$rule}")
+    assertEquals(30, node.style.height)
+    assertFalse(MotionFrames.isIdle)
+    set("{}")
+  }
+
+  @Test
   fun `what starts in one event starts at one moment`() {
     val first = MotionFrames.now()
     Thread.sleep(WAIT_MILLIS)

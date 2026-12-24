@@ -30,12 +30,7 @@ internal class SizeProbe(
   fun take(next: Members) {
     target = next
     after = null
-    before =
-      if (isMeasured) {
-        measured()
-      } else {
-        emptyMap()
-      }
+    before = measured()
   }
 
   override fun startOf(key: String): JsonValue? = before[key]

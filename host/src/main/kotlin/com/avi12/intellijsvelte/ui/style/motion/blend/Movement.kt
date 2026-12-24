@@ -24,8 +24,7 @@ internal data class Movement(
   private val name = PartKey.split(key).second
 
   // A part of a component is painted, not laid out, so it has no size to measure
-  private val isMeasured: Boolean
-    get() = part == null && resting.isMeasured(name)
+  private val isMeasured = part == null && resting.isMeasured(name, from, to)
   private val start: JsonValue? by lazy { from.takeUnless(::isWord) ?: standIn(to, isEnd = false) }
   private val end: JsonValue? by lazy { to.takeUnless(::isWord) ?: standIn(from, isEnd = true) }
 

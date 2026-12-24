@@ -8,12 +8,14 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.length.Length
 import java.math.RoundingMode
 
 private const val AMOUNT = "amount"
 private const val IS_SHARE = "isShare"
 private const val FULL = 100.0
+private const val CALC_SIZE = "calc-size("
 private const val PIXELS = "px"
 private const val PERCENT = "%"
 private const val DECIMALS = 4
@@ -22,6 +24,9 @@ private const val DECIMALS = 4
 internal object Lengths {
   /** Whether a value is `{amount, isShare}`, a length in px or a share of one of the box. */
   fun isMeasure(value: JsonValue): Boolean = value.member(IS_SHARE) is JsonBoolean
+
+  /** Whether a value is a `calc-size()`, which works with the size a word comes to. */
+  fun isCalculatedSize(value: JsonValue): Boolean = value.stringOrNull()?.startsWith(CALC_SIZE) == true
 
   /** So many px and so many percent of the box, or null when the length is more than that. */
   fun linearOf(value: JsonValue): Length.Linear? {
@@ -35,7 +40,7 @@ internal object Lengths {
 
   /** A length as the style engine writes it, or null when it is none. */
   fun textOf(value: JsonValue): String? {
-    val linear = linearOf(value) ?: return (value as? JsonString)?.value?.takeIf { Length.read(it) != null }
+    val linear = linearOf(value) ?: return writtenLength(value)
     val isPixels = linear.percent == 0.0
     return when {
       isPixels -> "${plain(linear.pixels)}$PIXELS"
@@ -43,6 +48,10 @@ internal object Lengths {
       else -> (value as JsonString).value
     }
   }
+
+  // A size that works with a word is no length until it is measured
+  private fun writtenLength(value: JsonValue): String? =
+    value.stringOrNull()?.takeIf { Length.read(it) != null && !isCalculatedSize(value) }
 
   /** The value of a length: a number of px, a text, or a measure. */
   fun write(
