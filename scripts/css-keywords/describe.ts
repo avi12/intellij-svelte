@@ -26,6 +26,8 @@ export function hasMdnPage(property: string) {
 export const VENDOR_PREFIX = /^-(?:webkit|moz|ms|o)-/u;
 // What a source says of a value when it has nothing to say
 const EMPTY_DESCRIPTION = /^(?:the\s+)?(?:default|initial)\s+value\.?$/iu;
+// A sentence whose rest is a list or a second paragraph on the page
+const CUT_OFF = /[:,;]\s*$/u;
 // The sides and axes a longhand is named by: border-top-style and border-style take the same keywords
 const SIDE_TOKENS = new Set(["top", "right", "bottom", "left", "block", "inline", "start", "end"]);
 const APPEARANCE_PROPERTY = /(?:^|-)appearance$/u;
@@ -48,7 +50,7 @@ function textOn({ page, keyword }: { page: string; keyword: string }) {
   return description === undefined
     ? undefined
     : ({
-        description: EMPTY_DESCRIPTION.test(description) ? "" : description,
+        description: EMPTY_DESCRIPTION.test(description) || CUT_OFF.test(description) ? "" : description,
         page
       } satisfies KeywordText);
 }

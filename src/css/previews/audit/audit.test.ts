@@ -99,7 +99,10 @@ test("every row has a description that says something, and a link", () => {
   const undescribed = rows.filter(row => row.description === "" || FILLER.test(row.description));
   assert.ok(undescribed.length <= MOST_UNDESCRIBED, `${undescribed.length} rows without a description`);
   const truncated = rows.filter(row => /[:,;]$/u.test(row.description.trim()));
-  assert.ok(truncated.length <= 8, `${truncated.map(row => `${row.property}: ${row.keyword}`).join("; ")}`);
+  assert.deepEqual(
+    truncated.map(row => `${row.property}: ${row.keyword}`),
+    []
+  );
   const unlinked = rows.filter(row => !isFollowable(row.url));
   assert.deepEqual(
     unlinked.map(row => `${row.property}: ${row.keyword}`),

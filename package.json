@@ -203,6 +203,7 @@
     "gen:css-keywords": "node scripts/css-keywords/gen-css-keywords.ts",
     "gen:css-value-types": "node scripts/css-keywords/gen-css-value-types.ts",
     "gen:css-support": "node --import ./scripts/test/register.ts scripts/css-support/gen-css-support.ts",
+    "gen:member-pages": "node scripts/web-data/gen-member-pages.ts",
     "gen:html-attributes": "node scripts/html-attributes/gen-html-attributes.ts",
     "gen:javascript-features": "node --import ./scripts/test/register.ts scripts/javascript-support/features/gen-features.ts",
     "gen:javascript-support": "node --import ./scripts/test/register.ts scripts/javascript-support/gen-javascript-support.ts",

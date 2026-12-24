@@ -32,6 +32,18 @@ export const LAYOUT_ROLES: readonly RoleGroup[] = [
     }
   },
   {
+    properties: /^(?:align|justify|place)-self$/u,
+    words: {
+      normal: "What the layout does by itself: stretch in a grid, start for a box with a size of its own."
+    }
+  },
+  {
+    properties: /^(?:align|justify)-items$/u,
+    words: {
+      normal: "What the layout does by itself: stretch, except for boxes with a size or a shape of their own."
+    }
+  },
+  {
     properties: /^place-items$/u,
     words: {
       normal: "What the layout does by itself: stretch in a grid, start for a box with a size of its own.",

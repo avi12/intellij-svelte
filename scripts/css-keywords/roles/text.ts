@@ -211,6 +211,18 @@ export const TEXT_ROLES: readonly RoleGroup[] = [
     }
   },
   {
+    properties: /^(?:-webkit-)?user-select$/u,
+    words: {
+      auto: "Follows the parent when that is all or none; otherwise the text can be selected."
+    }
+  },
+  {
+    properties: /^white-space(?:-collapse)?$/u,
+    words: {
+      "break-spaces": "Keeps every space, also at the end of a line, and a line may break after each one."
+    }
+  },
+  {
     properties: /^white-space$/u,
     words: {
       nowrap: "Spaces are collapsed and lines break only where the text says so.",
