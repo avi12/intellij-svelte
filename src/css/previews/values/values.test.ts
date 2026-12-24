@@ -1,16 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { functionsOf, splitTopLevel } from "./args.ts";
 import { cssValueFunctionRows, cssValueHover, cssValueInlays, valuePicture } from "./index.ts";
-
-test("arguments split at top-level commas only", () => {
-  assert.deepEqual(splitTopLevel({ text: "red, rgb(0, 0, 0) 50%, blue" }), ["red", "rgb(0, 0, 0) 50%", "blue"]);
-  assert.deepEqual(
-    functionsOf("url(a) linear-gradient(red, rgb(1 2 3))").map(call => call.name),
-    ["url", "linear-gradient"]
-  );
-});
 
 test("each kind of value draws a picture", () => {
   const cases: readonly [string, string, RegExp][] = [
@@ -18,8 +9,8 @@ test("each kind of value draws a picture", () => {
     ["background-image", "radial-gradient(circle at 30% 40%, #fff, #000)", /<radialGradient/u],
     ["background-image", "conic-gradient(from 90deg, #f00, #00f)", /<path d="M/u],
     ["box-shadow", "0 4px 8px rgba(0,0,0,.4), inset 0 1px 2px red", /<feGaussianBlur/u],
-    ["transform", "rotate(20deg) scale(1.2)", /rotate\(20\) scale\(1.2 1.2\)/u],
-    ["filter", "blur(2px) sepia(50%)", /<feGaussianBlur stdDeviation="1"/u],
+    ["transform", "rotate(20deg) scale(1.2)", /matrix\(1.1276 0.4104 -0.4104 1.1276 0 0\)/u],
+    ["filter", "blur(2px) sepia(50%)", /<feGaussianBlur stdDeviation="2"/u],
     ["clip-path", "polygon(50% 0%, 100% 100%, 0% 100%)", /<polygon/u],
     ["transition", "all 1s cubic-bezier(0.4, 0, 0.2, 1)", /<path d="M20 34 C/u],
     ["transition-timing-function", "steps(3, end)", /<path d="M20 34 L20 34/u]
@@ -122,4 +113,99 @@ test("valuePicture draws at a scale, the same picture in a larger box, and uncha
     }) ?? "",
     /width="128" height="80" viewBox="0 0 64 40"/u
   );
+});
+
+/** The markup of a value's picture, or "none". */
+function drawn(declaration: { property: string; value: string }) {
+  return valuePicture(declaration) ?? "none";
+}
+
+test("a shadow reads its color in any form and place, and its lengths in any unit", () => {
+  for (const [value, rect] of [
+    ["0 4px 8px rgb(0 128 255 / 90%)", 'y="14" width="32" height="20" fill="rgba(0,128,255,0.9)"'],
+    ["hsl(120 100 50) 0 4px 8px", 'y="14" width="32" height="20" fill="rgba(0,255,0,1)"'],
+    ["0 .25rem .5rem red", 'y="14" width="32" height="20" fill="rgba(255,0,0,1)"'],
+    ["0 calc(2px * 2) 8px red", 'y="14" width="32" height="20" fill="rgba(255,0,0,1)"'],
+    ["0 4px 8px var(--shade)", 'y="14" width="32" height="20" fill="rgba(0,0,0,.5)"']
+  ] as const) {
+    assert.ok(
+      drawn({
+        property: "box-shadow",
+        value
+      }).includes(rect),
+      value
+    );
+  }
+  assert.match(
+    drawn({
+      property: "filter",
+      value: "drop-shadow(red 2px 0.25rem 3px)"
+    }),
+    /<feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="rgba\(255,0,0,1\)"/u
+  );
+  assert.equal(
+    drawn({
+      property: "box-shadow",
+      value: "none"
+    }),
+    "none"
+  );
+});
+
+test("linear() is a line through its stops, drawn smaller when it passes its end", () => {
+  assert.match(
+    drawn({
+      property: "transition",
+      value: "all .2s linear(0, .5 25% 75%, 1)"
+    }),
+    /<path d="M20 34 L27 20 L41 20 L48 6"/u
+  );
+  assert.match(
+    drawn({
+      property: "animation-timing-function",
+      value: "linear(0, 2, 1)"
+    }),
+    /<path d="M20 34 L34 6 L48 20"/u
+  );
+  assert.match(
+    drawn({
+      property: "transition-timing-function",
+      value: "cubic-bezier(calc(1/2), 0, .2, 1)"
+    }),
+    /<path d="M20 34 C34 34 25.6 6 48 6"/u
+  );
+});
+
+test("a font shorthand's size is any length, and its weight any number", () => {
+  for (const [value, attributes] of [
+    ["calc(1rem + 1px)/1.2 Inter", 'font-size="17" font-family="Inter"'],
+    ["700 1cap / 1 Inter", 'font-size="11.2" font-family="Inter" font-weight="700"'],
+    ["clamp(9px, 1vh, 2rem) Inter", 'font-size="9" font-family="Inter"'],
+    ["450 14px Inter, serif", 'font-size="14" font-family="Inter, serif" font-weight="450"']
+  ] as const) {
+    assert.ok(
+      drawn({
+        property: "font",
+        value
+      }).includes(attributes),
+      value
+    );
+  }
+});
+
+test("a picture is found in image-set(), in a branch of if() and past !important", () => {
+  for (const value of [
+    "image-set(linear-gradient(red, blue) 1x)",
+    "if(media(print): none; else: linear-gradient(red, blue))",
+    "url('a;b.png'), linear-gradient(red, blue) !important"
+  ]) {
+    assert.match(
+      drawn({
+        property: "background",
+        value
+      }),
+      /<linearGradient/u,
+      value
+    );
+  }
 });

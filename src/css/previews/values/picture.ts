@@ -1,10 +1,16 @@
-import { functionsOf } from "#src/css/previews/values/args.js";
-import type { CssFunction } from "#src/css/previews/values/args.js";
+// What a value says, drawn. It reads values through ../syntax, ../numbers and ../colors, which are TypeScript although
+// the style engine has readers of its own: vscode-svelte copies these folders and has no addon
+import { findFunction, functionsOf, splitTopLevel } from "#src/css/previews/syntax/split.js";
 import { svgOf } from "#src/css/previews/values/canvas.js";
+import type { Picture } from "#src/css/previews/values/canvas.js";
 import { easingPicture } from "#src/css/previews/values/easing.js";
-import { clipPathPicture, filterPicture, shadowPicture, transformPicture } from "#src/css/previews/values/effects.js";
+import { filterPicture } from "#src/css/previews/values/filter.js";
 import { fontPicture } from "#src/css/previews/values/font.js";
-import { gradientPicture } from "#src/css/previews/values/gradient.js";
+import { gradientPicture, isGradient } from "#src/css/previews/values/gradient/gradient.js";
+import { shadowPicture } from "#src/css/previews/values/shadow.js";
+import { cornerShapePicture, isCornerShapeProperty } from "#src/css/previews/values/shapes/corner-shape.js";
+import { isShapeProperty, shapePicture } from "#src/css/previews/values/shapes/shapes.js";
+import { isTransformProperty, transformPicture } from "#src/css/previews/values/transform/transform.js";
 
 const GRADIENT_PROPERTIES = new Set([
   "background",
@@ -13,6 +19,9 @@ const GRADIENT_PROPERTIES = new Set([
   "border-image-source",
   "mask",
   "mask-image",
+  "mask-border",
+  "mask-border-source",
+  "list-style",
   "list-style-image"
 ]);
 const SHADOW_PROPERTIES = new Set(["box-shadow", "text-shadow"]);
@@ -23,67 +32,127 @@ const EASING_PROPERTIES = new Set([
   "animation",
   "animation-timing-function"
 ]);
-const GRADIENT_NAME = /^(?:repeating-)?(?:linear|radial|conic)-gradient$/u;
-const SHAPES = new Set(["circle", "ellipse", "inset", "polygon"]);
+const FONT_PROPERTIES = new Set(["font", "font-family"]);
+const VENDOR_PREFIX = /^-(?:webkit|moz|ms|o)-(?=[a-z])/u;
+const IMPORTANT = /\s*!\s*important\s*$/iu;
 
-function pictureOf({ property, value, calls }: { property: string; value: string; calls: readonly CssFunction[] }) {
-  if (property === "font" || property === "font-family") {
-    return fontPicture({
-      property,
-      value
+/** A declaration to draw: its property without a vendor's prefix, and its value. */
+interface Drawn {
+  property: string;
+  value: string;
+}
+
+/** A kind of picture, and the properties it is of. */
+interface PictureKind {
+  isOf: (property: string) => boolean;
+  draw: (drawn: Drawn) => Picture | undefined;
+}
+
+const PICTURES: readonly PictureKind[] = [
+  {
+    isOf: property => FONT_PROPERTIES.has(property),
+    draw: fontPicture
+  },
+  {
+    isOf: property => SHADOW_PROPERTIES.has(property),
+    draw: ({ value }) => shadowPicture(value)
+  },
+  {
+    isOf: isTransformProperty,
+    draw: transformPicture
+  },
+  {
+    isOf: property => FILTER_PROPERTIES.has(property),
+    draw: ({ value }) => filterPicture(value)
+  },
+  {
+    isOf: isShapeProperty,
+    draw: shapePicture
+  },
+  {
+    isOf: isCornerShapeProperty,
+    draw: ({ value }) => cornerShapePicture(value)
+  },
+  {
+    isOf: property => EASING_PROPERTIES.has(property),
+    draw: ({ value }) =>
+      functionsOf(value)
+        .map(easingPicture)
+        .find(picture => picture !== undefined)
+  },
+  {
+    isOf: property => GRADIENT_PROPERTIES.has(property),
+    draw({ value }) {
+      const gradient = findFunction({
+        value,
+        isWanted: isGradient
+      });
+      return gradient === undefined ? undefined : gradientPicture(gradient);
+    }
+  }
+];
+
+// The value itself, or with each branch of its `if()` in its place: `if(print: a; else: b) c` is `a c` or `b c`
+function choicesOf(value: string) {
+  const choices: string[] = [];
+  const pending = [value];
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    const choice = functionsOf(next).find(({ name }) => name === "if");
+    if (choice === undefined) {
+      choices.push(next);
+      continue;
+    }
+
+    const [before, after] = [next.slice(0, choice.start), next.slice(choice.end)];
+    const branches = splitTopLevel({
+      text: choice.args,
+      separator: ";"
+    }).map(branch => {
+      const [, ...chosen] = splitTopLevel({
+        text: branch,
+        separator: ":"
+      });
+      return `${before}${chosen.join(":")}${after}`;
     });
+    pending.push(...branches.toReversed());
   }
 
-  if (SHADOW_PROPERTIES.has(property)) {
-    return shadowPicture(value);
-  }
-
-  if (property === "transform") {
-    return calls.length === 0 ? undefined : transformPicture(calls);
-  }
-
-  if (FILTER_PROPERTIES.has(property)) {
-    return calls.length === 0 ? undefined : filterPicture(calls);
-  }
-
-  if (property === "clip-path" || property === "shape-outside") {
-    const shape = calls.find(call => SHAPES.has(call.name));
-    return shape === undefined ? undefined : clipPathPicture(shape);
-  }
-
-  if (EASING_PROPERTIES.has(property)) {
-    return calls.map(easingPicture).find(picture => picture !== undefined);
-  }
-
-  if (GRADIENT_PROPERTIES.has(property)) {
-    const gradient = calls.find(call => GRADIENT_NAME.test(call.name));
-    return gradient === undefined ? undefined : gradientPicture(gradient);
-  }
-
-  return undefined;
+  return choices;
 }
 
 /**
  * The picture of a declaration's value, as an SVG document: gradients (`background`, `background-image`, `mask-image`
- * ...), `box-shadow` and `text-shadow`, `transform`, `filter` and `backdrop-filter`, `clip-path`, the `cubic-bezier()`
- * and `steps()` of `transition` and `animation`, and the `font` shorthand and `font-family` list set in their font.
+ * ...), `box-shadow` and `text-shadow`, `transform`, `translate`, `rotate` and `scale`, `filter` and
+ * `backdrop-filter`, the shapes of `clip-path`, `shape-outside`, `border-shape` and `offset-path`, `corner-shape`, the
+ * `cubic-bezier()`, `steps()` and `linear()` of `transition` and `animation`, and the `font` shorthand and
+ * `font-family` list set in their font. An `if()` is drawn as its first branch that has a picture.
  *
  * @example
  * valuePicture({ property: "background", value: "linear-gradient(90deg, red, blue)" }); // "<svg ...>"
  * @param options - The `property` name, the `value` text as written, and the `scale` the picture is drawn at (1 when
  *   left out: 64 by 40; the drawing and its text scale together).
- * @returns The SVG text, or undefined when the value has nothing to draw.
+ * @returns The SVG text, or undefined when the value has nothing to draw or says something that is not known here, such
+ *   as the color of a `var()`.
  */
 export function valuePicture({ property, value, scale }: { property: string; value: string; scale?: number }) {
-  const picture = pictureOf({
-    property: property.toLowerCase(),
-    value,
-    calls: functionsOf(value)
-  });
-  return picture === undefined
-    ? undefined
-    : svgOf({
+  const name = property.toLowerCase().replace(VENDOR_PREFIX, "");
+  const draw = PICTURES.find(({ isOf }) => isOf(name))?.draw;
+  if (draw === undefined) {
+    return undefined;
+  }
+
+  for (const choice of choicesOf(value.replace(IMPORTANT, ""))) {
+    const picture = draw({
+      property: name,
+      value: choice
+    });
+    if (picture !== undefined) {
+      return svgOf({
         ...picture,
         scale
       });
+    }
+  }
+
+  return undefined;
 }

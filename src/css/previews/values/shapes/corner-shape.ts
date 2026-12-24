@@ -1,0 +1,61 @@
+import { numberOf } from "#src/css/previews/numbers/math.js";
+import { CORNER_CURVATURES, corneredBox } from "#src/css/previews/numbers/superellipse.js";
+import { functionsOf, splitTopLevel } from "#src/css/previews/syntax/split.js";
+import { SAMPLE_BOX, SAMPLE_FILL } from "#src/css/previews/values/sample-box.js";
+
+const CORNER_PROPERTY = /^corner-(?:[a-z-]+-)?shape$/u;
+const RADIUS = 8;
+const CORNERS = 4;
+
+/** Whether {@link cornerShapePicture} draws the values of a property. */
+export function isCornerShapeProperty(property: string) {
+  return CORNER_PROPERTY.test(property);
+}
+
+function curvatureOf(word: string) {
+  const named = CORNER_CURVATURES.get(word.toLowerCase());
+  const [call] = functionsOf(word);
+  if (named !== undefined || call?.name !== "superellipse") {
+    return named;
+  }
+
+  // `superellipse(infinity)` takes the constants of a calculation without one
+  return numberOf(call.args) ?? CORNER_CURVATURES.get(INFINITE.get(call.args.trim().toLowerCase()) ?? "");
+}
+
+const INFINITE: ReadonlyMap<string, string> = new Map([
+  ["infinity", "square"],
+  ["-infinity", "notch"]
+]);
+
+/**
+ * The picture of a `corner-shape` value: a box whose corners have the one to four shapes it names, keywords or
+ * `superellipse()`.
+ *
+ * @example
+ * cornerShapePicture("squircle bevel"); // two corners across from each other are squircles, the others cut
+ * @param value - The declaration value.
+ * @returns The picture, or undefined when a shape is not read.
+ */
+export function cornerShapePicture(value: string) {
+  const words = splitTopLevel({
+    text: value,
+    separator: " "
+  });
+  const curvatures = words.map(curvatureOf).filter(curvature => curvature !== undefined);
+  const [first, second = first, third = first, fourth = second] = curvatures;
+  const isRead = curvatures.length === words.length && words.length <= CORNERS;
+  if (!isRead || first === undefined || second === undefined || third === undefined || fourth === undefined) {
+    return undefined;
+  }
+
+  const data = corneredBox({
+    curvatures: [first, second, third, fourth],
+    radius: RADIUS,
+    left: SAMPLE_BOX.x,
+    top: SAMPLE_BOX.y,
+    width: SAMPLE_BOX.width,
+    height: SAMPLE_BOX.height
+  });
+  return { body: `<path d="${data}" fill="${SAMPLE_FILL}"/>` };
+}

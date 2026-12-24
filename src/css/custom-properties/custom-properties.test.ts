@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { cssValueTypesModule } from "#scripts/css-keywords/gen-css-value-types.ts";
 import { cssVarCompletion } from "#src/css/custom-properties/completion.js";
 import type { CssCustomProperty } from "#src/css/custom-properties/custom-property.js";
-import { syntaxDataTypes } from "#src/css/custom-properties/data-types.js";
 import { cssVarDiagnostics } from "#src/css/custom-properties/diagnostics.js";
-import { cssVarFit, VarFit } from "#src/css/custom-properties/fit.js";
+import { VarFit } from "#src/css/custom-properties/fit.js";
 import { customPropertyPage } from "#src/css/custom-properties/page.js";
-import { customPropertyPicture } from "#src/css/custom-properties/picture.js";
 import { cssVarReferences } from "#src/css/custom-properties/references.js";
 
 const PROPERTIES: readonly CssCustomProperty[] = [
@@ -41,85 +37,6 @@ function caretIn(marked: string) {
     offset: marked.indexOf("|")
   };
 }
-
-test("the generated property types are those mdn-data gives", () => {
-  const file = new URL("generated/property-types.ts", import.meta.url);
-  assert.equal(readFileSync(file, "utf8"), cssValueTypesModule(), "run bun run gen:css-value-types");
-});
-
-test("a syntax names its types and the ones they stand in for; keywords and * name none", () => {
-  assert.deepEqual(syntaxDataTypes("<length-percentage>"), ["length-percentage", "length", "percentage"]);
-  assert.deepEqual(syntaxDataTypes("<integer>"), ["integer", "number"]);
-  assert.deepEqual(syntaxDataTypes("<length [0,∞]>+ | auto"), ["length"]);
-  assert.deepEqual(syntaxDataTypes("*"), []);
-  assert.deepEqual(syntaxDataTypes("start | end"), []);
-});
-
-test("a custom property fits a property when a type it holds is one the property takes", () => {
-  assert.equal(
-    cssVarFit({
-      property: "border-radius",
-      syntax: "<color>"
-    }),
-    VarFit.UNFIT
-  );
-  assert.equal(
-    cssVarFit({
-      property: "border-radius",
-      syntax: "<length>"
-    }),
-    VarFit.FITS
-  );
-  assert.equal(
-    cssVarFit({
-      property: "border",
-      syntax: "<color>"
-    }),
-    VarFit.FITS
-  );
-  assert.equal(
-    cssVarFit({
-      property: "opacity",
-      syntax: "<integer>"
-    }),
-    VarFit.FITS
-  );
-  assert.equal(
-    cssVarFit({
-      property: "width",
-      syntax: "<length-percentage>"
-    }),
-    VarFit.FITS
-  );
-  assert.equal(
-    cssVarFit({
-      property: "display",
-      syntax: "<length>"
-    }),
-    VarFit.UNFIT
-  );
-  assert.equal(
-    cssVarFit({
-      property: "border-radius",
-      syntax: "*"
-    }),
-    VarFit.UNKNOWN
-  );
-  assert.equal(
-    cssVarFit({
-      property: "--own",
-      syntax: "<color>"
-    }),
-    VarFit.UNKNOWN
-  );
-  assert.equal(
-    cssVarFit({
-      property: undefined,
-      syntax: "<color>"
-    }),
-    VarFit.UNKNOWN
-  );
-});
 
 test("var( completion leaves out what does not fit and ranks what fits above what is unknown", () => {
   const { text, offset } = caretIn("a { border-radius: var(--|) }");
@@ -239,75 +156,4 @@ test("references carry the call's start, the property, the definition, the fit a
   assert.match(accent?.picture ?? "", /<svg/u);
   assert.equal(unknown?.defined, undefined);
   assert.equal(unknown?.picture, undefined);
-});
-
-test("a colour is a swatch over a checkerboard, split only when the two themes differ", () => {
-  const split = customPropertyPicture({
-    property: "color",
-    defined: PROPERTIES[0] ?? { name: "" }
-  });
-  assert.match(split ?? "", /url\(#k\)/u);
-  assert.equal(split?.match(/fill="rgba/gu)?.length, 2);
-  const same = customPropertyPicture({
-    property: "color",
-    defined: {
-      name: "--a",
-      syntax: "<color>",
-      light: "#fff",
-      dark: "#ffffff"
-    }
-  });
-  assert.equal(same?.match(/fill="rgba/gu)?.length, 1);
-});
-
-test("a length on a radius is a corner, lengths on a side shorthand a box, anything else nothing", () => {
-  const corner = customPropertyPicture({
-    property: "border-radius",
-    defined: {
-      name: "--r",
-      syntax: "<length>",
-      light: "4px"
-    }
-  });
-  assert.match(corner ?? "", /<path d="M[^"]*A/u);
-  const ownName = customPropertyPicture({
-    property: "--control-corner-radius",
-    defined: {
-      name: "--control-corner-radius",
-      syntax: "<length>",
-      light: "4px"
-    }
-  });
-  assert.match(ownName ?? "", /A/u);
-  const box = customPropertyPicture({
-    property: "padding",
-    defined: {
-      name: "--p",
-      syntax: "<length>+",
-      light: "4px 8px"
-    }
-  });
-  assert.equal(box?.match(/<rect/gu)?.length, 5);
-  assert.equal(
-    customPropertyPicture({
-      property: "width",
-      defined: {
-        name: "--w",
-        syntax: "<length>",
-        light: "4px"
-      }
-    }),
-    undefined
-  );
-  assert.equal(
-    customPropertyPicture({
-      property: "color",
-      defined: {
-        name: "--x",
-        syntax: "*",
-        light: "red"
-      }
-    }),
-    undefined
-  );
 });

@@ -65,6 +65,34 @@ test("varValueHint leaves colors to the gutter swatch, by syntax or by value", (
   );
 });
 
+test("varValueHint shows a color no swatch can: a var(), a system color, one theme of two", () => {
+  for (const light of ["var(--other)", "AccentColor", "currentcolor"]) {
+    assert.equal(
+      varValueHint({
+        syntax: "<color>",
+        light
+      })?.text,
+      light
+    );
+  }
+
+  assert.equal(
+    varValueHint({
+      syntax: "<color>",
+      light: "red",
+      dark: "attr(data-dark)"
+    })?.text,
+    "red | attr(data-dark)"
+  );
+  assert.equal(
+    varValueHint({
+      syntax: "<custom-ident>",
+      light: "red"
+    })?.text,
+    "red"
+  );
+});
+
 test("varValueHint draws nothing for a property without a value", () => {
   assert.equal(varValueHint({ syntax: "<length>" }), undefined);
   assert.equal(varValueHint({ light: "  " }), undefined);
