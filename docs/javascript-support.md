@@ -23,6 +23,7 @@ This page is generated: `bun run gen:javascript-support`. The sources it is made
 | The text of a file that is code, JSON or a stylesheet                                 | TypeScript takes it for the module, whatever the attribute says: import it with `?raw`, which means the same                      |
 | `import.meta`: `url`, `filename`, `dirname`, `resolve`                                | in a built plugin they name the bundle, which is one file: find a file of the plugin through `assets/`                            |
 | Top-level `await`                                                                     | in a module; a component's script cannot wait, which is Svelte's rule: use `{#await}`                                             |
+| Automatic semicolon insertion around imports, exports and imported calls              |                                                                                                                                   |
 | Hashbang comments                                                                     |                                                                                                                                   |
 
 ### Classes
@@ -31,6 +32,8 @@ This page is generated: `bun run gen:javascript-support`. The sources it is made
 | ----------------------------------------------------------------- | ------------------------------------------------------ |
 | Classes: `extends`, `super`, `new.target`                         |                                                        |
 | Class fields: public, private, computed, static and with no value |                                                        |
+| Class fields that use an import, `import()` or `import.meta`      |                                                        |
+| Private fields of a frozen instance, and what lists an instance   |                                                        |
 | Private methods, getters and setters, their static forms too      |                                                        |
 | `?.#field`                                                        | TypeScript refuses it (TS18030): test the object first |
 | `#field in object`                                                |                                                        |
