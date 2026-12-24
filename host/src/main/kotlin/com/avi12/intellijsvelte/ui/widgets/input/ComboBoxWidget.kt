@@ -8,10 +8,15 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
-import com.avi12.intellijsvelte.ui.paint.AccentRenderer
+import com.avi12.intellijsvelte.ui.paint.PickerColors
+import com.avi12.intellijsvelte.ui.paint.PickerRenderer
+import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.Style
 import com.intellij.ui.ComboboxSpeedSearch
+import com.intellij.util.ui.UIUtil
+import java.awt.Color
 import javax.swing.DefaultComboBoxModel
+import javax.swing.plaf.basic.ComboPopup
 
 internal class ComboBoxWidget(
   context: WidgetContext
@@ -59,8 +64,13 @@ internal class ComboBoxWidget(
   }
 
   override fun styleChanged(style: Style) {
-    val accent = style.appearance.accentColor
-    component.renderer = accent?.let { AccentRenderer(defaultRenderer, it) } ?: defaultRenderer
+    val picker = style.part(Part.PICKER)
+    val colors = PickerColors(style.appearance.accentColor, picker.backgroundColor, picker.color)
+    component.renderer = defaultRenderer.takeIf { colors.isThemed } ?: PickerRenderer(defaultRenderer, colors)
+    component.arrow.apply(style.part(Part.PICKER_ICON))
+    // The list shows its own color around and below its rows
+    val list = (component.accessibleContext.getAccessibleChild(0) as? ComboPopup)?.list
+    list?.background = colors.background?.let { Color(it, true) } ?: UIUtil.getListBackground()
   }
 
   private fun select() {

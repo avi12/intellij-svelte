@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.paint.CheckBoxPainter
+import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.ui.components.JBCheckBox
@@ -31,5 +32,6 @@ internal class CheckBoxWidget(
     }
   }
 
-  override fun styleChanged(style: Style) = CheckBoxPainter.apply(component, style.appearance.accentColor)
+  override fun styleChanged(style: Style) =
+    CheckBoxPainter.apply(component, style.appearance.accentColor, style.part(Part.CHECKMARK).color)
 }

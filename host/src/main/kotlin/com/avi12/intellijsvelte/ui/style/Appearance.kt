@@ -40,7 +40,11 @@ internal enum class Part(
   AFTER("after"),
   MARKER("marker"),
   FIRST_LETTER("first-letter"),
-  FIRST_LINE("first-line")
+  FIRST_LINE("first-line"),
+  BACKDROP("backdrop"),
+  CHECKMARK("checkmark"),
+  PICKER("picker"),
+  PICKER_ICON("picker-icon")
 }
 
 /** What one side of a box says of its own border; null leaves it to `border`. */

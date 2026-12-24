@@ -41,6 +41,7 @@ internal object Attribute {
   const val ALLOW = "allow"
   const val IS_SUBMITTED_ON_ENTER = "isSubmittedOnEnter"
   const val IS_READ_ONLY = "isReadOnly"
+  const val IS_REQUIRED = "isRequired"
   const val IS_SEARCHABLE = "isSearchable"
   const val HORIZONTAL_SCROLL_BAR_POLICY = "horizontalScrollBarPolicy"
   const val IS_STICKING_TO_END = "isStickingToEnd"

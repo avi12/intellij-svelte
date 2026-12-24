@@ -10,6 +10,8 @@ import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
+import com.avi12.intellijsvelte.ui.style.Part
+import com.avi12.intellijsvelte.ui.style.Style
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
 import javax.swing.JPanel
@@ -23,7 +25,12 @@ internal class PopupWidget(
   private val context: WidgetContext
 ) : Widget() {
   override val component = JPanel(BorderLayout()).apply { isOpaque = false }
-  private val popup = AnchoredPopup(component) { context.emit(EventName.CLOSE, JsonNull) }
+  private val popup =
+    AnchoredPopup(component) {
+      backdrop.isOpen = false
+      context.emit(EventName.CLOSE, JsonNull)
+    }
+  private val backdrop: WindowBackdrop = WindowBackdrop(component) { popup.content?.parent }
   private var isOpen = false
 
   init {
@@ -60,11 +67,19 @@ internal class PopupWidget(
     syncLater()
   }
 
-  override fun dispose() = popup.release()
+  override fun styleChanged(style: Style) {
+    backdrop.color = style.part(Part.BACKDROP).backgroundColor
+  }
+
+  override fun dispose() {
+    backdrop.isOpen = false
+    popup.release()
+  }
 
   // The commit that opens the popup is still filling and styling its content
   private fun syncLater() =
     SwingUtilities.invokeLater {
+      backdrop.isOpen = isOpen && component.isShowing
       if (isOpen) {
         popup.open()
       } else {

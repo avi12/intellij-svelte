@@ -24,10 +24,12 @@ private const val HALF = 0.5f
 private val TICK = listOf(4f to 8.5f, 7f to 11.5f, 12f to 5f)
 private val BOX_LINE = JBColor.namedColor("Component.borderColor", JBColor(0x9AA0A6, 0x6F737A))
 private val BOX_DISABLED = JBColor(0xD0D0D0, 0x4A4D50)
+private val BOX_SELECTED = JBColor.namedColor("Checkbox.Background.Selected", JBColor(0x3574F0, 0x3574F0))
 
 /** The box of a check box in the accent color: a filled square with a tick when selected, an outline when not. */
 private class AccentIcon(
-  private val accent: Color
+  private val accent: Color,
+  private val mark: Color
 ) : Icon {
   override fun getIconWidth() = JBUI.scale(SIZE)
 
@@ -66,7 +68,7 @@ private class AccentIcon(
     y: Int
   ) {
     val unit = iconWidth / SIZE.toFloat()
-    pen.color = Color.WHITE
+    pen.color = mark
     pen.stroke = BasicStroke(TICK_WIDTH * unit, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
     val path = Path2D.Float()
     TICK.forEachIndexed { index, (across, down) ->
@@ -89,21 +91,24 @@ private class AccentCheckBoxUI(
   override fun getDefaultIcon() = accentIcon
 }
 
-/** Swaps a check box between the theme's look and one whose mark is the accent color. */
+/** Swaps a check box between the theme's look and one whose box has the accent color, or whose tick has a color. */
 internal object CheckBoxPainter {
   fun apply(
     box: JCheckBox,
-    accent: Int?
+    accent: Int?,
+    mark: Int? = null
   ) {
-    val isDefaultLook = accent == null
+    val isDefaultLook = accent == null && mark == null
     if (isDefaultLook) {
       if (box.ui is AccentCheckBoxUI) {
         box.updateUI()
       }
       return
     }
-    box.ui = AccentCheckBoxUI(AccentIcon(Color(accent, true)))
+    box.ui = AccentCheckBoxUI(AccentIcon(accent.orElse(BOX_SELECTED), mark.orElse(Color.WHITE)))
     box.isOpaque = false
     box.repaint()
   }
+
+  private fun Int?.orElse(themed: Color): Color = this?.let { Color(it, true) } ?: themed
 }

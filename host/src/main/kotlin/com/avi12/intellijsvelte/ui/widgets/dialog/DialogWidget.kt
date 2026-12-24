@@ -11,6 +11,9 @@ import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
+import com.avi12.intellijsvelte.ui.style.Part
+import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.widgets.overlay.WindowBackdrop
 import com.intellij.openapi.project.Project
 import java.awt.Dimension
 import javax.swing.JComponent
@@ -31,6 +34,7 @@ internal class DialogWidget(
       preferredSize = Dimension(0, 0)
     }
 
+  private val backdrop = WindowBackdrop(component)
   private var dialog: HostDialog? = null
   private var content: JComponent? = null
   private var isOpen = false
@@ -73,9 +77,14 @@ internal class DialogWidget(
     syncLater()
   }
 
+  override fun styleChanged(style: Style) {
+    backdrop.color = style.part(Part.BACKDROP).backgroundColor
+  }
+
   override fun dispose() {
     isDisposed = true
     dialog?.closeByApp()
+    backdrop.isOpen = false
   }
 
   // The commit that opens the dialog is still filling and styling its content
@@ -93,9 +102,14 @@ internal class DialogWidget(
 
   private fun open() {
     val body = content ?: return
-    val opened = HostDialog(owner(), body, ::finished) { dialog = null }
+    val opened =
+      HostDialog(owner(), body, ::finished) {
+        dialog = null
+        backdrop.isOpen = false
+      }
     dialog = opened
     update(opened)
+    backdrop.isOpen = true
     opened.show()
   }
 

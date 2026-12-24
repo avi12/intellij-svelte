@@ -29,6 +29,8 @@ internal class CommonAttributes(
       },
       // Their words reach the control through Accessibility, which every attribute passes
       Attribute.LABEL to { _, _ -> },
+      // Only a stylesheet asks: `:required`, `:invalid`
+      Attribute.IS_REQUIRED to { _, _ -> },
       Attribute.DESCRIPTION to { _, _ -> },
       Attribute.LIVE to { _, _ -> },
       Attribute.CONTEXT_MENU to { node, value -> node.interactions?.setContextMenu(value) },

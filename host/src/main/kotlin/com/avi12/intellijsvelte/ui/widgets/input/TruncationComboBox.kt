@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.ui.style.fields.isContentSized
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.util.text.StringUtil
 import java.awt.Dimension
+import java.awt.Graphics
 import java.awt.event.MouseEvent
 import javax.swing.JList
 import javax.swing.ToolTipManager
@@ -18,6 +19,9 @@ private const val SEPARATOR = " \u00b7 "
  * The app's own tooltip follows, and stands alone when the text fits.
  */
 internal class TruncationComboBox : ComboBox<ComboChoice>() {
+  /** The arrow, as `::picker-icon` styles it. */
+  val arrow = PickerIcon(this)
+
   init {
     ToolTipManager.sharedInstance().registerComponent(this)
     addItemListener { revalidate() }
@@ -28,6 +32,11 @@ internal class TruncationComboBox : ComboBox<ComboChoice>() {
     val natural = super.getPreferredSize()
     val chosen = (selectedItem as? ComboChoice)?.takeIf { isContentSized && !isPreferredSizeSet } ?: return natural
     return Dimension(natural.width - widestRow() + rowWidth(chosen), natural.height)
+  }
+
+  override fun paint(graphics: Graphics) {
+    super.paint(graphics)
+    arrow.paint(graphics)
   }
 
   override fun setToolTipText(text: String?) {
