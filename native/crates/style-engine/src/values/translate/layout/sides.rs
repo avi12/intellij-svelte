@@ -3,6 +3,7 @@
 use crate::javascript::number::js_trim;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::values::read::length_percentage;
+use crate::values::translate::placement::anchor_lengths::{sized_length, Axis};
 use crate::values::value::split_value;
 use crate::values::Translation;
 
@@ -21,7 +22,7 @@ pub(crate) enum Spacing {
 }
 
 impl Spacing {
-    fn read(self, text: &str) -> Option<WireValue> {
+    fn read(self, key: &str, text: &str) -> Option<WireValue> {
         let lower = js_trim(text).to_lowercase();
         match (self, lower.as_str()) {
             (Self::Margin, AUTO) => return Some(WireValue::Text(lower)),
@@ -29,14 +30,17 @@ impl Spacing {
             _ => {}
         }
 
-        let length = length_percentage(&lower)?;
+        let length = match self {
+            Self::Margin => sized_length(js_trim(text), Axis::of_key(key))?,
+            _ => length_percentage(&lower)?,
+        };
         let is_usable = self == Self::Margin || !length.is_negative();
         is_usable.then(|| length.to_wire())
     }
 
     fn taken(self) -> &'static str {
         match self {
-            Self::Margin => "a length, a percentage or \"auto\"",
+            Self::Margin => "a length, a percentage, anchor-size() or \"auto\"",
             Self::Padding => "a length or a percentage, zero or more",
             Self::Gap => "a length or a percentage, zero or more, or \"normal\"",
         }
@@ -71,7 +75,7 @@ pub(crate) fn sides(spacing: Spacing, keys: &[&'static str], value: &str) -> Tra
     let mut object = JsObject::new();
     for (i_side, key) in keys.iter().enumerate() {
         let length = given(&parts, i_side)
-            .and_then(|part| spacing.read(part))
+            .and_then(|part| spacing.read(key, part))
             .ok_or_else(refusal)?;
         object.insert(*key, length);
     }

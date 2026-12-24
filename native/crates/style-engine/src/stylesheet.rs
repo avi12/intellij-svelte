@@ -10,6 +10,7 @@ mod keyframes;
 mod parse;
 mod pieces;
 mod places;
+mod position_try;
 mod registered;
 mod scope;
 mod statements;

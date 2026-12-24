@@ -5,6 +5,7 @@ use crate::javascript::object::{JsObject, WireValue};
 use crate::values::evaluate::top_level_arguments;
 use crate::values::keys::{engine, wire};
 use crate::values::read::{length_percentage, number_or_percentage, ratio, LengthPercentage};
+use crate::values::translate::placement::anchor_lengths::{sized_length, Axis};
 use crate::values::translate::single;
 use crate::values::Translation;
 
@@ -34,21 +35,21 @@ fn intrinsic(word: &str) -> Option<&'static str> {
         .map(|(_, sent)| *sent)
 }
 
-fn length(text: &str) -> Option<LengthPercentage> {
-    length_percentage(text).filter(|length| !length.is_negative())
+fn length(text: &str, axis: Axis) -> Option<LengthPercentage> {
+    sized_length(text, axis).filter(|length| !length.is_negative())
 }
 
 // A size that is a word or a function of the content, as the host reads it
-fn of_content(text: &str) -> Option<String> {
+fn of_content(text: &str, axis: Axis) -> Option<String> {
     if let Some(word) = intrinsic(text) {
         return Some(word.to_owned());
     }
 
     if let Some(limit) = argument_of(text, FIT_CONTENT) {
-        return Some(format!("{FIT_CONTENT}{})", length(limit)?));
+        return Some(format!("{FIT_CONTENT}{})", length(limit, axis)?));
     }
 
-    calculated(argument_of(text, CALC_SIZE)?)
+    calculated(argument_of(text, CALC_SIZE)?, axis)
 }
 
 fn argument_of<'text>(text: &'text str, call: &str) -> Option<&'text str> {
@@ -56,7 +57,7 @@ fn argument_of<'text>(text: &'text str, call: &str) -> Option<&'text str> {
 }
 
 // `calc-size(auto, size * 0.5)`: the host reads `size` as all of what the basis comes to.
-fn calculated(arguments: &str) -> Option<String> {
+fn calculated(arguments: &str, axis: Axis) -> Option<String> {
     let parts = top_level_arguments(arguments);
     let [basis, calculation] = parts.as_slice() else {
         return None;
@@ -68,9 +69,8 @@ fn calculated(arguments: &str) -> Option<String> {
 
     let basis = match *basis {
         AUTO | ANY | CONTENT => AUTO.to_owned(),
-        written => {
-            of_content(written).or_else(|| length(written).map(|found| found.to_string()))?
-        }
+        written => of_content(written, axis)
+            .or_else(|| length(written, axis).map(|found| found.to_string()))?,
     };
     let shares = with_size_as_whole(calculation);
     let worked = length_percentage(&format!("calc({shares})"))?;
@@ -116,8 +116,9 @@ pub(crate) fn size(
     }
 
     // An anchor's name has a case, so what is measured on one is read as written
-    let Some(length) = length(&lower) else {
-        let written = of_content(&lower).ok_or_else(|| refusal(key, value))?;
+    let axis = Axis::of_key(key);
+    let Some(length) = length(js_trim(value), axis) else {
+        let written = of_content(&lower, axis).ok_or_else(|| refusal(key, value))?;
         object.insert(key, WireValue::Text(written));
         return Ok(object);
     };
@@ -145,9 +146,9 @@ pub(super) fn basis(text: &str) -> Option<WireValue> {
         _ => {}
     }
 
-    length(&lower)
+    length(&lower, Axis::Across)
         .map(|found| found.to_wire())
-        .or_else(|| of_content(&lower).map(WireValue::Text))
+        .or_else(|| of_content(&lower, Axis::Across).map(WireValue::Text))
 }
 
 /// `flex-basis`: what a child's length starts from on its line.

@@ -1,6 +1,9 @@
-//! Where an element sits outside the flow of its panel, which line it takes, what paints on top,
-//! and the named areas of a grid.
+//! Where an element sits outside the flow of its panel, which line it takes and what paints on
+//! top.
 
+pub(crate) mod anchor_lengths;
+pub(crate) mod anchors;
+mod area;
 pub(crate) mod columns;
 pub(crate) mod float_shape;
 pub(crate) mod rules;
@@ -12,11 +15,11 @@ use crate::javascript::object::JsObject;
 use crate::javascript::object::WireValue;
 use crate::values::keys::wire;
 use crate::values::translate::keyword;
+use crate::values::translate::placement::anchor_lengths::{inset_length, Axis};
 use crate::values::translate::single;
 use crate::values::translate::AUTO;
 use crate::values::translate::MAX_BOX_VALUES;
 use crate::values::translate::MAX_GAP_VALUES;
-use crate::values::value::parse_length;
 use crate::values::value::split_value;
 use crate::values::Translation;
 
@@ -31,38 +34,34 @@ pub(crate) fn position(value: &str) -> Translation {
     keyword(POSITIONS, wire::POSITION, value)
 }
 
-// One offset: a length in px that may be negative, or `auto` (none).
-fn offset_of(part: &str) -> Option<WireValue> {
-    let lower = part.to_lowercase();
-    let is_lower_auto = lower == AUTO;
-    if is_lower_auto {
+// One offset: a length, a share of the panel or a side of an anchor, below zero too, or `auto`.
+fn offset_of(key: &str, part: &str) -> Option<WireValue> {
+    if part.eq_ignore_ascii_case(AUTO) {
         return Some(WireValue::Null);
     }
 
-    parse_length(&lower).map(WireValue::Number)
+    inset_length(part, Axis::of_key(key)).map(|length| length.to_wire())
 }
 
 fn offsets(keys: &[&'static str], value: &str, count: usize) -> Translation {
     let parts = split_value(value);
-    let values: Vec<WireValue> = parts.iter().filter_map(|part| offset_of(part)).collect();
-    let is_valid = (1..=count).contains(&parts.len()) && values.len() == parts.len();
-    if !is_valid {
-        return Err(format!(
-            "\"{value}\" is not up to {count} lengths in px or auto"
-        ));
-    }
-
+    let is_countable = (1..=count).contains(&parts.len());
     let mut object = JsObject::new();
     for (i_key, key) in keys.iter().enumerate() {
         // As margin does: right copies top, bottom copies top, left copies right.
         let source = match i_key {
-            _ if i_key < values.len() => i_key,
+            _ if i_key < parts.len() => i_key,
             1 | 2 => 0,
-            _ => 1.min(values.len() - 1),
+            _ => 1.min(parts.len().saturating_sub(1)),
         };
-        if let Some(found) = values.get(source) {
-            object.insert(*key, found.clone());
-        }
+        let found = parts
+            .get(source)
+            .filter(|_| is_countable)
+            .and_then(|part| offset_of(key, part))
+            .ok_or_else(|| {
+                format!("\"{value}\" is not up to {count} lengths, percentages, anchor() or auto")
+            })?;
+        object.insert(*key, found);
     }
 
     Ok(object)
@@ -79,7 +78,7 @@ pub(crate) fn inset(value: &str) -> Translation {
     let is_box = (1..=MAX_BOX_VALUES).contains(&count);
     if !is_box {
         return Err(format!(
-            "\"{value}\" is not one to four lengths in px or auto"
+            "\"{value}\" is not one to four lengths, percentages, anchor() or auto"
         ));
     }
 

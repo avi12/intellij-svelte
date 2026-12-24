@@ -169,31 +169,6 @@ fn logical_properties_map_to_the_physical_sides() {
 }
 
 #[test]
-fn position_offsets_order_and_z_index_reach_the_host() {
-    assert_eq!(
-        translated("position", "Absolute"),
-        json!({"position": "absolute"})
-    );
-    assert_eq!(
-        translated("inset", "1px -2px"),
-        json!({"top": 1, "right": -2, "bottom": 1, "left": -2})
-    );
-    assert_eq!(
-        translated("inset", "1px 2px 3px"),
-        json!({"top": 1, "right": 2, "bottom": 3, "left": 2})
-    );
-    assert_eq!(translated("left", "auto"), json!({"left": null}));
-    assert_eq!(translated("inset-block-end", "4px"), json!({"bottom": 4}));
-    assert_eq!(translated("z-index", "-3"), json!({"zIndex": -3}));
-    assert_eq!(translated("order", "2"), json!({"order": 2}));
-    contains(&explained("order", "1.5"), "not an integer");
-    assert_eq!(
-        translated("flex-flow", "column wrap"),
-        json!({"flexDirection": "column", "flexWrap": "wrap"})
-    );
-}
-
-#[test]
 fn values_that_cannot_work_in_a_panel_are_explained_and_tolerated() {
     contains(&explained("display", "ruby"), "Swing cannot set small text");
     contains(

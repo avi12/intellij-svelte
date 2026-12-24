@@ -23,6 +23,7 @@ pub(crate) use properties::vendor::standard_name;
 pub use properties::{explain_declaration, property_of, unsupported_reason, Property};
 pub use registry::{registry, PropertyEntry, PseudoClassEntry, PseudoElementEntry, Registry};
 pub(crate) use translate::boxes::borders::overruled_by as overruled_in_box;
+pub(crate) use translate::placement::anchors::{TRY_RULE, TRY_STYLE};
 pub(crate) use translate::text::content as generated;
 pub(crate) use translate::text::content::string_or_name;
 pub(crate) use translate::text::fonts::width_of as font_width_percent;

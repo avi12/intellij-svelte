@@ -8,6 +8,7 @@ mod layers;
 mod logical;
 mod matching;
 mod motion;
+mod position_try;
 mod readings;
 mod scheme;
 mod scoping;
@@ -33,6 +34,7 @@ use fonts::{add_fonts, needs_a_file, with_fonts};
 use matching::{Match, Phase};
 use motion::custom::Level;
 use motion::{compose, Scene};
+use position_try::Fallbacks;
 use readings::text_color;
 use substitution::Substitution;
 use surroundings::Surroundings;
@@ -352,6 +354,12 @@ fn compute_matched(input: Input<'_>, matches: &[Match<'_>], units: Units) -> Com
         restyle: &restyle,
     };
     let motion = compose(&mut wire, &scene, &mut problems);
+    let fallbacks = Fallbacks {
+        input: &input,
+        custom: &custom,
+        units: &units,
+    };
+    fallbacks.complete(&mut wire, &mut problems);
     let mut engine_keys = JsObject::new();
     for (key, value) in wire.iter().filter(|(key, _)| is_engine_key(key)) {
         engine_keys.insert(key.to_string(), value.clone());

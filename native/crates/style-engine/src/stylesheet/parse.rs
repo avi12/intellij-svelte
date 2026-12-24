@@ -20,6 +20,7 @@ use crate::stylesheet::function::{read_function, CustomFunction};
 use crate::stylesheet::keyframes::{keyframes_name, read_steps, Keyframe};
 use crate::stylesheet::pieces::{pieces, Piece};
 use crate::stylesheet::places::{place_of, Place};
+use crate::stylesheet::position_try::{read_position_try, POSITION_TRY_RULE};
 use crate::stylesheet::registered::{read_property_rule, Registered};
 use crate::stylesheet::statements::read_at_statement;
 use crate::syntax::{after_word, split_list, without_comments};
@@ -79,6 +80,8 @@ pub struct Stylesheet {
     pub keyframes: IndexMap<String, Vec<Keyframe>>,
     /// `@font-face`, in order.
     pub fonts: Vec<FontFace>,
+    /// `@position-try` by name: what each sets.
+    pub position_tries: IndexMap<String, Vec<Declaration>>,
     /// `@counter-style`, by name; a later one of a name replaces the earlier.
     pub counter_styles: IndexMap<String, CounterStyle>,
     /// `@font-feature-values`, in the order they are written.
@@ -103,6 +106,7 @@ pub(crate) struct Reader<'a> {
     keyframes: IndexMap<String, Vec<Keyframe>>,
     registered: IndexMap<String, Registered>,
     fonts: Vec<FontFace>,
+    position_tries: IndexMap<String, Vec<Declaration>>,
     counter_styles: IndexMap<String, CounterStyle>,
     feature_values: Vec<FeatureValue>,
     palettes: Vec<FontPalette>,
@@ -340,6 +344,21 @@ fn read_at_block(reader: &mut Reader<'_>, prelude: &str, body: &str) -> bool {
         return true;
     }
 
+    if let Some(name) = rule_name(prelude, POSITION_TRY_RULE) {
+        match read_position_try(name, body) {
+            Ok((name, declarations, wrong)) => {
+                for reason in wrong {
+                    reader.problem(&format!("{prelude}: {reason}"));
+                }
+
+                reader.position_tries.insert(name, declarations);
+            }
+            Err(reason) => reader.problem(&format!("{prelude} is skipped: {reason}")),
+        }
+
+        return true;
+    }
+
     add_text_definition(reader, prelude, body)
 }
 
@@ -399,6 +418,7 @@ pub fn parse_stylesheet(css: &str, file: &str, scope: Option<&str>) -> Styleshee
         keyframes: IndexMap::new(),
         registered: IndexMap::new(),
         fonts: Vec::new(),
+        position_tries: IndexMap::new(),
         counter_styles: IndexMap::new(),
         feature_values: Vec::new(),
         palettes: Vec::new(),
@@ -421,6 +441,7 @@ pub fn parse_stylesheet(css: &str, file: &str, scope: Option<&str>) -> Styleshee
         registered: reader.registered,
         functions: reader.functions,
         fonts: reader.fonts,
+        position_tries: reader.position_tries,
         counter_styles: reader.counter_styles,
         feature_values: reader.feature_values,
         palettes: reader.palettes,

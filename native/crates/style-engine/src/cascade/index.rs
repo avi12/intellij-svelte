@@ -8,8 +8,8 @@ use crate::cascade::layers::LayerOrder;
 use crate::cascade::substitution::Reads;
 use crate::selectors::{ComplexSelector, FilingKey};
 use crate::stylesheet::{
-    CounterStyle, CounterStyles, CustomFunction, FeatureValue, FontFace, FontPalette, Registered,
-    Rule, Stylesheet,
+    CounterStyle, CounterStyles, CustomFunction, Declaration, FeatureValue, FontFace, FontPalette,
+    Registered, Rule, Stylesheet,
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -203,6 +203,15 @@ impl RuleSet {
 
     pub(crate) fn registered(&self) -> &HashMap<String, Registered> {
         &self.registered
+    }
+
+    /// What the last `@position-try` rule of that name sets.
+    pub(crate) fn position_try(&self, name: &str) -> Option<&[Declaration]> {
+        self.sheets
+            .iter()
+            .rev()
+            .find_map(|sheet| sheet.position_tries.get(name))
+            .map(Vec::as_slice)
     }
 
     /// Whether an `@container` asks the style of an element, so every element answers for its own.
