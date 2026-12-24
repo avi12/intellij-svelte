@@ -7,7 +7,8 @@ import { test } from "node:test";
 
 import { withResources } from "./svelte-syntax.mjs";
 
-const ROOT = path.resolve(import.meta.dirname, "../../../..");
+/** A project without a Svelte config: the one of this repository refuses `using` before the compiler is asked. */
+const ROOT = import.meta.dirname;
 
 function script(name) {
   return readFileSync(path.join(import.meta.dirname, name), "utf8");
