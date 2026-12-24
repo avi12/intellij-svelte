@@ -182,6 +182,10 @@ class Extension(
   }
 }
 
+internal var JComponent.mark: String?
+  get() = getClientProperty(MARK) as? String
+  set(value) = putClientProperty(MARK, value)
+
 internal object Shared {
   private val all: MutableMap<String, String> =
     Collections.synchronizedMap(

@@ -5,8 +5,9 @@ import { hostClassesIn, nameOf, packageOf } from "./host-classes.ts";
 const INDENT = 2;
 const SCOPE =
   /^(?<indent> *)(?:(?:public|internal|private|protected|abstract|open|sealed|data|final|inner|enum|annotation|fun) )*(?:(?<companion>companion object)(?: \w+)?|(?<keyword>class|object|interface) (?<name>\w+))/u;
+/** An extension property is no state: it keeps nothing of its own. */
 const PROPERTY =
-  /^(?<indent> *)(?:@\S+ )*(?:(?:public|internal|private|protected|override|open|final|lateinit) )*(?<keyword>val|var) (?<name>\w+)/u;
+  /^(?<indent> *)(?:@\S+ )*(?:(?:public|internal|private|protected|override|open|final|lateinit) )*(?<keyword>val|var) (?<name>\w+)\b(?![.<?])/u;
 const CONSTRUCTION = /\b(?<name>[A-Z]\w*) *[({]/gu;
 const GENERICS = /<[^<>]*>/gu;
 /** What makes a collection or a cell that can change after it is made; the host's own classes are found, not named. */
