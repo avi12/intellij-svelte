@@ -482,6 +482,12 @@ pub const INITIAL_LETTER: &str = "initialLetter";
 pub const CONTENT_PIECES: &str = "contentPieces";
 /// `contentAlt`.
 pub const CONTENT_ALT: &str = "contentAlt";
+/// `markerPosition`.
+pub const MARKER_POSITION: &str = "markerPosition";
+/// `breakBefore`.
+pub const BREAK_BEFORE: &str = "breakBefore";
+/// `breakAfter`.
+pub const BREAK_AFTER: &str = "breakAfter";
 /// `startingStyle`.
 pub const STARTING_STYLE: &str = "startingStyle";
 /// `transitions`.

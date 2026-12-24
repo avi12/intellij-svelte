@@ -83,5 +83,8 @@ export const TEXT_KEYS = {
   TEXT_STROKE_COLOR: "textStrokeColor",
   INITIAL_LETTER: "initialLetter",
   CONTENT_PIECES: "contentPieces",
-  CONTENT_ALT: "contentAlt"
+  CONTENT_ALT: "contentAlt",
+  MARKER_POSITION: "markerPosition",
+  BREAK_BEFORE: "breakBefore",
+  BREAK_AFTER: "breakAfter"
 } as const;
