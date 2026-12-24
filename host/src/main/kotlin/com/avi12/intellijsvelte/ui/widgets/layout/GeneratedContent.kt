@@ -29,11 +29,19 @@ internal class GeneratedContent(
     style: Style,
     children: List<UiNode>
   ): List<UiNode> {
-    val before = box(style, Part.BEFORE)
-    val after = box(style, Part.AFTER)
-    before?.let { place(it, 0) }
+    // A mark outside the panel is painted beside it
+    val isInside =
+      style
+        .part(Part.MARKER)
+        .text.content
+        ?.isInside == true
+    val marker = box(style.part(Part.MARKER).takeIf { isInside } ?: Style(), Part.MARKER)
+    val before = box(style.part(Part.BEFORE), Part.BEFORE)
+    val after = box(style.part(Part.AFTER), Part.AFTER)
+    val ahead = listOfNotNull(marker, before)
+    ahead.forEachIndexed { index, node -> place(node, index) }
     after?.let { place(it, -1) }
-    return listOfNotNull(before) + children + listOfNotNull(after)
+    return ahead + children + listOfNotNull(after)
   }
 
   private fun place(
@@ -47,10 +55,9 @@ internal class GeneratedContent(
   }
 
   private fun box(
-    style: Style,
+    own: Style,
     part: Part
   ): UiNode? {
-    val own = style.part(part)
     val text = own.content
     val isTextMissing = text == null
     if (isTextMissing) {

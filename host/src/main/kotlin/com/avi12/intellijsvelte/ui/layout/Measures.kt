@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.layout
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.fields.isContentSized
 import com.avi12.intellijsvelte.ui.style.isSizedByStyle
+import com.avi12.intellijsvelte.ui.text.TextMeasures
 import java.awt.Component
 import java.awt.Container
 import java.awt.Dimension
@@ -72,7 +73,12 @@ internal class Measures {
     height: Int,
     isLast: Boolean
   ): Int? {
-    val flex = component.flex() ?: return component.getBaseline(width, height).takeIf { it >= 0 }
+    val flex = component.flex()
+    val isLeaf = flex == null
+    if (isLeaf) {
+      val own = component.getBaseline(width, height).takeIf { it >= 0 }
+      return TextMeasures.baselineAt(component, Dimension(width, height), isLast) ?: own
+    }
     val edge = (component as Container).insets
     val content = Dimension(component.contentWidth(width), (height - edge.total(false)).coerceAtLeast(0))
     return flex.arrangementOf(component, this).baselineAt(content, isLast)?.let { it + edge.top }
@@ -121,7 +127,7 @@ private object Unstyled {
     when (component) {
       is HeightForWidth -> component.heightAt(width)
       is JTextArea -> component.textHeightAt(width).takeIf { component.lineWrap }
-      else -> null
+      else -> TextMeasures.heightAt(component, width)
     }
 }
 

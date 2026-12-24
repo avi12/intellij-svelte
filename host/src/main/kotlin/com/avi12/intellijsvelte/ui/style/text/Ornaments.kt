@@ -32,7 +32,7 @@ internal enum class TextLineStyle(
   DOUBLE("double"),
   DOTTED("dotted"),
   DASHED("dashed"),
-  WAVY("wavy"),
+  WAVY("wavy")
 }
 
 /** How thick a line under a text is: the font's own measure, or a length, a percentage being of the font's size. */

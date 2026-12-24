@@ -11,6 +11,7 @@ import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.box.BoxPaint
 import com.avi12.intellijsvelte.ui.style.box.LineStyle
+import com.avi12.intellijsvelte.ui.style.text.words
 
 private const val MEDIUM_OUTLINE = 3.0
 
@@ -59,6 +60,14 @@ internal enum class TextTransform(
   CAPITALIZE("capitalize")
 }
 
+/** The other forms `text-transform` gives letters, beside their case. */
+internal data class LetterForms(
+  val isFullWidth: Boolean = false,
+  val isFullSizeKana: Boolean = false,
+  /** Whether a text of one letter is a variable of a formula, and leans. */
+  val isMath: Boolean = false
+)
+
 /** `line-height`: CSS pixels, or a share of the font size. */
 internal data class LineHeight(
   val pixels: Double? = null,
@@ -72,6 +81,7 @@ internal data class Effects(
   val textShadows: List<Shadow> = emptyList(),
   val outline: Outline? = null,
   val textTransform: TextTransform = TextTransform.NONE,
+  val letterForms: LetterForms = LetterForms(),
   val wordSpacing: Double = 0.0,
   val textIndent: Double = 0.0,
   val lineHeight: LineHeight? = null,
@@ -83,7 +93,7 @@ internal data class Effects(
 ) {
   /** Whether the shown text differs from the one the app wrote. */
   val isTextRewritten: Boolean
-    get() = textTransform != TextTransform.NONE || wordSpacing > 0
+    get() = textTransform != TextTransform.NONE || letterForms != LetterForms() || wordSpacing > 0
 
   companion object {
     fun parse(json: JsonValue): Effects {
@@ -93,13 +103,19 @@ internal data class Effects(
 
       val pixels = number(StyleKey.LINE_HEIGHT)
       val ratio = number(StyleKey.LINE_HEIGHT_RATIO)
-      val transform = json.member(StyleKey.TEXT_TRANSFORM).stringOrNull()
+      val transforms = json.words(StyleKey.TEXT_TRANSFORM)
       return Effects(
         opacity = number(StyleKey.OPACITY) ?: 1.0,
         boxShadows = shadows(StyleKey.BOX_SHADOW),
         textShadows = shadows(StyleKey.TEXT_SHADOW),
         outline = outline(json),
-        textTransform = TextTransform.entries.firstOrNull { it.wireName == transform } ?: TextTransform.NONE,
+        textTransform = TextTransform.entries.firstOrNull { it.wireName in transforms } ?: TextTransform.NONE,
+        letterForms =
+          LetterForms(
+            "full-width" in transforms,
+            "full-size-kana" in transforms,
+            "math-auto" in transforms
+          ),
         wordSpacing = number(StyleKey.WORD_SPACING) ?: 0.0,
         textIndent = number(StyleKey.TEXT_INDENT) ?: 0.0,
         lineHeight = LineHeight(pixels, ratio).takeIf { pixels != null || ratio != null },

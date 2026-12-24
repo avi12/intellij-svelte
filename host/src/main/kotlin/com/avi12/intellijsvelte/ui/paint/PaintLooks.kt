@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.box.Borders
 import com.avi12.intellijsvelte.ui.style.box.Corners
 import com.avi12.intellijsvelte.ui.style.font.BOLD_FROM
+import com.avi12.intellijsvelte.ui.text.VerticalControls
 
 // What each painter needs of a resolved style, in plain values: no Swing here, so the mapping is tested alone.
 // A null color means the platform's own; a look that is `isDefault` leaves the native component untouched.
@@ -71,10 +72,14 @@ internal data class ProgressLook(
   val fill: Int?,
   val trackCorners: Corners = Corners(),
   val fillCorners: Corners = Corners(),
-  val isBare: Boolean = false
+  val isBare: Boolean = false,
+  /** Whether a vertical bar fills from its bottom, as the theme's own does. */
+  val isUpward: Boolean = true
 ) {
+  private val isNative: Boolean
+    get() = isUpward && !isBare
   val isDefault: Boolean
-    get() = !isBare && track == null && fill == null && trackCorners.isSquare && fillCorners.isSquare
+    get() = isNative && track == null && fill == null && trackCorners.isSquare && fillCorners.isSquare
 
   companion object {
     fun from(style: Style): ProgressLook {
@@ -88,7 +93,8 @@ internal data class ProgressLook(
         fillCorners =
           fill.effects.box.corners
             .takeIf { !it.isSquare } ?: corners,
-        isBare = style.interaction.nativeLook != null
+        isBare = style.interaction.nativeLook != null,
+        isUpward = style.text.writing == null || VerticalControls.isUpward(style)
       )
     }
   }

@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.access.Accessibility
 import com.avi12.intellijsvelte.ui.interaction.ElementInteraction
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
@@ -13,6 +14,11 @@ import com.avi12.intellijsvelte.ui.style.box.SQUARE_FILL
 import com.avi12.intellijsvelte.ui.style.box.isBackgroundElsewhere
 import com.avi12.intellijsvelte.ui.style.effects.Affixes
 import com.avi12.intellijsvelte.ui.style.effects.TextDisplay
+import com.avi12.intellijsvelte.ui.text.OutsideMarker
+import com.avi12.intellijsvelte.ui.text.TextAreaLines
+import com.avi12.intellijsvelte.ui.text.TextViews
+import com.avi12.intellijsvelte.ui.text.VerticalControls
+import com.avi12.intellijsvelte.ui.text.VerticalPlace
 import com.intellij.ui.components.ActionLink
 import java.awt.Color
 import javax.swing.AbstractButton
@@ -63,11 +69,19 @@ internal object ElementStyle {
     val control = node.widget.control
     box(node, style)
     fill(node, style)
+    // Generated content with a look of its own is put in where the text is drawn
+    val isDrawn = TextViews.isNeeded(style)
     val affixes = Affixes(style.part(Part.BEFORE).content.orEmpty(), style.part(Part.AFTER).content.orEmpty())
-    TextDisplay.apply(control, style.effects, affixes)
+    TextDisplay.apply(control, style.effects, affixes.takeIf { !isDrawn } ?: Affixes())
+    TextViews.apply(control, style)
+    Accessibility.updateGenerated(node)
     paintEffects(node, style)
     align(control, style.appearance.textAlign)
-    wrap(control, style.appearance.isWrapping)
+    VerticalPlace.apply(control, style.text.lines.vertical)
+    VerticalControls.apply(control, style)
+    if (control is JTextArea) {
+      TextAreaLines.apply(control, style)
+    }
     if (control is JTable) {
       selection(control, style.part(Part.SELECTION))
     }
@@ -129,6 +143,7 @@ internal object ElementStyle {
       node.component,
       ElementPaint(
         effects = style.effects,
+        marker = OutsideMarker.of(style),
         isTextOnly = isTextOnly,
         background = style.backgroundColor,
         isBoxPainted = style.isBackgroundElsewhere(node.tag),
@@ -174,16 +189,6 @@ internal object ElementStyle {
       TextAlign.LEFT -> SwingConstants.LEFT
       TextAlign.RIGHT -> SwingConstants.RIGHT
     }
-
-  private fun wrap(
-    control: JComponent,
-    isWrapping: Boolean?
-  ) {
-    // A text area wraps unless its style says not to
-    if (control is JTextArea) {
-      control.lineWrap = isWrapping != false
-    }
-  }
 
   private fun selection(
     table: JTable,

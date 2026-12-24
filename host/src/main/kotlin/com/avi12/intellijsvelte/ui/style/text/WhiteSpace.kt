@@ -15,7 +15,7 @@ internal enum class SpaceCollapse(
   PRESERVE("preserve", hasSpaces = true, hasBreaks = true),
   PRESERVE_BREAKS("preserve-breaks", hasBreaks = true),
   PRESERVE_SPACES("preserve-spaces", hasSpaces = true),
-  BREAK_SPACES("break-spaces", hasSpaces = true, hasBreaks = true, isBreaking = true),
+  BREAK_SPACES("break-spaces", hasSpaces = true, hasBreaks = true, isBreaking = true)
 }
 
 /** The keywords of `white-space`, each two longhands at once. */
@@ -29,7 +29,7 @@ private enum class Legacy(
   PRE("pre", SpaceCollapse.PRESERVE, false),
   PRE_WRAP("pre-wrap", SpaceCollapse.PRESERVE, true),
   PRE_LINE("pre-line", SpaceCollapse.PRESERVE_BREAKS, true),
-  BREAK_SPACES("break-spaces", SpaceCollapse.BREAK_SPACES, true),
+  BREAK_SPACES("break-spaces", SpaceCollapse.BREAK_SPACES, true)
 }
 
 /** What a text's spaces and line breaks do; null is what the component does by itself. */

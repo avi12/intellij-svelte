@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.style.effects
 
+import com.intellij.DynamicBundle
 import com.intellij.util.ui.JBUI
 import javax.swing.AbstractButton
 import javax.swing.JComponent
@@ -64,7 +65,15 @@ internal object TextDisplay {
       shown.source = now
     }
     val whole = shown.affixes.before + shown.source + shown.affixes.after
-    val next = DisplayText.show(whole, shown.effects.textTransform, filler(control, shown.effects.wordSpacing))
+    val effects = shown.effects
+    // The spaces of a plain text are widened where it is drawn, those of HTML with more spaces
+    val filler =
+      if (DisplayText.isHtml(whole)) {
+        filler(control, effects.wordSpacing)
+      } else {
+        ""
+      }
+    val next = DisplayText.show(whole, effects.textTransform, filler, effects.letterForms, DynamicBundle.getLocale())
     shown.written = next
     val isNextNow = next == now
     if (isNextNow) {

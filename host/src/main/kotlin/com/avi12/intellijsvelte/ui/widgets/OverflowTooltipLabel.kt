@@ -4,6 +4,8 @@ import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
 import com.avi12.intellijsvelte.ui.interaction.selection.LabelEvents
 import com.avi12.intellijsvelte.ui.interaction.selection.WholeSelection
 import com.avi12.intellijsvelte.ui.style.UserSelect
+import com.avi12.intellijsvelte.ui.text.TextRoom
+import com.avi12.intellijsvelte.ui.text.TextViews
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.components.JBLabel
 import java.awt.event.MouseEvent
@@ -64,7 +66,9 @@ internal class OverflowTooltipLabel : JBLabel() {
   }
 
   override fun getToolTipText(event: MouseEvent?): String? {
-    val isCutShort = !text.startsWith(HTML_START) && preferredSize.width > width
+    val drawn = TextViews.of(this)?.text
+    val isPlainCut = !text.startsWith(HTML_START) && preferredSize.width > width
+    val isCutShort = drawn?.isCutAt(TextRoom.widthOf(this, width).toDouble()) ?: isPlainCut
     return toolTipText ?: text.takeIf { isCutShort }
   }
 }

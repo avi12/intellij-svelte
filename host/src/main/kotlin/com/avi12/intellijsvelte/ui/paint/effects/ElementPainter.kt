@@ -104,6 +104,7 @@ internal class ElementPainter(
       edge(g)
     }
     effects.outline?.let { OutlinePainter.paint(g, frame, it, text) }
+    paint.marker?.paint(g, child)
   }
 
   // The shadows inside the box, and a border the component has no room for in its own: a picture, or one along a shape

@@ -10,6 +10,7 @@ import java.awt.RenderingHints
 import java.awt.geom.Rectangle2D
 import javax.swing.JComponent
 import javax.swing.JProgressBar
+import javax.swing.SwingConstants
 import javax.swing.plaf.basic.BasicProgressBarUI
 
 private val DEFAULT_TRACK = JBColor.namedColor("ProgressBar.trackColor", JBColor(0xE0E0E0, 0x4E5254))
@@ -48,15 +49,22 @@ internal class PaintedProgressBarUI : BasicProgressBarUI() {
     val amount = getAmountFull(insets, track.width, track.height)
     val hasProgress = amount > 0
     if (hasProgress) {
-      fill(
-        g,
-        Bar(track.x, track.y, amount, track.height),
-        look.fill?.let {
-          Color(it, true)
-        } ?: DEFAULT_FILL,
-        look.fillCorners
-      )
+      fill(g, filled(track, amount), look.fill?.let { Color(it, true) } ?: DEFAULT_FILL, look.fillCorners)
     }
+  }
+
+  // The part of the track that is done, from the side the bar starts at
+  private fun filled(
+    track: Bar,
+    amount: Int
+  ): Bar {
+    val isVertical = progressBar.orientation == SwingConstants.VERTICAL
+    if (isVertical) {
+      val top = (track.y + track.height - amount).takeIf { look.isUpward } ?: track.y
+      return Bar(track.x, top, track.width, amount)
+    }
+    val left = track.x.takeIf { progressBar.componentOrientation.isLeftToRight } ?: (track.x + track.width - amount)
+    return Bar(left, track.y, amount, track.height)
   }
 
   override fun paintIndeterminate(

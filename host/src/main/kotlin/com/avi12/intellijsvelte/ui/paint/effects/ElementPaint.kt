@@ -2,10 +2,13 @@ package com.avi12.intellijsvelte.ui.paint.effects
 
 import com.avi12.intellijsvelte.ui.style.box.BySide
 import com.avi12.intellijsvelte.ui.style.effects.Effects
+import com.avi12.intellijsvelte.ui.text.OutsideMarker
 
 /** What the parent of an element paints around, under and over it, and does to its picture. */
 internal data class ElementPaint(
   val effects: Effects,
+  /** The mark of a list item, which stands beside the element. */
+  val marker: OutsideMarker? = null,
   /** Whether the element paints text and no background, so a text shadow can go behind it. */
   val isTextOnly: Boolean = false,
   /** The color under the background layers, which the element then does not fill itself. */
@@ -49,6 +52,7 @@ internal data class ElementPaint(
       val hasShadow = effects.boxShadows.isNotEmpty() || (isTextOnly && effects.textShadows.isNotEmpty())
       val hasLine = effects.outline != null || box.borderImage != null || box.borderShapes.isNotEmpty()
       val hasSpace = effects.eye != null || effects.transform.isPreserved
-      return isIsolating || hasShadow || hasLine || hasSpace || hasBackground || isCornerCut
+      val hasMarker = marker != null
+      return hasMarker || isIsolating || hasShadow || hasLine || hasSpace || hasBackground || isCornerCut
     }
 }

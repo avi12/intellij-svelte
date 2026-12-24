@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.style.effects
 
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.text.TextViews
 import com.avi12.intellijsvelte.ui.widgets.input.UiFontTextArea
 import com.intellij.util.ui.JBUI
 import java.awt.Font
@@ -48,6 +49,11 @@ internal object TextBox {
       return
     }
     if (node.tag !in ONE_LINE) {
+      return
+    }
+    // A text the host draws has its line height and its indent in it
+    val isDrawn = TextViews.of(control) != null
+    if (isDrawn) {
       return
     }
     val extra = height?.let { it - control.getFontMetrics(control.font).height } ?: 0

@@ -79,7 +79,7 @@ internal enum class Alignment(
   START("start"),
   CENTER("center"),
   END("end"),
-  STRETCH("stretch"),
+  STRETCH("stretch")
 }
 
 /** Pixels on each side, before the IDE's scale. */
