@@ -4,48 +4,41 @@ import { parseArgs } from "node:util";
 
 import { z } from "zod";
 
+import { pageOf as browserPageOf, htmlData, interfaces, isInUse, membersOf } from "#scripts/web-data/browser-data.ts";
+
+import { SENTENCES } from "./sentences.ts";
+
 // Writes the table the host documents every standard HTML attribute and each of its values from, so each row of a
 // markup attribute completion has a one-sentence description and a link, whether a plugin suggests it or only the IDE:
 //   bun run gen:html-attributes           regenerate
 //   bun run gen:html-attributes --check   fail when the file is not what the data gives
-// Source: the browser HTML data of @vscode/web-custom-data (attributes, their descriptions, value sets, MDN pages).
+// Sources: the browser HTML data of @vscode/web-custom-data (attributes, their descriptions, value sets, MDN pages), and
+// for the attributes it does not have yet MDN's browser data (which browsers ship them, and their pages) with a sentence
+// of sentences.ts. A bump of @mdn/browser-compat-data brings the new names; the error and a test name those without one.
 
 const OUTPUT = "host/src/main/resources/intellij-svelte/html-attributes.json";
 const MDN_ELEMENTS = "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/";
-const MDN_GLOBAL = "https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/";
+const MDN_GLOBAL = "https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes";
+const MDN_ARIA = "https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Reference/";
+const ARIA = "aria-";
+/** What the attribute of an event handler starts with. */
+const HANDLER = /^on/u;
+/** The interfaces whose events an element's handler attribute is for, the most general first. */
+const EVENT_OWNERS = [
+  "Element",
+  "HTMLElement",
+  "HTMLMediaElement",
+  "HTMLInputElement",
+  "HTMLFormElement",
+  "Window",
+  "Document"
+];
 const GLOBAL_KEY = "*";
 const KEY_SEPARATOR = ":";
 // Values of `<input type>` that have an element page of their own (the obsolete ones have none)
 const INPUT_TYPE_PAGE_EXCLUDED = new Set(["datetime"]);
 const SENTENCE_END = /^(.+?[.!?])(?:\s|$)/su;
 const VALUE_BULLET = /^\s*[*-]\s+`([^`]+)`\s*[:-]\s*(.+)$/u;
-
-// Attributes the browser data gives no description anywhere, one sentence each from the HTML specification
-const SUPPLEMENT: Record<string, string> = {
-  role: "Sets the ARIA role of the element, which tells assistive technology what it is.",
-  onformchange: "Obsolete event handler attribute for a change in any control of the form.",
-  onforminput: "Obsolete event handler attribute for input in any control of the form.",
-  onmousewheel: "Obsolete event handler attribute for the mouse wheel turning over the element.",
-  scoped: "Obsolete flag that limited a style element's rules to its parent element.",
-  onpagehide: "Event handler attribute run when the user navigates away from the page.",
-  onpageshow: "Event handler attribute run when the page becomes visible, including from the history cache.",
-  seamless: "Obsolete flag that made an iframe render as part of its parent document.",
-  poster: "The URL of an image shown until the video plays or the user seeks.",
-  mediagroup: "Obsolete name that linked media elements to play in sync.",
-  coords: "The coordinates of the area's shape, in the unit the shape needs.",
-  shape: "The shape of the clickable area: rect, circle, poly or default.",
-  span: "The number of columns the element spans.",
-  colspan: "The number of columns the cell spans.",
-  rowspan: "The number of rows the cell spans.",
-  headers: "The ids of the header cells that apply to this cell.",
-  scope: "Which cells the header cell applies to: row, col, rowgroup or colgroup.",
-  sorted: "Marks the direction a column is sorted in.",
-  checked: "Whether the checkbox or radio button is selected by default.",
-  dirname: "The name of the form field that sends the text direction of this control.",
-  list: "The id of a datalist that offers suggested values for this input.",
-  pattern: "A regular expression the value must match to be valid.",
-  step: "The granularity the value must follow, such as the step between allowed numbers."
-};
 
 const require = createRequire(import.meta.url);
 // The data gives a description as a string or as a markdown object
@@ -131,14 +124,91 @@ function bulletOf({ markdown, value }: { markdown: string; value: string }) {
   return undefined;
 }
 
-function pageOf({ tag, attribute, own }: { tag: string; attribute: string; own: string | undefined }) {
-  if (own !== undefined) {
-    return own;
-  }
-
-  return tag === GLOBAL_KEY ? `${MDN_GLOBAL}${attribute}` : `${MDN_ELEMENTS}${tag}#${attribute}`;
+/** The sentence of an attribute the editor's data has none for, and its values when they are a closed list. */
+function writtenOn({ tag, attribute }: { tag: string; attribute: string }) {
+  const found = SENTENCES[`${tag} ${attribute}`] ?? SENTENCES[attribute] ?? "";
+  return typeof found === "string"
+    ? {
+        text: found,
+        values: {}
+      }
+    : found;
 }
 
+/** Every attribute a browser ships and no one is told to stop using, of each element and of every element. */
+function shippedAttributes() {
+  const owners = [...membersOf(htmlData.elements), [GLOBAL_KEY, htmlData.globalAttributes] as const];
+  return owners.flatMap(([tag, owner]) =>
+    membersOf(owner)
+      // An attribute has only its name; what else an element does is described
+      .filter(([, { __compat: compat }]) => isInUse(compat) && compat?.description === undefined)
+      .map(([name, { __compat: compat }]) => ({
+        tag,
+        attribute: name.toLowerCase(),
+        page: browserPageOf(compat) ?? browserPageOf(owner.__compat)
+      }))
+  );
+}
+
+/** The attributes the editor's data does not have, each with its sentence; an empty one when there is none. */
+function newerAttributes(known: Readonly<Record<string, AttributeRow>>) {
+  return shippedAttributes()
+    .filter(({ tag, attribute }) => known[`${tag}${KEY_SEPARATOR}${attribute}`] === undefined)
+    .map(({ tag, attribute, page }) => {
+      const { text, values } = writtenOn({
+        tag,
+        attribute
+      });
+      return {
+        key: `${tag}${KEY_SEPARATOR}${attribute}`,
+        row: {
+          description: text,
+          url: pageOf({
+            tag,
+            attribute,
+            own: page
+          }),
+          ...(Object.keys(values).length === 0
+            ? {}
+            : {
+                values: Object.fromEntries(
+                  Object.entries(values).map(([value, description]) => [value, { description }])
+                )
+              })
+        } satisfies AttributeRow
+      };
+    });
+}
+
+/** The page of the event a handler attribute is for: `click_event` of Element for onclick. */
+function eventPage(attribute: string) {
+  if (!HANDLER.test(attribute)) {
+    return undefined;
+  }
+
+  const event = `${attribute.replace(HANDLER, "")}_event`;
+  return EVENT_OWNERS.map(owner => interfaces[owner]?.[event]?.__compat?.mdn_url).find(url => url !== undefined);
+}
+
+/** The page of an attribute every element takes, or the list of them when it has none. */
+function globalPage(attribute: string) {
+  if (attribute === "role") {
+    return `${MDN_ARIA}Roles`;
+  }
+
+  return attribute.startsWith(ARIA)
+    ? `${MDN_ARIA}Attributes/${attribute}`
+    : (browserPageOf(htmlData.globalAttributes[attribute]?.__compat) ?? eventPage(attribute) ?? MDN_GLOBAL);
+}
+
+function pageOf({ tag, attribute, own }: { tag: string; attribute: string; own: string | undefined }) {
+  return own ?? (tag === GLOBAL_KEY ? globalPage(attribute) : `${MDN_ELEMENTS}${tag}#${attribute}`);
+}
+
+/**
+ * The table, by `element:attribute` (`*:attribute` for every element). It throws with the name of every attribute that
+ * nothing describes, as after a bump of a data package.
+ */
 export function htmlAttributeTable() {
   const data = htmlDataSchema.parse(
     JSON.parse(readFileSync(require.resolve("@vscode/web-custom-data/data/browsers.html-data.json"), "utf8"))
@@ -163,7 +233,13 @@ export function htmlAttributeTable() {
       attribute: attribute.name,
       own: attribute.references[0]?.url
     });
-    const description = firstSentence(markdown) || described.get(attribute.name) || SUPPLEMENT[attribute.name] || "";
+    const description =
+      firstSentence(markdown) ||
+      described.get(attribute.name) ||
+      writtenOn({
+        tag,
+        attribute: attribute.name
+      }).text;
     const isUndescribed = description === "";
     if (isUndescribed) {
       gaps.push(`${tag}${KEY_SEPARATOR}${attribute.name}`);
@@ -216,11 +292,24 @@ export function htmlAttributeTable() {
     }
   }
 
+  for (const { key, row } of newerAttributes(entries)) {
+    if (row.description === "") {
+      gaps.push(key);
+    } else {
+      entries[key] = row;
+    }
+  }
+
   if (gaps.length > 0) {
-    throw new Error(`No description for ${gaps.join(", ")}: add it to SUPPLEMENT`);
+    throw new Error(`No description for ${gaps.join(", ")}: add it to scripts/html-attributes/sentences.ts`);
   }
 
   return { attributes: entries };
+}
+
+/** The table as it is committed, laid out as the formatter lays out JSON. */
+export function tableText() {
+  return `${JSON.stringify(htmlAttributeTable(), null, "  ")}\n`;
 }
 
 function main() {
@@ -232,7 +321,7 @@ function main() {
       }
     }
   });
-  const text = `${JSON.stringify(htmlAttributeTable())}\n`;
+  const text = tableText();
   if (!values.check) {
     writeFileSync(OUTPUT, text);
     return;
