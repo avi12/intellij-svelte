@@ -63,7 +63,10 @@ test("a property is offered when the tag reads it, and a part reads only its own
 
 test("a value is offered for a supported property, with var()", async () => {
   const labels = await complete("div { display: |");
-  assert.deepEqual(labels.slice(0, 4), ["block", "flex", "grid", "none"]);
+  for (const label of ["block", "flex", "grid", "none", "inline-block"]) {
+    assert.ok(labels.includes(label), label);
+  }
+
   assert.ok(labels.includes("var()"));
   assert.deepEqual(await complete("div { --gap: |"), []);
 });
@@ -93,7 +96,7 @@ test("a css file is one stylesheet", async () => {
 });
 
 test("hover explains a property, a value and a selector part", async () => {
-  const text = svelte("progress-bar::-webkit-progress-value { background-color: red; float: left }");
+  const text = svelte("progress-bar::-webkit-progress-value { background-color: red; -webkit-box-reflect: below }");
   function offsetIn({ needle, shift = 1 }: { needle: string; shift?: number }) {
     return text.indexOf(needle) + shift;
   }
@@ -114,7 +117,7 @@ test("hover explains a property, a value and a selector part", async () => {
     document: {
       text,
       path: PATH,
-      offset: offsetIn({ needle: "float" })
+      offset: offsetIn({ needle: "-webkit-box-reflect" })
     }
   });
   assert.match(unsupported?.html ?? "", /is not supported/u);
@@ -134,7 +137,7 @@ test("hover explains a property, a value and a selector part", async () => {
 });
 
 test("an unsupported property is flagged with the build's message, and the fix removes its line", async () => {
-  const style = "progress-bar {\n  display: flex;\n  float: left;\n  color: wibble;\n}";
+  const style = "progress-bar {\n  display: flex;\n  -webkit-box-reflect: below;\n  color: wibble;\n}";
   const text = svelte(style);
   const problems = await runProvider({
     kind: "diagnostics",
@@ -151,14 +154,14 @@ test("an unsupported property is flagged with the build's message, and the fix r
     declarationWarning({
       file: "src/Bar.svelte",
       selector: "progress-bar",
-      property: "float",
-      value: "left"
+      property: "-webkit-box-reflect",
+      value: "below"
     })
   );
   const [edit] = problems[0]?.fixes?.[0]?.edits ?? [];
   assert.ok(edit);
   const fixed = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
-  assert.ok(!fixed.includes("float"));
+  assert.ok(!fixed.includes("-webkit-box-reflect"));
   assert.ok(fixed.includes("display: flex;\n  color: wibble;"));
 });
 

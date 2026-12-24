@@ -68,6 +68,7 @@ test("a component's <style> reaches the host as the style attribute of each elem
   assert.deepEqual(styleOf(field.id), {
     flexGrow: 1,
     flexShrink: 1,
+    flexBasis: "0%",
     color: "#0000ff"
   });
   assert.deepEqual(styleOf(label.id), {
