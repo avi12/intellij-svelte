@@ -1,5 +1,5 @@
 // Compiles components and rune modules with the project's own Svelte, for `web-hot`: one JSON request per line.
-import { createRequire, stripTypeScriptTypes } from "node:module";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -8,9 +8,13 @@ const require = createRequire(path.join(root, "package.json"));
 // The compiler's warnings and anything a preprocessor logs must not reach the protocol
 console.log = console.error;
 
-// `svelte-settings.mjs`, which the server passes along: this script has no folder to import it from
-const SHARED = `data:text/javascript,${encodeURIComponent(process.env.WEB_HOT_SETTINGS)}`;
-const { createSvelteSettings, describeError } = await import(SHARED);
+// The scripts beside this one, which the server passes along: this script has no folder to import them from
+function fromText(text) {
+  return import(`data:text/javascript,${encodeURIComponent(text)}`);
+}
+
+const { createSvelteSettings, describeError } = await fromText(process.env.WEB_HOT_SETTINGS);
+const { stripTypes } = await fromText(process.env.WEB_HOT_STRIP_TYPES);
 const settings = createSvelteSettings({
   root,
   pages,
@@ -56,7 +60,7 @@ async function build({ id, source, kind, jsxImportSource }) {
   }
 
   const { compileModule } = await compiling;
-  const script = id.endsWith(".ts") ? stripTypeScriptTypes(source) : source;
+  const script = id.endsWith(".ts") ? stripTypes(source) : source;
   const { js, warnings } = compileModule(script, {
     ...options,
     filename: id

@@ -21,6 +21,9 @@ const SETTINGS_VARIABLE: &str = "WEB_HOT_SETTINGS";
 /// The script of the thread [`SETTINGS`] starts.
 const SETTINGS_WORKER: &str = include_str!("../../browser/settings-worker.mjs");
 const SETTINGS_WORKER_VARIABLE: &str = "WEB_HOT_SETTINGS_WORKER";
+/// What takes the types out of a rune module.
+const STRIP_TYPES: &str = include_str!("../../browser/strip-types.mjs");
+const STRIP_TYPES_VARIABLE: &str = "WEB_HOT_STRIP_TYPES";
 /// Where the script finds the file of the project's transform.
 const TRANSFORM_VARIABLE: &str = "WEB_HOT_TRANSFORM";
 const TIMEOUT: Duration = Duration::from_secs(60);
@@ -159,6 +162,7 @@ fn command(node: &str, root: &Path, pages: &Path) -> Command {
         .args([root, pages])
         .env(SETTINGS_VARIABLE, SETTINGS)
         .env(SETTINGS_WORKER_VARIABLE, SETTINGS_WORKER)
+        .env(STRIP_TYPES_VARIABLE, STRIP_TYPES)
         .current_dir(root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped());
