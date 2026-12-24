@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.style
 
+import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.style.box.BoxPaint
 import com.avi12.intellijsvelte.ui.style.effects.Effects
@@ -54,7 +55,11 @@ internal object Showing {
     node.component.isVisible = isShown
   }
 
-  private fun isWanted(node: UiNode) = node.isVisibleAttribute && !node.style.isHidden
+  // A picture or an input is nothing without its box, so on the web `display: contents` takes it away
+  private fun isWanted(node: UiNode): Boolean {
+    val isGone = node.style.display == Display.CONTENTS && node.tag !in SHOWN_WITHOUT_BOX
+    return node.isVisibleAttribute && !node.style.isHidden && !isGone
+  }
 
   private fun isSeen(node: UiNode): Boolean =
     !node.style.box.isInvisible || node.children.any { isWanted(it) && isSeen(it) }
@@ -112,6 +117,7 @@ internal object Showing {
   }
 }
 
+private val SHOWN_WITHOUT_BOX = setOf(Tag.PANEL, Tag.LABEL, Tag.LINK, Tag.BUTTON)
 private const val IS_BARE = "intellij-svelte.isBare"
 private const val IS_SKIPPING = "intellij-svelte.isSkippingContent"
 

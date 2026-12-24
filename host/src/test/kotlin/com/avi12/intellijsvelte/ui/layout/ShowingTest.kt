@@ -129,6 +129,15 @@ class ShowingTest {
   }
 
   @Test
+  fun `a picture or an input without a box is not there at all`() {
+    val picture = UiNode(1, Tag.SVG_IMAGE, PanelWidget())
+    restyle(picture, """{"display":"contents"}""")
+    assertEquals(false, picture.component.isVisible)
+    restyle(picture, """{"display":"block"}""")
+    assertEquals(true, picture.component.isVisible)
+  }
+
+  @Test
   fun `a contained panel is as large as the style says and not its content`() {
     fun sizeOf(style: String) = panel("{$style}", panel("{$red}")).component.preferredSize
     assertEquals(Dimension(20, 10), sizeOf(""))
