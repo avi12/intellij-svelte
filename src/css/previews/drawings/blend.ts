@@ -67,8 +67,8 @@ const PLUS_LIGHTER = blend({
 });
 const NORMAL = `<path d="${LEFT_ONLY}" fill="currentColor" fill-opacity="${BASE}"/><circle cx="10.2" cy="8" r="4.6" fill="currentColor" fill-opacity=".75"/>`;
 
-/** The modes both `mix-blend-mode` and `background-blend-mode` take: what the overlap of two discs becomes. */
-export const BACKGROUND_BLENDS = new Map<string, Drawing>([
+/** The values of `mix-blend-mode` and `background-blend-mode`: what the overlap of two discs becomes. */
+export const BLENDS = new Map<string, Drawing>([
   ["normal", NORMAL],
   ["multiply", MULTIPLY],
   ["darken", DARKEN],
@@ -84,12 +84,7 @@ export const BACKGROUND_BLENDS = new Map<string, Drawing>([
   ["hue", HUE],
   ["saturation", SATURATION],
   ["color", COLOR],
-  ["luminosity", LUMINOSITY]
-]);
-
-/** The values of `mix-blend-mode`: the same modes, and the two `plus` ones. */
-export const BLENDS = new Map<string, Drawing>([
-  ...BACKGROUND_BLENDS,
+  ["luminosity", LUMINOSITY],
   ["plus-darker", PLUS_DARKER],
   ["plus-lighter", PLUS_LIGHTER]
 ]);

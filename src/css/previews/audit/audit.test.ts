@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { auditRows, FILLER, isFollowable } from "#src/css/previews/audit/rows.js";
+import { POSITION_AREA_SYNONYMS } from "#src/css/previews/drawings/boxes/position-area.js";
+import { COUNTER_SYNONYMS } from "#src/css/previews/drawings/counters.js";
 import { CURSORS } from "#src/css/previews/drawings/cursors.js";
 import { withoutVendorPrefix } from "#src/css/previews/drawings/vendor.js";
 
@@ -11,9 +13,9 @@ const rows = await auditRows();
 // keywords that are not in one set fails: different meanings must look different.
 const SAME_MEANING: readonly ReadonlySet<string>[] = [
   ["auto", "default"],
-  ["normal", "stretch", "start", "self-start", "flex-start", "left"],
+  ["normal", "stretch", "start", "self-start", "flex-start", "flow-start", "left"],
   ["first", "baseline"],
-  ["end", "self-end", "flex-end", "right"],
+  ["end", "self-end", "flex-end", "flow-end", "right"],
   ["left", "inline-start"],
   ["right", "inline-end"],
   ["start", "left"],
@@ -27,7 +29,17 @@ const SAME_MEANING: readonly ReadonlySet<string>[] = [
   ["lower-alpha", "lower-latin"],
   ["upper-alpha", "upper-latin"],
   ["break-word", "anywhere", "break-all"],
-  ["hidden", "clip", "hidden-unscrollable"]
+  ["hidden", "clip", "hidden-unscrollable"],
+  ["left", "x-start"],
+  ["right", "x-end"],
+  ["top", "y-start"],
+  ["bottom", "y-end"],
+  // `white-space` takes the words of its longhands too, each beside the initial value of the other
+  ["normal", "collapse", "wrap"],
+  ["pre-wrap", "preserve"],
+  ["pre-line", "preserve-breaks"],
+  ...COUNTER_SYNONYMS,
+  ...POSITION_AREA_SYNONYMS
 ].map(words => new Set(words));
 
 test("every row's icon is the drawing of its keyword from the one source", () => {

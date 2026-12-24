@@ -65,15 +65,27 @@ const NEAR = 2.5;
 const MIDDLE = 6.5;
 const FAR = 10.5;
 
+const LEFT = placed({
+  x: NEAR,
+  y: MIDDLE
+});
+const RIGHT = placed({
+  x: FAR,
+  y: MIDDLE
+});
+const TOP = placed({
+  x: MIDDLE,
+  y: NEAR
+});
+const BOTTOM = placed({
+  x: MIDDLE,
+  y: FAR
+});
+
 /** The values of `object-position` and `background-position`: a small box at the place the keyword names. */
 export const POSITION_KEYWORDS = new Map<string, Drawing>([
-  [
-    "left",
-    placed({
-      x: NEAR,
-      y: MIDDLE
-    })
-  ],
+  ["left", LEFT],
+  ["x-start", LEFT],
   [
     "center",
     placed({
@@ -81,25 +93,10 @@ export const POSITION_KEYWORDS = new Map<string, Drawing>([
       y: MIDDLE
     })
   ],
-  [
-    "right",
-    placed({
-      x: FAR,
-      y: MIDDLE
-    })
-  ],
-  [
-    "top",
-    placed({
-      x: MIDDLE,
-      y: NEAR
-    })
-  ],
-  [
-    "bottom",
-    placed({
-      x: MIDDLE,
-      y: FAR
-    })
-  ]
+  ["right", RIGHT],
+  ["x-end", RIGHT],
+  ["top", TOP],
+  ["y-start", TOP],
+  ["bottom", BOTTOM],
+  ["y-end", BOTTOM]
 ]);

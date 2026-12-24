@@ -1,8 +1,17 @@
+import { ETHIOPIC_ALPHABETS } from "#src/css/previews/drawings/counters.js";
 import { XUL_DISPLAYS } from "#src/css/previews/drawings/vendor.js";
 
 const XUL = "A XUL layout of old Firefox, not the CSS value of the same name; it has no look a drawing could stand for";
 const MODIFIER = "A modifier written before an alignment, not a value of its own";
+const SAME_START =
+  "An alphabet that starts as ethiopic-halehame or ethiopic-abegede does, so its first mark would say it is that one";
+const WRAPPED_AS_IS = "Leaves the lines as the browser breaks them, which is what wrapping already shows";
 const NEEDS_ARGUMENTS = "Written as a function, so there is no keyword picture";
+
+const UNDRAWN_COUNTERS = new Map([
+  ["symbols", NEEDS_ARGUMENTS],
+  ...ETHIOPIC_ALPHABETS.map(keyword => [keyword, SAME_START] as const)
+]);
 
 /**
  * The values of a property that are listed on purpose with no drawing, with the reason. A property's keywords are
@@ -33,10 +42,9 @@ export const UNDRAWN: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map
       ["unsafe", MODIFIER]
     ])
   ],
-  ["list-style-type", new Map([["symbols", NEEDS_ARGUMENTS]])],
+  ["list-style-type", UNDRAWN_COUNTERS],
+  ["list-style", UNDRAWN_COUNTERS],
   ["animation", new Map([["auto", "Belongs to animation-duration and animation-timeline, which have no picture"]])],
-  [
-    "text-wrap-style",
-    new Map([["auto", "Leaves the lines as the browser breaks them, which is what wrapping already shows"]])
-  ]
+  ["text-wrap", new Map([["auto", WRAPPED_AS_IS]])],
+  ["text-wrap-style", new Map([["auto", WRAPPED_AS_IS]])]
 ]);
