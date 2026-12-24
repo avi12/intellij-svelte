@@ -78,7 +78,7 @@ fn says_what_a_value_lacks() {
     for (property, value) in [
         ("box-shadow", "red"),
         ("text-shadow", "1px 1px 1px 1px red"),
-        ("word-spacing", "-1px"),
+        ("word-spacing", "wide"),
         ("line-height", "tall"),
         ("opacity", "half"),
     ] {

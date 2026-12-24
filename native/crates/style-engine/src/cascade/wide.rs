@@ -4,12 +4,48 @@
 use crate::cascade::apply::{Application, Run};
 use crate::cascade::matching::Match;
 use crate::javascript::object::{JsObject, WireValue};
-use crate::values::keys::engine;
+use crate::values::keys::{engine, wire};
 use crate::values::motion::animation::ANIMATION_RESETS;
 use crate::values::properties::table::cascade::ALL;
+use crate::values::properties::table::text::overruled_in_text;
 use crate::values::properties::wide::{initial_of, WideKeyword};
 use crate::values::properties::{is_inherited_key, keys_read_by, Property};
 use crate::values::{overruled_in_box, property_of};
+
+const NOTHING: &[&str] = &[];
+
+/// What a control does not take from the text around it, as every browser's own stylesheet has it: a
+/// centered panel has no centered inputs, and a text area wraps in one whose labels do not.
+const KEPT_BY_CONTROLS: &[(&[&str], &[&str])] = &[
+    (
+        &[
+            "button",
+            "combo-box",
+            "text-field",
+            "password-field",
+            "number-field",
+            "search-field",
+        ],
+        &[wire::TEXT_ALIGN, wire::TEXT_ALIGN_LAST],
+    ),
+    (
+        &["text-area"],
+        &[
+            wire::TEXT_ALIGN,
+            wire::TEXT_ALIGN_LAST,
+            wire::WHITE_SPACE,
+            wire::TEXT_WRAP_MODE,
+        ],
+    ),
+];
+
+/// The inherited keys a component keeps back from the style above it.
+pub(crate) fn kept_by(tag: &str) -> &'static [&'static str] {
+    KEPT_BY_CONTROLS
+        .iter()
+        .find(|(tags, _)| tags.contains(&tag))
+        .map_or(NOTHING, |(_, keys)| keys)
+}
 
 /// What a box starts from before its own declarations: the style above it.
 #[derive(Debug, Clone, Copy, Default)]
@@ -20,6 +56,8 @@ pub(crate) struct Heritage<'a> {
     pub(crate) engine_keys: Option<&'a JsObject>,
     /// The keys it takes without being asked: `None` for all that inherit.
     pub(crate) takes: Option<&'static [&'static str]>,
+    /// The keys it does not take unless asked.
+    pub(crate) keeps: &'static [&'static str],
 }
 
 impl<'a> Heritage<'a> {
@@ -35,13 +73,16 @@ impl<'a> Heritage<'a> {
     }
 
     fn is_taking(self, key: &str) -> bool {
-        is_inherited_key(key) && self.takes.is_none_or(|taken| taken.contains(&key))
+        is_inherited_key(key)
+            && !self.keeps.contains(&key)
+            && self.takes.is_none_or(|taken| taken.contains(&key))
     }
 
     /// The style before any declaration.
     pub(crate) fn start(self) -> JsObject {
         let mut wire = JsObject::new();
-        for (key, value) in self.wire.into_iter().flat_map(JsObject::iter) {
+        let above = [self.wire, self.engine_keys].into_iter().flatten();
+        for (key, value) in above.flat_map(JsObject::iter) {
             if self.is_taking(key) {
                 wire.insert(key.clone(), value.clone());
             }
@@ -60,8 +101,9 @@ impl<'a> Heritage<'a> {
 /// four, the parts of an animation `animation` cannot name.
 pub(crate) fn overruled_by(property: &str) -> [&'static [&'static str]; 2] {
     match property {
-        "animation" => [ANIMATION_RESETS, &[]],
-        _ => overruled_in_box(property),
+        "animation" => [ANIMATION_RESETS, NOTHING],
+        _ => overruled_in_text(property)
+            .map_or_else(|| overruled_in_box(property), |resets| [resets, NOTHING]),
     }
 }
 

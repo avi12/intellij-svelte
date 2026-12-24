@@ -74,8 +74,8 @@ fn a_part_keeps_what_the_host_reads_and_warns_about_the_rest() {
         "<label> has no ::placeholder",
     );
     assert_eq!(wire_of(&placeholder).get("parts"), None);
-    let refusal = parse_selector("button::marker").err().unwrap_or_default();
-    contains(&refusal, "::marker is not supported");
+    let refusal = parse_selector("button::thumb").err().unwrap_or_default();
+    contains(&refusal, "::thumb is not supported");
 }
 
 #[test]
@@ -143,15 +143,20 @@ fn before_and_after_generate_content_only_when_asked() {
 }
 
 #[test]
-fn a_text_component_reads_only_the_content_of_generated_content() {
-    let css = "label::before { content: \"a\"; color: red } .x { content: \"b\" }";
+fn generated_content_in_a_text_has_the_look_of_letters_and_no_box() {
+    let css = "label::before { content: \"a\"; color: red; width: 10px } .x { content: \"b\" }";
     let mut dom = Dom::default();
     let label = dom.add("label", &json!({"class": "x"}), None);
-    let problems = Styling::from_css(css)
-        .compute(&dom, label)
-        .problems
-        .join("\n");
-    contains(&problems, "this part reads only content");
+    let result = Styling::from_css(css).compute(&dom, label);
+    assert_eq!(
+        wire_of(&result)["parts"]["before"],
+        json!({"content": "a", "color": "#ff0000"})
+    );
+    let problems = result.problems.join("\n");
+    contains(
+        &problems,
+        "width: 10px } does nothing: this part reads only content",
+    );
     contains(&problems, "content applies only to ::before and ::after");
 }
 

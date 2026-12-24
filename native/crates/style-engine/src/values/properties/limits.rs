@@ -7,6 +7,12 @@ const INPUTS: &[&str] = &[
     "text-area",
     "search-field",
 ];
+const ONE_LINE_INPUTS: &[&str] = &[
+    "text-field",
+    "password-field",
+    "number-field",
+    "search-field",
+];
 const ITEM_VIEWS: &[&str] = &["list", "tree", "table", "combo-box", "tabs", "html-pane"];
 const NO_LAYER: &[&str] = &["tab", "popup", "tooltip", "dialog"];
 const NATIVE_SURFACES: &[&str] = &["web-view"];
@@ -78,7 +84,7 @@ type Limit = (
 
 /// The properties, the tags and the reason. A property may be named with the one value it cannot take, as
 /// `overflow: auto`.
-const LIMITS: [Limit; 18] = [
+const LIMITS: &[Limit] = &[
     (
         &[
             "overflow: auto",
@@ -127,14 +133,44 @@ const LIMITS: [Limit; 18] = [
         "the browser draws in a native surface of its own: set opacity in the page's CSS",
     ),
     (
-        &["text-transform", "word-spacing"],
+        &["text-transform", "word-spacing", "text-emphasis", "text-emphasis-style", "-webkit-text-stroke", "-webkit-text-stroke-width", "-webkit-text-fill-color"],
         INPUTS,
         "an input shows its value itself, so changing the shown text would change the value",
     ),
     (
-        &["text-transform", "word-spacing"],
+        &["text-transform", "word-spacing", "text-emphasis", "text-emphasis-style", "-webkit-text-stroke", "-webkit-text-stroke-width", "-webkit-text-fill-color", "text-align", "text-align-last", "text-overflow", "line-clamp", "-webkit-line-clamp", "vertical-align", "baseline-shift", "text-box", "text-box-trim", "initial-letter", "white-space-trim"],
         ITEM_VIEWS,
         "it draws its text itself: style the elements in its cells, or write the text as it should read",
+    ),
+    (
+        &["text-overflow", "line-clamp", "-webkit-line-clamp", "vertical-align", "baseline-shift", "text-box", "text-box-trim", "initial-letter", "white-space-trim"],
+        INPUTS,
+        "an input scrolls to show all of its value and lays the lines out itself: use a label",
+    ),
+    (
+        &["text-decoration-style", "text-decoration-color", "text-decoration-thickness", "text-decoration-inset", "text-decoration-skip-ink", "text-underline-offset", "text-underline-position", "text-decoration-line: overline"],
+        INPUTS,
+        "an input is drawn by Swing, which has one straight underline and one line through: use a label",
+    ),
+    (
+        &["text-emphasis-color", "text-emphasis-position", "-webkit-text-stroke-color", "paint-order", "text-align-last", "text-justify", "text-wrap-style", "text-wrap: balance", "text-wrap: pretty", "text-wrap: stable", "hyphens", "hyphenate-character", "hyphenate-limit-chars", "hyphenate-limit-lines", "hanging-punctuation", "text-autospace", "text-spacing-trim", "text-fit", "text-box-edge", "text-orientation", "text-combine-upright", "glyph-orientation-vertical", "writing-mode"],
+        INPUTS,
+        "an input lays its own value out, in horizontal lines of whole letters: use a label for text that is only read",
+    ),
+    (
+        &["text-emphasis-color", "text-emphasis-position", "-webkit-text-stroke-color", "paint-order", "text-justify", "text-wrap", "text-wrap-mode", "text-wrap-style", "white-space", "white-space-collapse", "overflow-wrap", "word-wrap", "word-break", "line-break", "hyphens", "hyphenate-character", "hyphenate-limit-chars", "hyphenate-limit-lines", "hanging-punctuation", "text-autospace", "text-spacing-trim", "text-fit", "text-box-edge", "text-orientation", "text-combine-upright", "glyph-orientation-vertical", "tab-size"],
+        ITEM_VIEWS,
+        "it draws its text itself, a line for each row: style the elements in its cells",
+    ),
+    (
+        &["white-space", "white-space-collapse", "text-wrap", "text-wrap-mode", "overflow-wrap", "word-wrap", "word-break", "line-break", "tab-size"],
+        ONE_LINE_INPUTS,
+        "it holds one line and scrolls along it: use a <text-area> for a value of several lines",
+    ),
+    (
+        &["text-align"],
+        &["text-area"],
+        "Swing's text area starts every line at the same side: use a label for text that is only read",
     ),
     (
         &["text-shadow"],

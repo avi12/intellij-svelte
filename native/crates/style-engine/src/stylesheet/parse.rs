@@ -10,8 +10,12 @@ use crate::selectors::{
     before_global, read_selectors, scope_root_selector, ComplexSelector, Namespaces,
     SelectorContext,
 };
+use crate::stylesheet::counter_style::{read_counter_style, CounterStyle};
 use crate::stylesheet::declarations::{parse_declarations, Declaration};
 use crate::stylesheet::font_face::{read_font_face, FontFace};
+use crate::stylesheet::font_values::{
+    read_feature_values, read_font_palette, FeatureValue, FontPalette,
+};
 use crate::stylesheet::function::{read_function, CustomFunction};
 use crate::stylesheet::keyframes::{keyframes_name, read_steps, Keyframe};
 use crate::stylesheet::pieces::{pieces, Piece};
@@ -20,6 +24,11 @@ use crate::stylesheet::registered::{read_property_rule, Registered};
 use crate::stylesheet::statements::read_at_statement;
 use crate::syntax::{after_word, split_list, without_comments};
 
+const FONT_FACE_RULE: &str = "@font-face";
+const COUNTER_STYLE_RULE: &str = "@counter-style";
+const FEATURE_VALUES_RULE: &str = "@font-feature-values";
+const PAGE_RULE: &str = "@page";
+const PALETTE_VALUES_RULE: &str = "@font-palette-values";
 const NESTING: char = '&';
 const SCOPE_TEXT: &str = ":scope";
 // The most selectors a nested rule is written out with in the message that names it.
@@ -70,6 +79,12 @@ pub struct Stylesheet {
     pub keyframes: IndexMap<String, Vec<Keyframe>>,
     /// `@font-face`, in order.
     pub fonts: Vec<FontFace>,
+    /// `@counter-style`, by name; a later one of a name replaces the earlier.
+    pub counter_styles: IndexMap<String, CounterStyle>,
+    /// `@font-feature-values`, in the order they are written.
+    pub feature_values: Vec<FeatureValue>,
+    /// `@font-palette-values`, in the order they are written.
+    pub palettes: Vec<FontPalette>,
     /// `@property` by name.
     pub registered: IndexMap<String, Registered>,
     /// `@function` by name.
@@ -88,6 +103,9 @@ pub(crate) struct Reader<'a> {
     keyframes: IndexMap<String, Vec<Keyframe>>,
     registered: IndexMap<String, Registered>,
     fonts: Vec<FontFace>,
+    counter_styles: IndexMap<String, CounterStyle>,
+    feature_values: Vec<FeatureValue>,
+    palettes: Vec<FontPalette>,
     functions: IndexMap<String, CustomFunction>,
     pub(crate) custom_media: CustomMedia,
     pub(crate) namespaces: Arc<Namespaces>,
@@ -243,6 +261,56 @@ fn add_keyframes(reader: &mut Reader<'_>, prelude: &str, name: &str, body: &str)
     reader.keyframes.insert(name.to_owned(), frames);
 }
 
+// What follows the name of an `@`-rule, `None` for another rule.
+fn rule_name<'text>(prelude: &'text str, rule: &str) -> Option<&'text str> {
+    let start = prelude.get(..rule.len())?;
+    start
+        .eq_ignore_ascii_case(rule)
+        .then(|| prelude.get(rule.len()..).unwrap_or_default())
+}
+
+// What the text of the elements is written with: a font, names for its features and its colors, or
+// a counter style. `false` for any other rule.
+fn add_text_definition(reader: &mut Reader<'_>, prelude: &str, body: &str) -> bool {
+    if prelude.eq_ignore_ascii_case(FONT_FACE_RULE) {
+        let (face, wrong) = read_font_face(body);
+        let is_skipped = if face.is_none() { " is skipped" } else { "" };
+        for reason in wrong {
+            reader.problem(&format!("{prelude}{is_skipped}: {reason}"));
+        }
+
+        reader.fonts.extend(face);
+        return true;
+    }
+
+    if let Some(families) = rule_name(prelude, FEATURE_VALUES_RULE) {
+        let (values, wrong) = read_feature_values(families, body);
+        for reason in wrong {
+            reader.problem(&format!("{prelude}: {reason}"));
+        }
+
+        reader.feature_values.extend(values);
+        return true;
+    }
+
+    let outcome = if let Some(name) = rule_name(prelude, PALETTE_VALUES_RULE) {
+        read_font_palette(name, body).map(|palette| reader.palettes.push(palette))
+    } else if let Some(name) = rule_name(prelude, COUNTER_STYLE_RULE) {
+        read_counter_style(name, body).map(|(name, style)| {
+            reader.counter_styles.insert(name, style);
+        })
+    } else if rule_name(prelude, PAGE_RULE).is_some() {
+        Err("an IDE prints no pages".to_owned())
+    } else {
+        return false;
+    };
+    if let Err(reason) = outcome {
+        reader.problem(&format!("{prelude} is skipped: {reason}"));
+    }
+
+    true
+}
+
 /// Reads an at-rule with a block that holds no style rules; `false` when it is not one.
 fn read_at_block(reader: &mut Reader<'_>, prelude: &str, body: &str) -> bool {
     if let Some(name) = keyframes_name(prelude) {
@@ -261,15 +329,6 @@ fn read_at_block(reader: &mut Reader<'_>, prelude: &str, body: &str) -> bool {
         return true;
     }
 
-    if after_word(prelude, "@font-face").is_some() {
-        match read_font_face(body) {
-            Ok(face) => reader.fonts.push(face),
-            Err(reason) => reader.problem(&format!("{prelude} is skipped: {reason}")),
-        }
-
-        return true;
-    }
-
     if let Some(name) = after_word(prelude, "@property") {
         match read_property_rule(name, body) {
             Ok((name, registered)) => {
@@ -281,7 +340,7 @@ fn read_at_block(reader: &mut Reader<'_>, prelude: &str, body: &str) -> bool {
         return true;
     }
 
-    false
+    add_text_definition(reader, prelude, body)
 }
 
 // Reads a block: that of the whole sheet, of an at-rule, or of a rule (`around`), whose
@@ -340,6 +399,9 @@ pub fn parse_stylesheet(css: &str, file: &str, scope: Option<&str>) -> Styleshee
         keyframes: IndexMap::new(),
         registered: IndexMap::new(),
         fonts: Vec::new(),
+        counter_styles: IndexMap::new(),
+        feature_values: Vec::new(),
+        palettes: Vec::new(),
         functions: IndexMap::new(),
         custom_media: CustomMedia::default(),
         namespaces: Arc::default(),
@@ -359,6 +421,9 @@ pub fn parse_stylesheet(css: &str, file: &str, scope: Option<&str>) -> Styleshee
         registered: reader.registered,
         functions: reader.functions,
         fonts: reader.fonts,
+        counter_styles: reader.counter_styles,
+        feature_values: reader.feature_values,
+        palettes: reader.palettes,
         has_relational,
     }
 }

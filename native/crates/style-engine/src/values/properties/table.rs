@@ -26,7 +26,7 @@ mod layout;
 mod motion;
 mod pictures;
 mod placement;
-mod text;
+pub(crate) mod text;
 
 use crate::values::properties::Property;
 use std::collections::HashMap;

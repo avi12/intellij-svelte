@@ -7,10 +7,12 @@ use crate::values::color::{takes_color, text_of, Palette, SystemColors};
 use crate::values::evaluate::{evaluate_fitted, evaluate_value, Context};
 use crate::values::properties::property_of;
 use crate::values::properties::table::impossible;
+use crate::values::properties::table::text::IMPOSSIBLE_WORDS;
 use crate::values::properties::wide::WideKeyword;
 use crate::values::translate::images::impossible_image;
 use crate::values::translate::impossible_value;
 use crate::values::units::{resolve_units, Units};
+use crate::values::value::split_value;
 
 // The colors of the IDE's own themes, when no host has said what they are.
 static UNTHEMED: LazyLock<SystemColors> = LazyLock::new(SystemColors::default);
@@ -18,10 +20,8 @@ static UNTHEMED: LazyLock<SystemColors> = LazyLock::new(SystemColors::default);
 /// Whether no value could work, so a stylesheet that has it is warned about and still builds.
 pub(crate) fn cannot_work(property: &str, value: &str) -> bool {
     let is_hopeless_picture = property_of(property).is_some() && impossible_image(value).is_some();
-    is_hopeless_picture
-        || impossible_value(property, value).is_some()
-        || reason_of(property).is_some()
-        || is_moving_impossible(property, value)
+    let is_known_not_to = word_reason(property, value).is_some() || reason_of(property).is_some();
+    is_hopeless_picture || is_known_not_to || is_moving_impossible(property, value)
 }
 
 // Whether a transition names a property that cannot work, which it is as true of then.
@@ -31,6 +31,17 @@ fn is_moving_impossible(property: &str, value: &str) -> bool {
         && value
             .split([' ', ','])
             .any(|word| reason_of(&word.to_lowercase()).is_some())
+}
+
+// Why a word of the value cannot work, `None` when none is known not to.
+fn word_reason(property: &str, value: &str) -> Option<&'static str> {
+    impossible_value(property, value).or_else(|| {
+        let (.., reason) = IMPOSSIBLE_WORDS.iter().find(|(name, words, _)| {
+            let is_named = |part: &String| words.contains(&part.to_lowercase().as_str());
+            *name == property && split_value(value).iter().any(is_named)
+        })?;
+        Some(*reason)
+    })
 }
 
 /// Why a property of web CSS cannot work on a native IDE surface, `None` for any other.
@@ -60,6 +71,10 @@ pub fn explain_declaration(property: &str, value: &str) -> Option<String> {
     let Some(definition) = property_of(property) else {
         return Some(unsupported_reason(property));
     };
+    if let Some(reason) = word_reason(property, value) {
+        return Some(format!("\"{value}\" cannot work here: {reason}"));
+    }
+
     let is_read_later = has_substitution(value) || WideKeyword::of_value(value).is_some();
     if is_read_later {
         return None;

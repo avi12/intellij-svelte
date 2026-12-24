@@ -12,14 +12,16 @@ use crate::cascade::wide::{overruled_by, Heritage};
 use crate::cascade::{substitution_of, Input};
 use crate::javascript::number::js_trim;
 use crate::javascript::object::{JsObject, WireValue};
-use crate::selectors::parts::Part;
+use crate::selectors::parts::{shows_text, Part};
 use crate::stylesheet::Registered;
+use crate::values::generated::is_picture;
 use crate::values::keys::wire::CONTENT;
 use crate::values::motion::movable::is_timing_key;
+use crate::values::properties::is_engine_key;
 use crate::values::properties::table::cascade::ALL;
 use crate::values::properties::wide::WideKeyword;
 use crate::values::units::{FontUnits, Units};
-use crate::values::{limit_of, property_of, unsupported_reason, Property};
+use crate::values::{limit_of, property_of, translate_below, unsupported_reason, Property};
 
 pub(crate) const CUSTOM_PREFIX: &str = "--";
 
@@ -79,12 +81,19 @@ fn ignored_reason(
         let is_read = keys
             .iter()
             .any(|key| allowed.contains(key) || is_timing_key(key));
-        return (!is_read).then(|| format!("this part reads only {}", allowed.join(", ")));
+        return (!is_read).then(|| {
+            let shown: Vec<&str> = allowed
+                .iter()
+                .copied()
+                .filter(|key| !is_engine_key(key))
+                .collect();
+            format!("this part reads only {}", shown.join(", "))
+        });
     }
 
-    let is_generated_only = keys == [CONTENT];
+    let is_generated_only = keys.first() == Some(&CONTENT);
     if is_generated_only {
-        return Some("content applies only to ::before and ::after".to_owned());
+        return Some("content applies only to ::before and ::after (a picture alone takes the place of the text of a label, a link, a button, a check box or a radio)".to_owned());
     }
 
     let tags = applies_to.filter(|tags| !tags.contains(&tag))?;
@@ -157,6 +166,12 @@ impl Application<'_> {
             return None;
         }
 
+        let is_own_content = property == CONTENT && part.is_none() && shows_text(self.tag);
+        let is_replacing = is_own_content && is_picture(value);
+        if is_replacing {
+            return None;
+        }
+
         ignored_reason(definition.keys, definition.applies_to, self.tag, part).or_else(|| {
             limit_of(property, self.tag)
                 .or_else(|| limit_of(&format!("{property}: {value}"), self.tag))
@@ -217,8 +232,8 @@ impl Application<'_> {
             let keyword =
                 WideKeyword::of_value(&resolved).map(|keyword| Ok(Written::Wide(keyword)));
             let written = || {
-                definition
-                    .translate(&resolved)
+                translate_below(property, &resolved, run.heritage.wire, units.font_size)
+                    .unwrap_or_else(|| definition.translate(&resolved))
                     .or_else(|refused| {
                         let translate = |text: &str| definition.translate(text).ok();
                         translate_in_range(&expanded, &self.custom, &context, translate)
@@ -342,15 +357,12 @@ impl Application<'_> {
                 continue;
             }
 
-            let taken = if part.is_generated() {
-                part.keys_on(self.tag)
-            } else {
-                &[]
-            };
+            let taken = part.inherited_keys_on(self.tag);
             let heritage = Heritage {
                 wire: Some(element),
                 engine_keys: None,
                 takes: Some(taken),
+                keeps: &[],
             };
             let mut wire = self.apply(matches, Some(part), heritage);
             wire.retain(|_, value| *value != WireValue::Null);

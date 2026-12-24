@@ -79,7 +79,7 @@ fn layout_sizes_grid_flex_shorthand_and_auto_resetting_a_size() {
     assert_eq!(wire("width: 100px; width: auto"), json!({}));
     assert_eq!(
         wire("font-family: 'Fira Code', monospace; font-style: italic"),
-        json!({"fontFamily": "Fira Code", "fontStyle": "italic"})
+        json!({"fontFamily": "Fira Code", "fontFamilies": ["Fira Code", "Monospaced"], "fontStyle": "italic"})
     );
     assert_eq!(
         wire("font-family: monospace"),

@@ -1,113 +1,201 @@
 //! `content`: the text a `::before` or `::after` generates.
 
 use crate::javascript::number::js_trim;
-use crate::javascript::object::{JsObject, WireValue};
-use crate::values::keys::wire;
+use crate::javascript::object::WireValue;
+use crate::values::evaluate::{close_paren_of, name_end, string_end, top_level_arguments};
+use crate::values::keys::{engine, wire};
+use crate::values::read::{ident, string};
+use crate::values::translate::images::image;
+use crate::values::translate::single;
+use crate::values::translate::text::words::keys;
 use crate::values::Translation;
 
-const ATTR_START: &str = "attr(";
 const OPEN_QUOTE: char = '\u{201c}';
 const CLOSE_QUOTE: char = '\u{201d}';
-const MAX_ESCAPE_DIGITS: usize = 6;
-const HEX_RADIX: u32 = 16;
+const DECIMAL: &str = "decimal";
 const REASON: &str =
-    "reads strings, attr(), open-quote, close-quote, none and normal (counters and pictures are not generated)";
+    "reads strings, attr(), counter(), counters(), the quotes, pictures, none and normal, with an alternative text after a slash";
 
-// A CSS string's text after its opening quote, and what follows the closing one.
-fn read_string(text: &str, quote: char) -> Option<(String, &str)> {
-    let mut out = String::new();
-    let mut chars = text.char_indices().peekable();
-    while let Some((i_byte, found)) = chars.next() {
-        let is_found_quote = found == quote;
-        if is_found_quote {
-            return Some((out, text.get(i_byte + 1..)?));
+/// The text of the CSS string a value starts with, and what follows it.
+pub(super) fn read_string(value: &str) -> Option<(String, &str)> {
+    let end = string_end(value)?;
+    Some((string(value.get(..end)?)?, value.get(end..)?))
+}
+
+/// The text of a word that is a string or a name.
+pub(crate) fn string_or_name(word: &str) -> Option<String> {
+    string(word).or_else(|| ident(word))
+}
+
+/// The quotes a text may take, and whether each opens and shows.
+const QUOTES: [(&str, Quote); 4] = [
+    ("open-quote", Quote::Open),
+    ("close-quote", Quote::Close),
+    ("no-open-quote", Quote::HiddenOpen),
+    ("no-close-quote", Quote::HiddenClose),
+];
+
+/// A quote of `content`: which one it is depends on how many are open before it in the tree.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Quote {
+    /// `open-quote`.
+    Open,
+    /// `close-quote`.
+    Close,
+    /// `no-open-quote`, which only counts.
+    HiddenOpen,
+    /// `no-close-quote`.
+    HiddenClose,
+}
+
+/// A part of `content`.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Piece {
+    /// Text as written.
+    Text(String),
+    /// `counter()`, or `counters()` when there is a separator: the count's name and its style.
+    Counter {
+        /// The counter's name.
+        name: String,
+        /// What stands between the counts of `counters()`.
+        separator: Option<String>,
+        /// The counter style, as written.
+        style: String,
+    },
+    /// A quote.
+    Quote(Quote),
+    /// A picture, as the host reads one.
+    Picture(WireValue),
+}
+
+fn counter_piece(name: &str, inside: &str) -> Option<Piece> {
+    let parts = top_level_arguments(inside);
+    let (counter, rest) = parts.split_first()?;
+    let is_joined = name == "counters";
+    let (separator, rest) = if is_joined {
+        let (separator, rest) = rest.split_first()?;
+        let (separator, after) = read_string(js_trim(separator))?;
+        if !after.is_empty() {
+            return None;
         }
 
-        let is_found_unmatched = found != '\\';
-        if is_found_unmatched {
-            out.push(found);
-            continue;
-        }
+        (Some(separator), rest)
+    } else {
+        (None, rest)
+    };
+    let style = match rest {
+        [] => DECIMAL,
+        [style] => js_trim(style),
+        _ => return None,
+    };
+    let counter = js_trim(counter);
+    let is_name = !counter.is_empty() && !counter.contains(char::is_whitespace);
+    is_name.then(|| Piece::Counter {
+        name: counter.to_owned(),
+        separator,
+        style: style.to_owned(),
+    })
+}
 
-        let mut code = String::new();
-        loop {
-            let is_full = code.len() >= MAX_ESCAPE_DIGITS;
-            if is_full {
-                break;
-            }
-
-            let Some((_, digit)) = chars.next_if(|(_, next)| next.is_ascii_hexdigit()) else {
-                break;
-            };
-
-            code.push(digit);
-        }
-
-        if code.is_empty() {
-            out.extend(chars.next().map(|(_, next)| next));
-            continue;
-        }
-
-        // One space after a hex escape ends it.
-        chars.next_if(|(_, next)| *next == ' ');
-        out.extend(
-            u32::from_str_radix(&code, HEX_RADIX)
-                .ok()
-                .and_then(char::from_u32),
-        );
+fn read_piece(rest: &str) -> Option<(Piece, &str)> {
+    if let Some((text, after)) = read_string(rest) {
+        return Some((Piece::Text(text), after));
     }
 
-    None
+    let end = name_end(rest);
+    let word = rest.get(..end)?;
+    let after = rest.get(end..)?;
+    if !after.starts_with('(') {
+        let (_, quote) = QUOTES
+            .iter()
+            .find(|(name, _)| word.eq_ignore_ascii_case(name))?;
+        return Some((Piece::Quote(*quote), after));
+    }
+
+    let close = close_paren_of(rest, end);
+    let after = rest.get(close + 1..)?;
+    let inside = rest.get(end + 1..close)?;
+    let lower = word.to_lowercase();
+    let piece = match lower.as_str() {
+        // An element's own attributes were written as strings; this one is on none.
+        "attr" => Piece::Text(String::new()),
+        "counter" | "counters" => counter_piece(&lower, inside)?,
+        _ => Piece::Picture(image(rest.get(..=close)?).ok()?),
+    };
+    Some((piece, after))
 }
 
-fn written(value: WireValue) -> JsObject {
-    let mut keys = JsObject::new();
-    keys.insert(wire::CONTENT, value);
-    keys
-}
-
-/// `content`: strings and keywords joined into one text; `none` and `normal` generate nothing.
-pub(crate) fn content(value: &str) -> Translation {
+fn read_pieces(value: &str) -> Option<Vec<Piece>> {
     let mut rest = js_trim(value);
-    if matches!(rest, "none" | "normal") {
-        return Ok(written(WireValue::Null));
-    }
-
-    let mut text = String::new();
+    let mut pieces = Vec::new();
     while !rest.is_empty() {
-        // `"x" / "alternative"`: the text a screen reader would say has nowhere to go.
-        if rest.starts_with('/') {
-            break;
-        }
-
-        let first = rest
-            .chars()
-            .next()
-            .filter(|found| matches!(found, '"' | '\''));
-        if let Some(quote) = first {
-            let (part, after) = rest
-                .get(1..)
-                .and_then(|inside| read_string(inside, quote))
-                .ok_or_else(|| REASON.to_owned())?;
-            text.push_str(&part);
-            rest = js_trim(after);
-        } else if let Some((_, after)) = rest
-            .strip_prefix(ATTR_START)
-            .and_then(|inside| inside.split_once(')'))
-        {
-            rest = js_trim(after);
-        } else if let Some(after) = rest.strip_prefix("open-quote") {
-            text.push(OPEN_QUOTE);
-            rest = js_trim(after);
-        } else if let Some(after) = rest.strip_prefix("close-quote") {
-            text.push(CLOSE_QUOTE);
-            rest = js_trim(after);
-        } else {
-            return Err(REASON.to_owned());
-        }
+        let (piece, after) = read_piece(rest)?;
+        pieces.push(piece);
+        rest = js_trim(after);
     }
 
-    Ok(written(WireValue::Text(text)))
+    (!pieces.is_empty()).then_some(pieces)
+}
+
+/// The value before the slash of an alternative text, and what follows it.
+fn split_alternative(value: &str) -> (&str, Option<&str>) {
+    let mut cursor = 0;
+    while let Some(rest) = value.get(cursor..).filter(|rest| !rest.is_empty()) {
+        if rest.starts_with('/') {
+            return (value.get(..cursor).unwrap_or_default(), rest.get(1..));
+        }
+
+        let string = string_end(rest).unwrap_or(0);
+        let call = rest.starts_with('(').then(|| close_paren_of(rest, 0) + 1);
+        let next = rest.chars().next().map_or(1, char::len_utf8);
+        cursor += string.max(call.unwrap_or(0)).max(next);
+    }
+
+    (value, None)
+}
+
+/// The pieces of a `content` and of its alternative text, `None` when it says nothing to show.
+pub(crate) fn pieces_of(value: &str) -> Option<(Vec<Piece>, Vec<Piece>)> {
+    let (shown, alternative) = split_alternative(value);
+    let alternative = match alternative {
+        Some(alternative) => read_pieces(alternative)?,
+        None => Vec::new(),
+    };
+    Some((read_pieces(shown)?, alternative))
+}
+
+/// Whether a `content` is one picture, which on an element itself takes the place of its text.
+pub(crate) fn is_picture(value: &str) -> bool {
+    pieces_of(value).is_some_and(|(pieces, _)| matches!(pieces.as_slice(), [Piece::Picture(_)]))
+}
+
+/// `content`: strings, counters, quotes and pictures; `none` and `normal` generate nothing.
+pub(crate) fn content(value: &str) -> Translation {
+    let value = js_trim(value);
+    if matches!(value, "none" | "normal") {
+        return single(wire::CONTENT, WireValue::Null);
+    }
+
+    let (pieces, alternative) = pieces_of(value).ok_or_else(|| REASON.to_owned())?;
+    let mut text = String::new();
+    let mut is_plain = alternative.is_empty();
+    for piece in &pieces {
+        match piece {
+            Piece::Text(part) => text.push_str(part),
+            Piece::Quote(Quote::Open) => text.push(OPEN_QUOTE),
+            Piece::Quote(Quote::Close) => text.push(CLOSE_QUOTE),
+            _ => {}
+        }
+        is_plain &= matches!(piece, Piece::Text(_));
+    }
+
+    let mut object = keys([(wire::CONTENT, WireValue::Text(text))]);
+    if !is_plain {
+        // Counted once the whole tree is styled: the engine replaces it with what is shown.
+        object.insert(engine::CONTENT_VALUE, WireValue::Text(value.to_owned()));
+    }
+
+    Ok(object)
 }
 
 #[cfg(test)]
@@ -125,6 +213,6 @@ mod tests {
         let expected = WireValue::Text("\u{2022} a\"b\u{201c}".to_owned());
         assert_eq!(text_of(r#""\2022  " 'a"b' open-quote"#), Some(expected));
         assert_eq!(text_of("none"), Some(WireValue::Null));
-        assert!(content("counter(item)").is_err());
+        assert!(content("counter(a b)").is_err());
     }
 }

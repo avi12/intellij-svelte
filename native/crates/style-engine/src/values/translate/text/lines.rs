@@ -3,28 +3,46 @@
 use crate::javascript::number::{is_decimal, js_number, js_trim};
 use crate::javascript::object::{JsObject, WireValue};
 use crate::values::keys::wire;
-use crate::values::translate::{keyword, single};
-use crate::values::value::parse_length;
+use crate::values::translate::single;
+use crate::values::translate::text::words::{keys, length, text, unsupported, words_of};
+use crate::values::value::split_value;
 use crate::values::Translation;
 
 const PERCENT: f64 = 100.0;
-const TRANSFORMS: &[&str] = &["none", "uppercase", "lowercase", "capitalize"];
+const NORMAL: &str = "normal";
+const NONE: &str = "none";
+/// One case at most, and the two forms of East Asian letters.
+const TRANSFORMS: &[&[&str]] = &[
+    &["uppercase", "lowercase", "capitalize"],
+    &["full-width"],
+    &["full-size-kana"],
+];
+const TRANSFORM_WORDS: &[&str] = &[
+    NONE,
+    "uppercase",
+    "lowercase",
+    "capitalize",
+    "full-width",
+    "full-size-kana",
+    "math-auto",
+];
+const INDENT_MODES: &[&str] = &["hanging", "each-line"];
 
 fn line_height_keys(pixels: Option<f64>, ratio: Option<f64>) -> JsObject {
     let number = |value: Option<f64>| value.map_or(WireValue::Null, WireValue::Number);
-    let mut object = JsObject::new();
-    object.insert(wire::LINE_HEIGHT, number(pixels));
-    object.insert(wire::LINE_HEIGHT_RATIO, number(ratio));
-    object
+    keys([
+        (wire::LINE_HEIGHT, number(pixels)),
+        (wire::LINE_HEIGHT_RATIO, number(ratio)),
+    ])
 }
 
 /// `line-height`: `normal`, a number or a percentage of the font size, or a length in px.
 pub(crate) fn line_height(value: &str) -> Translation {
+    use crate::values::value::parse_length;
+
     let lower = js_trim(value).to_lowercase();
-    let unreadable =
-        || format!("\"{value}\" is not \"normal\", a number, a percentage or a length in px");
-    let is_lower_normal_2 = lower == "normal";
-    if is_lower_normal_2 {
+    let is_normal = lower == NORMAL;
+    if is_normal {
         return Ok(line_height_keys(None, None));
     }
 
@@ -39,53 +57,84 @@ pub(crate) fn line_height(value: &str) -> Translation {
         .filter(|amount| is_decimal(amount, true))
         .map(|amount| js_number(amount) / scale)
         .filter(|ratio| *ratio >= 0.0)
-        .ok_or_else(unreadable)?;
+        .ok_or_else(|| {
+            format!("\"{value}\" is not \"normal\", a number, a percentage or a length in px")
+        })?;
     Ok(line_height_keys(None, Some(ratio)))
 }
 
-/// `text-transform`: the case the text is shown in.
+/// `text-transform`: the case the text is shown in, and wider forms of its letters.
 pub(crate) fn text_transform(value: &str) -> Translation {
-    keyword(TRANSFORMS, wire::TEXT_TRANSFORM, value)
-}
-
-/// `word-spacing`: `normal`, or a length in px that widens the spaces.
-pub(crate) fn word_spacing(value: &str) -> Translation {
     let lower = js_trim(value).to_lowercase();
-    let is_lower_normal = lower == "normal";
-    let length = if is_lower_normal {
-        Some(0.0)
-    } else {
-        parse_length(&lower)
-    };
-    match length {
-        Some(length) if length >= 0.0 => single(wire::WORD_SPACING, WireValue::Number(length)),
-        Some(_) => Err(format!(
-            "\"{value}\" would narrow the spaces, which Swing cannot: only extra space is added"
-        )),
-        None => Err(format!("\"{value}\" is not \"normal\" or a length in px")),
+    let is_alone = matches!(lower.as_str(), NONE | "math-auto");
+    if is_alone {
+        return single(wire::TEXT_TRANSFORM, text(lower));
     }
+
+    let words = words_of(TRANSFORMS, value).ok_or_else(|| unsupported(value, TRANSFORM_WORDS))?;
+    single(wire::TEXT_TRANSFORM, text(words.join(" ")))
 }
 
-/// `text-indent`: a length in px before the line, which may be negative.
-pub(crate) fn text_indent(value: &str) -> Translation {
-    let lower = js_trim(value).to_lowercase();
-    parse_length(&lower).map_or_else(
-        || Err(format!("\"{value}\" is not a length in px")),
-        |length| single(wire::TEXT_INDENT, WireValue::Number(length)),
-    )
+fn spacing(key: &'static str, value: &str) -> Translation {
+    if js_trim(value).eq_ignore_ascii_case(NORMAL) {
+        return single(key, WireValue::Number(0.0));
+    }
+
+    length(value)
+        .map(|length| keys([(key, length.to_wire())]))
+        .ok_or_else(|| format!("\"{value}\" is not \"normal\" or a length in px"))
 }
 
-/// `letter-spacing`: `normal`, or a length in px, which may be negative.
+/// `word-spacing`: `normal`, or a length that widens the spaces, or narrows them below zero.
+pub(crate) fn word_spacing(value: &str) -> Translation {
+    spacing(wire::WORD_SPACING, value)
+}
+
+/// `letter-spacing`: `normal`, or a length, which may be negative.
 pub(crate) fn letter_spacing(value: &str) -> Translation {
-    let lower = js_trim(value).to_lowercase();
-    let is_normal = lower == "normal";
-    let length = if is_normal {
-        Some(0.0)
-    } else {
-        parse_length(&lower)
+    spacing(wire::LETTER_SPACING, value)
+}
+
+/// `text-indent`: a length before the first line, or before all the others when it is hanging.
+pub(crate) fn text_indent(value: &str) -> Translation {
+    let unreadable = || {
+        format!(
+            "\"{value}\" is not a length in px or a percentage, with hanging or each-line after it"
+        )
     };
-    length.map_or_else(
-        || Err(format!("\"{value}\" is not \"normal\" or a length in px")),
-        |length| single(wire::LETTER_SPACING, WireValue::Number(length)),
-    )
+    let mut indent = None;
+    let mut modes: Vec<&str> = Vec::new();
+    for part in split_value(value) {
+        let lower = part.to_lowercase();
+        let mode = INDENT_MODES.iter().find(|mode| **mode == lower);
+        match mode {
+            Some(mode) if !modes.contains(mode) => modes.push(mode),
+            None if indent.is_none() => indent = Some(length(&lower).ok_or_else(unreadable)?),
+            _ => return Err(unreadable()),
+        }
+    }
+
+    let mut object = keys([(wire::TEXT_INDENT, indent.ok_or_else(unreadable)?.to_wire())]);
+    if !modes.is_empty() {
+        object.insert(wire::TEXT_INDENT_MODE, text(modes.join(" ")));
+    }
+
+    Ok(object)
+}
+
+/// `tab-size`: how many spaces a tab is as wide as, or its width in px.
+pub(crate) fn tab_size(value: &str) -> Translation {
+    let lower = js_trim(value).to_lowercase();
+    let count = Some(lower.as_str())
+        .filter(|count| is_decimal(count, true))
+        .map(js_number)
+        .filter(|count| *count >= 0.0);
+    if let Some(count) = count {
+        return single(wire::TAB_SIZE, WireValue::Number(count));
+    }
+
+    length(&lower)
+        .filter(|length| !length.is_negative())
+        .map(|length| keys([(wire::TAB_SIZE, text(length.to_string()))]))
+        .ok_or_else(|| format!("\"{value}\" is not a number of spaces or a length"))
 }

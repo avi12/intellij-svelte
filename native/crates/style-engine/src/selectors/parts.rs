@@ -5,7 +5,8 @@ use std::borrow::Cow;
 
 use serde::{Deserialize, Serialize};
 
-use crate::values::keys::wire;
+use crate::values::keys::{engine, wire};
+use crate::values::properties::TEXTS;
 
 /// One styleable part of a component; the keys of the `parts` object of the `style` attribute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -25,6 +26,12 @@ pub enum Part {
     Before,
     /// `::after` (or `:after`).
     After,
+    /// `::marker`: the mark or number before a list item.
+    Marker,
+    /// `::first-letter` (or `:first-letter`).
+    FirstLetter,
+    /// `::first-line` (or `:first-line`).
+    FirstLine,
     /// `::backdrop`: what is laid over the window behind an open dialog or popup.
     Backdrop,
     /// `::checkmark`: the tick of a check box.
@@ -36,7 +43,7 @@ pub enum Part {
 }
 
 /// The pseudo-element each part is written as, in the order the error names them.
-pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 12] = [
+pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 15] = [
     ("placeholder", Part::Placeholder),
     ("selection", Part::Selection),
     ("-webkit-progress-bar", Part::Track),
@@ -45,6 +52,9 @@ pub(crate) const PSEUDO_ELEMENTS: [(&str, Part); 12] = [
     ("-intellij-tooltip", Part::Tooltip),
     ("before", Part::Before),
     ("after", Part::After),
+    ("marker", Part::Marker),
+    ("first-letter", Part::FirstLetter),
+    ("first-line", Part::FirstLine),
     ("backdrop", Part::Backdrop),
     ("checkmark", Part::Checkmark),
     ("picker(select)", Part::Picker),
@@ -68,7 +78,36 @@ pub(crate) fn part_named(name: &str, argument: &str) -> Option<Part> {
 /// it is added to.
 const GENERATING: &[&str] = &["panel", "label", "link", "button", "check-box", "radio"];
 const PANEL: &str = "panel";
-const TEXT_CONTENT_KEYS: &[&str] = &[wire::CONTENT];
+/// What a part of a component's text reads: the look of its letters, not a box.
+const TEXT_PART_KEYS: &[&str] = &[
+    wire::CONTENT,
+    wire::COLOR,
+    wire::BACKGROUND_COLOR,
+    wire::FONT_WEIGHT,
+    wire::FONT_SIZE,
+    wire::FONT_STYLE,
+    wire::FONT_FAMILY,
+    wire::LETTER_SPACING,
+    wire::TEXT_DECORATION,
+    wire::TEXT_TRANSFORM,
+    wire::VERTICAL_ALIGN,
+    wire::TEXT_FILL_COLOR,
+    wire::TEXT_STROKE_WIDTH,
+    wire::TEXT_STROKE_COLOR,
+    wire::TEXT_DECORATION_STYLE,
+    wire::TEXT_DECORATION_COLOR,
+    wire::TEXT_DECORATION_THICKNESS,
+    wire::INITIAL_LETTER,
+    wire::FONT_CAPS,
+    wire::FONT_NUMERIC,
+    wire::FONT_LIGATURES,
+    wire::FONT_FEATURES,
+    wire::FONT_VARIATIONS,
+    engine::QUOTES,
+    engine::COUNTER_RESET,
+    engine::COUNTER_INCREMENT,
+    engine::COUNTER_SET,
+];
 /// What the generated box of a panel reads: what a label does.
 const GENERATED_BOX_KEYS: &[&str] = &[
     wire::CONTENT,
@@ -100,6 +139,45 @@ const GENERATED_BOX_KEYS: &[&str] = &[
     wire::ALIGN_SELF,
     wire::FLEX_GROW,
     wire::FLEX_SHRINK,
+    wire::LINE_HEIGHT,
+    wire::LINE_HEIGHT_RATIO,
+    wire::WORD_SPACING,
+    wire::TEXT_INDENT,
+    wire::TEXT_SHADOW,
+    wire::WHITE_SPACE,
+    wire::WHITE_SPACE_COLLAPSE,
+    wire::TEXT_WRAP_MODE,
+    wire::TEXT_WRAP_STYLE,
+    wire::OVERFLOW_WRAP,
+    wire::WORD_BREAK,
+    wire::TEXT_OVERFLOW,
+    wire::LINE_CLAMP,
+    wire::VERTICAL_ALIGN,
+    wire::TEXT_BOX_TRIM,
+    wire::TEXT_BOX_EDGE,
+    wire::WRITING_MODE,
+    wire::TEXT_ORIENTATION,
+    wire::TEXT_FILL_COLOR,
+    wire::TEXT_STROKE_WIDTH,
+    wire::TEXT_STROKE_COLOR,
+    wire::TEXT_DECORATION_STYLE,
+    wire::TEXT_DECORATION_COLOR,
+    wire::TEXT_DECORATION_THICKNESS,
+    wire::TEXT_EMPHASIS_STYLE,
+    wire::TEXT_EMPHASIS_COLOR,
+    wire::TEXT_EMPHASIS_POSITION,
+    wire::FONT_FAMILIES,
+    wire::FONT_WIDTH,
+    wire::FONT_CAPS,
+    wire::FONT_NUMERIC,
+    wire::FONT_LIGATURES,
+    wire::FONT_FEATURES,
+    wire::FONT_VARIATIONS,
+    wire::DIRECTION,
+    engine::QUOTES,
+    engine::COUNTER_RESET,
+    engine::COUNTER_INCREMENT,
+    engine::COUNTER_SET,
 ];
 
 const TEXT_INPUTS: &[&str] = &[
@@ -156,6 +234,11 @@ const TAGS: &[&str] = &[
     "toolbar",
 ];
 
+/// Whether a component shows a text of its own.
+pub(crate) fn shows_text(tag: &str) -> bool {
+    TEXTS.contains(&tag)
+}
+
 impl Part {
     /// The key of the part in the `parts` object.
     pub fn name(self) -> &'static str {
@@ -167,6 +250,9 @@ impl Part {
             Self::Tooltip => "tooltip",
             Self::Before => "before",
             Self::After => "after",
+            Self::Marker => "marker",
+            Self::FirstLetter => "first-letter",
+            Self::FirstLine => "first-line",
             Self::Backdrop => "backdrop",
             Self::Checkmark => "checkmark",
             Self::Picker => "picker",
@@ -181,7 +267,8 @@ impl Part {
             Self::Selection => SELECTABLE,
             Self::Track | Self::Fill => PROGRESS,
             Self::Tooltip => TAGS,
-            Self::Before | Self::After => GENERATING,
+            Self::Before | Self::After | Self::Marker => GENERATING,
+            Self::FirstLetter | Self::FirstLine => TEXTS,
             Self::Backdrop => &["dialog", "popup"],
             Self::Checkmark => &["check-box"],
             Self::Picker | Self::PickerIcon => &["combo-box"],
@@ -202,6 +289,7 @@ impl Part {
             Self::Fill => &[wire::BACKGROUND_COLOR, wire::BORDER_RADIUS],
             Self::Tooltip => &[wire::MAX_WIDTH],
             Self::Before | Self::After => GENERATED_BOX_KEYS,
+            Self::Marker | Self::FirstLetter | Self::FirstLine => TEXT_PART_KEYS,
             Self::Backdrop => &[wire::BACKGROUND_COLOR],
             Self::Checkmark => &[wire::COLOR],
             Self::Picker => &[wire::BACKGROUND_COLOR, wire::COLOR],
@@ -214,14 +302,25 @@ impl Part {
         matches!(self, Self::Before | Self::After)
     }
 
-    /// [`Part::keys`] on one tag: where generated content joins a component's own text, it is drawn
-    /// as that text is, so only `content` is read.
+    /// [`Part::keys`] on one tag: where generated content joins a component's own text, it has the
+    /// look of letters and no box.
     pub(crate) fn keys_on(self, tag: &str) -> &'static [&'static str] {
         let is_in_text = self.is_generated() && tag != PANEL;
         if is_in_text {
-            TEXT_CONTENT_KEYS
+            TEXT_PART_KEYS
         } else {
             self.keys()
+        }
+    }
+
+    /// The keys a part starts from the element with: a box of its own inherits as a child does, and
+    /// a part of the component's text is drawn as the rest of it is.
+    pub(crate) fn inherited_keys_on(self, tag: &str) -> &'static [&'static str] {
+        let is_box = self.is_generated() && tag == PANEL;
+        if is_box {
+            self.keys()
+        } else {
+            &[]
         }
     }
 }

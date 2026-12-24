@@ -10,7 +10,6 @@ pub(crate) mod wide;
 use crate::values::keys::engine;
 use crate::values::keys::wire;
 use crate::values::properties::table::PROPERTIES;
-use crate::values::translate::color;
 use crate::values::translate::keyword;
 use crate::values::translate::size;
 use crate::values::translate::{sides, Spacing};
@@ -30,18 +29,8 @@ const TEXT_INPUTS: &[&str] = &[
     "search-field",
 ];
 
-/// One line of text, which can sit at a side of its box; a text area cannot.
-const ALIGNABLE: &[&str] = &[
-    "label",
-    "link",
-    "button",
-    "check-box",
-    "radio",
-    "text-field",
-    "password-field",
-    "number-field",
-    "search-field",
-];
+/// The components whose own text is laid out in lines.
+pub(crate) const TEXTS: &[&str] = &["label", "link", "button", "check-box", "radio"];
 
 const DECORATED: &[&str] = &[
     "link",
@@ -117,7 +106,6 @@ pub(crate) enum Translator {
     Keyword(&'static [&'static str], &'static str),
     Sides(Spacing, &'static [&'static str]),
     Size(&'static str, Option<&'static str>),
-    Color(&'static str),
     Function(fn(&str) -> Translation),
 }
 
@@ -140,7 +128,6 @@ impl Property {
             Translator::Keyword(list, key) => keyword(list, key, value),
             Translator::Sides(spacing, keys) => sides(spacing, keys, value),
             Translator::Size(key, percent_key) => size(key, percent_key, value),
-            Translator::Color(key) => color(key, value),
             Translator::Function(translate) => translate(value),
         }
     }

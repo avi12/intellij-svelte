@@ -7,7 +7,10 @@ use std::sync::Arc;
 use crate::cascade::layers::LayerOrder;
 use crate::cascade::substitution::Reads;
 use crate::selectors::{ComplexSelector, FilingKey};
-use crate::stylesheet::{CustomFunction, FontFace, Registered, Rule, Stylesheet};
+use crate::stylesheet::{
+    CounterStyle, CounterStyles, CustomFunction, FeatureValue, FontFace, FontPalette, Registered,
+    Rule, Stylesheet,
+};
 
 #[derive(Debug, Clone, Copy)]
 struct Place {
@@ -48,6 +51,9 @@ pub struct RuleSet {
     has_relational: bool,
     asks: Asks,
     fonts: Vec<FontFace>,
+    counter_styles: HashMap<String, CounterStyle>,
+    feature_values: Vec<FeatureValue>,
+    palettes: Vec<FontPalette>,
     // `@property`; a later one of a name replaces the earlier.
     registered: HashMap<String, Registered>,
     // `@function`; a later one of a name replaces the earlier.
@@ -99,6 +105,11 @@ impl RuleSet {
 
             set.has_relational |= sheet.has_relational;
             set.fonts.extend_from_slice(&sheet.fonts);
+            set.feature_values.extend_from_slice(&sheet.feature_values);
+            set.palettes.extend_from_slice(&sheet.palettes);
+            let styles = sheet.counter_styles.iter();
+            set.counter_styles
+                .extend(styles.map(|(name, style)| (name.clone(), style.clone())));
             let registered = sheet.registered.iter();
             set.registered
                 .extend(registered.map(|(name, found)| (name.clone(), found.clone())));
@@ -123,6 +134,21 @@ impl RuleSet {
             };
             file_under(bucket, order);
         }
+    }
+
+    /// What `@font-feature-values` names.
+    pub(crate) fn feature_values(&self) -> &[FeatureValue] {
+        &self.feature_values
+    }
+
+    /// What `@font-palette-values` names.
+    pub(crate) fn palettes(&self) -> &[FontPalette] {
+        &self.palettes
+    }
+
+    /// The counter styles the sheets define.
+    pub(crate) fn counter_styles(&self) -> CounterStyles<'_> {
+        CounterStyles(&self.counter_styles)
     }
 
     /// The rules that could pick an element with this tag, id and classes, in cascade order.

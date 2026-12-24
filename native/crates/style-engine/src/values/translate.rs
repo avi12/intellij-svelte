@@ -33,16 +33,6 @@ pub(crate) use placement::offset;
 pub(crate) use placement::order;
 pub(crate) use placement::position;
 pub(crate) use placement::z_index;
-pub(crate) use text::content;
-pub(crate) use text::font;
-pub(crate) use text::font_family;
-pub(crate) use text::font_weight;
-pub(crate) use text::letter_spacing;
-pub(crate) use text::line_height;
-pub(crate) use text::text_decoration;
-pub(crate) use text::text_indent;
-pub(crate) use text::text_transform;
-pub(crate) use text::word_spacing;
 
 const MAX_BOX_VALUES: usize = 4;
 
@@ -51,14 +41,6 @@ const MAX_GAP_VALUES: usize = 2;
 const CONTAINER_NAME_MAX: usize = 4;
 
 const AUTO: &str = "auto";
-
-pub(crate) const FONT_STYLES: &[&str] = &["normal", "italic"];
-
-const DECORATIONS: &[&str] = &["none", "underline", "line-through"];
-
-pub(crate) const TEXT_ALIGNS: &[&str] = &["start", "center", "end", "left", "right"];
-
-pub(crate) const WHITE_SPACES: &[&str] = &["normal", "pre-wrap", "pre", "nowrap"];
 
 const CONTAINER_TYPES: &[&str] = &["normal", "size", "inline-size", "scroll-state"];
 

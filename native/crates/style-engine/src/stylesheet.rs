@@ -1,7 +1,9 @@
 //! Stylesheets: read once into rules, layers and keyframes.
 
+mod counter_style;
 mod declarations;
 mod font_face;
+mod font_values;
 mod function;
 mod imports;
 mod keyframes;
@@ -15,9 +17,13 @@ mod supports;
 mod warnings;
 
 pub use crate::media::ContainerQuery;
+pub use counter_style::CounterStyle;
+pub(crate) use counter_style::CounterStyles;
 pub use declarations::{parse_declarations, Declaration};
-pub(crate) use font_face::best_face;
-pub use font_face::FontFace;
+pub(crate) use font_face::{best_faces, Wanted};
+pub use font_face::{FontFace, Metrics};
+pub(crate) use font_values::features_of;
+pub use font_values::{BasePalette, FeatureValue, FontPalette};
 pub use function::{CustomFunction, FunctionStep, Parameter};
 pub use imports::{imports_of, Import};
 pub use keyframes::Keyframe;

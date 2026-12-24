@@ -22,9 +22,25 @@ pub mod engine {
     pub const TRANSITION_DELAY: &str = "transitionDelay";
     /// `transitionBehavior`.
     pub const TRANSITION_BEHAVIOR: &str = "transitionBehavior";
+    /// `contentValue`.
+    pub const CONTENT_VALUE: &str = "contentValue";
+    /// `quotes`.
+    pub const QUOTES: &str = "quotes";
+    /// `counterReset`.
+    pub const COUNTER_RESET: &str = "counterReset";
+    /// `counterIncrement`.
+    pub const COUNTER_INCREMENT: &str = "counterIncrement";
+    /// `counterSet`.
+    pub const COUNTER_SET: &str = "counterSet";
+    /// `listStyleType`.
+    pub const LIST_STYLE_TYPE: &str = "listStyleType";
+    /// `listStylePosition`.
+    pub const LIST_STYLE_POSITION: &str = "listStylePosition";
+    /// `listStyleImage`.
+    pub const LIST_STYLE_IMAGE: &str = "listStyleImage";
 
     /// Every engine key.
-    pub(crate) const ALL: [&str; 9] = [
+    pub(crate) const ALL: [&str; 17] = [
         CONTAINER_TYPE,
         CONTAINER_NAME,
         ZOOM,
@@ -34,5 +50,13 @@ pub mod engine {
         TRANSITION_EASING,
         TRANSITION_DELAY,
         TRANSITION_BEHAVIOR,
+        CONTENT_VALUE,
+        QUOTES,
+        COUNTER_RESET,
+        COUNTER_INCREMENT,
+        COUNTER_SET,
+        LIST_STYLE_TYPE,
+        LIST_STYLE_POSITION,
+        LIST_STYLE_IMAGE,
     ];
 }

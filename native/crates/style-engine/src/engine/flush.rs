@@ -3,8 +3,10 @@
 use rayon::prelude::*;
 
 use crate::cascade::{compute_style, Computation, ComputedStyle, Input};
+use crate::engine::numbering::{is_counting, written_out, Numbering};
 use crate::engine::{Engine, FlushResult};
 use crate::environment::{Environment, UNKNOWN_SIZE};
+use crate::javascript::object::JsObject;
 
 const EMPTY_STYLE: &str = "{}";
 
@@ -137,13 +139,11 @@ impl Engine {
             out.containers.push(id);
         }
 
-        let json = style.sent().to_json();
-        let before = self.sent.get(&id).map_or(EMPTY_STYLE, String::as_str);
-        let has_changed = before != json;
-        if has_changed {
-            out.styles
-                .push((id, (!style.wire.is_empty()).then(|| json.clone())));
-            self.sent.insert(id, json);
+        self.is_counting |= is_counting(&style);
+        if self.is_counting {
+            self.recounted.insert(self.tree.top_of(id));
+        } else {
+            self.send(id, &style.sent(), out);
         }
 
         let is_new_root = is_new && self.tree.parent(id).is_none();
@@ -154,6 +154,42 @@ impl Engine {
         self.computed.insert(id, style);
         for child in children {
             self.record(child, should_want_states, out);
+        }
+    }
+
+    fn send(&mut self, id: u32, wire: &JsObject, out: &mut FlushResult) {
+        let json = wire.to_json();
+        let before = self.sent.get(&id).map_or(EMPTY_STYLE, String::as_str);
+        let has_changed = before != json;
+        if !has_changed {
+            return;
+        }
+
+        out.styles.retain(|(sent, _)| *sent != id);
+        out.styles
+            .push((id, (!wire.is_empty()).then(|| json.clone())));
+        self.sent.insert(id, json);
+    }
+
+    // Counts a tree again, and sends every element whose generated text is another one now.
+    fn recount(&mut self, top: u32, out: &mut FlushResult) {
+        let styles = self.sheets.rules.counter_styles();
+        let generated = Numbering::new(&self.tree, &self.computed, styles).number(top);
+        let mut below = vec![top];
+        while let Some(id) = below.pop() {
+            below.extend(self.tree.children(id).iter().rev());
+            let shown = self
+                .computed
+                .get(&id)
+                .map(|style| written_out(style, generated.get(&id)));
+            if let Some(shown) = shown {
+                let sent = self
+                    .computed
+                    .get(&id)
+                    .map(|style| style.zoomed(&shown).into_owned())
+                    .unwrap_or(shown);
+                self.send(id, &sent, out);
+            }
         }
     }
 
@@ -180,6 +216,10 @@ impl Engine {
             let environment = self.environment_of(id);
             let resolved = self.resolve_subtree(id, parent.as_ref(), &environment);
             self.record(resolved, should_want_states, &mut out);
+        }
+
+        for top in std::mem::take(&mut self.recounted) {
+            self.recount(top, &mut out);
         }
 
         out

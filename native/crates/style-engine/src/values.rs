@@ -23,6 +23,13 @@ pub(crate) use properties::vendor::standard_name;
 pub use properties::{explain_declaration, property_of, unsupported_reason, Property};
 pub use registry::{registry, PropertyEntry, PseudoClassEntry, PseudoElementEntry, Registry};
 pub(crate) use translate::boxes::borders::overruled_by as overruled_in_box;
+pub(crate) use translate::text::content as generated;
+pub(crate) use translate::text::content::string_or_name;
+pub(crate) use translate::text::fonts::width_of as font_width_percent;
+pub(crate) use translate::text::lists;
+pub(crate) use translate::text::relative::translate_below;
+pub(crate) use translate::text::variants::{alternate_of, tagged as feature_tags, PALETTE_MIX};
+pub(crate) use translate::text::words::color_number;
 pub use value::{channels_of, parse_color, parse_length, split_value};
 
 use crate::javascript::object::JsObject;

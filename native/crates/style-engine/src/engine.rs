@@ -3,6 +3,7 @@
 //! the tree, so an addon holding it can be swapped.
 
 mod flush;
+mod numbering;
 mod operation;
 mod sheets;
 
@@ -61,6 +62,10 @@ pub struct Engine {
     watched: HashSet<u32>,
     containers: HashSet<u32>,
     reported: HashSet<String>,
+    // Whether any element counts, quotes or is a list item, so what follows it depends on it.
+    is_counting: bool,
+    // The tops of the trees whose counts may have changed.
+    recounted: IndexSet<u32>,
 }
 
 impl Engine {
@@ -149,6 +154,10 @@ impl Engine {
             }
             Operation::Children { id, children } => {
                 self.tree.set_children(id, children);
+                if self.is_counting {
+                    self.recounted.insert(self.tree.top_of(id));
+                }
+
                 self.invalidate_new_children(id);
                 if self.sheets.rules.uses_relational_selectors() {
                     self.invalidate(id);
@@ -237,6 +246,7 @@ impl Engine {
     fn forget(&mut self, id: u32) {
         self.tree.remove(id);
         self.dirty.shift_remove(&id);
+        self.recounted.shift_remove(&id);
         self.known.remove(&id);
         self.computed.remove(&id);
         self.sent.remove(&id);

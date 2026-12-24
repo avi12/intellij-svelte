@@ -34,7 +34,7 @@ fn rejects_what_it_cannot_read() {
     assert!(explained("font", "bold").contains("<size>px <family>"));
     assert!(explained("font", "14px").contains("<size>px <family>"));
     assert!(explained("letter-spacing", "1fr").contains("length in px"));
-    assert!(explained("text-align", "justify").contains("not supported"));
+    assert!(explained("text-align", "middle").contains("not supported"));
 }
 
 #[test]
@@ -55,7 +55,7 @@ fn gives_every_control_a_box() {
 #[test]
 fn a_family_of_a_font_face_comes_with_the_closest_file() {
     let css = "@font-face { font-family: \"Mine\"; src: url(\"/f/regular.ttf\") }
-        @font-face { font-family: Mine; font-weight: 700; src: url(a.woff2), url(\"/f/bold.otf\") }
+        @font-face { font-family: Mine; font-weight: 700; src: url(a.eot), url(\"/f/bold.otf\") }
         .a { font-family: mine, serif } .b { font-family: Mine; font-weight: 600 }";
     let mut dom = Dom::default();
     let regular = dom.classed("label", "a", None);

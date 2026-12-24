@@ -2,6 +2,7 @@
 
 mod apply;
 mod containers;
+mod fonts;
 mod index;
 mod layers;
 mod logical;
@@ -23,19 +24,19 @@ use std::sync::LazyLock;
 use crate::environment::Environment;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::model::tree::Tree;
-use crate::stylesheet::{best_face, FontFace};
 use crate::values::keys::{engine, wire as keys};
 use crate::values::properties::is_engine_key;
 use crate::values::units::{Extent, FontUnits, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use containers::own_container;
+use fonts::{add_fonts, needs_a_file, with_fonts};
 use matching::{Match, Phase};
 use motion::custom::Level;
 use motion::{compose, Scene};
 use readings::text_color;
 use substitution::Substitution;
 use surroundings::Surroundings;
-use wide::Heritage;
+use wide::{kept_by, Heritage};
 
 pub use containers::{ContainerRef, ContainerStyle, Containment};
 pub use index::RuleSet;
@@ -44,8 +45,6 @@ pub(crate) use substitution::has_substitution;
 
 const HALF: f64 = 0.5;
 static NO_CUSTOM: LazyLock<HashMap<String, String>> = LazyLock::new(HashMap::new);
-const ITALIC: &str = "italic";
-const NORMAL_WEIGHT: u16 = 400;
 
 /// A size the host reports.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -221,44 +220,6 @@ fn units_of(input: &Input<'_>, ancestors: &[ContainerRef]) -> Units {
     }
 }
 
-// A family an `@font-face` names comes with the file the host loads it from.
-fn add_font_file(wire: &mut JsObject, faces: &[FontFace]) {
-    let Some(WireValue::Text(family)) = wire.get(keys::FONT_FAMILY) else {
-        return;
-    };
-
-    let weight = number_of(wire, keys::FONT_WEIGHT).map_or(NORMAL_WEIGHT, whole_weight);
-    let is_italic =
-        matches!(wire.get(keys::FONT_STYLE), Some(WireValue::Text(style)) if style == ITALIC);
-    if let Some(face) = best_face(faces, family, weight, is_italic) {
-        let source = face.source.clone();
-        wire.insert(keys::FONT_FILE, WireValue::Text(source));
-    }
-}
-
-fn with_font_files(parts: &JsObject, faces: &[FontFace]) -> JsObject {
-    let mut out = JsObject::new();
-    for (name, value) in parts.iter() {
-        let value = match value {
-            WireValue::Object(part) => {
-                let mut part = part.clone();
-                add_font_file(&mut part, faces);
-                WireValue::Object(part)
-            }
-            other => other.clone(),
-        };
-        out.insert(name.to_string(), value);
-    }
-
-    out
-}
-
-fn whole_weight(weight: f64) -> u16 {
-    format!("{:.0}", round(weight))
-        .parse()
-        .unwrap_or(NORMAL_WEIGHT)
-}
-
 // What the `@starting-style` rules make of the element, when any picks it. Its problems are
 // those of the shown style, so they are not named again.
 fn starting_style(input: &Input<'_>, units: Units) -> Option<JsObject> {
@@ -278,6 +239,7 @@ fn heritage_of<'a>(input: &Input<'a>) -> Heritage<'a> {
         wire: input.parent.map(|parent| &parent.wire),
         engine_keys: input.parent.map(|parent| &parent.engine_keys),
         takes: None,
+        keeps: kept_by(input.tree.tag(input.id).unwrap_or_default()),
     }
 }
 
@@ -375,7 +337,7 @@ fn compute_matched(input: Input<'_>, matches: &[Match<'_>], units: Units) -> Com
         units,
         ..
     } = application;
-    let parts = with_font_files(&parts, input.rules.fonts());
+    let parts = with_fonts(&parts, input.rules);
     if !parts.is_empty() {
         wire.insert(keys::PARTS, WireValue::Object(parts));
     }
@@ -400,7 +362,8 @@ fn compute_matched(input: Input<'_>, matches: &[Match<'_>], units: Units) -> Com
 
     wire.retain(|_, value| *value != WireValue::Null);
     let zoom = apply_zoom(&mut wire, &engine_keys, &input, units.font_size);
-    add_font_file(&mut wire, input.rules.fonts());
+    add_fonts(&mut wire, input.rules);
+    problems.extend(needs_a_file(&wire));
     if let Some(starting) = starting {
         wire.insert(keys::STARTING_STYLE, WireValue::Object(starting));
     }
