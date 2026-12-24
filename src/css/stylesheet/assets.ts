@@ -8,11 +8,15 @@ import path from "node:path";
 
 import { sniffPicture } from "#src/ide/media/picture.js";
 
+import { unpackFont } from "./fonts/unpack.ts";
+
 // A comment, matched so that what it mentions is left alone, or a `url()` with its address quoted or bare.
 const URL_CALL = /(\/\*[\s\S]*?\*\/)|url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]+))\s*\)/gu;
 // A scheme (`data:`, `https:`), a fragment or a protocol-relative address: not a file of the plugin.
 const NOT_A_FILE = /^(?:[a-z][\w+.-]+:|#|\/\/)/iu;
-const FONT_DATA = /url\(\s*"data:font\/(ttf|otf);base64,([^"]*)"\s*\)/gu;
+const FONT_DATA =
+  /url\(\s*["']?data:(?:font|application)\/[\w.+-]*(?:ttf|otf|woff2?|truetype|opentype|sfnt)[\w.+-]*;base64,([^"')]*)["']?\s*\)/gu;
+const OPEN_TYPE = "OTTO";
 const PUBLIC_FOLDER = "public";
 const FONT_CACHE = "intellij-svelte-fonts";
 
@@ -101,9 +105,19 @@ export function inlineAssets({ css, assets }: { css: string; assets: StylesheetA
   });
 }
 
+// A font that cannot be unpacked is saved as it is: the IDE does not load it, and the next family shows
+function fontBytes(written: Buffer) {
+  try {
+    return unpackFont(written);
+  } catch {
+    return written;
+  }
+}
+
 /**
  * The stylesheet with each font written as a `data:` URI saved to a file and named by its path, which is what the IDE
- * loads a font from; the style of an element then carries a path, not the font.
+ * loads a font from; the style of an element then carries a path, not the font. A WOFF or WOFF2 font is saved as the
+ * TrueType or OpenType one inside it, which is what Java reads.
  *
  * @param options - The stylesheet's text, and where the fonts are saved, each under the hash of its bytes.
  * @returns The text.
@@ -111,9 +125,10 @@ export function inlineAssets({ css, assets }: { css: string; assets: StylesheetA
  *   saveFonts({ css: '@font-face { font-family: x; src: url("data:font/ttf;base64,AAEAAA==") }' });
  */
 export function saveFonts({ css, directory = path.join(tmpdir(), FONT_CACHE) }: { css: string; directory?: string }) {
-  return css.replaceAll(FONT_DATA, (_written, extension: string, base64: string) => {
-    const bytes = Buffer.from(base64, "base64");
+  return css.replaceAll(FONT_DATA, (_written, base64: string) => {
+    const bytes = fontBytes(Buffer.from(base64, "base64"));
     const hash = createHash("sha1").update(bytes).digest("hex");
+    const extension = bytes.toString("latin1", 0, OPEN_TYPE.length) === OPEN_TYPE ? "otf" : "ttf";
     const file = path.join(directory, `${hash}.${extension}`);
     if (!existsSync(file)) {
       mkdirSync(directory, {
