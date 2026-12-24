@@ -150,74 +150,6 @@ pub const GRID_ROWS: &str = "gridRows";
 pub const GRID_AREAS: &str = "gridAreas";
 /// `gridArea`.
 pub const GRID_AREA: &str = "gridArea";
-/// `gridAutoColumns`.
-pub const GRID_AUTO_COLUMNS: &str = "gridAutoColumns";
-/// `gridAutoRows`.
-pub const GRID_AUTO_ROWS: &str = "gridAutoRows";
-/// `gridAutoFlow`.
-pub const GRID_AUTO_FLOW: &str = "gridAutoFlow";
-/// `gridRowStart`.
-pub const GRID_ROW_START: &str = "gridRowStart";
-/// `gridRowEnd`.
-pub const GRID_ROW_END: &str = "gridRowEnd";
-/// `gridColumnStart`.
-pub const GRID_COLUMN_START: &str = "gridColumnStart";
-/// `gridColumnEnd`.
-pub const GRID_COLUMN_END: &str = "gridColumnEnd";
-/// `columnCount`.
-pub const COLUMN_COUNT: &str = "columnCount";
-/// `columnWidth`.
-pub const COLUMN_WIDTH: &str = "columnWidth";
-/// `columnHeight`.
-pub const COLUMN_HEIGHT: &str = "columnHeight";
-/// `columnWrap`.
-pub const COLUMN_WRAP: &str = "columnWrap";
-/// `columnFill`.
-pub const COLUMN_FILL: &str = "columnFill";
-/// `columnSpan`.
-pub const COLUMN_SPAN: &str = "columnSpan";
-/// `float`.
-pub const FLOAT: &str = "float";
-/// `clear`.
-pub const CLEAR: &str = "clear";
-/// `columnRuleWidth`.
-pub const COLUMN_RULE_WIDTH: &str = "columnRuleWidth";
-/// `columnRuleStyle`.
-pub const COLUMN_RULE_STYLE: &str = "columnRuleStyle";
-/// `columnRuleColor`.
-pub const COLUMN_RULE_COLOR: &str = "columnRuleColor";
-/// `columnRuleBreak`.
-pub const COLUMN_RULE_BREAK: &str = "columnRuleBreak";
-/// `columnRuleVisibility`.
-pub const COLUMN_RULE_VISIBILITY: &str = "columnRuleVisibility";
-/// `columnRuleInsetCapStart`.
-pub const COLUMN_RULE_INSET_CAP_START: &str = "columnRuleInsetCapStart";
-/// `columnRuleInsetCapEnd`.
-pub const COLUMN_RULE_INSET_CAP_END: &str = "columnRuleInsetCapEnd";
-/// `columnRuleInsetJunctionStart`.
-pub const COLUMN_RULE_INSET_JUNCTION_START: &str = "columnRuleInsetJunctionStart";
-/// `columnRuleInsetJunctionEnd`.
-pub const COLUMN_RULE_INSET_JUNCTION_END: &str = "columnRuleInsetJunctionEnd";
-/// `rowRuleWidth`.
-pub const ROW_RULE_WIDTH: &str = "rowRuleWidth";
-/// `rowRuleStyle`.
-pub const ROW_RULE_STYLE: &str = "rowRuleStyle";
-/// `rowRuleColor`.
-pub const ROW_RULE_COLOR: &str = "rowRuleColor";
-/// `rowRuleBreak`.
-pub const ROW_RULE_BREAK: &str = "rowRuleBreak";
-/// `rowRuleVisibility`.
-pub const ROW_RULE_VISIBILITY: &str = "rowRuleVisibility";
-/// `rowRuleInsetCapStart`.
-pub const ROW_RULE_INSET_CAP_START: &str = "rowRuleInsetCapStart";
-/// `rowRuleInsetCapEnd`.
-pub const ROW_RULE_INSET_CAP_END: &str = "rowRuleInsetCapEnd";
-/// `rowRuleInsetJunctionStart`.
-pub const ROW_RULE_INSET_JUNCTION_START: &str = "rowRuleInsetJunctionStart";
-/// `rowRuleInsetJunctionEnd`.
-pub const ROW_RULE_INSET_JUNCTION_END: &str = "rowRuleInsetJunctionEnd";
-/// `ruleOverlap`.
-pub const RULE_OVERLAP: &str = "ruleOverlap";
 /// `position`.
 pub const POSITION: &str = "position";
 /// `top`.
@@ -230,20 +162,6 @@ pub const BOTTOM: &str = "bottom";
 pub const LEFT: &str = "left";
 /// `zIndex`.
 pub const Z_INDEX: &str = "zIndex";
-/// `anchorName`.
-pub const ANCHOR_NAME: &str = "anchorName";
-/// `anchorScope`.
-pub const ANCHOR_SCOPE: &str = "anchorScope";
-/// `positionAnchor`.
-pub const POSITION_ANCHOR: &str = "positionAnchor";
-/// `positionArea`.
-pub const POSITION_AREA: &str = "positionArea";
-/// `positionTry`.
-pub const POSITION_TRY: &str = "positionTry";
-/// `positionTryOrder`.
-pub const POSITION_TRY_ORDER: &str = "positionTryOrder";
-/// `positionVisibility`.
-pub const POSITION_VISIBILITY: &str = "positionVisibility";
 /// `backgroundColor`.
 pub const BACKGROUND_COLOR: &str = "backgroundColor";
 /// `backgroundImage`.
@@ -566,8 +484,6 @@ pub const INITIAL_LETTER: &str = "initialLetter";
 pub const CONTENT_PIECES: &str = "contentPieces";
 /// `contentAlt`.
 pub const CONTENT_ALT: &str = "contentAlt";
-/// `markerPosition`.
-pub const MARKER_POSITION: &str = "markerPosition";
 /// `startingStyle`.
 pub const STARTING_STYLE: &str = "startingStyle";
 /// `transitions`.
@@ -632,6 +548,16 @@ pub const PATHS: &str = "paths";
 pub const OKLAB_COLORS: &str = "oklabColors";
 /// `interpolateSize`.
 pub const INTERPOLATE_SIZE: &str = "interpolateSize";
+/// `offsetPath`.
+pub const OFFSET_PATH: &str = "offsetPath";
+/// `offsetDistance`.
+pub const OFFSET_DISTANCE: &str = "offsetDistance";
+/// `offsetRotate`.
+pub const OFFSET_ROTATE: &str = "offsetRotate";
+/// `offsetAnchor`.
+pub const OFFSET_ANCHOR: &str = "offsetAnchor";
+/// `offsetPosition`.
+pub const OFFSET_POSITION: &str = "offsetPosition";
 /// `accentColor`.
 pub const ACCENT_COLOR: &str = "accentColor";
 /// `appearance`.

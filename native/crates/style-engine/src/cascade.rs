@@ -3,9 +3,9 @@
 mod apply;
 mod containers;
 mod index;
-mod keyframes;
 mod layers;
 mod matching;
+mod motion;
 mod readings;
 mod scoping;
 mod substitution;
@@ -26,6 +26,8 @@ use crate::values::units::{Extent, FontUnits, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
 use containers::own_container;
 use matching::Phase;
+use motion::custom::Level;
+use motion::{compose, Scene};
 use readings::text_color;
 use substitution::Substitution;
 use surroundings::Surroundings;
@@ -33,11 +35,11 @@ use wide::Heritage;
 
 pub use containers::{ContainerRef, ContainerStyle, Containment};
 pub use index::RuleSet;
+pub use motion::Inheritance;
 pub(crate) use substitution::has_substitution;
 
 const HALF: f64 = 0.5;
 static NO_CUSTOM: LazyLock<HashMap<String, String>> = LazyLock::new(HashMap::new);
-const ANIMATION_PREFIX: &str = "animation";
 const ITALIC: &str = "italic";
 const NORMAL_WEIGHT: u16 = 400;
 
@@ -59,6 +61,8 @@ pub struct ComputedStyle {
     pub wire: JsObject,
     /// The keys only the engine reads, for a child that asks to inherit one.
     pub engine_keys: JsObject,
+    /// What moves that its children take.
+    pub motion: Inheritance,
     /// The containers above and including the element, nearest first.
     pub containers: Vec<ContainerRef>,
     /// The root element's font size, what `rem` reads; `None` is the IDE's default.
@@ -95,35 +99,6 @@ pub struct Computation {
     pub problems: Vec<String>,
     /// Media features asked that the host cannot answer.
     pub unanswered: Vec<&'static str>,
-}
-
-fn apply_animation(
-    wire: &mut JsObject,
-    input: &Input<'_>,
-    custom: &HashMap<String, String>,
-    units: &Units,
-    problems: &mut Vec<String>,
-) {
-    let Some(WireValue::Text(name)) = wire.get(engine::ANIMATION_NAME) else {
-        return;
-    };
-
-    let name = name.clone();
-    let color = text_color(wire);
-    let surroundings = Surroundings::around(input);
-    let steps = keyframes::resolve_keyframes(
-        &name,
-        input.rules.sheets(),
-        |property, value| {
-            let context = surroundings.context(property, units, color.as_deref());
-            variables::resolve_value(value, custom, &context)
-        },
-        problems,
-    );
-    match steps {
-        Some(steps) => wire.insert(keys::KEYFRAMES, WireValue::Object(steps)),
-        None => wire.retain(|key, _| !key.starts_with(ANIMATION_PREFIX)),
-    }
 }
 
 // `Math.round`: halves go up, also below zero.
@@ -292,6 +267,7 @@ fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
             input.parent.map(|parent| &parent.custom),
             input.rules.registered(),
         ),
+        animated: None,
         custom_above: input.parent.map(|parent| &parent.custom),
         registered: input.rules.registered(),
         problems: Vec::new(),
@@ -310,6 +286,24 @@ pub fn compute_style(input: Input<'_>) -> Computation {
         .has_starting_styles()
         .then(|| starting_style(&input, units))
         .flatten();
+    // The style again, with the custom properties an animation has reached
+    let restyle = |animated: &HashMap<String, String>, level: Level| {
+        let mut application = application_of(&input, units);
+        let is_own = level == Level::Own;
+        if is_own {
+            application.animated = Some(animated);
+        } else {
+            application.custom.extend(animated.clone());
+        }
+
+        let mut wire = application.apply(&matches, None, heritage_of(&input));
+        let parts = application.parts(&matches, &wire);
+        if !parts.is_empty() {
+            wire.insert(keys::PARTS, WireValue::Object(parts));
+        }
+
+        wire
+    };
     let mut application = application_of(&input, units);
     let mut wire = application.apply(&matches, None, heritage_of(&input));
     let parts = application.parts(&matches, &wire);
@@ -324,7 +318,16 @@ pub fn compute_style(input: Input<'_>) -> Computation {
         wire.insert(keys::PARTS, WireValue::Object(parts));
     }
 
-    apply_animation(&mut wire, &input, &custom, &units, &mut problems);
+    let current_color = text_color(&wire);
+    let scene = Scene {
+        input: &input,
+        matches: &matches,
+        custom: &custom,
+        units: &units,
+        current_color: current_color.as_deref(),
+        restyle: &restyle,
+    };
+    let motion = compose(&mut wire, &scene, &mut problems);
     let mut engine_keys = JsObject::new();
     for (key, value) in wire.iter().filter(|(key, _)| is_engine_key(key)) {
         engine_keys.insert(key.to_string(), value.clone());
@@ -347,6 +350,7 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     }
     .settled();
     let mut style = ComputedStyle {
+        motion,
         custom,
         wire,
         engine_keys,

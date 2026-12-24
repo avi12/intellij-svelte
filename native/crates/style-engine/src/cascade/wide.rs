@@ -5,6 +5,7 @@ use crate::cascade::apply::{Application, Run};
 use crate::cascade::matching::Match;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::values::keys::engine;
+use crate::values::motion::animation::ANIMATION_RESETS;
 use crate::values::properties::table::cascade::ALL;
 use crate::values::properties::wide::{initial_of, WideKeyword};
 use crate::values::properties::{is_inherited_key, keys_read_by, Property};
@@ -55,6 +56,15 @@ impl<'a> Heritage<'a> {
     }
 }
 
+/// The keys a shorthand puts back without writing them: the single sides under a declaration of all
+/// four, the parts of an animation `animation` cannot name.
+pub(crate) fn overruled_by(property: &str) -> [&'static [&'static str]; 2] {
+    match property {
+        "animation" => [ANIMATION_RESETS, &[]],
+        _ => overruled_in_box(property),
+    }
+}
+
 fn set(wire: &mut JsObject, key: &'static str, value: Option<&WireValue>) {
     match value {
         Some(value) => wire.insert(key, value.clone()),
@@ -82,7 +92,7 @@ impl Application<'_> {
     ) -> Vec<&'static str> {
         let is_everything = property == ALL;
         if !is_everything {
-            let sides = overruled_in_box(property).into_iter().flatten();
+            let sides = overruled_by(property).into_iter().flatten();
             return definition.keys.iter().chain(sides).copied().collect();
         }
 

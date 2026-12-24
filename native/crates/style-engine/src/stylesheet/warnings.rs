@@ -33,21 +33,34 @@ pub fn stylesheet_problems(css: &str, file: &str, scope: Option<&str>) -> Styles
     let sheet = parse_stylesheet(css, file, scope);
     let mut warnings = sheet.problems;
     let mut errors = Vec::new();
-    for rule in &sheet.rules {
-        for found in &rule.declarations {
-            let problem =
-                declaration_warning(file, &rule.selector_text, &found.property, &found.value);
-            let Some(problem) = problem else {
-                continue;
-            };
-            let is_vendor = found.property.starts_with('-');
-            let is_tolerated = is_vendor || cannot_work(&found.property, &found.value);
-            if is_tolerated {
-                warnings.push(problem);
-            } else {
-                errors.push(problem);
-            }
+    let in_rules = sheet.rules.iter().flat_map(|rule| {
+        let written = rule.selector_text.clone();
+        rule.declarations
+            .iter()
+            .map(move |found| (written.clone(), found))
+    });
+    let in_keyframes = sheet.keyframes.iter().flat_map(|(name, frames)| {
+        let written = format!("@keyframes {name}");
+        let declarations = frames.iter().flat_map(|frame| &frame.declarations);
+        declarations.map(move |found| (written.clone(), found))
+    });
+    for (written, found) in in_rules.chain(in_keyframes) {
+        let problem = declaration_warning(file, &written, &found.property, &found.value);
+        let Some(problem) = problem else {
+            continue;
+        };
+        let is_vendor = found.property.starts_with('-');
+        let is_tolerated = is_vendor || cannot_work(&found.property, &found.value);
+        let known = if is_tolerated {
+            &mut warnings
+        } else {
+            &mut errors
+        };
+        // A step for several offsets (`0%, 50%`) is read once for each
+        if !known.contains(&problem) {
+            known.push(problem);
         }
     }
+
     StylesheetProblems { warnings, errors }
 }

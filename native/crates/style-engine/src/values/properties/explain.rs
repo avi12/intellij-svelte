@@ -21,6 +21,16 @@ pub(crate) fn cannot_work(property: &str, value: &str) -> bool {
     is_hopeless_picture
         || impossible_value(property, value).is_some()
         || reason_of(property).is_some()
+        || is_moving_impossible(property, value)
+}
+
+// Whether a transition names a property that cannot work, which it is as true of then.
+fn is_moving_impossible(property: &str, value: &str) -> bool {
+    let is_transition = matches!(property, "transition" | "transition-property");
+    is_transition
+        && value
+            .split([' ', ','])
+            .any(|word| reason_of(&word.to_lowercase()).is_some())
 }
 
 /// Why a property of web CSS cannot work on a native IDE surface, `None` for any other.

@@ -34,5 +34,10 @@ export const MOTION_KEYS = {
   PATHS: "paths",
   /** The keys whose color was not written in sRGB, which mix in Oklab. */
   OKLAB_COLORS: "oklabColors",
-  INTERPOLATE_SIZE: "interpolateSize"
+  INTERPOLATE_SIZE: "interpolateSize",
+  OFFSET_PATH: "offsetPath",
+  OFFSET_DISTANCE: "offsetDistance",
+  OFFSET_ROTATE: "offsetRotate",
+  OFFSET_ANCHOR: "offsetAnchor",
+  OFFSET_POSITION: "offsetPosition"
 } as const;

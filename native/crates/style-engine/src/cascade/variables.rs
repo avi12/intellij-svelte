@@ -116,7 +116,7 @@ pub(crate) fn inherited(
 }
 
 /// The value with its variables written in, `None` when a custom property it asks for is not set.
-fn with_variables(value: &str, custom: &HashMap<String, String>) -> Option<String> {
+pub(crate) fn with_variables(value: &str, custom: &HashMap<String, String>) -> Option<String> {
     let mut current = value.to_owned();
     for _ in 0..MAX_VAR_DEPTH {
         if !current.contains(VAR_START) {
@@ -127,6 +127,27 @@ fn with_variables(value: &str, custom: &HashMap<String, String>) -> Option<Strin
     }
 
     (!current.contains(VAR_START)).then_some(current)
+}
+
+/// The custom properties a value asks for, those they ask for in turn included.
+pub(crate) fn variables_in<'a>(
+    value: &'a str,
+    custom: &'a HashMap<String, String>,
+) -> Vec<&'a str> {
+    let mut found: Vec<&str> = Vec::new();
+    let mut open = vec![value];
+    while let Some(text) = open.pop() {
+        for call in text.match_indices(VAR_START) {
+            let name = text.get(call.0..).and_then(read_call).map(|call| call.name);
+            let Some(name) = name.filter(|name| !found.contains(name)) else {
+                continue;
+            };
+            found.push(name);
+            open.extend(custom.get(name).map(String::as_str));
+        }
+    }
+
+    found
 }
 
 /// The value with its variables written in and its functions worked out, `None` when a custom

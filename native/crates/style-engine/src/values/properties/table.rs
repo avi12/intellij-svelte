@@ -16,12 +16,6 @@ macro_rules! side {
     };
 }
 
-macro_rules! longhand {
-    ($key:expr) => {
-        plain(&[$key], Translator::Longhand($key))
-    };
-}
-
 mod backgrounds;
 mod borders;
 pub(crate) mod cascade;

@@ -9,7 +9,6 @@ pub(crate) mod wide;
 
 use crate::values::keys::engine;
 use crate::values::keys::wire;
-use crate::values::motion::animation_longhand;
 use crate::values::properties::table::PROPERTIES;
 use crate::values::translate::box_sides;
 use crate::values::translate::color;
@@ -128,16 +127,6 @@ const MARGIN: [&str; 4] = [
     wire::MARGIN_LEFT,
 ];
 
-const ANIMATION_KEYS: &[&str] = &[
-    engine::ANIMATION_NAME,
-    wire::ANIMATION_DURATION,
-    wire::ANIMATION_DELAY,
-    wire::ANIMATION_EASING,
-    wire::ANIMATION_ITERATIONS,
-    wire::ANIMATION_DIRECTION,
-    wire::ANIMATION_FILL,
-];
-
 /// How a property's value becomes style keys.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Translator {
@@ -148,7 +137,6 @@ pub(crate) enum Translator {
     Pair([&'static str; 2]),
     Size(&'static str, Option<&'static str>),
     Color(&'static str),
-    Longhand(&'static str),
     Function(fn(&str) -> Translation),
 }
 
@@ -175,7 +163,6 @@ impl Property {
             Translator::Pair(keys) => pair(keys, value),
             Translator::Size(key, percent_key) => size(key, percent_key, value),
             Translator::Color(key) => color(key, value),
-            Translator::Longhand(key) => animation_longhand(key, value),
             Translator::Function(translate) => translate(value),
         }
     }
@@ -213,11 +200,14 @@ const fn on(
 }
 
 static INHERITED_KEYS: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
-    PROPERTIES
+    let mut keys: Vec<&'static str> = PROPERTIES
         .values()
         .filter(|property| property.is_inherited)
         .flat_map(|property| property.keys.iter().copied())
-        .collect()
+        .collect();
+    keys.sort_unstable();
+    keys.dedup();
+    keys
 });
 
 /// The property of a name (lower case), `None` for one the engine does not translate.
@@ -239,6 +229,11 @@ pub(crate) fn keys_read_by(tag: &str) -> Vec<&'static str> {
     keys.sort_unstable();
     keys.dedup();
     keys
+}
+
+/// Every style key that passes from a parent to its children.
+pub(crate) fn inherited_keys() -> &'static [&'static str] {
+    &INHERITED_KEYS
 }
 
 /// Whether a style key passes from a parent to its children.
