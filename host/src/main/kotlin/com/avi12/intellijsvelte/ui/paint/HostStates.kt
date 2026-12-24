@@ -27,7 +27,11 @@ internal enum class HostState(
   SCROLLED_TOP("scrolled-top"),
   SCROLLED_RIGHT("scrolled-right"),
   SCROLLED_BOTTOM("scrolled-bottom"),
-  SCROLLED_LEFT("scrolled-left")
+  SCROLLED_LEFT("scrolled-left"),
+  STUCK_TOP("stuck-top"),
+  STUCK_RIGHT("stuck-right"),
+  STUCK_BOTTOM("stuck-bottom"),
+  STUCK_LEFT("stuck-left")
 }
 
 /** Which [HostState]s hold now, and the payload of the `state` event that tells the app when one changed. */
@@ -75,6 +79,7 @@ internal object HostStateReporter {
       }
     }
     (box as? JScrollPane)?.let { ScrollStates(it, ::change) }
+    StuckStates.follow(box, ::change)
     control.addMouseListener(
       object : MouseAdapter() {
         override fun mouseEntered(event: MouseEvent) = change(HostState.HOVER, true)

@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.layout.position
 import com.avi12.intellijsvelte.ui.layout.contentBounds
 import com.avi12.intellijsvelte.ui.layout.grid.Stretch
 import com.avi12.intellijsvelte.ui.layout.scaled
+import com.avi12.intellijsvelte.ui.paint.StuckStates
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.length.LengthBasis
@@ -65,6 +66,7 @@ internal class Sticky private constructor(
     val insets = style.placement.insets
     val holder = heldBy(parent, style.margin)
     element.setLocation(along(true, insets.across, view, holder), along(false, insets.down, view, holder))
+    StuckStates.note(element, home)
   }
 
   private fun along(
@@ -112,6 +114,7 @@ internal class Sticky private constructor(
       val element = child as? JComponent ?: return
       (element.getClientProperty(STICKY) as? Sticky)?.follow(null)
       element.putClientProperty(STICKY, null)
+      StuckStates.forget(element)
     }
   }
 }

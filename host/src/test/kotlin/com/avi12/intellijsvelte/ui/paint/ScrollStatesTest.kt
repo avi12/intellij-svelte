@@ -48,4 +48,21 @@ class ScrollStatesTest {
     tell()
     assertEquals(listOf("""{"states":["scrollable-bottom"]}"""), told)
   }
+
+  @Test
+  fun `a sticky element says at which side it is held, and lets go of it`() {
+    val element = JPanel()
+    StuckStates.follow(element) { state, isOn ->
+      if (isOn) {
+        active += state
+      } else {
+        active -= state
+      }
+    }
+    element.setLocation(0, PANE)
+    StuckStates.note(element, Point(0, PANE / 2))
+    assertEquals(setOf(HostState.STUCK_TOP), active)
+    StuckStates.note(element, Point(0, PANE))
+    assertEquals(emptySet<HostState>(), active)
+  }
 }
