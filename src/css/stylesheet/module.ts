@@ -5,6 +5,7 @@ import { stylesheetCheckSchema } from "#src/native-addon/index.js";
 
 import { inlineAssets, stylesheetAssets } from "./assets.ts";
 import { buildAddon } from "./build-addon.ts";
+import { fontProblem } from "./fonts/problems.ts";
 import { importedStylesheet, stylesheetImports } from "./imports.ts";
 import { THEME_FILE } from "./theme-file.ts";
 
@@ -94,7 +95,12 @@ export function stylesheetModule({
     )
   );
   const { scope } = checked;
-  const warnings = [...importedChecks.flatMap(found => found.warnings), ...checked.warnings];
+  const files = [...Object.values(assets), ...writtenIn.flatMap(found => found.files)];
+  const warnings = [
+    ...importedChecks.flatMap(found => found.warnings),
+    ...checked.warnings,
+    ...files.flatMap(found => fontProblem(found) ?? []).map(reason => `${name}: ${reason}`)
+  ];
   const errors = [
     ...[...writtenIn.flatMap(found => found.missing), ...missing].map(reason => `${name}: ${reason}`),
     ...importedChecks.flatMap(found => found.errors),
