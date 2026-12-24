@@ -47,6 +47,10 @@ fn property_name(text: &str) -> Result<String, String> {
 pub(crate) fn transition_property(value: &str) -> Translation {
     let mut names = Vec::new();
     let is_none = js_trim(value).eq_ignore_ascii_case(NONE);
+    if js_trim(value).is_empty() {
+        return Err("a list of property names, \"all\" or \"none\"".to_owned());
+    }
+
     if is_none {
         names.push(WireValue::Text(NONE.to_owned()));
     } else {
