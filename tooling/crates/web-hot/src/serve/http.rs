@@ -24,11 +24,21 @@ use pool::{Pool, Streams};
 
 const CLIENT: &str = include_str!("../../browser/client.js");
 const MOUNTS: &str = include_str!("../../browser/mounts.js");
+const STYLES: &str = include_str!("../../browser/styles.js");
 const CSS_MODULE: &str = include_str!("../../browser/css-module.js");
 const COMPONENTS: &str = include_str!("../../browser/components.js");
 const CLIENT_PATH: &str = "/@web-hot/client.js";
+const STYLES_PATH: &str = "/@web-hot/styles.js";
 const EVENTS_PATH: &str = "/@web-hot/events";
 const MESSAGE_PATH: &str = "/@web-hot/message";
+/// The scripts of this server a page loads.
+const SCRIPTS: [(&str, &str); 5] = [
+    (CLIENT_PATH, CLIENT),
+    (STYLES_PATH, STYLES),
+    (MOUNTS_PATH, MOUNTS),
+    (COMPONENTS_PATH, COMPONENTS),
+    (CSS_MODULE_PATH, CSS_MODULE),
+];
 /// Writing is what finds a browser that left.
 const KEEP_ALIVE: Duration = Duration::from_secs(5);
 const UNAVAILABLE: u16 = 503;
@@ -320,21 +330,8 @@ fn read(file: &Path) -> Reply {
 }
 
 fn get(app: &App, path: &str, query: &str) -> Reply {
-    let is_client = path == CLIENT_PATH;
-    if is_client {
-        return Reply::new(JAVASCRIPT, CLIENT);
-    }
-    let is_mounts = path == MOUNTS_PATH;
-    if is_mounts {
-        return Reply::new(JAVASCRIPT, MOUNTS);
-    }
-    let is_components = path == COMPONENTS_PATH;
-    if is_components {
-        return Reply::new(JAVASCRIPT, COMPONENTS);
-    }
-    let is_css_module = path == CSS_MODULE_PATH;
-    if is_css_module {
-        return Reply::new(JAVASCRIPT, CSS_MODULE);
+    if let Some((_, script)) = SCRIPTS.iter().find(|(known, _)| *known == path) {
+        return Reply::new(JAVASCRIPT, *script);
     }
     if let Some(name) = path.strip_prefix(DEPENDENCIES) {
         return app.dependencies.chunk(name).map_or_else(

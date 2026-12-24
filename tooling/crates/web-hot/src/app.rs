@@ -6,8 +6,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use hot_core::{bind_commonjs, bind_live, canonical, rewrite_imports, Config, ModuleId, Profile};
+use serde::Serialize;
 
 use crate::app::files::Files;
+use crate::app::imports::Imports;
 use crate::args::Args;
 use crate::bundle::compiler::Compiler;
 use crate::bundle::deps::Dependencies;
@@ -20,6 +22,7 @@ use crate::urls::{split, DEPENDENCIES};
 use crate::wire::ToPage;
 
 mod files;
+mod imports;
 
 const CONDITIONS: [&str; 6] = [
     "development",
@@ -199,14 +202,12 @@ impl App {
     /// A module as the browser runs it: imports are URLs, and `import.meta.hot` is its own.
     pub(crate) fn serve_module(&self, page: &Page, id: &str) -> Result<String> {
         let (module, code) = self.code(page, id)?;
-        let mut dependencies = BTreeSet::new();
-        rewrite_imports(&module, &code, |specifier| {
-            let is_commonjs_module = is_module(specifier) && is_commonjs(specifier);
-            if is_commonjs_module {
-                dependencies.insert(PathBuf::from(specifier));
-            }
-            Ok(specifier.to_owned())
-        })?;
+        let imports = Imports::read(&module, &code)?;
+        let specifiers = imports.imports.iter().chain(&imports.loads);
+        let dependencies = specifiers
+            .filter(|specifier| is_commonjs(specifier))
+            .map(PathBuf::from)
+            .collect();
         self.dependencies.ensure(page.index, &dependencies)?;
         let mut commonjs = HashMap::new();
         let mut css_modules = HashSet::new();
@@ -234,10 +235,13 @@ impl App {
             };
             served = bind_commonjs(&module, &served, |url| commonjs.contains_key(url), names)?;
         }
-        let quoted = serde_json::to_string(id)?;
+        let about = serde_json::to_string(&About {
+            id,
+            imports: &imports,
+        })?;
         // On one line with the module's first, so source map lines still hold
         Ok(format!(
-            "import.meta.hot = globalThis.webHot({quoted});{served}"
+            "import.meta.hot = globalThis.webHot({about});{served}"
         ))
     }
 
@@ -252,6 +256,14 @@ impl App {
             .chain(&self.args.watched)
             .any(|folder: &PathBuf| file.starts_with(folder))
     }
+}
+
+/// What a page is told of a module as it runs.
+#[derive(Serialize)]
+struct About<'a> {
+    id: &'a str,
+    #[serde(flatten)]
+    imports: &'a Imports,
 }
 
 /// Whether a rewritten specifier is a module: its id, not a path of the server.

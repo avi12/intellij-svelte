@@ -1,7 +1,9 @@
 // The browser side of `web-hot`: runs a page's entry module, and swaps modules in as the server says. The page is
 // never reloaded: what cannot be swapped runs again from the entry, in the page as it is.
+import { arrangeStyles, putStyle } from "./styles.js";
+
 const records = new Map();
-/** While modules of a command run: what they register and style, which counts only if all of them run. */
+/** While modules of a command run: what they register, which counts only if all run, and what takes back the rest. */
 let staging;
 const listeners = new Map();
 const OPEN_POPOVERS = "[popover]:popover-open";
@@ -9,6 +11,8 @@ const RECONNECT_MILLISECONDS = 500;
 let origin = "";
 let page = 0;
 let instance;
+/** The id of the page's module. */
+let entry;
 /** Commands and reports go one after another, as the server counts on. */
 let work = Promise.resolve();
 let reports = Promise.resolve();
@@ -52,6 +56,9 @@ function emptyRecord(data) {
     self: [],
     dependencies: new Map(),
     disposers: [],
+    /** The ids the module imports, in order, and those it may import later. */
+    imports: [],
+    loads: [],
     data
   };
 }
@@ -77,9 +84,13 @@ function recordForRun(id) {
   return record;
 }
 
-/** `import.meta.hot` of the module `id`. */
-function createHot(id) {
+/** `import.meta.hot` of the module `id`, which has the static imports `imports` and the dynamic ones `loads`. */
+function createHot({ id, imports, loads }) {
   const record = recordForRun(id);
+  Object.assign(record, {
+    imports,
+    loads
+  });
 
   function acceptDependencies({ urls, callback }) {
     const dependencies = [urls].flat();
@@ -133,23 +144,11 @@ function createHot(id) {
 }
 
 function updateStyle(id, css) {
-  if (staging) {
-    staging.styles.set(id, css);
-    return;
-  }
-
-  putStyle(id, css);
-}
-
-function putStyle(id, css) {
-  let style = [...document.querySelectorAll("style[data-web-hot]")].find(found => found.dataset.webHot === id);
-  if (!style) {
-    style = document.createElement("style");
-    style.dataset.webHot = id;
-    document.head.append(style);
-  }
-
-  style.textContent = css;
+  const takeBack = putStyle({
+    id,
+    css
+  });
+  staging?.undo.push(takeBack);
 }
 
 /** Runs the dispose callbacks of the modules about to be replaced, and forgets what they accepted. */
@@ -198,13 +197,15 @@ async function replace({ ids, load }) {
       {
         self: [...record.self],
         dependencies: new Map(record.dependencies),
-        disposers: [...record.disposers]
+        disposers: [...record.disposers],
+        imports: record.imports,
+        loads: record.loads
       }
     ];
   });
   const staged = {
     records: new Map(),
-    styles: new Map()
+    undo: []
   };
   let loaded;
   try {
@@ -212,6 +213,10 @@ async function replace({ ids, load }) {
     staging = staged;
     loaded = await load();
   } catch (error) {
+    for (const takeBack of staged.undo.reverse()) {
+      takeBack();
+    }
+
     for (const [record, kept] of before) {
       Object.assign(record, kept);
     }
@@ -224,10 +229,6 @@ async function replace({ ids, load }) {
 
   for (const [id, record] of staged.records) {
     records.set(id, record);
-  }
-
-  for (const [id, css] of staged.styles) {
-    putStyle(id, css);
   }
 
   return loaded;
@@ -265,15 +266,21 @@ async function update({ boundaries, invalidated }) {
   }
 }
 
-function restart({ invalidated, entry }) {
+function restart({ invalidated, entry: url }) {
+  entry = idOf(url);
   return replace({
     ids: invalidated,
-    load: () => import(`${origin}${entry}`)
+    load: () => import(`${origin}${url}`)
   });
 }
 
 /** What a run that succeeded leaves to do. */
 function settle() {
+  arrangeStyles({
+    entry,
+    importsOf: id => records.get(id)?.imports ?? [],
+    loadsOf: id => records.get(id)?.loads ?? []
+  });
   globalThis.webHotApplyComponents?.();
   globalThis.webHotDropStale?.();
 }

@@ -43,3 +43,30 @@ fn an_edit_of_a_plain_stylesheet_is_an_update_of_it_alone() {
         assert!(served.module("a.css").contains(color));
     }
 }
+
+#[test]
+fn a_module_says_what_it_imports_for_the_order_of_the_styles() {
+    let served = Served::start_among(
+        "unrelated.js",
+        "",
+        &[
+            ("a.css", ""),
+            ("b.js", ""),
+            (
+                "main.js",
+                "import \"./b.js\"; import \"./a.css\"; import(\"./b.js\");",
+            ),
+        ],
+    );
+    let code = served.module("main.js");
+    let (_, about) = code.split_once("globalThis.webHot(").unwrap();
+    let about = about.split_once(");").unwrap().0;
+    let about: serde_json::Value = serde_json::from_str(about).unwrap();
+    let names = |list: &str| -> Vec<String> {
+        let ids = about[list].as_array().unwrap().iter();
+        ids.map(|id| id.as_str().unwrap().rsplit('/').next().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(names("imports"), ["b.js", "a.css"]);
+    assert_eq!(names("loads"), ["b.js"]);
+}
