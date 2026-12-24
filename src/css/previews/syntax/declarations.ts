@@ -135,7 +135,8 @@ function openAfter({ token, open }: { token: CssToken; open: readonly string[] }
   return change < 0 ? open.slice(0, -1) : open;
 }
 
-function* statementsOf(range: StyleRange) {
+function statementsOf(range: StyleRange) {
+  const statements: ReturnType<typeof statementOf>[] = [];
   let open: readonly string[] = [];
   let draft: Draft | undefined;
   for (const token of tokensOf(range)) {
@@ -147,11 +148,13 @@ function* statementsOf(range: StyleRange) {
     });
     if (end !== undefined) {
       if (draft !== undefined) {
-        yield statementOf({
-          draft,
-          isRule: end === End.RULE,
-          isOpen: false
-        });
+        statements.push(
+          statementOf({
+            draft,
+            isRule: end === End.RULE,
+            isOpen: false
+          })
+        );
       }
 
       draft = undefined;
@@ -177,12 +180,16 @@ function* statementsOf(range: StyleRange) {
   }
 
   if (draft !== undefined) {
-    yield statementOf({
-      draft,
-      isRule: false,
-      isOpen: range.isOpen
-    });
+    statements.push(
+      statementOf({
+        draft,
+        isRule: false,
+        isOpen: range.isOpen
+      })
+    );
   }
+
+  return statements;
 }
 
 /**

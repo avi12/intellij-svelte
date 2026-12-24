@@ -81,30 +81,33 @@ export interface TokenRange {
  * string ends at its line's end, a comment and a `url()` at the end of the text.
  *
  * @example
- *   [...tokensOf({ text: "var(--a) 1px" })].map(({ kind }) => kind); // ["function", "word", "close", "space", "number"]
+ *   tokensOf({ text: "var(--a) 1px" }).map(({ kind }) => kind); // ["function", "word", "close", "space", "number"]
  * @param range - The text, the part of it to read, and whether `//` starts a comment.
- * @yields Each token.
+ * @returns The tokens, an array so that no iterator helper is needed to read them.
  */
-export function* tokensOf({ text, start = 0, end = text.length, hasLineComments = false }: TokenRange) {
+export function tokensOf({ text, start = 0, end = text.length, hasLineComments = false }: TokenRange) {
   const source = text.slice(start, end);
   const pattern = hasLineComments ? WITH_LINE_COMMENTS : PLAIN;
+  const tokens: CssToken[] = [];
   let index = 0;
   while (index < source.length) {
     pattern.lastIndex = index;
     const match = pattern.exec(source);
     const groups = match?.groups;
     if (match === null || groups === undefined) {
-      return;
+      break;
     }
 
     index += match[0].length;
-    yield {
+    tokens.push({
       kind: KINDS.find(kind => groups[kind] !== undefined) ?? TokenKind.MARK,
       text: match[0],
       start: start + match.index,
       end: start + index
-    } satisfies CssToken;
+    });
   }
+
+  return tokens;
 }
 
 /** Whether a token is a space or a comment, which separate and say nothing. */
