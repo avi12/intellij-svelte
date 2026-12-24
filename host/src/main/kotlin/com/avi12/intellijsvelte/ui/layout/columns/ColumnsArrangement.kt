@@ -3,6 +3,8 @@ package com.avi12.intellijsvelte.ui.layout.columns
 import com.avi12.intellijsvelte.ui.layout.Arrangement
 import com.avi12.intellijsvelte.ui.layout.LayoutItem
 import com.avi12.intellijsvelte.ui.layout.columnGapIn
+import com.avi12.intellijsvelte.ui.layout.gaps.Gaps
+import com.avi12.intellijsvelte.ui.layout.gaps.columnGaps
 import com.avi12.intellijsvelte.ui.layout.rowGapIn
 import com.avi12.intellijsvelte.ui.layout.scaled
 import com.avi12.intellijsvelte.ui.style.Style
@@ -86,6 +88,8 @@ internal class ColumnsArrangement(
       }
     }
   }
+
+  override fun gapsIn(size: Dimension): Gaps = columnGaps(gridIn(size.width), rowsIn(size.width, size.height))
 
   override fun baselineAt(
     size: Dimension,

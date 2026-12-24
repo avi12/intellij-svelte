@@ -39,9 +39,17 @@ internal data class FlexBox(
   val crossSize: Int
 )
 
+/** The children of one line, by their place in the list, and where the line is across the panel. */
+internal data class FlexLine(
+  val items: IntRange,
+  val cross: Int,
+  val thickness: Int
+)
+
 /** Every child's place, how long the longest line is and how far the lines reach across. */
 internal data class FlexPlaces(
   val boxes: List<FlexBox>,
   val mainExtent: Int,
-  val crossExtent: Int
+  val crossExtent: Int,
+  val lines: List<FlexLine> = emptyList()
 )

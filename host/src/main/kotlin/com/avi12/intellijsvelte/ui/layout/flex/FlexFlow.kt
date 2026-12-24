@@ -21,14 +21,20 @@ internal object FlexFlow {
     val used = lines.sumOf { it.thickness } + between
     val spacing = rules.lines.spacing((rules.cross ?: used) - used, lines.size)
     val longest = lines.maxOf { it.length }
-    var at = spacing.before
-    val boxes =
-      lines.flatMap { line ->
-        line.boxes(at.toInt()).also { at += line.thickness + rules.crossGap + spacing.between }
-      }
+    val starts =
+      lines.runningFold(
+        spacing.before
+      ) { at, line -> at + line.thickness + rules.crossGap + spacing.between }
+    val boxes = lines.flatMapIndexed { index, line -> line.boxes(starts[index].toInt()) }
     val main = rules.main ?: longest
     val cross = rules.cross ?: used
-    return FlexPlaces(boxes.map { turned(it, rules, main, cross) }, longest, used)
+    val places =
+      ranges.mapIndexed { index, range ->
+        val start = starts[index].toInt()
+        val thickness = lines[index].thickness
+        FlexLine(range, (cross - start - thickness).takeIf { rules.isCrossFlipped } ?: start, thickness)
+      }
+    return FlexPlaces(boxes.map { turned(it, rules, main, cross) }, longest, used, places)
   }
 
   // Lines share what is left across the panel, unless they are packed somewhere

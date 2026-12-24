@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.ui.layout.columnGapIn
 import com.avi12.intellijsvelte.ui.layout.flex.Distribution
 import com.avi12.intellijsvelte.ui.layout.flex.FlowAxis
 import com.avi12.intellijsvelte.ui.layout.flex.packingOf
+import com.avi12.intellijsvelte.ui.layout.gaps.Gaps
 import com.avi12.intellijsvelte.ui.layout.grid.cells.AxisRange
 import com.avi12.intellijsvelte.ui.layout.grid.cells.LineResolver
 import com.avi12.intellijsvelte.ui.layout.grid.cells.NamedAreas
@@ -132,5 +133,11 @@ internal class LanesArrangement(
     filled.places.forEachIndexed { index, place ->
       boxes.place(index, filled.lanes.stretch(place.lanes), place, content, panel.box.isRightToLeft)
     }
+  }
+
+  override fun gapsIn(size: Dimension): Gaps {
+    val filled = fill(size.width, size.height)
+    val distance = panel.rowGapIn(size.height).takeIf { isInColumns } ?: panel.columnGapIn(size.width)
+    return LaneGaps(filled.lanes, filled.places, distance, isInColumns).all()
   }
 }

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.layout
 
+import com.avi12.intellijsvelte.ui.layout.gaps.Gaps
 import com.avi12.intellijsvelte.ui.style.Style
 import java.awt.Component
 import java.awt.Dimension
@@ -33,6 +34,9 @@ internal interface Arrangement {
     content: Rectangle,
     isHeightKnown: Boolean
   )
+
+  /** The gaps between the children in a content box of [size], for the lines `column-rule` and `row-rule` draw in them. */
+  fun gapsIn(size: Dimension): Gaps? = null
 
   /** How far the (first or last) line of text is below the top of a content box of [size]; null with no text in it. */
   fun baselineAt(

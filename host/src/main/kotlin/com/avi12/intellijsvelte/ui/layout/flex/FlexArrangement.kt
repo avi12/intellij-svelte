@@ -6,6 +6,8 @@ import com.avi12.intellijsvelte.ui.layout.FlowBox
 import com.avi12.intellijsvelte.ui.layout.LayoutItem
 import com.avi12.intellijsvelte.ui.layout.Measures
 import com.avi12.intellijsvelte.ui.layout.Room
+import com.avi12.intellijsvelte.ui.layout.gaps.FlexGaps
+import com.avi12.intellijsvelte.ui.layout.gaps.Gaps
 import com.avi12.intellijsvelte.ui.style.Style
 import java.awt.Dimension
 import java.awt.Rectangle
@@ -74,18 +76,23 @@ internal class FlexArrangement(
   private fun placed(
     boxes: List<FlowBox>,
     size: Dimension
-  ): List<Rectangle> {
-    val places =
-      FlexFlow.place(
-        boxes.map { flexItems.of(it, size.width) },
-        flow.rulesFor(Room(size.width, size.height))
-      )
-    return places.boxes.map {
+  ): List<Rectangle> =
+    placesIn(boxes, size).boxes.map {
       flow.along(
         Rectangle(it.main, it.cross, it.mainSize, it.crossSize),
         Rectangle(it.cross, it.main, it.crossSize, it.mainSize)
       )
     }
+
+  private fun placesIn(
+    boxes: List<FlowBox>,
+    size: Dimension
+  ): FlexPlaces =
+    FlexFlow.place(boxes.map { flexItems.of(it, size.width) }, flow.rulesFor(Room(size.width, size.height)))
+
+  override fun gapsIn(size: Dimension): Gaps? {
+    val places = placesIn(boxesIn(Room(size.width)), size)
+    return FlexGaps(places, flow.isRow, flow.along(size.width, size.height)).all().takeIf { !flow.isBlock }
   }
 
   // Neighbours that are inline share lines, in a block panel alone

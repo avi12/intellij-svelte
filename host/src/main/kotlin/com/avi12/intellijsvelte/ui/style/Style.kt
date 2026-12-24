@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.ui.style.columns.FlowStyle
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.style.effects.Effects
+import com.avi12.intellijsvelte.ui.style.gaps.GapRules
 import com.avi12.intellijsvelte.ui.style.grid.GridStyle
 import com.avi12.intellijsvelte.ui.style.motion.transition.Transitions
 import com.avi12.intellijsvelte.ui.style.text.TextStyle
@@ -101,6 +102,7 @@ internal data class Style(
   val grid: GridStyle = GridStyle(),
   val columns: ColumnStyle = ColumnStyle(),
   val flow: FlowStyle = FlowStyle(),
+  val gapRules: GapRules = GapRules(),
   val wrap: Wrap = Wrap.NOWRAP,
   val placement: Placement = Placement(),
   val alignment: BoxAlignment = BoxAlignment(),
@@ -183,6 +185,7 @@ internal data class Style(
         grid = GridStyle.parse(json),
         columns = ColumnStyle.parse(json),
         flow = FlowStyle.parse(json),
+        gapRules = GapRules.parse(json),
         wrap = Placement.wrapOf(json),
         placement = Placement.parse(json),
         alignment = BoxAlignment.parse(json),

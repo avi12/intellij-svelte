@@ -4,6 +4,8 @@ import com.avi12.intellijsvelte.ui.layout.Arrangement
 import com.avi12.intellijsvelte.ui.layout.LayoutItem
 import com.avi12.intellijsvelte.ui.layout.Measures
 import com.avi12.intellijsvelte.ui.layout.Room
+import com.avi12.intellijsvelte.ui.layout.gaps.Gaps
+import com.avi12.intellijsvelte.ui.layout.gaps.GridGaps
 import com.avi12.intellijsvelte.ui.layout.grid.subgrid.InheritedTracks
 import com.avi12.intellijsvelte.ui.layout.grid.subgrid.inheritedTracks
 import com.avi12.intellijsvelte.ui.style.Style
@@ -48,6 +50,12 @@ internal class GridArrangement(
       bounds.translate(content.x, content.y)
       items[index].component.bounds = bounds
     }
+  }
+
+  override fun gapsIn(size: Dimension): Gaps {
+    val placed = tracks.place(Room(size.width, size.height))
+    val columns = tracks.columns(placed, size.width)
+    return GridGaps(placed, columns, tracks.rows(placed, columns, size.height)).all()
   }
 
   override fun baselineAt(

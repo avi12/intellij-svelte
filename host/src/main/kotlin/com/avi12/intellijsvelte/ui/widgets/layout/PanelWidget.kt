@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
 import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
+import com.avi12.intellijsvelte.ui.paint.gaps.GapPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
@@ -76,6 +77,7 @@ internal class StyledPanel :
 
   // As [EffectsPanel] does, which this class cannot extend: a running IDE cannot change a class's superclass
   override fun paintChildren(g: Graphics) {
+    GapPainter.paint(this, g)
     if (EffectsPainter.hasEffects(this)) {
       EffectsPainter.paintChildren(this, g)
     } else {
