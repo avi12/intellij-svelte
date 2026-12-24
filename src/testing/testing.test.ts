@@ -15,6 +15,24 @@ import { runProvider } from "./run-provider.ts";
 const GREET = "com.example.greet";
 const PATH = "/notes/a.md";
 
+test("a provider under test has the methods of the language a built plugin brings along", async () => {
+  const { items } = await runProvider({
+    kind: "completion",
+    provider: {
+      filePatterns: ["*.md"],
+      run: () => [...Iterator.zip([["alpha"], [1]])].map(([label, count]) => ({ label: `${label} ${count}` }))
+    },
+    document: {
+      text: "al",
+      offset: 2
+    }
+  });
+  assert.deepEqual(
+    items.map(({ label }) => label),
+    ["alpha 1"]
+  );
+});
+
 test("runProvider asks the real feature: defaults are filled in and the answer is checked", async () => {
   const { items } = await runProvider({
     kind: "completion",

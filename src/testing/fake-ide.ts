@@ -6,6 +6,7 @@ import { requestFrameSchema } from "#src/messaging/frame.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { Json } from "#src/messaging/json.js";
 import type { MessageHandler } from "#src/messaging/protocol-map.js";
+import { installPolyfills } from "#src/polyfills/table.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import type { ActionContext } from "#src/protocol/areas/ui/actions.js";
 import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
@@ -83,6 +84,8 @@ function isMessageName(name: string): name is keyof IdeProtocolMap {
  * @returns The host's link, what was recorded, `unanswered` host calls, the IDE's moves, and `stop`.
  */
 export async function createFakeIde({ documents, answers, ...definition }: FakeIdeOptions = {}) {
+  // A built plugin brings along what its code needs of the language; a test runs the code without a build
+  installPolyfills();
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const messages: SentMessage[] = [];
   const recording: Transport<Frame> = {
