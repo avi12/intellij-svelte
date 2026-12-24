@@ -1,5 +1,6 @@
 // The browser side of `web-hot`: runs a page's entry module, and swaps modules in as the server says. The page is
 // never reloaded: what cannot be swapped runs again from the entry, in the page as it is.
+import { releaseMessages } from "./held-messages.js";
 import { arrangeStyles, putStyle } from "./styles.js";
 
 const records = new Map();
@@ -420,6 +421,8 @@ function greet(hello) {
     } catch (error) {
       console.error("web-hot: the page did not start; the next change starts it", error);
       await report({ type: "broken" });
+    } finally {
+      releaseMessages();
     }
   });
 }

@@ -25,16 +25,19 @@ use pool::{Pool, Streams};
 const CLIENT: &str = include_str!("../../browser/client.js");
 const MOUNTS: &str = include_str!("../../browser/mounts.js");
 const STYLES: &str = include_str!("../../browser/styles.js");
+const HELD_MESSAGES: &str = include_str!("../../browser/held-messages.js");
 const CSS_MODULE: &str = include_str!("../../browser/css-module.js");
 const COMPONENTS: &str = include_str!("../../browser/components.js");
 const CLIENT_PATH: &str = "/@web-hot/client.js";
 const STYLES_PATH: &str = "/@web-hot/styles.js";
+const HELD_MESSAGES_PATH: &str = "/@web-hot/held-messages.js";
 const EVENTS_PATH: &str = "/@web-hot/events";
 const MESSAGE_PATH: &str = "/@web-hot/message";
 /// The scripts of this server a page loads.
-const SCRIPTS: [(&str, &str); 5] = [
+const SCRIPTS: [(&str, &str); 6] = [
     (CLIENT_PATH, CLIENT),
     (STYLES_PATH, STYLES),
+    (HELD_MESSAGES_PATH, HELD_MESSAGES),
     (MOUNTS_PATH, MOUNTS),
     (COMPONENTS_PATH, COMPONENTS),
     (CSS_MODULE_PATH, CSS_MODULE),
