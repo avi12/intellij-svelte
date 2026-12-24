@@ -19,7 +19,9 @@ const KEPT: readonly Kept[] = [
     reason: "The IDE has one user and one mouse, and only its UI thread touches it.",
     properties: [
       "ui.interaction.ActiveDrag.payload",
-      "ui.style.motion.StyleMotions.states",
+      "ui.style.motion.MotionFrames.moment",
+      "ui.style.motion.MotionFrames.timer",
+      "ui.style.motion.MotionFrames.wakes",
       "ui.widgets.overlay.orphans",
       "ui.widgets.overlay.popups"
     ]

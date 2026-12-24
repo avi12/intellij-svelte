@@ -5,7 +5,6 @@ import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.UiNode
-import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleApplier
 import com.avi12.intellijsvelte.ui.style.effects.TextBox
 import com.avi12.intellijsvelte.ui.style.motion.StyleMotions
@@ -13,7 +12,7 @@ import com.avi12.intellijsvelte.ui.tooltips.Tooltips
 
 /** The attributes every tag has, and the style a parent lays its children out by. */
 internal class CommonAttributes(
-  private val onHintsChanged: (UiNode) -> Unit
+  private val onHintsChanged: (UiNode) -> Unit,
 ) {
   private val setters: Map<String, (UiNode, JsonValue) -> Unit> =
     mapOf(
@@ -35,8 +34,8 @@ internal class CommonAttributes(
       Attribute.DRAG_DATA to { node, value -> node.interactions?.setDragData(value) },
       Attribute.DROP_ACCEPT to { node, value -> node.interactions?.setDropAccept(value) },
       Attribute.STYLE to { node, value ->
-        StyleMotions.set(node, Style.parse(value), ::paint)
-      }
+        StyleMotions.set(node, value, ::paint)
+      },
     )
 
   /** Gives a node's control its style, and its parent's layout the hints the style sets. */
@@ -51,7 +50,7 @@ internal class CommonAttributes(
   fun set(
     node: UiNode,
     name: String,
-    value: JsonValue
+    value: JsonValue,
   ): Boolean {
     val setter = setters[name] ?: return false
     setter(node, value)

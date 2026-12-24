@@ -9,7 +9,7 @@ import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
-import com.avi12.intellijsvelte.ui.style.motion.Transition
+import com.avi12.intellijsvelte.ui.style.motion.transition.Transition
 import com.intellij.util.ui.accessibility.ScreenReader
 import java.awt.Dimension
 import java.awt.Graphics
@@ -30,7 +30,7 @@ internal class RevealWidget : Widget() {
 
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,
-    children: List<UiNode>
+    children: List<UiNode>,
   ) {
     component.removeAll()
     children.firstOrNull()?.let { component.add(it.component) }

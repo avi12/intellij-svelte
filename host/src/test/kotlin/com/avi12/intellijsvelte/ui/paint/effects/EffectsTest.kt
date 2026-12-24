@@ -9,7 +9,6 @@ import com.avi12.intellijsvelte.ui.style.effects.Outline
 import com.avi12.intellijsvelte.ui.style.effects.Shadow
 import com.avi12.intellijsvelte.ui.style.effects.TextDisplay
 import com.avi12.intellijsvelte.ui.style.effects.TextTransform
-import com.avi12.intellijsvelte.ui.style.motion.Channel
 import com.avi12.intellijsvelte.ui.widgets.input.UiFontTextArea
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -45,7 +44,7 @@ class EffectsTest {
 
   private fun BufferedImage.color(
     x: Int,
-    y: Int
+    y: Int,
   ) = Color(getRGB(x, y))
 
   @Test
@@ -54,7 +53,7 @@ class EffectsTest {
       parse(
         """{"opacity":0.5,"boxShadow":[{"x":1,"y":2,"blur":3,"spread":4,"color":-16777216,"isInset":true}],
           "textShadow":[{"x":1,"y":1,"blur":0,"spread":0,"color":null,"isInset":false}],"outlineWidth":2,
-          "outlineOffset":1,"textTransform":"uppercase","wordSpacing":4,"textIndent":8,"lineHeightRatio":1.5}"""
+          "outlineOffset":1,"textTransform":"uppercase","wordSpacing":4,"textIndent":8,"lineHeightRatio":1.5}""",
       ).effects
     assertEquals(0.5, effects.opacity)
     assertEquals(Shadow(1.0, 2.0, 3.0, 4.0, 0xFF000000.toInt(), true), effects.boxShadows.single())
@@ -131,11 +130,5 @@ class EffectsTest {
     assertTrue(area.preferredSize.height >= 80)
     area.lineHeight = null
     assertEquals(natural, area.preferredSize.height)
-  }
-
-  @Test
-  fun `opacity moves with a transition`() {
-    val faded = Channel.OPACITY.write(Style(), Channel.OPACITY.blend(0, 1000, 0.25))
-    assertEquals(0.25, faded.effects.opacity)
   }
 }

@@ -5,12 +5,13 @@ import com.avi12.intellijsvelte.ui.access.AccessibleSources
 import com.avi12.intellijsvelte.ui.interaction.Interactions
 import com.avi12.intellijsvelte.ui.style.Look
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.motion.StyleDriver
 import javax.swing.JComponent
 
 internal class UiNode(
   val id: Int,
   val tag: String,
-  val widget: Widget
+  val widget: Widget,
 ) {
   var parent: UiNode? = null
   var children: List<UiNode> = emptyList()
@@ -29,6 +30,9 @@ internal class UiNode(
   var isVisibleAttribute = true
   val look = Look(widget.control)
   val listenedEvents = mutableSetOf<String>()
+
+  /** What moves the style from one the app set to the next, made with the first one. */
+  var motion: StyleDriver? = null
 
   /** The context menu and the drag and drop, set by the registry as it makes the node. */
   var interactions: Interactions? = null
