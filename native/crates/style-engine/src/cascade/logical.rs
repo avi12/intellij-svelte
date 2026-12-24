@@ -35,3 +35,43 @@ pub(crate) fn turned(property: &str, keys: JsObject) -> JsObject {
 
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::javascript::object::WireValue;
+
+    fn names(property: &str, keys: &[&'static str]) -> Vec<String> {
+        let mut written = JsObject::new();
+        for key in keys {
+            written.insert(*key, WireValue::Number(1.0));
+        }
+
+        turned(property, written)
+            .iter()
+            .map(|(key, _)| key.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn a_logical_property_writes_the_other_side() {
+        let cases: [(&str, &[&'static str], &[&str]); 5] = [
+            (
+                "margin-inline",
+                &["marginLeft", "marginRight"],
+                &["marginRight", "marginLeft"],
+            ),
+            ("inset-inline-start", &["left"], &["right"]),
+            (
+                "border-start-start-radius",
+                &["borderTopLeftRadius"],
+                &["borderTopRightRadius"],
+            ),
+            ("padding-left", &["paddingLeft"], &["paddingLeft"]),
+            ("inline-size", &["width"], &["width"]),
+        ];
+        for (property, keys, expected) in cases {
+            assert_eq!(names(property, keys), expected, "{property}");
+        }
+    }
+}
