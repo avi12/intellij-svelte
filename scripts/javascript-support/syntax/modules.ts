@@ -141,7 +141,7 @@ import { one as loaded } from "./parts/values.ts";
 const waited = "waited";`,
     body: "return [slow, waited, loaded];",
     expected: ["slow", "waited", 1],
-    note: "in a module; a component's script cannot wait, which is Svelte's rule: use `{#await}`. Under `dev`, as in Vite, modules imported side by side that wait do so one after the other"
+    note: "in a module; a component's script cannot wait, which is Svelte's rule: use `{#await}`"
   },
   {
     title: "Automatic semicolon insertion around imports, exports and imported calls",

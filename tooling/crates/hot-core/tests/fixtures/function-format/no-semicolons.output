@@ -1,4 +1,4 @@
-__vite_ssr_exportName__("one", () => one);__vite_ssr_exportName__("two", () => two);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/make.js", {"importedNames":["make","tag"]});"use strict";
+__vite_ssr_exportName__("one", () => one);__vite_ssr_exportName__("two", () => two);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/make.js", {"importedNames":["make","tag"]});if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(false);if(waiting)await waiting;}"use strict";
 
 const five = [5];
 (0,__vite_ssr_import_0__.make)().then(done => {

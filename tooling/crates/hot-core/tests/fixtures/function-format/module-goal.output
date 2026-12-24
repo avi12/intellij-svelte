@@ -1,4 +1,4 @@
-own = __vite_ssr_forward__("own", own);__vite_ssr_exportName__("default", () => __vite_ssr_default__);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/who.js", {"importedNames":["who"]});
+own = __vite_ssr_forward__("own", own);__vite_ssr_exportName__("default", () => __vite_ssr_default__);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/who.js", {"importedNames":["who"]});if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(false);if(waiting)await waiting;}
 const __vite_ssr_default__ = 
 ({["default"]:(function () {})})["default"];
 ((0,__vite_ssr_import_0__.who))();

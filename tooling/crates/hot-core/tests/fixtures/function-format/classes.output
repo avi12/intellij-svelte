@@ -1,4 +1,4 @@
-__vite_ssr_exportName__("Panel", () => Panel);__vite_ssr_exportName__("default", () => Shell);const __vite_ssr_import_0__ = await __vite_ssr_import__("./base.js", {"importedNames":["base"]});
+__vite_ssr_exportName__("Panel", () => Panel);__vite_ssr_exportName__("default", () => Shell);const __vite_ssr_import_0__ = await __vite_ssr_import__("./base.js", {"importedNames":["base"]});if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(false);if(waiting)await waiting;}
 class Panel {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Panel",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){__vite_ssr_fields_0__(__vite_ssr_instance__);}
   title = "one";
   count = this.title.length;

@@ -19,6 +19,7 @@ import type { RuntimeMessage } from "#src/dev/native/protocol.js";
 import * as textImports from "#src/vite/javascript/text-imports.js";
 
 import { resolveFrom } from "./meta-resolve.ts";
+import { isTellingOfImports, ready, startedOf } from "./waiting.ts";
 
 // Runs a module the server sent in the function format (`tooling/crates/hot-core/.../function_format.rs`): the code is
 // the body of an async function, called with the helpers below. A version that nothing holds is freed, which Node's own
@@ -33,10 +34,12 @@ const PARAMETERS = [
   "__vite_ssr_exportName__",
   "__vite_ssr_exportAll__",
   "__vite_ssr_import_meta__",
-  "__vite_ssr_forward__"
+  "__vite_ssr_forward__",
+  "__vite_ssr_ready__"
 ];
 /** What the module's code is wrapped in, as the compiled function's text starts. */
-const FUNCTION_HEAD = `async function (${PARAMETERS.join(", ")}) {"use strict";`;
+const BODY_START = ') {"use strict";';
+const FUNCTION_HEAD = `async function (${PARAMETERS.join(", ")}${BODY_START}`;
 const FUNCTION_TAIL = "\n}";
 /** The server writes each specifier it asks for as a JSON string, straight after the helper's `(`. */
 const IMPORT_CALL = /__vite_ssr_(?:dynamic_)?import__\(("(?:[^"\\]|\\.)*")/gu;
@@ -116,7 +119,9 @@ function compile({ code, url }: { code: string; url: string }) {
  *   const code = codeOfCompiled(version.compiled);
  */
 export function codeOfCompiled(compiled: ModuleFunction) {
-  return Function.prototype.toString.call(compiled).slice(FUNCTION_HEAD.length, -FUNCTION_TAIL.length);
+  const text = Function.prototype.toString.call(compiled);
+  // Not by the length of the head: an engine before this one may have passed fewer helpers
+  return text.slice(text.indexOf(BODY_START) + BODY_START.length, -FUNCTION_TAIL.length);
 }
 
 /**
@@ -139,12 +144,15 @@ export function evaluateModule({ context, id }: { context: EvaluationContext; id
 async function importProject({
   context,
   id,
-  chain
+  chain,
+  importer
 }: {
   context: EvaluationContext;
   id: string;
   /** The versions that are importing this one, outermost first. */
   chain: readonly ModuleVersion[];
+  /** The version whose code imports it statically and asks for what still runs once it has all its imports. */
+  importer?: ModuleVersion | undefined;
 }) {
   let version = context.state.versions.get(id);
   if (!version) {
@@ -156,18 +164,30 @@ async function importProject({
     throw new Error(`svelte-hot: no code for ${id}`);
   }
 
-  if (version.exports === undefined) {
-    return run({
+  // A module that is importing this one, however far up, is a cycle, which sees the exports so far, as ES modules do;
+  // any other module still running (a sibling with top level await) is waited for
+  const isCycle = !version.isSettled && chain.includes(version);
+  if (isCycle) {
+    return version.exports;
+  }
+
+  const evaluation =
+    version.evaluation ??
+    run({
       context,
       version,
       chain
     });
+  if (!importer) {
+    return evaluation;
   }
 
-  // A module that is importing this one, however far up, is a cycle, which sees the exports so far, as ES modules do;
-  // any other module still running (a sibling with top level await) is waited for
-  const isCycle = chain.includes(version);
-  return version.isSettled || !isCycle ? version.evaluation : version.exports;
+  await startedOf({
+    version,
+    evaluation,
+    importer
+  });
+  return version.exports;
 }
 
 function run({
@@ -232,7 +252,15 @@ async function execute({
   // `import()` in a handler, the getters of `export *`) holds what this closure holds, so the versions that first
   // imported this one, and all they hold, would live as long as this version does, also after they are replaced
   let importing = chain;
-  async function load({ written, attributes }: { written: string; attributes: Record<string, string> | undefined }) {
+  async function load({
+    written,
+    attributes,
+    importer: staticImporter
+  }: {
+    written: string;
+    attributes: Record<string, string> | undefined;
+    importer?: ModuleVersion | undefined;
+  }) {
     // A specifier the code computes is as the author wrote it, so a relative one starts at this module's folder
     const specifier = written.startsWith(".") ? path.resolve(meta.dirname, written).replaceAll("\\", "/") : written;
     const isProject =
@@ -249,7 +277,8 @@ async function execute({
     const first = await importProject({
       context,
       id,
-      chain: importing
+      chain: importing,
+      importer: staticImporter
     });
     return liveNamespace({
       state,
@@ -258,11 +287,13 @@ async function execute({
     });
   }
 
+  const isWaitingOnce = isTellingOfImports(source);
   function importer(...request: [specifier: string, meta?: unknown]) {
     const [written, importMeta] = request;
     return load({
       written,
-      attributes: metaSchema.parse(importMeta)?.attributes
+      attributes: metaSchema.parse(importMeta)?.attributes,
+      importer: isWaitingOnce ? version : undefined
     });
   }
 
@@ -315,7 +346,12 @@ async function execute({
           name,
           latest
         });
-      }
+      },
+      (isAwaiting: boolean) =>
+        ready({
+          version,
+          isAwaiting
+        })
     );
   } finally {
     importing = [];

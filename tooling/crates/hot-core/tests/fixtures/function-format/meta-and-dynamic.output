@@ -1,4 +1,4 @@
-__vite_ssr_exportName__("url", () => url);__vite_ssr_exportName__("later", () => later);__vite_ssr_exportName__("computed", () => computed);const url = __vite_ssr_import_meta__.url;
+__vite_ssr_exportName__("url", () => url);__vite_ssr_exportName__("later", () => later);__vite_ssr_exportName__("computed", () => computed);if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(true);if(waiting)await waiting;}const url = __vite_ssr_import_meta__.url;
 __vite_ssr_import_meta__.hot?.accept();
 const later = await __vite_ssr_dynamic_import__("/project/later.js");
 const computed = __vite_ssr_dynamic_import__(name);

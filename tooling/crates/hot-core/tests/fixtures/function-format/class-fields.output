@@ -1,4 +1,4 @@
-__vite_ssr_exportName__("Loader", () => Loader);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/base.js", {"importedNames":["default","limit","make"]});
+__vite_ssr_exportName__("Loader", () => Loader);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/base.js", {"importedNames":["default","limit","make"]});if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(false);if(waiting)await waiting;}
 const own = 2;
 class Loader extends __vite_ssr_import_0__.default {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Loader",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){__vite_ssr_fields_0__(__vite_ssr_instance__);}
   root = __vite_ssr_import_meta__.dirname;

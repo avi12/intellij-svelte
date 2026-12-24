@@ -1,4 +1,4 @@
-const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/a.js", {"importedNames":["a"]});const __vite_ssr_import_1__ = await __vite_ssr_import__("/project/b.js", {"importedNames":["b","c"]});
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/a.js", {"importedNames":["a"]});const __vite_ssr_import_1__ = await __vite_ssr_import__("/project/b.js", {"importedNames":["b","c"]});if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(false);if(waiting)await waiting;}
 
 
 

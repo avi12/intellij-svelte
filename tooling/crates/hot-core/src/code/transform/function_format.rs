@@ -15,6 +15,10 @@
 //! - `__vite_ssr_exports__` is the module's exports object; the helpers above write to it.
 //! - `__vite_ssr_forward__(name, function)` answers what calls the newest version of a top-level
 //!   function (`forward.rs`).
+//! - `__vite_ssr_ready__(isAwaiting)` is called between the imports and the module's own code, when
+//!   it has imports or waits (a top-level `await`): it answers what to wait for before that code
+//!   runs, or nothing. An evaluator that passes it may answer an import before the module it names
+//!   has ended, so that modules side by side wait at the same time; one that does not sees no change.
 //!
 //! What it never does: resolve a specifier (they stay as the server wrote them), move a line, or
 //! change what a binding means. Every use of an imported name reads the import's namespace, so it
@@ -28,6 +32,7 @@ mod default_export;
 mod fields;
 mod forward;
 mod module_goal;
+mod ready;
 mod statements;
 
 use std::collections::HashMap;
@@ -372,7 +377,8 @@ pub(crate) fn to_function_format(id: &ModuleId, source: &str, reach: Reach) -> R
         converter.statement(statement);
     }
     converter.uses();
-    let header = format!("{}{}", converter.exports, converter.imports);
+    let ready = ready::ready(&parsed.program, converter.count > 0);
+    let header = format!("{}{}{ready}", converter.exports, converter.imports);
     let mut edits = converter.edits;
     edits.extend(module_goal::edits(source, &semantic, &parsed.program));
     edits.extend(statements::terminators(source, &parsed.program));

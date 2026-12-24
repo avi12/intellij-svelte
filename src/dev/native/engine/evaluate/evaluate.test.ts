@@ -250,3 +250,57 @@ test(`${EDITS} edits of a module that has run leave none of its source beside th
     [codeOf(EDITS)]
   );
 });
+
+/** What the server puts between the imports of a module and its own code. */
+function readyCall(isAwaiting: boolean) {
+  return `if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(${isAwaiting});if(waiting)await waiting;}`;
+}
+
+function importing(...names: string[]) {
+  return names.map(name => `await __vite_ssr_import__(${JSON.stringify(idOf(name))});`).join("");
+}
+
+test("modules side by side wait at the same time, and what imports them runs after both", async () => {
+  const log: string[] = [];
+  Object.assign(globalThis, { waitingLog: log });
+  function waiting(name: string) {
+    return `${readyCall(true)}waitingLog.push("${name} start"); await new Promise(resolve => setTimeout(resolve, 5)); waitingLog.push("${name} end");`;
+  }
+
+  const graph = await graphOf({
+    [idOf("deep.ts")]: waiting("deep"),
+    [idOf("first.ts")]: `${importing("deep.ts")}${readyCall(false)}waitingLog.push("first");`,
+    [idOf("second.ts")]: waiting("second"),
+    [idOf("plain.ts")]: `waitingLog.push("plain");`,
+    [idOf("top.ts")]: `${importing("first.ts", "second.ts", "plain.ts")}${readyCall(false)}waitingLog.push("top");`
+  });
+  await graph.load(idOf("top.ts"));
+  assert.deepEqual(log, ["deep start", "second start", "plain", "deep end", "first", "second end", "top"]);
+});
+
+test("a module may wait for what one beside it does", async () => {
+  const log: string[] = [];
+  Object.assign(globalThis, { gateLog: log });
+  const gate = idOf("gate.ts");
+  const taking = `const g = await __vite_ssr_import__(${JSON.stringify(gate)});`;
+  const graph = await graphOf({
+    [gate]: `__vite_ssr_exportName__("gate", () => gate);const gate = Promise.withResolvers();`,
+    [idOf("client.ts")]: `${taking}${readyCall(true)}gateLog.push(await g.gate.promise);`,
+    [idOf("server.ts")]: `${taking}${readyCall(false)}g.gate.resolve("up");`,
+    [idOf("both.ts")]: `${importing("client.ts", "server.ts")}${readyCall(false)}`
+  });
+  await graph.load(idOf("both.ts"));
+  assert.deepEqual(log, ["up"]);
+});
+
+test("an error after an `await` is that of the module that imports it", async () => {
+  const log: string[] = [];
+  Object.assign(globalThis, { errorLog: log });
+  const graph = await graphOf({
+    [idOf("late.ts")]: `${readyCall(true)}await null; throw new Error("late");`,
+    [idOf("beside.ts")]: `errorLog.push("beside");`,
+    [idOf("above.ts")]: `${importing("late.ts", "beside.ts")}${readyCall(false)}errorLog.push("above");`
+  });
+  await assert.rejects(graph.load(idOf("above.ts")), /late/u);
+  assert.deepEqual(log, ["beside"]);
+});
