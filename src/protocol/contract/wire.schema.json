@@ -406,6 +406,85 @@
                 "type": "null"
               }
             ]
+          },
+          "systemColors": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^#[\\da-f]{6}(?:[\\da-f]{2})?$"
+            }
+          },
+          "fonts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "exHeight": {
+                  "type": "number"
+                },
+                "zeroWidth": {
+                  "type": "number"
+                },
+                "capHeight": {
+                  "type": "number"
+                },
+                "ideographWidth": {
+                  "type": "number"
+                },
+                "lineHeight": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "exHeight",
+                "zeroWidth",
+                "capHeight",
+                "ideographWidth",
+                "lineHeight"
+              ]
+            }
+          },
+          "invertedColors": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "inverted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screenWidth": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screenHeight": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

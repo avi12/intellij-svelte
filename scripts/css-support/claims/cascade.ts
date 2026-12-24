@@ -93,6 +93,33 @@ const SELECTORS: Claims = {
   ...answered,
   "css.selectors.attribute.*": selects('[id="a" i] > [id="A" s] + [title]'),
   "css.selectors.backdrop": works("dialog::backdrop { background-color: #0008 }"),
+  "css.selectors.before.animation_and_transition_support": never({
+    reason:
+      "the generated content of a component is restyled in one step: it does not move over a transition or an animation yet"
+  }),
+  "css.selectors.after.animation_and_transition_support": never({
+    reason:
+      "the generated content of a component is restyled in one step: it does not move over a transition or an animation yet"
+  }),
+  "css.selectors.marker.animation_and_transition_support": never({
+    reason:
+      "the generated content of a component is restyled in one step: it does not move over a transition or an animation yet"
+  }),
+  "css.at-rules.container.anchor_position_queries.*": never({
+    reason: "the host does not yet tell the engine which `position-try` fallback is in use"
+  }),
+  "css.at-rules.container.anchor_position_queries": never({
+    reason: "the host does not yet tell the engine which `position-try` fallback is in use"
+  }),
+  "css.properties.container-type.anchored": never({
+    reason: "the host does not yet tell the engine which `position-try` fallback is in use"
+  }),
+  "css.at-rules.container.scroll-state_queries.snapped": never({
+    reason: "a scroll pane does not report which item it snapped to"
+  }),
+  "css.selectors.first-letter.dutch_ij_digraph": never({
+    reason: "`::first-letter` takes one letter, not the pair `ij` that Dutch counts as one"
+  }),
   "css.selectors.backdrop.dialog": works("dialog::backdrop { background-color: #0008 }"),
   "css.selectors.backdrop.fullscreen": never({ reason: FULLSCREEN }),
   "css.selectors.backdrop.inherit_from_originating_element": works(

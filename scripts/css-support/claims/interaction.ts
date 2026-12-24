@@ -5,6 +5,12 @@ const PICTURE = 'url("data:image/png;base64,iVBORw0KGgo=")';
 
 /** The features of `interaction` whose key alone does not say how to try them. */
 export const INTERACTION_CLAIMS: Claims = {
+  "css.properties.scroll-marker-group.*": never({
+    reason: "a native scroll pane draws no markers of its own, nor a group of them"
+  }),
+  "css.properties.scroll-marker-group": never({
+    reason: "a native scroll pane draws no markers of its own, nor a group of them"
+  }),
   "css.properties.color-scheme.only": works("panel { color-scheme: only dark }"),
   "css.properties.cursor.url": works(`panel { cursor: ${PICTURE}, pointer }`),
   "css.properties.cursor.url_positioning_syntax": works(`panel { cursor: ${PICTURE} 4 12, ${PICTURE}, auto }`),

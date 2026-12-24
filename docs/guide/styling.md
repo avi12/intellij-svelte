@@ -125,97 +125,327 @@ A rule that matches no instance still warns `css_unused_selector`
 <!-- css-properties:start -->
 | Property | Value | Effect |
 | --- | --- | --- |
-| `display` | block, flex, grid, none | block stacks children, flex lays them in a row or column, grid in columns, none hides |
-| `flex-direction` | row, column | the direction of a flex panel |
+| `display` | block, inline, inline-block, flex, inline-flex, grid, inline-grid, flow-root, contents, list-item, table and its parts, none | block stacks children, flex lays them in a row or column, grid in columns; an inline one shares lines with its neighbours; contents leaves its box out; none hides |
+| `visibility` | visible, hidden, collapse | hidden keeps the element's room; collapse gives it up in a flex panel or a table |
+| `flex-direction` | row, row-reverse, column, column-reverse | the direction of a flex panel |
+| `flex-wrap` | nowrap, wrap, wrap-reverse, balance | lets a flex panel break its children onto more lines (reverse stacks them from the far side, balance makes them about as long as each other) |
+| `flex-flow` | a direction and a wrap | flex-direction and flex-wrap in one |
 | `flex-grow` | number | the share of the spare space the child takes |
 | `flex-shrink` | number | how much of a shortfall the child gives up; 0 keeps its size |
-| `flex` | number, none, auto, or grow shrink basis | the grow and shrink of the shorthand (basis 0 or auto) |
-| `gap` | px (one or two) | the space between children |
-| `row-gap` | px | the space between rows |
-| `column-gap` | px | the space between columns |
-| `flex-wrap` | nowrap, wrap, wrap-reverse | lets a flex panel break its children onto more lines (reverse stacks them from the far side) |
-| `flex-flow` | a direction and a wrap | flex-direction and flex-wrap in one |
+| `flex-basis` | length, %, auto, content, min-content, max-content, fit-content | the length the child grows and shrinks from |
+| `flex` | number, none, auto, or grow shrink basis | the grow, the shrink and the basis in one; `flex: 1` starts from nothing, so such children end up equal |
 | `order` | integer | lays children out by it, lowest first, then in markup order |
-| `overflow`, `overflow-x`, `overflow-y` | hidden, clip | content past the edge is cut, which Swing always does |
-| `align-items` | start, center, end, stretch | where children sit across a flex panel |
-| `align-self` | auto, start, center, end, stretch | where this child sits across its parent's flex direction, instead of the parent's `align-items` |
-| `justify-content` | start, center, end | where children pack along a flex panel with no growing child |
-| `padding` | px (one to four) | the empty border inside a panel |
-| `padding-top`, `padding-right`, `padding-bottom`, `padding-left`, `padding-inline-start`, `padding-inline-end`, `padding-block-start`, `padding-block-end` | px | padding on one side |
-| `margin` | px (one to four) | the space around a child inside its panel |
-| `margin-top`, `margin-right`, `margin-bottom`, `margin-left`, `margin-inline-start`, `margin-inline-end`, `margin-block-start`, `margin-block-end` | px | margin on one side |
-| `padding-inline`, `padding-block` | px (one or two) | padding on both sides of an axis |
-| `margin-inline`, `margin-block` | px (one or two) | margin on both sides of an axis |
-| `inline-size`, `min-inline-size`, `max-inline-size`, `width`, `min-width`, `max-width` | px, %, auto | the preferred, minimum or maximum size |
-| `block-size`, `min-block-size`, `max-block-size`, `height`, `min-height`, `max-height` | px, auto | the preferred, minimum or maximum size |
-| `container-type` | normal, size, inline-size | makes the element a container that its descendants' `@container` rules measure |
+| `align-content` | start, center, end, flex-start, flex-end, stretch, space-between, space-around, space-evenly, baseline | how the lines of a wrapping panel, or the children of a block panel, share the space down it |
+| `justify-content` | start, center, end, flex-start, flex-end, left, right, space-between, space-around, space-evenly, stretch | how children share the space along a panel when none of them grows |
+| `align-items`, `align-self` | start, center, end, flex-start, flex-end, self-start, self-end, stretch, baseline, last baseline | where children, or this child, sit across a flex panel; `safe` or `unsafe` before a place says what happens to one that does not fit |
+| `justify-items`, `justify-self` | start, center, end, left, right, self-start, self-end, stretch, baseline | where children, or this child, sit across a block panel or a grid's column |
+| `place-content`, `place-items`, `place-self` | one or two alignments | the align- and the justify- property in one |
+| `gap` | length, % (one or two) | the space between children |
+| `row-gap` | length, % | the space between rows |
+| `column-gap` | length, % | the space between columns |
+| `padding` | length, % (one to four) | the space inside a panel's border; a share is of the width around it |
+| `padding-top`, `padding-right`, `padding-bottom`, `padding-left`, `padding-inline-start`, `padding-inline-end`, `padding-block-start`, `padding-block-end` | length, % | padding on one side |
+| `padding-inline`, `padding-block` | length, % (one or two) | padding on both sides of an axis |
+| `margin` | length, %, auto (one to four) | the space around a child inside its panel; auto takes what is left, and a negative one pulls it over its neighbour |
+| `margin-top`, `margin-right`, `margin-bottom`, `margin-left`, `margin-inline-start`, `margin-inline-end`, `margin-block-start`, `margin-block-end` | length, %, auto | margin on one side |
+| `margin-inline`, `margin-block` | length, %, auto (one or two) | margin on both sides of an axis |
+| `margin-trim` | none, block, inline, block-start, block-end, inline-start, inline-end | takes the margins off the children at those edges of the panel |
+| `width`, `min-width`, `max-width`, `inline-size`, `min-inline-size`, `max-inline-size` | length, %, auto, min-content, max-content, fit-content, stretch, calc-size() | the preferred, minimum or maximum width |
+| `height`, `min-height`, `max-height`, `block-size`, `min-block-size`, `max-block-size` | length, %, auto, min-content, max-content, fit-content, stretch, calc-size() | the preferred, minimum or maximum height; a share is of a panel whose height is not its content's |
+| `aspect-ratio` | ratio, auto | sizes the side the style leaves out from the other one |
+| `zoom` | number, %, normal | makes every length and font size of an element and what is in it that many times larger; the native parts of a control keep their size |
+| `box-sizing` | border-box, content-box | whether a size includes the padding and the border; it does unless you say content-box |
+| `field-sizing` | fixed, content | content makes an input as large as what is typed in it |
+| `overflow`, `overflow-x`, `overflow-y`, `overflow-inline`, `overflow-block` | hidden, clip, scroll, auto | scroll and auto put scroll bars on a panel; content past the edge is cut with every value, as Swing does |
+| `contain` | none, size, inline-size, layout, style, paint, content, strict | size and inline-size leave the content out of the panel's size; the others are how every panel works already |
+| `content-visibility` | visible, auto, hidden | hidden leaves the content out as if there were none; auto changes nothing you can see, since what is off screen is never painted |
+| `contain-intrinsic-size`, `contain-intrinsic-width`, `contain-intrinsic-height`, `contain-intrinsic-inline-size`, `contain-intrinsic-block-size` | none, length, auto length | the size a panel has in place of a content that `contain` or `content-visibility` leaves out |
+| `reading-flow` | normal, source-order, flex-visual, flex-flow, grid-rows, grid-columns, grid-order | the order Tab goes through a panel's children in; normal is the IDE's own, by where they are |
+| `reading-order` | integer | which child Tab reaches first, lowest first |
+| `border-collapse` | separate, collapse | whether the cells of a `display: table` panel share their borders |
+| `border-spacing` | length (one or two) | the space between the cells of a table |
+| `caption-side` | top, bottom | the side of a table its caption stands on |
+| `empty-cells` | show, hide | whether a cell with nothing in it shows its box |
+| `table-layout` | auto, fixed | fixed takes the width of the columns from the first row |
+| `container-type` | normal, size, inline-size, scroll-state | makes the element a container that its descendants' `@container` rules measure, or ask where it is scrolled |
 | `container-name` | names, none | names the container, for `@container name (...)` |
 | `container` | name / type | the name and the type of a container in one |
-| `aspect-ratio` | ratio, auto | sizes the other side from a width or a height in px (a box with neither is warned) |
-| `grid-template-columns` | fr, auto, repeat() | the columns of a grid, by their share of the width |
-| `grid-template-rows` | fr, auto, repeat() | the rows of a grid, by their share of the height |
+| `grid-template-columns`, `grid-template-rows` | tracks (px, %, fr, auto, min-content, max-content, minmax(), fit-content(), repeat() with a count, auto-fill or auto-fit), [line names], subgrid, none | the columns and the rows of a grid |
 | `grid-template-areas` | quoted rows of names, none | names the cells of a grid; a name over several cells makes one area |
-| `grid-area` | a name, auto | puts this child on the area of that name, across all its cells |
-| `position` | static, relative, absolute | relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel |
-| `top`, `right`, `bottom`, `left`, `inset-inline-start`, `inset-inline-end`, `inset-block-start`, `inset-block-end` | px (may be negative), auto | the offset from that side, for a positioned element |
-| `inset`, `inset-inline`, `inset-block` | px (one to four), auto | several offsets at once |
+| `grid-template`, `grid` | rows / columns, quoted rows of names with their heights, auto-flow, none | the tracks and the areas of a grid at once |
+| `grid-auto-columns`, `grid-auto-rows` | tracks | the size of the columns and rows the grid adds for children past the ones it names |
+| `grid-auto-flow` | row, column, dense | whether children fill the grid row by row or column by column; dense goes back to fill holes |
+| `fit-tolerance` | normal, infinite, px, % | how much longer than the shortest a lane of a display: grid-lanes panel may be and still be filled in turn |
+| `grid-row`, `grid-column`, `grid-row-start`, `grid-row-end`, `grid-column-start`, `grid-column-end` | a line number (negative from the end), a line or area name, span, auto | the lines this child starts and ends at |
+| `grid-area` | an area name, up to four lines, auto | puts this child on the area of that name, or on those lines |
+| `position` | static, relative, absolute, fixed, sticky | relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel; fixed places it in the whole tool window, dialog or page, above everything; sticky keeps it in view while its scroll pane scrolls |
+| `top`, `right`, `bottom`, `left`, `inset-inline-start`, `inset-inline-end`, `inset-block-start`, `inset-block-end` | px, % (may be negative), anchor(), anchor-size(), auto | the offset from that side, for a positioned element |
+| `inset`, `inset-inline`, `inset-block` | px, % (one to four), anchor(), anchor-size(), auto | several offsets at once |
 | `z-index` | integer, auto | which elements paint on top; positioned elements paint over the rest |
-| `background-color` | color | the background, painted opaque |
-| `background` | color, image, position / size, repeat, ... | the color and the picture layers in one |
-| `background-image` | none, linear-gradient(), radial-gradient(), conic-gradient(), repeating-*, url() | gradients and pictures behind the element, the first on top |
-| `background-size` | cover, contain, px, %, auto | the size of each picture |
-| `background-position` | px, %, left, center, right, top, bottom | where each picture sits |
-| `background-repeat` | repeat, repeat-x, repeat-y, no-repeat | how each picture tiles |
+| `columns`, `column-width`, `column-count` | a length, a number or both, auto | lays the children of a block panel out in columns, one filled after another; a child is never cut in two between columns |
+| `column-height`, `column-wrap` | a length, auto; auto, nowrap, wrap | how tall the columns are, and whether those past the last one start a new row of columns |
+| `column-fill` | balance, auto, balance-all | whether the columns are about as tall as each other or filled one by one to the panel's height |
+| `column-span` | none, all | whether a child runs across every column |
+| `float` | none, left, right, inline-start, inline-end | puts a child of a block panel at that side, with the children after it beside it |
+| `clear` | none, left, right, both, inline-start, inline-end | starts a child below the floats of that side |
+| `shape-outside` | none, a box, a shape such as circle(), url(), a gradient | the outline of a float that the children beside it follow |
+| `shape-margin`, `shape-image-threshold` | a length, %; a number from 0 to 1 | how far they stay from the outline, and how opaque a picture is where it counts |
+| `column-rule`, `row-rule`, `rule` | width style color, several with commas and repeat() | the line drawn in each gap between columns, between rows, or in both |
+| `column-rule-width`, `row-rule-width`, `rule-width` | a length, thin, medium, thick, repeat() | how thick the lines in the gaps are |
+| `column-rule-style`, `row-rule-style`, `rule-style` | none, hidden, solid, dashed, dotted, double, groove, ridge, inset, outset, repeat() | how the lines in the gaps are drawn |
+| `column-rule-color`, `row-rule-color`, `rule-color` | color, repeat() | the color of the lines in the gaps |
+| `column-rule-break`, `row-rule-break`, `rule-break` | normal, none, intersection | where the lines in the gaps are interrupted: by a child across the gap, never, or at every gap they cross |
+| `column-rule-visibility-items`, `row-rule-visibility-items`, `rule-visibility-items` | normal, all, around, between | whether lines are drawn beside empty cells |
+| `rule-overlap` | row-over-column, column-over-row | which lines lie on top where they cross |
+| `column-rule-inset`, `row-rule-inset`, `rule-inset`, `column-rule-inset-start`, `column-rule-inset-end`, `row-rule-inset-start`, `row-rule-inset-end`, `rule-inset-start`, `rule-inset-end`, `column-rule-inset-cap`, `column-rule-inset-cap-start`, `column-rule-inset-cap-end`, `column-rule-inset-junction`, `column-rule-inset-junction-start`, `column-rule-inset-junction-end`, `row-rule-inset-cap`, `row-rule-inset-cap-start`, `row-rule-inset-cap-end`, `row-rule-inset-junction`, `row-rule-inset-junction-start`, `row-rule-inset-junction-end`, `rule-inset-cap`, `rule-inset-junction` | px, % of the gap it crosses, overlap-join | how far a line stops short of its end (below zero: goes past it), at the edge of the panel (cap) and where lines meet (junction) |
+| `anchor-name` | none, --name (several with commas) | names this element, so others can be placed by it |
+| `anchor-scope` | none, all, --name (several with commas) | keeps those names to the elements inside this one |
+| `position-anchor` | normal, none, auto, --name | the element a positioned one is placed by; auto is the panel a ::before or ::after is in |
+| `position-area` | none, one or two sides (top, bottom, left, right, center, span-right, block-start, ...) | the side of its anchor a positioned element goes to |
+| `position-try-fallbacks`, `position-try` | none, flip-block, flip-inline, flip-start, flip-x, flip-y, a side, --name of a @position-try rule (several with commas) | what a positioned element that does not fit tries instead, in turn |
+| `position-try-order` | normal, most-width, most-height, most-block-size, most-inline-size | whether the place with the most room is tried first |
+| `position-visibility` | always, anchor-valid, anchor-visible, no-overflow | hides a positioned element whose anchor is missing or scrolled away, or that fits nowhere |
+| `background-color` | color | the background, under the pictures |
+| `background` | color, picture, position / size, repeat, attachment, boxes, ... | the color and the picture layers in one |
+| `background-image` | none, linear-gradient(), radial-gradient(), conic-gradient(), repeating-*, url(), image-set(), cross-fade(), filter() | gradients and pictures behind the element, the first on top |
+| `background-size`, `mask-size` | cover, contain, px, %, auto | the size of each picture |
+| `background-position`, `mask-position` | px, %, left, center, right, top, bottom, or a side and how far from it | where each picture sits |
+| `background-position-x`, `background-position-y` | px, %, a side, or a side and how far from it | where each picture sits in one direction |
+| `background-repeat`, `mask-repeat` | repeat, repeat-x, repeat-y, no-repeat, round, space | how each picture tiles |
+| `background-attachment` | scroll, local, fixed | whether a picture stays with its element, its content or the window it is in |
+| `background-origin`, `mask-origin` | border-box, padding-box, content-box | the box each picture is placed in |
+| `background-clip` | border-box, padding-box, content-box, text, border-area | how far each picture and the color reach |
+| `background-blend-mode` | normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity | how each picture mixes with those below it and the color |
 | `box-shadow` | none, [inset] <x> <y> [blur] [spread] [color], ... | shadows around or inside the box |
 | `outline` | <width> <style> <color>, none | a line around the box that takes no room |
-| `outline-width` | px | the width of the outline |
-| `outline-style` | none, solid, dashed, dotted | how the outline is drawn |
-| `outline-color` | color | the color of the outline; the text color when unset |
-| `outline-offset` | px | the space between the box and its outline |
-| `border` | px, solid, none, color | the width and color of the outline, as `1px solid #888` |
-| `border-width` | px | the outline's width |
-| `border-color` | color | the outline's color, the line of a separator |
-| `border-top`, `border-block-start`, `border-right`, `border-inline-end`, `border-bottom`, `border-block-end`, `border-left`, `border-inline-start`, `border-block`, `border-inline` | <width> <style> <color>, none | the border of one side or one axis, drawn straight (no radius) |
-| `border-top-width`, `border-block-start-width`, `border-right-width`, `border-inline-end-width`, `border-bottom-width`, `border-block-end-width`, `border-left-width`, `border-inline-start-width` | px | the width of one side of the border |
-| `border-top-color`, `border-block-start-color`, `border-right-color`, `border-inline-end-color`, `border-bottom-color`, `border-block-end-color`, `border-left-color`, `border-inline-start-color` | color | the color of one side of the border |
-| `border-radius` | px | the corner radius of the outline and the background |
-| `transform` | none, translate(), scale(), rotate(), skew(), matrix() | moves, sizes and turns what is painted; the layout and clicks stay where the element is |
-| `translate` | none, <x> [y] | moves what is painted |
-| `rotate` | none, angle | turns what is painted |
-| `scale` | none, <x> [y] | grows or shrinks what is painted |
-| `transform-origin` | px, %, left, center, right, top, bottom | the point a transform holds still; the center when unset |
+| `outline-width` | thin, medium, thick, px | the width of the outline |
+| `outline-style` | none, auto, solid, dashed, dotted, double, groove, ridge, inset, outset | how the outline is drawn; auto is the IDE's focus ring |
+| `outline-color` | color, auto | the color of the outline; the text color when unset |
+| `outline-offset` | px | the space between the box and its outline, or how far inside it when negative |
+| `border` | <width> <style> <color>, none | the border of every side, as `1px solid #888` |
+| `border-width` | one to four of thin, medium, thick, px | the width of each side |
+| `border-style` | one to four of none, hidden, solid, dashed, dotted, double, groove, ridge, inset, outset | how each side is drawn; a width alone draws a solid line |
+| `border-color` | one to four colors | the color of each side, the line of a separator |
+| `border-top`, `border-block-start`, `border-right`, `border-inline-end`, `border-bottom`, `border-block-end`, `border-left`, `border-inline-start`, `border-block`, `border-inline` | <width> <style> <color>, none | the border of one side or one axis |
+| `border-top-width`, `border-block-start-width`, `border-right-width`, `border-inline-end-width`, `border-bottom-width`, `border-block-end-width`, `border-left-width`, `border-inline-start-width`, `border-block-width`, `border-inline-width` | thin, medium, thick, px | the width of one side, or of both sides of an axis |
+| `border-top-style`, `border-block-start-style`, `border-right-style`, `border-inline-end-style`, `border-bottom-style`, `border-block-end-style`, `border-left-style`, `border-inline-start-style`, `border-block-style`, `border-inline-style` | none, hidden, solid, dashed, dotted, double, groove, ridge, inset, outset | how one side is drawn, or both sides of an axis |
+| `border-top-color`, `border-block-start-color`, `border-right-color`, `border-inline-end-color`, `border-bottom-color`, `border-block-end-color`, `border-left-color`, `border-inline-start-color`, `border-block-color`, `border-inline-color` | color | the color of one side, or of both sides of an axis |
+| `border-radius` | one to four of px, %, and after a / those of the other direction | how far the corners are cut |
+| `border-top-left-radius`, `border-start-start-radius`, `border-top-right-radius`, `border-start-end-radius`, `border-bottom-right-radius`, `border-end-end-radius`, `border-bottom-left-radius`, `border-end-start-radius` | one or two of px, % | how far one corner is cut |
+| `corner-shape` | one to four of round, squircle, bevel, scoop, notch, square, superellipse() | the curve the corners are cut along |
+| `corner-top-left-shape`, `corner-start-start-shape`, `corner-top-right-shape`, `corner-start-end-shape`, `corner-bottom-right-shape`, `corner-end-end-shape`, `corner-bottom-left-shape`, `corner-end-start-shape`, `corner-top-shape`, `corner-block-start-shape`, `corner-right-shape`, `corner-inline-end-shape`, `corner-bottom-shape`, `corner-block-end-shape`, `corner-left-shape`, `corner-inline-start-shape` | round, squircle, bevel, scoop, notch, square, superellipse() | the curve of one corner, or of both corners of an edge |
+| `border-shape` | none, one or two of inset(), xywh(), rect(), circle(), ellipse(), polygon(), path(), shape() | the outline the border follows, or the two it fills the space between |
+| `border-image` | <picture> <slice> / <width> / <outset> <repeat> | a picture cut in nine and drawn in place of the border |
+| `border-image-source` | none, url(), a gradient | the picture |
+| `border-image-slice` | one to four numbers or %, fill | where the picture is cut |
+| `border-image-width` | one to four of a number, px, %, auto | how wide its edges are drawn |
+| `border-image-outset` | one to four numbers or px | how far beyond the box it reaches |
+| `border-image-repeat` | one or two of stretch, repeat, round, space | how its edges fill their sides |
+| `transform` | none, translate(), scale(), rotate(), skew(), matrix(), perspective() and their X, Y, Z and 3d forms | moves, sizes and turns what is painted; the layout and clicks stay where the element is |
+| `translate` | none, <x> [y] [z] | moves what is painted |
+| `rotate` | none, angle, x, y or z and an angle, three numbers and an angle | turns what is painted, in the plane or around an axis |
+| `scale` | none, <x> [y] [z] | grows or shrinks what is painted |
+| `transform-origin` | px, %, left, center, right, top, bottom, and a length for the depth | the point a transform holds still; the center when unset |
+| `transform-box` | border-box, content-box, fill-box, stroke-box, view-box | the box the origin and the shares of a transform are measured in |
+| `transform-style` | flat, preserve-3d | whether what is inside turns with the element in one space |
+| `perspective` | none, px | how far the eye is from what is inside: nearer makes a turn steeper |
+| `perspective-origin` | px, %, left, center, right, top, bottom | the point the eye looks at |
+| `backface-visibility` | visible, hidden | whether the element shows when it is turned away |
 | `filter` | none, blur(), brightness(), contrast(), drop-shadow(), grayscale(), hue-rotate(), invert(), opacity(), saturate(), sepia() | changes the picture of the element and everything in it |
+| `backdrop-filter` | the functions of filter | changes what shows through the element: the backgrounds of the panels around it and what its panel painted before it |
 | `opacity` | 0 to 1, % | fades the element and everything in it |
-| `color` | color | the text color |
-| `font-weight` | normal, bold, number | bold from 600 |
-| `font-size` | px | the text size |
-| `font-style` | normal, italic | italic text |
-| `font-family` | a family name | the first family listed |
-| `font` | [italic] [weight] <size>px <family> | the style, weight, size and family in one |
-| `letter-spacing` | normal, px | the space between letters |
-| `line-height` | normal, number, %, px | the height of a line of text, on labels, links, buttons, check boxes and the text inputs |
-| `text-transform` | none, uppercase, lowercase, capitalize | the case the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written |
-| `content` | strings, attr(name), open-quote, close-quote, none | the generated text of a `::before` or `::after` |
-| `word-spacing` | normal, px | extra space between words, on the same components as `text-transform` |
-| `text-indent` | px | the space before the text of a one-line component |
+| `mix-blend-mode` | the modes of background-blend-mode, plus-lighter, plus-darker | how the element mixes with the backgrounds of the panels around it and what its panel painted before it |
+| `isolation` | auto, isolate | isolate keeps what is inside from mixing with what is behind |
+| `clip-path` | none, inset(), xywh(), rect(), circle(), ellipse(), polygon(), path(), shape(), a box | the outline the element is cut along; clicks stay where the element is |
+| `clip` | auto, rect(<top>, <right>, <bottom>, <left>) | the older form of clip-path, for position: absolute alone |
+| `mask` | <picture> <position> / <size> <repeat> <boxes> <composite> <mode>, ... | pictures that say how much of the element shows |
+| `mask-image` | none, url(), a gradient, ... | the pictures, the first on top |
+| `mask-clip` | border-box, padding-box, content-box, no-clip | how far each picture reaches |
+| `mask-composite` | add, subtract, intersect, exclude | how a picture is put together with those below it |
+| `mask-mode` | match-source, alpha, luminance | whether a picture's opacity or its lightness counts |
+| `mask-border`, `mask-border-source`, `mask-border-slice`, `mask-border-width`, `mask-border-outset`, `mask-border-repeat` | as border-image | a picture cut in nine that masks the element |
+| `mask-border-mode` | alpha, luminance | whether that picture's opacity or its lightness counts |
+| `object-fit` | fill, contain, cover, none, scale-down | how an SvgImage fills its box |
+| `object-position` | px, %, left, center, right, top, bottom, or a side and how far from it | where in its box the picture sits |
+| `object-view-box` | none, inset(), xywh(), rect() | the part of the picture that is shown |
+| `image-rendering` | auto, smooth, crisp-edges, pixelated | whether an enlarged picture is smoothed or shows its pixels |
+| `image-orientation` | from-image, none | whether a photo is turned as the camera noted |
+| `fill`, `stroke`, `stroke-color` | none, color | the color inside the shapes of an SvgImage, and of their lines, where the SVG does not say |
+| `fill-opacity`, `stroke-opacity` | 0 to 1, % | how much of each shows |
+| `fill-rule` | nonzero, evenodd | what of a shape that crosses itself is inside |
+| `stroke-width`, `stroke-dashoffset` | number, px, % | the width of the lines, and where in their dashes they begin |
+| `stroke-linecap` | butt, round, square | how a line ends |
+| `stroke-linejoin` | miter, round, bevel | how two lines meet |
+| `stroke-miterlimit` | number of 1 or more | how long the point of a sharp corner may be |
+| `stroke-dasharray` | none, numbers, px, % | the lengths of the dashes and the gaps |
+| `paint-order` | normal, fill, stroke, markers | which of the two is painted first |
+| `color` | color, currentColor | the text color |
+| `font-weight` | normal, bold, bolder, lighter, number | the face of the family nearest to the weight; without one, bold is drawn from 600 |
+| `font-size` | length, %, xx-small to xxx-large, larger, smaller | the text size; `medium` is the IDE's own 13px |
+| `font-style` | normal, italic, oblique [angle] | the italic face, or the upright letters leaning by the angle |
+| `font-family` | family names, generic families | the first family that is installed or that an `@font-face` names; `system-ui` is the IDE's font and `monospace` the editor's |
+| `font` | [style] [weight] [width] <size>[/<line height>] <families>, caption, icon, menu, message-box, small-caption, status-bar | the longhands in one, or a font of the IDE itself |
+| `font-width`, `font-stretch` | normal, condensed, expanded and their steps, % | the narrower or wider face of the family, where it has one |
+| `font-size-adjust` | none, [metric] number, [metric] from-font | the size at which the letters of any font are as tall (or wide) as asked |
+| `font-synthesis` | none, weight, style, small-caps, position | what may be drawn from another face when the font has none of its own |
+| `font-synthesis-weight`, `font-synthesis-style`, `font-synthesis-small-caps`, `font-synthesis-position` | auto, none | the same, one at a time |
+| `font-variant` | normal, none, words of the properties below | the `font-variant-*` properties in one |
+| `font-variant-ligatures` | normal, none, common-ligatures, discretionary-ligatures, historical-ligatures, contextual and their `no-` forms | which letters join into one |
+| `font-variant-caps` | normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps | small capitals, drawn from the large ones when the font has none |
+| `font-variant-numeric` | normal, lining-nums, oldstyle-nums, proportional-nums, tabular-nums, diagonal-fractions, stacked-fractions, ordinal, slashed-zero | how the font writes digits |
+| `font-variant-east-asian` | normal, jis78, jis83, jis90, jis04, simplified, traditional, full-width, proportional-width, ruby | which East Asian forms the font uses |
+| `font-variant-alternates` | normal, historical-forms, stylistic(), styleset(), character-variant(), swash(), ornaments(), annotation() | other forms of the letters, by the names of `@font-feature-values` |
+| `font-variant-position` | normal, sub, super | the font's own subscript and superscript letters, or smaller ones raised or lowered |
+| `font-variant-emoji` | normal, text, emoji, unicode | whether a symbol that has both is an emoji or a letter |
+| `font-feature-settings` | normal, "tag" [number, on, off], ... | the OpenType features of the font by their tags |
+| `font-variation-settings` | normal, "tag" number, ... | the axes of a variable font that an `@font-face` ships |
+| `font-kerning` | auto, normal, none | whether pairs of letters move closer; `auto` is what the IDE does |
+| `font-optical-sizing` | auto, none | whether a variable font with an optical size follows the text size |
+| `font-palette` | normal, light, dark, --name | the colors of a color font that an `@font-face` ships, or those of `@font-palette-values` |
+| `text-rendering` | auto, optimizeSpeed, optimizeLegibility, geometricPrecision | whether kerning and ligatures are used, and whether letters sit on whole pixels |
+| `letter-spacing` | normal, length | the space between letters |
+| `word-spacing` | normal, length | wider or narrower spaces between words, on the same components as `text-transform` |
+| `line-height` | normal, number, %, length | the height of a line of text, on labels, links, buttons, check boxes and the text inputs |
+| `text-transform` | none, uppercase, lowercase, capitalize, full-width, full-size-kana, math-auto | the letters the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written |
+| `text-indent` | length, %, with hanging or each-line | the space before the first line, or before every other line |
+| `tab-size` | number, length | how wide a tab is |
 | `text-shadow` | none, <x> <y> [blur] [color], ... | shadows behind the text of a label, a link, a check box or a radio |
-| `text-align` | start, center, end, left, right | where one line of text sits in a label, a link, a button, a check box or a one-line input |
-| `white-space` | normal, pre-wrap, pre, nowrap | pre and nowrap stop a text area wrapping its lines |
-| `text-decoration` | none, underline, line-through | a line under or through the text of a link, a label, a button, a check box or a text input |
-| `transition` | <property> <time> [easing] [delay], ..., none | moves a change of a size, margin, padding, color, font size, opacity, transform, filter or background over the time, run by the host; a reveal opens and closes by its height |
-| `animation` | <name> <time> [easing] [delay] [count] [direction] [fill] | runs the `@keyframes` rule of that name, run by the host |
-| `animation-name` | a `@keyframes` name, none | the name of the animation |
-| `animation-duration` | time | the duration of the animation |
-| `animation-delay` | time | the delay of the animation |
-| `animation-timing-function` | easing | the easing of the animation |
-| `animation-iteration-count` | number, infinite | the count of the animation |
-| `animation-direction` | normal, reverse, alternate, alternate-reverse | the direction of the animation |
-| `animation-fill-mode` | none, forwards, backwards, both | the fill of the animation |
-| `accent-color` | color | the fill of a progress bar, the mark of a check box, the selected row of a combo box |
-| `caret-color` | color | the text cursor of a text input |
+| `white-space` | normal, nowrap, pre, pre-wrap, pre-line, break-spaces | what spaces and line breaks do; a label is one line until it asks for `normal` or another keyword that wraps |
+| `white-space-collapse` | collapse, preserve, preserve-breaks, preserve-spaces, break-spaces | whether runs of spaces and line breaks are kept |
+| `white-space-trim` | none, discard-before, discard-after, discard-inner | the spaces at the ends of the text |
+| `text-wrap` | wrap, nowrap, balance, pretty, stable | whether the text wraps and how its lines are filled |
+| `text-wrap-mode` | wrap, nowrap | whether the text wraps |
+| `text-wrap-style` | auto, balance, pretty, stable | lines of even width, or no last line of one short word |
+| `overflow-wrap`, `word-wrap` | normal, break-word, anywhere | whether a word longer than the line breaks |
+| `word-break` | normal, break-all, keep-all, break-word | where a word may break |
+| `line-break` | auto, loose, normal, strict, anywhere | the rules of East Asian line breaks |
+| `hyphens` | manual, none, auto | a line may break at the soft hyphens of the text; the IDE ships no hyphenation dictionary, so `auto` does the same |
+| `hyphenate-character` | auto, string | what is shown where a word is broken |
+| `hyphenate-limit-chars` | auto, one to three numbers | the shortest word that is broken, and the fewest letters before and after the break |
+| `hyphenate-limit-lines` | no-limit, number | how many lines in a row may end in a broken word |
+| `text-overflow` | clip, ellipsis, string, two of them | what is shown where a line is cut; a component cuts with an ellipsis by itself |
+| `line-clamp`, `-webkit-line-clamp` | none, number | the most lines shown, the last one cut with an ellipsis |
+| `text-align` | start, center, end, left, right, justify, match-parent | where the text sits in a label, a link, a button, a check box or a one-line input |
+| `text-align-last` | auto, start, end, left, right, center, justify | where the last line of a wrapped text sits |
+| `text-justify` | auto, none, inter-word, inter-character | which gaps grow in a justified line |
+| `vertical-align` | baseline, top, middle, bottom, text-top, text-bottom, sub, super, length, % | where the text sits in a box taller than it, or how far it is raised |
+| `baseline-shift` | sub, super, length, % | how far the text is raised |
+| `text-box` | normal, trim-start, trim-end, trim-both, with an edge | the room above the capitals and below the baseline taken off |
+| `text-box-trim` | none, trim-start, trim-end, trim-both | which end of the text is trimmed |
+| `text-box-edge` | auto, text, cap, ex, alphabetic | what it is trimmed to |
+| `hanging-punctuation` | none, first, last, force-end, allow-end | punctuation that hangs outside the lines, in the padding |
+| `text-autospace` | normal, auto, no-autospace, ideograph-alpha, ideograph-numeric, insert | the gap between ideographs and the letters and digits beside them |
+| `text-spacing-trim` | normal, space-all, space-first, trim-start | the empty half of full-width punctuation |
+| `text-fit` | none, grow, shrink, with a target and a limit | letters that grow or shrink until the text fills its box |
+| `text-size-adjust`, `-webkit-text-size-adjust` | auto, none, % | nothing, as in a desktop browser: only a phone enlarges text by itself |
+| `text-decoration` | the line, style, color and thickness | a line under, over or through the text of a link, a label, a button, a check box or a text input; on a panel, of the labels, links, check boxes and radios in it |
+| `text-decoration-line` | none, underline, overline, line-through, spelling-error, grammar-error | which lines; the two errors are the IDE's own marks |
+| `text-decoration-style` | solid, double, dotted, dashed, wavy | how the lines are drawn |
+| `text-decoration-color` | color | their color |
+| `text-decoration-thickness` | auto, from-font, length, % | how thick they are |
+| `text-decoration-inset` | auto, one or two lengths | how much shorter they are than the text |
+| `text-decoration-skip-ink` | auto, none, all | whether they leave a gap where a letter crosses them |
+| `text-underline-offset` | auto, length, % | how far the underline is below the text |
+| `text-underline-position` | auto, from-font, under, left, right | which place the underline starts from |
+| `text-emphasis` | a mark and a color | `text-emphasis-style` and `text-emphasis-color` in one |
+| `text-emphasis-style` | none, filled or open, with dot, circle, double-circle, triangle or sesame, string | a mark beside every character |
+| `text-emphasis-color`, `-webkit-text-stroke-color` | color | its color |
+| `text-emphasis-position` | auto, over or under, with right or left | the side it is on |
+| `-webkit-text-fill-color` | color | the color that fills the letters |
+| `-webkit-text-stroke` | <width> <color> | a line around every letter |
+| `-webkit-text-stroke-width` | length, thin, medium, thick | its width |
+| `direction` | ltr, rtl | which way the text and the children of a panel run |
+| `unicode-bidi` | normal, embed, isolate, bidi-override, isolate-override, plaintext | how letters of the two directions are ordered |
+| `writing-mode` | horizontal-tb, vertical-rl, vertical-lr, sideways-rl, sideways-lr | a label, a link, a button, a check box or a radio whose text runs down or up |
+| `text-orientation` | mixed, upright, sideways | whether the letters of a vertical text stand |
+| `glyph-orientation-vertical` | auto, 0, 90 | the first name of `text-orientation` |
+| `text-combine-upright` | none, all | a vertical text set in the square of one letter |
+| `content` | strings, attr(name), counter(), counters(), quotes, url(), gradients, none, / alternative text | the generated content of a `::before`, an `::after` or a `::marker` |
+| `quotes` | auto, none, pairs of strings | what `open-quote` and `close-quote` write at each depth |
+| `counter-reset` | none, names with numbers, reversed(name) | counters that start at an element |
+| `counter-increment` | none, names with numbers | counters that go on at an element |
+| `counter-set` | none, names with numbers | counters given a value at an element |
+| `list-style` | type, position, picture | the three below in one |
+| `list-style-type` | none, a counter style, a string, symbols() | the mark of an element with `display: list-item` |
+| `list-style-position` | inside, outside | whether the mark is in the text or before the box |
+| `list-style-image` | none, url(), gradients | a picture in place of the mark |
+| `break-before` | auto, avoid, column | in a panel with columns, whether a child starts a new one or stays with the child before it |
+| `break-after` | auto, avoid, column | the same for the child after it |
+| `break-inside` | auto, avoid | nothing more: a component is never cut between two columns |
+| `initial-letter` | normal, lines, lines it sinks | how tall `::first-letter` is, and how many lines it goes down |
+| `transition` | <property> <time> [easing] [delay] [allow-discrete], ..., none | moves a change of any property over the time, run by the host: numbers, lengths, colors, lists and transforms are blended, and what cannot be blended changes at once (with `allow-discrete`, half way, and `display` as the web does); a change back takes only the time it was under way; a reveal opens and closes by its height |
+| `transition-property` | property names, custom properties, all, none | what the transition moves; a custom property moves with an `@property` that says its type |
+| `transition-duration` | times | how long each takes |
+| `transition-timing-function` | easings: a keyword, cubic-bezier(), steps(), linear() | the curve each follows |
+| `transition-delay`, `animation-delay` | times | how long each waits; a negative one starts part way through |
+| `transition-behavior` | normal, allow-discrete | whether what cannot be blended waits for its transition too |
+| `interpolate-size` | numeric-only, allow-keywords | whether a size moves to and from `auto`; inherited, so set it on the root |
+| `animation` | <name> <time> [easing] [delay] [count] [direction] [fill] [play state], ..., none | runs the `@keyframes` rule of each name, run by the host; a later one of a list wins |
+| `animation-name` | `@keyframes` names, none | the names of the animations |
+| `animation-duration` | times, auto | how long one run of each takes |
+| `animation-timing-function` | easings: a keyword, cubic-bezier(), steps(), linear() | the curve between two keyframes; a keyframe may set its own |
+| `animation-iteration-count` | numbers, infinite | how many times each runs |
+| `animation-direction` | normal, reverse, alternate, alternate-reverse | which way each run goes |
+| `animation-fill-mode` | none, forwards, backwards, both | whether the first and the last keyframe hold outside the run |
+| `animation-play-state` | running, paused | stops each where it is, and goes on from there |
+| `animation-composition` | replace, add, accumulate | whether a keyframe's value replaces the style's own or is added to it |
+| `animation-timeline` | auto, none, a `--name`, scroll([nearest, root, self] [axis]), view([axis] [inset]) | drives each animation by how far a scroll pane (or a list or a text area that scrolls) is scrolled, or by how far the element is through the visible part of one, in place of time |
+| `animation-range` | [normal, length, percentage, or cover, contain, entry, exit, entry-crossing, exit-crossing, scroll with one] twice | the part of the timeline each animation runs over |
+| `animation-range-start`, `animation-range-end` | normal, length, percentage, or a part of the timeline with one | one end of the animation range |
+| `scroll-timeline` | <--name> [axis], none | names the scrolling of this element, for an `animation-timeline` in it |
+| `view-timeline` | <--name> [axis] [inset], none | names how far this element is through the visible part of its scroll pane, for an `animation-timeline` in it |
+| `scroll-timeline-name`, `view-timeline-name`, `timeline-trigger-name` | `--name`s, none | the name alone |
+| `scroll-timeline-axis`, `view-timeline-axis` | block, inline, x, y | the axis alone |
+| `view-timeline-inset` | auto, one or two lengths or percentages | takes the ends of the visible part in by this much |
+| `timeline-scope`, `trigger-scope` | `--name`s, all, none | lets every element in this one use a name that one of them gives |
+| `animation-trigger` | <--name> <action> [action], ..., none | holds each animation until its trigger turns on: play, play-once, play-forwards, play-backwards, pause, reset, replay, none, first for turning on and then for turning off |
+| `timeline-trigger` | <--name> <timeline> [range] [/ range], ..., none | a trigger that turns on while the timeline is in the first range, and off when it leaves the second |
+| `timeline-trigger-source` | a timeline, as `animation-timeline` takes it | the timeline the trigger watches |
+| `timeline-trigger-activation-range`, `timeline-trigger-activation-range-start`, `timeline-trigger-activation-range-end` | as `animation-range` takes it | where the trigger turns on |
+| `timeline-trigger-active-range`, `timeline-trigger-active-range-start`, `timeline-trigger-active-range-end` | as `animation-range` takes it, auto | where the trigger stays on |
+| `will-change` | auto, scroll-position, contents, property names | accepted, and does nothing: it is a hint, and the host has nothing to get ready before something moves |
+| `offset-path` | none, path(), shape(), circle() and the other shapes, ray(), a box | a way the element moves along, painted there as a transform is: its layout stays |
+| `offset-distance` | length, percentage | how far along the way the element is; animate it to move the element |
+| `offset-rotate` | auto, reverse, an angle, auto or reverse with one | turns the element with the way, or by a fixed angle |
+| `offset-anchor` | auto, a position | the point of the element that sits on the way, its transform origin for auto |
+| `offset-position` | normal, auto, a position | where a ray(), a circle() or an ellipse() with no place of its own starts |
+| `offset` | [position] <path> [distance] [rotate] [/ anchor] | all of the way in one |
+| `accent-color` | auto, color | the fill of a progress bar, the mark of a check box and a radio, the filled part of a slider, the selected row of a combo box |
+| `appearance` | auto, none, base-select | none takes the native look off a button, an input, a check box, a radio, a combo box or a progress bar, so only the stylesheet draws it; base-select does too and keeps the arrow of a combo box |
+| `caret-color` | auto, color | the text cursor of a text input |
+| `caret-shape` | auto, bar, block, underscore | the shape of the text cursor |
+| `caret-animation` | auto, manual | manual keeps the text cursor from blinking |
+| `caret` | auto, color, bar, block, underscore, manual | the color, the shape and the blinking of the text cursor at once |
+| `color-scheme` | normal, light, dark, only | which side of light-dark() the element and what is in it take, and which colors its controls have, whatever theme the IDE has; light dark follows the IDE, as normal does |
+| `cursor` | auto, default, none, context-menu, help, pointer, progress, wait, cell, crosshair, text, vertical-text, alias, copy, move, no-drop, not-allowed, grab, grabbing, all-scroll, col-resize, row-resize, n-resize, e-resize, s-resize, w-resize, ne-resize, nw-resize, se-resize, sw-resize, ew-resize, ns-resize, nesw-resize, nwse-resize, zoom-in, zoom-out, url(), inherit | the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link); url() takes a picture and the point of it that clicks, with keywords after it to fall back to |
+| `pointer-events` | auto, none | none lets clicks, hovering and the wheel through to what is under the element; the values for SVG shapes mean auto here |
+| `user-select` | auto, text, none, all | text lets the user select a label's text and copy it, all selects it whole with one click; auto is the IDE's way: inputs and HTML can be selected, labels cannot |
+| `interactivity` | auto, inert | inert keeps the pointer and the keyboard off the element and everything in it |
+| `touch-action` | auto, none, manipulation, pan-x, pan-y, pan-left, pan-right, pan-up, pan-down, pinch-zoom | the ways a finger on a touch screen may scroll from the element |
+| `resize` | none, both, horizontal, vertical, inline, block | lets the user drag the bottom right corner of the element to size it |
+| `window-drag` | none, move | move lets the user drag the dialog, popup or window by the element |
+| `frame-sizing` | auto, content-height, content-width, content-block-size, content-inline-size | makes a web view as tall or as wide as the page in it |
+| `ime-mode` | auto, normal, active, inactive, disabled | whether the input method for languages such as Japanese is on when the input gets the keyboard |
+| `speak-as` | normal, spell-out, digits, literal-punctuation, no-punctuation | how a screen reader says the text: letter by letter, digit by digit, with or without its punctuation |
+| `interest-delay-start`, `interest-delay-end` | normal, ms or s | how long the pointer rests before the tooltip shows, and how long it stays after the pointer left |
+| `interest-delay` | normal, ms or s (one or two) | the two delays of a tooltip at once |
 | `scrollbar-color` | auto, color | the thumb and the track of the scroll bars, as `<thumb> <track>` |
 | `scrollbar-width` | auto, thin, none | thin makes the scroll bars narrow, none hides them |
-| `cursor` | auto, default, pointer, text, wait, progress, not-allowed, crosshair, move, grab, grabbing, inherit | the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link) |
+| `scrollbar-gutter` | auto, stable, both-edges | stable keeps the room of the scroll bar free while nothing scrolls; stable both-edges leaves as much on the other side |
+| `scroll-behavior` | auto, smooth | smooth glides to where scrollTo() and a snap go |
+| `scroll-axis-lock` | auto, none | none lets a touchpad scroll down and across at the same time |
+| `overscroll-behavior`, `overscroll-behavior-x`, `overscroll-behavior-y`, `overscroll-behavior-inline`, `overscroll-behavior-block` | auto, contain, none | contain and none keep the wheel from scrolling what is around once the end is reached |
+| `overflow-anchor` | auto, none | auto keeps what the user looks at in place when something above it grows; none leaves an element out of that, or a whole scroll pane |
+| `scroll-initial-target` | none, nearest | nearest opens the scroll pane at this element |
+| `scroll-snap-type` | none, x, y, inline, block, both, mandatory, proximity | scrolling comes to rest at the elements that have a scroll-snap-align: always, or when one is near |
+| `scroll-snap-align` | none, start, center, end | which edge of the element comes to rest at that edge of the scroll pane, down and then across |
+| `scroll-snap-stop` | normal, always | always stops at this element however hard the user scrolls |
+| `scroll-margin`, `scroll-margin-top`, `scroll-margin-right`, `scroll-margin-bottom`, `scroll-margin-left`, `scroll-margin-block`, `scroll-margin-inline`, `scroll-margin-block-start`, `scroll-margin-block-end`, `scroll-margin-inline-start`, `scroll-margin-inline-end` | px (may be negative) | the room kept around the element when it is scrolled to: by a snap, by the keyboard focus or as the initial target |
+| `scroll-padding`, `scroll-padding-top`, `scroll-padding-right`, `scroll-padding-bottom`, `scroll-padding-left`, `scroll-padding-block`, `scroll-padding-inline`, `scroll-padding-block-start`, `scroll-padding-block-end`, `scroll-padding-inline-start`, `scroll-padding-inline-end` | auto, px, % | the room at the edges of the scroll pane that an element scrolled to stays out of |
+| `print-color-adjust`, `color-adjust` | economy, exact | nothing to see: a screen always shows the colors you wrote, and an IDE prints no page |
+| `forced-color-adjust` | auto, none, preserve-parent-color | nothing to see: the IDE never puts its own colors in place of yours, whatever theme it has |
+| `dynamic-range-limit` | standard, no-limit, constrained | nothing to see: an IDE draws in the standard range, so no picture is ever brighter than the limit |
+| `all` | initial, inherit, unset, revert, revert-layer, revert-rule | sets every property of the element at once, but not its custom properties: `all: unset` takes a component's native look away |
 <!-- css-properties:end -->
 <!-- prettier-ignore-end -->
 
