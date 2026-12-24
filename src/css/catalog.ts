@@ -8,7 +8,23 @@ const KEYWORD_PATTERN = /^[a-z][a-z-]*$/u;
 const FUNCTION_PATTERN = /^[a-z-]+\(\)$/u;
 // The word itself: `preserve-parent-color` is a keyword of its own
 const COLOR_WORD = /(?<![\w-])colors?(?![\w-])/u;
-const NOT_KEYWORDS: ReadonlySet<string> = new Set(["px", "number", "color", "fr", "a family name"]);
+/** What an `accepts` text calls a kind of value, which nobody writes as a word. */
+const NOT_KEYWORDS: ReadonlySet<string> = new Set([
+  "a family name",
+  "angle",
+  "color",
+  "fr",
+  "integer",
+  "length",
+  "names",
+  "number",
+  "numbers",
+  "percentage",
+  "px",
+  "ratio",
+  "string",
+  "strings"
+]);
 const CUSTOM_VALUES = ["var()"];
 const COLOR_VALUES = [
   "light-dark()",

@@ -9,7 +9,7 @@ import { declarationProblem } from "#src/css/catalog.js";
 
 // The editor completes only what the CSS engine understands: the registry is the source, the files are generated.
 
-const UNSUPPORTED_PROPERTY = "float";
+const UNSUPPORTED_PROPERTY = "flow";
 
 const webTypesSchema = z.object({
   contributions: z.object({
@@ -61,8 +61,15 @@ test("the pseudo-classes are the selector parser's", () => {
   assert.ok(cssPseudoClasses().length > 0);
 });
 
+test("a kind of value is not offered as a word", () => {
+  const byName = new Map(cssProperties().map(property => [property.name, property.values]));
+  assert.deepEqual(byName.get("order"), ["var()"]);
+  assert.deepEqual(byName.get("aspect-ratio"), ["auto", "var()"]);
+  assert.ok(!byName.get("width")?.includes("length"));
+});
+
 test("colors offer light-dark() and keywords are completion items", () => {
   const byName = new Map(cssProperties().map(property => [property.name, property.values]));
   assert.ok(byName.get("color")?.includes("light-dark()"));
-  assert.deepEqual(byName.get("display")?.slice(0, 4), ["block", "flex", "grid", "none"]);
+  assert.deepEqual(byName.get("display")?.slice(0, 4), ["block", "inline", "inline-block", "flex"]);
 });

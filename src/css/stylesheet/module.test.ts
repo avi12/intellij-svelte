@@ -24,14 +24,14 @@ test("scope: the build adds the class to instances, to a class prop of any shape
 });
 
 test("a declaration that would be dropped fails the build, naming it and the fix", () => {
-  const css = ".row { visibility: hidden; gap: wide }";
+  const css = ".row { flow: hidden; gap: wide }";
   assert.throws(
     () =>
       stylesheetModule({
         file: "/p/a.css",
         css
       }),
-    /a\.css: \.row \{ visibility: hidden \}.*\n.*\.row \{ gap: wide \}/u
+    /a\.css: \.row \{ flow: hidden \}.*\n.*\.row \{ gap: wide \}/u
   );
   // A development run applies the rest and reports it, so one declaration does not hold back an update
   const development = stylesheetModule({
@@ -39,7 +39,7 @@ test("a declaration that would be dropped fails the build, naming it and the fix
     css,
     isDevelopment: true
   });
-  assert.match(development.warnings.join(" "), /visibility.*would do nothing/u);
+  assert.match(development.warnings.join(" "), /flow.*would do nothing/u);
   // A dependency's file is not the author's to fix, and a vendor's property is a fallback
   const dependency = stylesheetModule({
     file: "/p/node_modules/lib/a.css",
@@ -48,7 +48,7 @@ test("a declaration that would be dropped fails the build, naming it and the fix
   assert.equal(dependency.warnings.length, 2);
   const vendor = stylesheetModule({
     file: "/p/a.css",
-    css: ".row { -webkit-user-select: none }"
+    css: ".row { -webkit-touch-callout: none }"
   });
   assert.equal(vendor.warnings.length, 1);
   // A theme's properties are the IDE's
