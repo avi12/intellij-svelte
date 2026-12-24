@@ -12,11 +12,12 @@ function placeOf({ marked, path }: { marked: string; path: string }) {
     path,
     offset
   });
-  return symbol === null
-    ? null
-    : [symbol.kind, symbol.name, symbol.parent, text.slice(symbol.start, symbol.end)].filter(
-        part => part !== undefined
-      );
+  if (symbol === null) {
+    return null;
+  }
+
+  const covered = text.slice(symbol.start, symbol.end);
+  return [symbol.kind, symbol.name, symbol.parent, covered].filter(part => part !== undefined);
 }
 
 function placeIn(stylesheet: string) {
