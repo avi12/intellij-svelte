@@ -52,6 +52,8 @@ vscode-svelte): its profile also names the `package.json` alias fields and the s
   `import.meta.glob` pattern may start with one
 - `--define <name>=<expression>` (repeatable): Vite's `define`, a global name, property chain or `typeof` of one and
   the expression oxc puts in its place in every served module
+- `--target <engine>`: the engine the modules run in, as `node22.19`, `chrome138` or `es2025` (several with commas).
+  `using` and `await using` are written for one that does not parse them; without the flag the code stays as it is
 - `--module <specifier>=<file>` (repeatable): a specifier that names no package (`intellij-svelte:stylesheets`)
 
 The entry is a file `prepare` writes into the output folder. `/a/b` is read from the project root unless it names a

@@ -17,6 +17,7 @@ use crate::module_id::ModuleId;
 pub(crate) mod function_format;
 pub(crate) mod interop;
 pub(crate) mod live;
+pub(crate) mod lower;
 mod rewrite;
 
 /// The language of the text being transformed.
@@ -49,7 +50,7 @@ pub(crate) type Rewrite<'r> = dyn FnMut(&str) -> Result<String> + 'r;
 /// hashbang is left out of what is served.
 /// `JavaScript` keeps its text but for those edits, so its source map still holds; `TypeScript`
 /// is printed again, with a source map when it is served, and so is `JavaScript` that `defines`
-/// changed. The text is parsed once.
+/// changed or that has syntax the engine they name lacks. The text is parsed once.
 pub(crate) fn transform(
     id: &ModuleId,
     source: &str,
@@ -72,14 +73,17 @@ pub(crate) fn transform(
     let mut program = parsed.program;
     let is_typescript = matches!(language, Language::TypeScript | Language::Tsx);
     let mut is_defined = false;
-    let needs_scoping = is_typescript || defines.config().is_some();
+    let lowering = defines.lowering();
+    let is_lowered = lowering.applies(&program);
+    let needs_scoping = is_typescript || is_lowered || defines.config().is_some();
     if needs_scoping {
         let mut scoping = SemanticBuilder::new()
             .with_excess_capacity(2.0)
             .build(&program)
             .semantic
             .into_scoping();
-        if is_typescript {
+        let is_transformed = is_typescript || is_lowered;
+        if is_transformed {
             let mut options = TransformOptions::default();
             let settings = defines.typescript();
             options
@@ -87,6 +91,7 @@ pub(crate) fn transform(
                 .import_source
                 .clone_from(&settings.jsx_import_source);
             options.typescript.only_remove_type_imports = settings.is_verbatim;
+            lowering.apply(&mut options);
             let transformed = Transformer::new(&allocator, id.as_path(), &options)
                 .build_with_scoping(scoping, &mut program);
             if !transformed.diagnostics.is_empty() {
@@ -126,7 +131,7 @@ pub(crate) fn transform(
             edits.push((hashbang.span, String::new()));
         }
     }
-    let is_source_unchanged = !is_typescript && !is_defined;
+    let is_source_unchanged = !is_typescript && !is_lowered && !is_defined;
     if is_source_unchanged {
         return splice(source, edits).ok_or_else(|| failed(vec!["bad import position".to_owned()]));
     }
@@ -141,13 +146,10 @@ pub(crate) fn transform(
         ..CodegenOptions::default()
     };
     let printed = Codegen::new().with_options(options).build(&program);
+    let code = lower::with_helpers(printed.code);
     Ok(match printed.map {
-        Some(map) => format!(
-            "{}\n//# sourceMappingURL={}",
-            printed.code,
-            map.to_data_url()
-        ),
-        None => printed.code,
+        Some(map) => format!("{code}\n//# sourceMappingURL={}", map.to_data_url()),
+        None => code,
     })
 }
 

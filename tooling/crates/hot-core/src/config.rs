@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use oxc::transformer_plugins::ReplaceGlobalDefinesConfig;
 
+use crate::code::transform::lower::Lowering;
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
@@ -36,6 +37,7 @@ pub struct Defines {
     /// The `import.meta.env` variables a define names, which win over the environment, as in Vite.
     env_names: Box<[String]>,
     typescript: TypeScriptSettings,
+    lowering: Lowering,
 }
 
 /// What the project's `tsconfig.json` says of how `TypeScript` becomes `JavaScript`.
@@ -65,12 +67,27 @@ impl Defines {
             .map(|config| Self {
                 config: Some(config),
                 env_names,
-                typescript: TypeScriptSettings::default(),
+                ..Self::default()
             })
             .map_err(|diagnostics| {
                 let reasons: Vec<String> = diagnostics.iter().map(ToString::to_string).collect();
                 Error::Usage(format!("--define: {}", reasons.join("; ")))
             })
+    }
+
+    /// The same replacements for a host whose engine is `target` (`node22.19`, `chrome138`): finished
+    /// syntax it does not parse is written in what it does.
+    ///
+    /// # Errors
+    ///
+    /// When `target` names no engine.
+    pub fn for_engine(mut self, target: &str) -> Result<Self> {
+        self.lowering = Lowering::for_target(target)?;
+        Ok(self)
+    }
+
+    pub(crate) const fn lowering(&self) -> Lowering {
+        self.lowering
     }
 
     /// What the project's `tsconfig.json` asks, which every transform shares like the replacements.
