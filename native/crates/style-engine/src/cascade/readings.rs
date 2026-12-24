@@ -3,9 +3,11 @@
 
 use crate::cascade::apply::{Application, Run, CUSTOM_PREFIX};
 use crate::javascript::object::{JsObject, WireValue};
-use crate::values::keys::wire::{COLOR, FONT_SIZE};
+use crate::values::keys::wire::{COLOR, DIRECTION, FONT_SIZE};
 use crate::values::properties::table::cascade::ALL;
 use crate::values::units::Units;
+
+const RIGHT_TO_LEFT: &str = "rtl";
 
 const CURRENT_COLOR: &[u8] = b"currentcolor";
 /// The functions that may write a color, or its name, into a value.
@@ -122,6 +124,14 @@ impl Application<'_> {
             self.units.root_font_size = self.units.font_size;
             self.units.root_font = self.units.font;
         }
+    }
+
+    /// Finds which way the text runs, for the declarations that name a side by it.
+    pub(crate) fn rehearse_direction(&mut self, run: &Run<'_, '_>, start: &JsObject) {
+        let is_turned = |style: &JsObject| matches!(style.get(DIRECTION), Some(WireValue::Text(way)) if way == RIGHT_TO_LEFT);
+        self.is_right_to_left = self
+            .rehearsed(run, start, |property| property == DIRECTION)
+            .map_or_else(|| is_turned(start), |style| is_turned(&style));
     }
 
     /// Finds what `color` comes to, for the declarations that name `currentcolor`.

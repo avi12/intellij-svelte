@@ -12,6 +12,5 @@ pub(crate) fn text_decoration(value: &str) -> Translation {
         DECORATIONS,
         wire::TEXT_DECORATION,
         parts.first().map_or("", String::as_str),
-        false,
     )
 }

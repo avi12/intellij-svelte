@@ -4,6 +4,7 @@ mod apply;
 mod containers;
 mod index;
 mod layers;
+mod logical;
 mod matching;
 mod motion;
 mod readings;
@@ -12,7 +13,9 @@ mod substitution;
 mod surroundings;
 mod variables;
 mod wide;
+mod zoom;
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
@@ -69,6 +72,20 @@ pub struct ComputedStyle {
     pub root_font_size: Option<f64>,
     /// The rest of what the root element's font is, what `rlh` and `rch` read.
     pub root_font: Option<FontUnits>,
+    /// How many times larger `zoom` makes the element and what is in it; `None` is as it is.
+    pub zoom: Option<f64>,
+}
+
+impl ComputedStyle {
+    /// The `style` object as the host gets it.
+    pub fn sent(&self) -> Cow<'_, JsObject> {
+        self.zoomed(&self.wire)
+    }
+
+    /// `style` with every length as long as the element's `zoom` makes it.
+    pub fn zoomed<'a>(&self, style: &'a JsObject) -> Cow<'a, JsObject> {
+        zoom::sent(style, self.zoom)
+    }
 }
 
 /// What a style is computed from.
@@ -121,18 +138,39 @@ fn number_of(object: &JsObject, key: &str) -> Option<f64> {
     }
 }
 
-fn apply_aspect_ratio(wire: &mut JsObject, ratio: f64, tag: &str, problems: &mut Vec<String>) {
-    match (number_of(wire, keys::WIDTH), number_of(wire, keys::HEIGHT)) {
+// A side in px gives the other here; any other box is sized by the ratio where it is laid out.
+fn apply_aspect_ratio(wire: &mut JsObject) {
+    let Some(ratio) = number_of(wire, keys::ASPECT_RATIO) else {
+        return;
+    };
+
+    let sides = (number_of(wire, keys::WIDTH), number_of(wire, keys::HEIGHT));
+    match sides {
         (Some(width), None) => wire.insert(keys::HEIGHT, WireValue::Number(round(width / ratio))),
         (None, Some(height)) => wire.insert(keys::WIDTH, WireValue::Number(round(height * ratio))),
-        (None, None) => {
-            let written = crate::javascript::number::format_number(ratio);
-            problems.push(format!(
-                "<{tag}> has an aspect-ratio of {written} and no width or height in px to size the other side from, so it does nothing"
-            ));
-        }
+        (None, None) => return,
         (Some(_), Some(_)) => {}
     }
+
+    wire.remove(keys::ASPECT_RATIO);
+}
+
+// How many times larger the element is. A component that nobody gave a font size has the IDE's,
+// which no zoom reaches, so it is given that size here.
+fn apply_zoom(
+    wire: &mut JsObject,
+    engine_keys: &JsObject,
+    input: &Input<'_>,
+    font_size: f64,
+) -> Option<f64> {
+    let above = input.parent.and_then(|parent| parent.zoom);
+    let zoom = zoom::combined(number_of(engine_keys, engine::ZOOM), above);
+    let is_unsized = zoom.is_some() && wire.get(keys::FONT_SIZE).is_none();
+    if is_unsized {
+        wire.insert(keys::FONT_SIZE, WireValue::Number(font_size));
+    }
+
+    zoom
 }
 
 fn finite_or_zero(size: f64) -> f64 {
@@ -262,6 +300,7 @@ fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
         input: *input,
         surroundings: Surroundings::around(input),
         current_color: None,
+        is_right_to_left: false,
         units,
         inherited_font_size: units.font_size,
         inherited_font: units.font,
@@ -281,7 +320,6 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     let ancestors = input.parent.map_or(&[][..], |parent| &parent.containers);
     let mut unanswered = Vec::new();
     let matches = matching::collect(&input, Phase::Shown, ancestors, &mut unanswered);
-    let tag = input.tree.tag(input.id).unwrap_or_default();
     let units = units_of(&input, ancestors);
     let starting = input
         .rules
@@ -336,11 +374,10 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     }
 
     wire.retain(|key, _| !is_engine_key(key));
-    if let Some(ratio) = number_of(&engine_keys, engine::ASPECT_RATIO) {
-        apply_aspect_ratio(&mut wire, ratio, tag, &mut problems);
-    }
+    apply_aspect_ratio(&mut wire);
 
     wire.retain(|_, value| *value != WireValue::Null);
+    let zoom = apply_zoom(&mut wire, &engine_keys, &input, units.font_size);
     add_font_file(&mut wire, input.rules.fonts());
     if let Some(starting) = starting {
         wire.insert(keys::STARTING_STYLE, WireValue::Object(starting));
@@ -369,6 +406,7 @@ pub fn compute_style(input: Input<'_>) -> Computation {
                 .and_then(|parent| parent.root_font)
                 .unwrap_or(units.font),
         ),
+        zoom,
     };
     style.containers = own_container(&style, &input, units)
         .into_iter()

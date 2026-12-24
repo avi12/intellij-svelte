@@ -4,7 +4,6 @@ package com.avi12.intellijsvelte.ui.style
 /** Every key of the `style` attribute's object, from `WireKey` in `src/protocol/names/wire-keys.ts`. */
 internal object StyleKey {
   const val DISPLAY = "display"
-  const val DISPLAY_OUTSIDE = "displayOutside"
   const val VISIBILITY = "visibility"
   const val FLEX_DIRECTION = "flexDirection"
   const val FLEX_GROW = "flexGrow"

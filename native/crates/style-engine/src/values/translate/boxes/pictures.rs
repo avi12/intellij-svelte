@@ -24,7 +24,7 @@ const PAINTS: [&str; 3] = ["fill", "stroke", "markers"];
 
 /// `object-fit`: how the picture fills the box of its component.
 pub(crate) fn object_fit(value: &str) -> Translation {
-    keyword(FITS, wire::OBJECT_FIT, value, false)
+    keyword(FITS, wire::OBJECT_FIT, value)
 }
 
 /// `object-position`: where in the box it sits.
@@ -62,12 +62,12 @@ pub(crate) fn object_view_box(value: &str) -> Translation {
 
 /// `image-rendering`: whether an enlarged picture is smoothed or shows its pixels.
 pub(crate) fn image_rendering(value: &str) -> Translation {
-    keyword(RENDERINGS, wire::IMAGE_RENDERING, value, false)
+    keyword(RENDERINGS, wire::IMAGE_RENDERING, value)
 }
 
 /// `image-orientation`: whether a photo is turned as the camera noted.
 pub(crate) fn image_orientation(value: &str) -> Translation {
-    keyword(ORIENTATIONS, wire::IMAGE_ORIENTATION, value, false)
+    keyword(ORIENTATIONS, wire::IMAGE_ORIENTATION, value)
 }
 
 // A color, or none: what an SVG's shapes are filled or outlined with.
@@ -123,7 +123,7 @@ pub(crate) fn fill_opacity(value: &str) -> Translation {
 
 /// `fill-rule`: what of a shape that crosses itself is inside.
 pub(crate) fn fill_rule(value: &str) -> Translation {
-    keyword(FILL_RULES, wire::FILL_RULE, value, false)
+    keyword(FILL_RULES, wire::FILL_RULE, value)
 }
 
 /// `stroke` and `stroke-color`: the color of an SVG's lines.
@@ -143,12 +143,12 @@ pub(crate) fn stroke_width(value: &str) -> Translation {
 
 /// `stroke-linecap`: how a line ends.
 pub(crate) fn stroke_linecap(value: &str) -> Translation {
-    keyword(LINE_CAPS, wire::STROKE_LINECAP, value, false)
+    keyword(LINE_CAPS, wire::STROKE_LINECAP, value)
 }
 
 /// `stroke-linejoin`: how two lines meet.
 pub(crate) fn stroke_linejoin(value: &str) -> Translation {
-    keyword(LINE_JOINS, wire::STROKE_LINEJOIN, value, false)
+    keyword(LINE_JOINS, wire::STROKE_LINEJOIN, value)
 }
 
 /// `stroke-miterlimit`: how long the point of a sharp corner may be.

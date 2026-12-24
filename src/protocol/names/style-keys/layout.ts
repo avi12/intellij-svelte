@@ -1,7 +1,6 @@
 /** Flex layout, sizes, spacing and alignment: the keys of the `style` attribute's object that carry them. */
 export const LAYOUT_KEYS = {
   DISPLAY: "display",
-  DISPLAY_OUTSIDE: "displayOutside",
   VISIBILITY: "visibility",
   FLEX_DIRECTION: "flexDirection",
   FLEX_GROW: "flexGrow",

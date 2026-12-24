@@ -3,8 +3,9 @@
 pub(crate) mod boxes;
 mod containers;
 pub(crate) mod images;
+mod impossible;
 mod interaction;
-mod layout;
+pub(crate) mod layout;
 mod paint;
 mod placement;
 pub(crate) mod position;
@@ -14,38 +15,28 @@ pub(crate) mod text;
 use crate::javascript::number::js_trim;
 use crate::javascript::object::JsObject;
 use crate::javascript::object::WireValue;
-use crate::values::value::parse_length;
 use crate::values::Translation;
 
 pub(crate) use boxes::shadows::text_shadow;
 pub(crate) use containers::container;
 pub(crate) use containers::container_name;
 pub(crate) use containers::container_type;
+pub(crate) use impossible::impossible_value;
 pub(crate) use interaction::cursor;
 pub(crate) use interaction::scrollbar_color;
 pub(crate) use interaction::SCROLLBAR_WIDTHS;
-pub(crate) use layout::align_self;
-pub(crate) use layout::aspect_ratio;
-pub(crate) use layout::box_sides;
-pub(crate) use layout::grid_columns;
-pub(crate) use layout::grid_rows;
-pub(crate) use layout::pair;
-pub(crate) use layout::size;
-pub(crate) use layout::{flex, flex_grow, flex_shrink};
+pub(crate) use layout::sides::{sides, Spacing};
+pub(crate) use layout::sizes::size;
 pub(crate) use paint::color;
-pub(crate) use placement::flex_flow;
-pub(crate) use placement::flex_wrap;
 pub(crate) use placement::grid_area;
+pub(crate) use placement::grid_columns;
+pub(crate) use placement::grid_rows;
 pub(crate) use placement::grid_template_areas;
-pub(crate) use placement::impossible_value;
 pub(crate) use placement::inset;
 pub(crate) use placement::inset_block;
 pub(crate) use placement::inset_inline;
 pub(crate) use placement::offset;
 pub(crate) use placement::order;
-pub(crate) use placement::overflow;
-pub(crate) use placement::overflow_x;
-pub(crate) use placement::overflow_y;
 pub(crate) use placement::position;
 pub(crate) use placement::z_index;
 pub(crate) use text::content;
@@ -61,21 +52,11 @@ pub(crate) use text::word_spacing;
 
 const MAX_BOX_VALUES: usize = 4;
 
-const LEFT_SIDE: usize = 3;
-
 const MAX_GAP_VALUES: usize = 2;
 
 const CONTAINER_NAME_MAX: usize = 4;
 
 const AUTO: &str = "auto";
-
-pub(crate) const DISPLAYS: &[&str] = &["block", "flex", "grid", "none"];
-
-pub(crate) const DIRECTIONS: &[&str] = &["row", "column"];
-
-pub(crate) const ALIGNS: &[&str] = &["start", "center", "end", "stretch"];
-
-pub(crate) const JUSTIFIES: &[&str] = &["start", "center", "end"];
 
 pub(crate) const FONT_STYLES: &[&str] = &["normal", "italic"];
 
@@ -86,12 +67,6 @@ pub(crate) const TEXT_ALIGNS: &[&str] = &["start", "center", "end", "left", "rig
 pub(crate) const WHITE_SPACES: &[&str] = &["normal", "pre-wrap", "pre", "nowrap"];
 
 const CONTAINER_TYPES: &[&str] = &["normal", "size", "inline-size", "scroll-state"];
-
-const ALIGNMENT_ALIASES: [(&str, &str); 3] = [
-    ("flex-start", "start"),
-    ("flex-end", "end"),
-    ("normal", "start"),
-];
 
 const GENERIC_FAMILIES: [(&str, &str); 3] = [
     ("monospace", "Monospaced"),
@@ -109,30 +84,11 @@ fn single(key: &'static str, value: WireValue) -> Translation {
     Ok(object)
 }
 
-/// A length in px, never negative.
-pub(crate) fn pixels(key: &'static str, value: &str) -> Translation {
-    match parse_length(value) {
-        Some(length) if length >= 0.0 => single(key, WireValue::Number(length)),
-        _ => Err(format!(
-            "\"{value}\" is not a length in px (a size is \"0\" or a number of px)"
-        )),
-    }
-}
-
-/// One keyword of a list, through the aliases when `is_aligned`.
-pub(crate) fn keyword(
-    list: &[&str],
-    key: &'static str,
-    value: &str,
-    is_aligned: bool,
-) -> Translation {
+/// One keyword of a list.
+pub(crate) fn keyword(list: &[&str], key: &'static str, value: &str) -> Translation {
     let lower = js_trim(value).to_lowercase();
-    let aliased = ALIGNMENT_ALIASES
-        .iter()
-        .find(|(alias, _)| is_aligned && *alias == lower)
-        .map_or(lower.as_str(), |(_, target)| *target);
-    if list.contains(&aliased) {
-        return single(key, WireValue::Text(aliased.to_owned()));
+    if list.contains(&lower.as_str()) {
+        return single(key, WireValue::Text(lower));
     }
 
     Err(format!(

@@ -10,12 +10,10 @@ pub(crate) mod wide;
 use crate::values::keys::engine;
 use crate::values::keys::wire;
 use crate::values::properties::table::PROPERTIES;
-use crate::values::translate::box_sides;
 use crate::values::translate::color;
 use crate::values::translate::keyword;
-use crate::values::translate::pair;
-use crate::values::translate::pixels;
 use crate::values::translate::size;
+use crate::values::translate::{sides, Spacing};
 use crate::values::Translation;
 use std::sync::LazyLock;
 
@@ -113,28 +111,11 @@ const BORDER_COLORED: &[&str] = &[
 
 const SCROLLING: &[&str] = &["scroll-pane", "list", "text-area"];
 
-const PADDING: [&str; 4] = [
-    wire::PADDING_TOP,
-    wire::PADDING_RIGHT,
-    wire::PADDING_BOTTOM,
-    wire::PADDING_LEFT,
-];
-
-const MARGIN: [&str; 4] = [
-    wire::MARGIN_TOP,
-    wire::MARGIN_RIGHT,
-    wire::MARGIN_BOTTOM,
-    wire::MARGIN_LEFT,
-];
-
 /// How a property's value becomes style keys.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Translator {
     Keyword(&'static [&'static str], &'static str),
-    Aligned(&'static [&'static str], &'static str),
-    Pixels(&'static str),
-    Box([&'static str; 4]),
-    Pair([&'static str; 2]),
+    Sides(Spacing, &'static [&'static str]),
     Size(&'static str, Option<&'static str>),
     Color(&'static str),
     Function(fn(&str) -> Translation),
@@ -156,11 +137,8 @@ impl Property {
     /// Translates a value (with `var()` and the functions already worked out) to style keys.
     pub fn translate(&self, value: &str) -> Translation {
         match self.translator {
-            Translator::Keyword(list, key) => keyword(list, key, value, false),
-            Translator::Aligned(list, key) => keyword(list, key, value, true),
-            Translator::Pixels(key) => pixels(key, value),
-            Translator::Box(keys) => box_sides(&keys, value),
-            Translator::Pair(keys) => pair(keys, value),
+            Translator::Keyword(list, key) => keyword(list, key, value),
+            Translator::Sides(spacing, keys) => sides(spacing, keys, value),
             Translator::Size(key, percent_key) => size(key, percent_key, value),
             Translator::Color(key) => color(key, value),
             Translator::Function(translate) => translate(value),

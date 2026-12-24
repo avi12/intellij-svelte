@@ -3,6 +3,7 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 
+use crate::cascade::logical::turned;
 use crate::cascade::matching::{Match, Source};
 use crate::cascade::substitution::Substitution;
 use crate::cascade::surroundings::Surroundings;
@@ -30,6 +31,8 @@ pub(crate) struct Application<'a> {
     pub(crate) surroundings: Surroundings<'a>,
     /// The text color `currentcolor` stands for; in `color` itself it is the inherited one.
     pub(crate) current_color: Option<String>,
+    /// Whether its text runs from right to left, so what a logical property names is on the other side.
+    pub(crate) is_right_to_left: bool,
     pub(crate) units: Units,
     /// The parent's font size, what `em` in `font-size` and `font` reads.
     pub(crate) inherited_font_size: f64,
@@ -258,6 +261,11 @@ impl Application<'_> {
             Written::Keys(keys) => {
                 let sides = overruled_by(property);
                 wire.retain(|key, _| !sides.iter().any(|side| side.contains(&key)));
+                let keys = if self.is_right_to_left {
+                    turned(property, keys)
+                } else {
+                    keys
+                };
                 wire.assign(&keys);
             }
         }
@@ -280,6 +288,7 @@ impl Application<'_> {
         let mut wire = heritage.start();
         self.rehearse_font(&run, &wire);
         self.rehearse_color(&run, &wire);
+        self.rehearse_direction(&run, &wire);
         // As on the web, `var()` reads the element's own custom properties, wherever they are set.
         for is_custom_turn in [true, false] {
             for (i_found, found) in run.own.iter().enumerate() {

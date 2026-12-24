@@ -1,5 +1,6 @@
 //! Fonts, text and generated content.
 
+use crate::javascript::object::{JsObject, WireValue};
 use crate::values::keys::wire;
 use crate::values::properties::inherited;
 use crate::values::properties::on;
@@ -9,6 +10,7 @@ use crate::values::properties::table::ImpossibleRow;
 use crate::values::properties::Property;
 use crate::values::properties::ALIGNABLE;
 use crate::values::properties::DECORATED;
+use crate::values::read::length;
 use crate::values::translate::content;
 use crate::values::translate::font;
 use crate::values::translate::font_family;
@@ -23,8 +25,18 @@ use crate::values::translate::word_spacing;
 use crate::values::translate::FONT_STYLES;
 use crate::values::translate::TEXT_ALIGNS;
 use crate::values::translate::WHITE_SPACES;
+use crate::values::Translation;
 
-use crate::values::properties::Translator::{Color, Function, Keyword, Pixels};
+use crate::values::properties::Translator::{Color, Function, Keyword};
+
+fn font_size(value: &str) -> Translation {
+    let size = length(value).filter(|size| *size >= 0.0).ok_or_else(|| {
+        format!("\"{value}\" is not a length in px (a size is \"0\" or a number of px)")
+    })?;
+    let mut object = JsObject::new();
+    object.insert(wire::FONT_SIZE, WireValue::Number(size));
+    Ok(object)
+}
 
 pub(super) const ROWS: &[(&str, Property)] = &[
     ("color", inherited(&[wire::COLOR], Color(wire::COLOR))),
@@ -34,7 +46,7 @@ pub(super) const ROWS: &[(&str, Property)] = &[
     ),
     (
         "font-size",
-        inherited(&[wire::FONT_SIZE], Pixels(wire::FONT_SIZE)),
+        inherited(&[wire::FONT_SIZE], Function(font_size)),
     ),
     (
         "font-style",

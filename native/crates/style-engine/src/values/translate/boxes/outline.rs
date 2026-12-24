@@ -30,7 +30,7 @@ pub(crate) fn outline_width(value: &str) -> Translation {
 
 /// `outline-style`: how the outline's line is drawn.
 pub(crate) fn outline_style(value: &str) -> Translation {
-    keyword(OUTLINE_STYLES, wire::OUTLINE_STYLE, value, false)
+    keyword(OUTLINE_STYLES, wire::OUTLINE_STYLE, value)
 }
 
 // No key is the color of the text, or of the focus ring when the style is `auto`.

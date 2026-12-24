@@ -10,7 +10,6 @@ use crate::values::keys::wire;
 use crate::values::translate::keyword;
 use crate::values::translate::single;
 use crate::values::translate::AUTO;
-use crate::values::translate::DIRECTIONS;
 use crate::values::translate::MAX_BOX_VALUES;
 use crate::values::translate::MAX_GAP_VALUES;
 use crate::values::value::parse_length;
@@ -18,133 +17,14 @@ use crate::values::value::split_value;
 use crate::values::Translation;
 
 /// The values of `position` the host lays out.
-pub(crate) const POSITIONS: &[&str] = &["static", "relative", "absolute"];
-
-/// The values of `flex-wrap`.
-pub(crate) const WRAPS: &[&str] = &["nowrap", "wrap", "wrap-reverse"];
-
-/// The values of `overflow` that Swing already does: it clips every child to its parent.
-const CLIPPED: &[&str] = &["hidden", "clip"];
+pub(crate) const POSITIONS: &[&str] = &["static", "relative", "absolute", "fixed", "sticky"];
 
 /// The four offsets, in the order `inset` lists them.
 pub(crate) const OFFSETS: [&str; 4] = [wire::TOP, wire::RIGHT, wire::BOTTOM, wire::LEFT];
 
-/// A value web CSS has that cannot work in an IDE panel, and why: the build warns and goes on.
-pub(crate) const IMPOSSIBLE_VALUES: [(&str, &str, &str); 8] = [
-    (
-        "position",
-        "fixed",
-        "a plugin's UI lives inside an IDE panel, not a page with a viewport (write position: absolute, which places it in its panel)",
-    ),
-    (
-        "position",
-        "sticky",
-        "a Swing scroll pane moves its content as one picture, so no child can hold still in it",
-    ),
-    (
-        "overflow",
-        "visible",
-        "Swing clips every element to its own bounds, so overflowing content is cut as with hidden",
-    ),
-    (
-        "overflow",
-        "scroll",
-        "a panel cannot scroll by itself in Swing: put the content in a scroll pane element",
-    ),
-    (
-        "overflow-x",
-        "visible",
-        "Swing clips every element to its own bounds, so overflowing content is cut as with hidden",
-    ),
-    (
-        "overflow-x",
-        "scroll",
-        "a panel cannot scroll by itself in Swing: put the content in a scroll pane element",
-    ),
-    (
-        "overflow-y",
-        "visible",
-        "Swing clips every element to its own bounds, so overflowing content is cut as with hidden",
-    ),
-    (
-        "overflow-y",
-        "scroll",
-        "a panel cannot scroll by itself in Swing: put the content in a scroll pane element",
-    ),
-];
-
-/// Why this value of the property cannot work here, if it cannot: any of its words may be why.
-pub(crate) fn impossible_value(property: &str, value: &str) -> Option<&'static str> {
-    split_value(value)
-        .iter()
-        .find_map(|part| impossible_word(property, part))
-}
-
-fn impossible_word(property: &str, word: &str) -> Option<&'static str> {
-    let lower = word.to_lowercase();
-    // `auto` scrolls when the content is larger, so it is explained as scroll is.
-    let is_property_starts_with_overflow = property.starts_with("overflow") && lower == AUTO;
-    let lookup = if is_property_starts_with_overflow {
-        "scroll"
-    } else {
-        lower.as_str()
-    };
-    IMPOSSIBLE_VALUES
-        .iter()
-        .find(|(name, impossible, _)| *name == property && *impossible == lookup)
-        .map(|(_, _, reason)| *reason)
-}
-
-fn refused(property: &str, value: &str) -> Option<String> {
-    impossible_value(property, value)
-        .map(|reason| format!("\"{value}\" cannot work here: {reason}"))
-}
-
-/// `position`: static, relative or absolute; fixed and sticky are explained.
+/// `position`.
 pub(crate) fn position(value: &str) -> Translation {
-    if let Some(reason) = refused("position", value) {
-        return Err(reason);
-    }
-
-    keyword(POSITIONS, wire::POSITION, value, false)
-}
-
-fn overflow_of(property: &str, value: &str) -> Translation {
-    for part in split_value(value) {
-        if let Some(reason) = refused(property, &part) {
-            return Err(reason);
-        }
-
-        let is_clipped = CLIPPED.contains(&part.to_lowercase().as_str());
-        if !is_clipped {
-            return Err(format!(
-                "\"{part}\" is not supported (supported: hidden, clip)"
-            ));
-        }
-    }
-
-    // Swing clips every child to its parent already: nothing to send.
-    Ok(JsObject::new())
-}
-
-/// `overflow`: one or two of hidden and clip, which Swing does already.
-pub(crate) fn overflow(value: &str) -> Translation {
-    let count = split_value(value).len();
-    if !(1..=MAX_GAP_VALUES).contains(&count) {
-        return Err(format!("\"{value}\" is not one or two overflow keywords"));
-    }
-
-    overflow_of("overflow", value)
-}
-
-/// `overflow-x`.
-pub(crate) fn overflow_x(value: &str) -> Translation {
-    overflow_of("overflow-x", value)
-}
-
-/// `overflow-y`.
-pub(crate) fn overflow_y(value: &str) -> Translation {
-    overflow_of("overflow-y", value)
+    keyword(POSITIONS, wire::POSITION, value)
 }
 
 // One offset: a length in px that may be negative, or `auto` (none).
@@ -239,38 +119,6 @@ pub(crate) fn order(value: &str) -> Translation {
     )
 }
 
-/// `flex-wrap`.
-pub(crate) fn flex_wrap(value: &str) -> Translation {
-    keyword(WRAPS, wire::FLEX_WRAP, value, false)
-}
-
-/// `flex-flow`: a direction, a wrap, or both.
-pub(crate) fn flex_flow(value: &str) -> Translation {
-    let mut object = JsObject::new();
-    let parts = split_value(value);
-    let is_count_valid = (1..=MAX_GAP_VALUES).contains(&parts.len());
-    if !is_count_valid {
-        return Err(format!("\"{value}\" is not a direction and a wrap"));
-    }
-
-    for part in &parts {
-        let lower = part.to_lowercase();
-        if WRAPS.contains(&lower.as_str()) {
-            object.insert(wire::FLEX_WRAP, WireValue::Text(lower));
-            continue;
-        }
-
-        let direction = keyword(DIRECTIONS, wire::FLEX_DIRECTION, part, false).map_err(|_| {
-            format!(
-                "\"{part}\" is not supported (supported: row, column, nowrap, wrap, wrap-reverse)"
-            )
-        })?;
-        object.assign(&direction);
-    }
-
-    Ok(object)
-}
-
 /// `grid-template-areas`: one quoted row of names each, every row as wide; `none` takes it out.
 pub(crate) fn grid_template_areas(value: &str) -> Translation {
     let is_none = js_trim(value).to_lowercase() == "none";
@@ -333,4 +181,65 @@ pub(crate) fn grid_area(value: &str) -> Translation {
     }
 
     single(wire::GRID_AREA, WireValue::Text(text.to_owned()))
+}
+
+fn is_track(track: &str) -> bool {
+    track == AUTO
+        || track
+            .strip_suffix("fr")
+            .is_some_and(|amount| is_decimal(amount, false))
+}
+
+// `repeat(3, 1fr)`: the count and the track.
+fn repeat_of(part: &str) -> Option<(f64, &str)> {
+    let inner = part.strip_prefix("repeat(")?.strip_suffix(')')?;
+    if inner.contains(')') {
+        return None;
+    }
+
+    let (count, track) = inner.split_once(',')?;
+    let count = js_trim(count);
+    let track = js_trim(track);
+    let is_count = !count.is_empty() && count.bytes().all(|byte| byte.is_ascii_digit());
+    (is_count && !track.is_empty()).then(|| (js_number(count), track))
+}
+
+/// `grid-template-columns`: shares of the width, written out one per column.
+pub(crate) fn grid_columns(value: &str) -> Translation {
+    grid_tracks(wire::GRID_COLUMNS, "column", value)
+}
+
+/// `grid-template-rows`: shares of the height, written out one per row.
+pub(crate) fn grid_rows(value: &str) -> Translation {
+    grid_tracks(wire::GRID_ROWS, "row", value)
+}
+
+fn grid_tracks(key: &'static str, noun: &str, value: &str) -> Translation {
+    let mut tracks = Vec::new();
+    for part in split_value(value) {
+        let (count, track) = repeat_of(&part).unwrap_or((1.0, part.as_str()));
+        let is_unusable = !is_track(track) || count < 1.0;
+        if is_unusable {
+            return Err(format!(
+                "\"{part}\" is not supported (supported: \"<n>fr\", \"auto\" and \"repeat(<count>, <n>fr|auto)\")"
+            ));
+        }
+
+        let mut written = 0.0;
+        loop {
+            let is_short = written < count;
+            if !is_short {
+                break;
+            }
+
+            tracks.push(track.to_owned());
+            written += 1.0;
+        }
+    }
+
+    if tracks.is_empty() {
+        return Err(format!("no {noun} was given"));
+    }
+
+    single(key, WireValue::List(tracks))
 }

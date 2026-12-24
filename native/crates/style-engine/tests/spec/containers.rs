@@ -1,4 +1,4 @@
-//! `@container`, `@scope`, `:has()` in a sheet and `aspect-ratio`.
+//! `@container`, `@scope`, and `:has()` in a sheet.
 
 use std::collections::HashMap;
 
@@ -274,28 +274,6 @@ fn a_scope_has_a_root_a_scope_pseudo_class_and_a_limit() {
     assert_eq!(styled(css, &dom, below).get("rowGap"), None);
     assert_eq!(styled(css, &dom, outside).get("rowGap"), None);
     assert_eq!(styled(css, &dom, card)["marginTop"], 3);
-}
-
-#[test]
-fn aspect_ratio_sizes_the_missing_side_and_a_box_with_neither_is_warned() {
-    let mut dom = Dom::default();
-    let style = json!({"style": "aspect-ratio: 16 / 9; width: 320px"});
-    let wide = dom.add("panel", &style, None);
-    let tall = dom.classed("panel", "t", None);
-    let resolved = styled("", &dom, wide);
-    assert_eq!(resolved["height"], 180);
-    assert_eq!(resolved.get("aspectRatio"), None);
-    assert_eq!(
-        styled(".t { aspect-ratio: 0.5; height: 100px }", &dom, tall)["width"],
-        50
-    );
-    let warned = Styling::from_css(".t { aspect-ratio: 2 }").compute(&dom, tall);
-    contains(
-        &warned.problems.join(","),
-        "aspect-ratio of 2 and no width or height in px",
-    );
-    contains(&explained("aspect-ratio", "wide"), "is not a ratio");
-    assert_eq!(explain_declaration("aspect-ratio", "auto 4 / 3"), None);
 }
 
 #[test]

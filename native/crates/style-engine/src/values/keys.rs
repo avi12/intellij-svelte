@@ -8,8 +8,8 @@ pub mod engine {
     pub const CONTAINER_TYPE: &str = "containerType";
     /// `containerName`.
     pub const CONTAINER_NAME: &str = "containerName";
-    /// `aspectRatio`.
-    pub const ASPECT_RATIO: &str = "aspectRatio";
+    /// `zoom`.
+    pub const ZOOM: &str = "zoom";
     /// `animationName`.
     pub const ANIMATION_NAME: &str = "animationName";
     /// `transitionProperty`.
@@ -27,7 +27,7 @@ pub mod engine {
     pub(crate) const ALL: [&str; 9] = [
         CONTAINER_TYPE,
         CONTAINER_NAME,
-        ASPECT_RATIO,
+        ZOOM,
         ANIMATION_NAME,
         TRANSITION_PROPERTY,
         TRANSITION_DURATION,

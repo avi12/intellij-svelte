@@ -4,8 +4,6 @@
 
 /// `display`.
 pub const DISPLAY: &str = "display";
-/// `displayOutside`.
-pub const DISPLAY_OUTSIDE: &str = "displayOutside";
 /// `visibility`.
 pub const VISIBILITY: &str = "visibility";
 /// `flexDirection`.

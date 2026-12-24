@@ -201,7 +201,7 @@ pub(crate) fn mask_border_source(value: &str) -> Translation {
 
 /// `mask-border-mode`: whether the picture's opacity or its lightness counts.
 pub(crate) fn mask_border_mode(value: &str) -> Translation {
-    keyword(&MODES, wire::MASK_BORDER_MODE, value, false)
+    keyword(&MODES, wire::MASK_BORDER_MODE, value)
 }
 
 // The words of a shorthand by what they say; the three lists of lengths stand around slashes.

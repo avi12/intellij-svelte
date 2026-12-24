@@ -247,17 +247,17 @@ pub(crate) fn transform_origin(value: &str) -> Translation {
 
 /// `transform-box`: what the origin and the shares of a transform are measured against.
 pub(crate) fn transform_box(value: &str) -> Translation {
-    keyword(BOXES, wire::TRANSFORM_BOX, value, false)
+    keyword(BOXES, wire::TRANSFORM_BOX, value)
 }
 
 /// `transform-style`: whether what is inside turns with the element in one space.
 pub(crate) fn transform_style(value: &str) -> Translation {
-    keyword(STYLES, wire::TRANSFORM_STYLE, value, false)
+    keyword(STYLES, wire::TRANSFORM_STYLE, value)
 }
 
 /// `backface-visibility`: whether the element shows when it is turned away.
 pub(crate) fn backface_visibility(value: &str) -> Translation {
-    keyword(VISIBILITIES, wire::BACKFACE_VISIBILITY, value, false)
+    keyword(VISIBILITIES, wire::BACKFACE_VISIBILITY, value)
 }
 
 /// `perspective`: how far the eye is from what is inside the element.

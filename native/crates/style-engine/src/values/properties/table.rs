@@ -10,9 +10,9 @@ macro_rules! sized {
     };
 }
 
-macro_rules! side {
-    ($key:expr) => {
-        plain(&[$key], Translator::Pixels($key))
+macro_rules! spaced {
+    ($spacing:ident, $($key:expr),+) => {
+        plain(&[$($key),+], Translator::Sides(Spacing::$spacing, &[$($key),+]))
     };
 }
 

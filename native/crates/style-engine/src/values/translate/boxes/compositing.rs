@@ -40,10 +40,10 @@ pub(crate) fn opacity(value: &str) -> Translation {
 /// `mix-blend-mode`: how the element mixes with what its panel painted before it.
 pub(crate) fn mix_blend_mode(value: &str) -> Translation {
     let modes: Vec<&str> = BLEND_MODES.iter().chain(&ADDING_MODES).copied().collect();
-    keyword(&modes, wire::MIX_BLEND_MODE, value, false)
+    keyword(&modes, wire::MIX_BLEND_MODE, value)
 }
 
 /// `isolation`: `isolate` keeps what is inside from mixing with what is behind.
 pub(crate) fn isolation(value: &str) -> Translation {
-    keyword(ISOLATIONS, wire::ISOLATION, value, false)
+    keyword(ISOLATIONS, wire::ISOLATION, value)
 }

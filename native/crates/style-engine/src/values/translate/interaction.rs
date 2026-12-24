@@ -68,5 +68,5 @@ pub(crate) fn cursor(value: &str) -> Translation {
         return Ok(JsObject::new());
     }
 
-    keyword(CURSORS, wire::CURSOR, value, false)
+    keyword(CURSORS, wire::CURSOR, value)
 }

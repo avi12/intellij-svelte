@@ -137,7 +137,7 @@ impl Engine {
             out.containers.push(id);
         }
 
-        let json = style.wire.to_json();
+        let json = style.sent().to_json();
         let before = self.sent.get(&id).map_or(EMPTY_STYLE, String::as_str);
         let has_changed = before != json;
         if has_changed {

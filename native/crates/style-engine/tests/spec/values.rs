@@ -47,19 +47,25 @@ fn layout_sizes_grid_flex_shorthand_and_auto_resetting_a_size() {
     let wire = |css: &str| styled(&format!("panel {{ {css} }}"), &dom, panel);
     assert_eq!(
         wire("display: flex; flex-direction: column; align-items: flex-start; justify-content: center"),
-        json!({"display": "flex", "flexDirection": "column", "alignItems": "start", "justifyContent": "center"})
+        json!({"display": "flex", "flexDirection": "column", "alignItems": "flex-start", "justifyContent": "center"})
     );
     assert_eq!(
         wire("grid-template-columns: 1fr repeat(2, 2fr) auto"),
         json!({"gridColumns": ["1fr", "2fr", "2fr", "auto"]})
     );
-    assert_eq!(wire("flex: 1 1 0"), json!({"flexGrow": 1, "flexShrink": 1}));
+    assert_eq!(
+        wire("flex: 1 1 0"),
+        json!({"flexGrow": 1, "flexShrink": 1, "flexBasis": 0})
+    );
     assert_eq!(wire("flex: none"), json!({"flexGrow": 0, "flexShrink": 0}));
     assert_eq!(
         wire("flex: 2 0 auto"),
         json!({"flexGrow": 2, "flexShrink": 0})
     );
-    assert_eq!(wire("flex: 1"), json!({"flexGrow": 1, "flexShrink": 1}));
+    assert_eq!(
+        wire("flex: 1"),
+        json!({"flexGrow": 1, "flexShrink": 1, "flexBasis": "0%"})
+    );
     assert_eq!(wire("flex-shrink: 0"), json!({"flexShrink": 0}));
     assert_eq!(wire("flex-grow: 3"), json!({"flexGrow": 3}));
     assert_eq!(
@@ -88,10 +94,13 @@ fn declarations_the_host_cannot_use_are_explained_by_property_and_value() {
         "\"float\" is not supported (the README lists",
     );
     contains(
-        &explained("display", "inline"),
-        "\"inline\" is not supported (supported: block, flex, grid, none)",
+        &explained("display", "sideways"),
+        "\"sideways\" is not supported (supported: block, inline,",
     );
-    contains(&explained("gap", "1fr"), "not one or two lengths in px");
+    contains(
+        &explained("gap", "1fr"),
+        "is not a length or a percentage, zero or more",
+    );
     assert_eq!(explain_declaration("gap", "var(--g)"), None);
     assert_eq!(explain_declaration("--anything", "1rem"), None);
     assert_eq!(explain_declaration("padding", "4px"), None);
@@ -114,7 +123,7 @@ fn cursor_sends_its_keyword_inherit_keeps_the_inherited_one_and_a_bad_value_is_e
     contains(&explained("cursor", "hand"), "\"hand\" is not supported");
     assert_eq!(explain_declaration("flex-shrink", "0"), None);
     contains(&explained("flex-shrink", "-1"), "\"-1\" is not supported");
-    contains(&explained("flex", "1 1 10px"), "is not supported");
+    contains(&explained("flex", "1 1 10fr"), "is not supported");
 }
 
 #[test]
@@ -204,21 +213,12 @@ fn grid_rows_and_named_areas_reach_the_host() {
 
 #[test]
 fn values_that_cannot_work_in_a_panel_are_explained_and_tolerated() {
+    contains(&explained("display", "ruby"), "Swing cannot set small text");
     contains(
-        &explained("position", "fixed"),
-        "not a page with a viewport",
-    );
-    contains(&explained("position", "sticky"), "no child can hold still");
-    contains(
-        &explained("overflow", "hidden auto"),
-        "put the content in a scroll pane",
-    );
-    contains(
-        &explained("overflow-x", "visible"),
+        &explained("overflow", "hidden visible"),
         "Swing clips every element",
     );
-    assert_eq!(explain_declaration("overflow", "clip"), None);
-    let problems = stylesheet_problems(".a { position: sticky; overflow: scroll }", "a.css", None);
+    let problems = stylesheet_problems(".a { display: ruby } .b { display: math }", "a.css", None);
     assert_eq!(problems.errors.len(), 0);
     assert_eq!(problems.warnings.len(), 2);
 }

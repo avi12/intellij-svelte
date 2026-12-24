@@ -45,7 +45,7 @@ pub(crate) fn line_height(value: &str) -> Translation {
 
 /// `text-transform`: the case the text is shown in.
 pub(crate) fn text_transform(value: &str) -> Translation {
-    keyword(TRANSFORMS, wire::TEXT_TRANSFORM, value, false)
+    keyword(TRANSFORMS, wire::TEXT_TRANSFORM, value)
 }
 
 /// `word-spacing`: `normal`, or a length in px that widens the spaces.

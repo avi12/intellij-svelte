@@ -48,7 +48,7 @@ fn a_width_takes_a_percent_which_clears_the_px_key_and_the_other_way_round() {
         json!({"width": null, "widthPercent": null})
     );
     assert_eq!(translated("height", "40px"), json!({"height": 40}));
-    contains(&refused("height", "50%"), "not a length in px");
+    assert_eq!(translated("height", "50%"), json!({"height": "50%"}));
 }
 
 #[test]
@@ -58,17 +58,17 @@ fn a_later_width_in_px_wins_over_an_earlier_percent() {
 }
 
 #[test]
-fn align_self_takes_the_alignments_flex_aliases_and_auto() {
+fn align_self_takes_the_alignments_and_auto() {
     assert_eq!(
         translated("align-self", "center"),
         json!({"alignSelf": "center"})
     );
     assert_eq!(
         translated("align-self", "flex-end"),
-        json!({"alignSelf": "end"})
+        json!({"alignSelf": "flex-end"})
     );
     assert_eq!(translated("align-self", "auto"), json!({"alignSelf": null}));
-    contains(&refused("align-self", "baseline"), "not supported");
+    contains(&refused("align-self", "space-around"), "not supported");
 }
 
 #[test]
