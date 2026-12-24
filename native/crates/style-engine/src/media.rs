@@ -2,14 +2,17 @@
 
 mod feature;
 mod parse;
+mod scroll;
 mod style;
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use crate::environment::{Environment, HostEnvironment};
+use crate::selectors::parts::HostStates;
 use crate::values::units::Units;
 use feature::{Feature, Kind, Reading};
+use scroll::ScrollTest;
 
 pub use parse::{parse_container_query, parse_media_query, parse_media_query_with};
 pub(crate) use parse::{parse_custom_media, parse_if_condition};
@@ -63,6 +66,8 @@ pub(crate) enum Test {
     Range(Feature, Vec<Operand>, Vec<Comparison>),
     /// `style(...)`.
     Style(StyleTest),
+    /// `scroll-state(...)`.
+    Scroll(ScrollTest),
     /// `media(...)` in an `if()`.
     Media(MediaQuery),
     Group {
@@ -80,6 +85,8 @@ pub(crate) struct Asked<'a> {
     pub(crate) units: Option<&'a Units>,
     /// What `style()` asks.
     pub(crate) style: Option<&'a StyleSource<'a>>,
+    /// What `scroll-state()` asks.
+    pub(crate) states: HostStates,
 }
 
 impl<'a> Asked<'a> {
@@ -88,6 +95,7 @@ impl<'a> Asked<'a> {
             environment,
             units: None,
             style: None,
+            states: HostStates::default(),
         }
     }
 }
@@ -109,7 +117,11 @@ impl Test {
             | Self::Keyword(feature, _)
             | Self::Compare(feature, ..)
             | Self::Range(feature, ..) => Some(*feature),
-            Self::Type(_) | Self::Style(_) | Self::Media(_) | Self::Group { .. } => None,
+            Self::Type(_)
+            | Self::Style(_)
+            | Self::Scroll(_)
+            | Self::Media(_)
+            | Self::Group { .. } => None,
         }
     }
 
@@ -117,6 +129,7 @@ impl Test {
     fn add_needs(&self, needs: &mut Needs) {
         match self {
             Self::Style(_) => needs.is_style = true,
+            Self::Scroll(_) => needs.is_scroll = true,
             Self::Group { operands, .. } => {
                 for operand in operands {
                     operand.add_needs(needs);
@@ -124,8 +137,8 @@ impl Test {
             }
             _ => {
                 if let Some(feature) = self.feature() {
-                    needs.is_width |= feature.reads_width();
-                    needs.is_height |= feature.reads_height();
+                    needs.size.is_width |= feature.reads_width();
+                    needs.size.is_height |= feature.reads_height();
                 }
             }
         }
@@ -173,6 +186,7 @@ impl Test {
                     .all(|((left, right), comparison)| comparison.holds(*left, *right))
             }
             Self::Media(query) => query.holds(asked, unanswered),
+            Self::Scroll(test) => test.matches(asked.states),
             Self::Style(test) => asked.style.is_some_and(|style| test.matches(style)),
             Self::Group {
                 operands,
@@ -229,12 +243,21 @@ impl MediaQuery {
 /// What a container query asks about.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Needs {
-    /// The container's width.
+    /// Which sizes.
+    pub size: SizeNeeds,
+    /// The container's style.
+    pub is_style: bool,
+    /// Its scroll state.
+    pub is_scroll: bool,
+}
+
+/// Which sizes of a container a query asks.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SizeNeeds {
+    /// Its width.
     pub is_width: bool,
     /// Its height.
     pub is_height: bool,
-    /// Its style.
-    pub is_style: bool,
 }
 
 /// The web's `matchMedia`: whether a query matches the user's setup, and the features it asked

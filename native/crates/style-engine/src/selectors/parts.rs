@@ -228,7 +228,7 @@ impl Part {
 
 /// A state the host reports about an element that no attribute says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "kebab-case")]
 pub enum HostState {
     /// The pointer is on it.
     Hover,
@@ -236,21 +236,52 @@ pub enum HostState {
     Active,
     /// It has the keyboard focus.
     Focus,
+    /// There is more of its content towards the top.
+    ScrollableTop,
+    /// There is more of its content towards the right.
+    ScrollableRight,
+    /// There is more of its content towards the bottom.
+    ScrollableBottom,
+    /// There is more of its content towards the left.
+    ScrollableLeft,
+    /// It was last scrolled towards the top.
+    ScrolledTop,
+    /// It was last scrolled towards the right.
+    ScrolledRight,
+    /// It was last scrolled towards the bottom.
+    ScrolledBottom,
+    /// It was last scrolled towards the left.
+    ScrolledLeft,
 }
 
 impl HostState {
-    const fn bit(self) -> u8 {
-        match self {
-            Self::Hover => 1,
-            Self::Active => 2,
-            Self::Focus => 1 << 2,
-        }
+    const EVERY: [Self; 11] = [
+        Self::Hover,
+        Self::Active,
+        Self::Focus,
+        Self::ScrollableTop,
+        Self::ScrollableRight,
+        Self::ScrollableBottom,
+        Self::ScrollableLeft,
+        Self::ScrolledTop,
+        Self::ScrolledRight,
+        Self::ScrolledBottom,
+        Self::ScrolledLeft,
+    ];
+
+    // Each state is the bit of its place in the list.
+    fn bit(self) -> u16 {
+        Self::EVERY
+            .iter()
+            .zip(0_u8..)
+            .find(|(state, _)| **state == self)
+            .map_or(0, |(_, place)| 1 << place)
     }
 }
 
 /// The set of states the host last reported for an element.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct HostStates(u8);
+pub struct HostStates(u16);
 
 impl HostStates {
     /// The states of a list.

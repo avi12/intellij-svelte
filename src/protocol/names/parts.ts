@@ -16,8 +16,23 @@ export const Part = {
   PICKER_ICON: "picker-icon"
 } as const;
 
-/** The pseudo-classes the host drives with events; the others come from an element's own attributes. */
-export const HOST_STATES = ["hover", "active", "focus"] as const;
+/**
+ * What the host says of an element with events: three pseudo-classes (the others come from an element's own
+ * attributes), and what `scroll-state()` asks of a scroll pane: where it can scroll to, and where it went last.
+ */
+export const HOST_STATES = [
+  "hover",
+  "active",
+  "focus",
+  "scrollable-top",
+  "scrollable-right",
+  "scrollable-bottom",
+  "scrollable-left",
+  "scrolled-top",
+  "scrolled-right",
+  "scrolled-bottom",
+  "scrolled-left"
+] as const;
 
 /** One state the host reports. */
 export type HostState = (typeof HOST_STATES)[number];

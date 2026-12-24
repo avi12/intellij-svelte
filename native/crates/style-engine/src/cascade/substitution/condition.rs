@@ -29,9 +29,9 @@ impl Substitution<'_> {
             is_dark: self.environment.is_dark,
         };
         let asked = Asked {
-            environment: self.environment,
             units: Some(self.units),
             style: Some(&style),
+            ..Asked::of_environment(self.environment)
         };
         Some(query.holds(&asked, &mut Vec::new()))
     }

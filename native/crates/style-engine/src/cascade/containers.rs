@@ -12,6 +12,7 @@ use crate::values::units::Units;
 
 const INLINE_SIZE: &str = "inline-size";
 const SIZE: &str = "size";
+const SCROLL_STATE: &str = "scroll-state";
 
 /// Which sizes of a container can be asked.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -41,6 +42,8 @@ pub struct ContainerRef {
     pub names: Vec<String>,
     /// Which of its sizes can be asked.
     pub containment: Containment,
+    /// `scroll-state`: whether where it is scrolled can be asked.
+    pub is_scroll_state: bool,
     /// What a relative length in a query of it counts in.
     pub units: Units,
     /// Its style, kept where a stylesheet asks one.
@@ -54,10 +57,11 @@ impl ContainerRef {
     }
 
     fn can_answer(&self, needs: Needs) -> bool {
-        let has_width = !needs.is_width || self.is_sized();
-        let has_height = !needs.is_height || self.containment == Containment::Size;
+        let has_width = !needs.size.is_width || self.is_sized();
+        let has_height = !needs.size.is_height || self.containment == Containment::Size;
+        let has_scroll = !needs.is_scroll || self.is_scroll_state;
         let has_style = !needs.is_style || self.style.is_some();
-        has_width && has_height && has_style
+        has_width && has_height && has_style && has_scroll
     }
 
     /// Its size, when it is one a query or a unit can ask for and the host has reported it.
@@ -91,11 +95,14 @@ pub(crate) fn own_container(
         .map(str::to_owned)
         .collect();
     let has_queries = input.rules.has_style_queries();
-    let is_asked = containment != Containment::Normal || !names.is_empty() || has_queries;
+    let is_scroll_state = has_kind(SCROLL_STATE);
+    let is_typed = containment != Containment::Normal || is_scroll_state;
+    let is_asked = is_typed || !names.is_empty() || has_queries;
     is_asked.then(|| ContainerRef {
         id: input.container_id,
         names,
         containment,
+        is_scroll_state,
         units,
         style: has_queries.then(|| {
             Arc::new(ContainerStyle {
@@ -125,7 +132,7 @@ pub(crate) fn is_container_matching(
     };
 
     let size = container.size(input.sizes);
-    let is_size_asked = query.needs.is_width || query.needs.is_height;
+    let is_size_asked = query.needs.size.is_width || query.needs.size.is_height;
     let is_waiting = is_size_asked && size.is_none();
     if is_waiting {
         return false;
@@ -149,6 +156,10 @@ pub(crate) fn is_container_matching(
         environment: &environment,
         units: Some(&container.units),
         style: Some(&source),
+        states: input
+            .tree
+            .node(container.id)
+            .map_or_default(|node| node.states),
     };
     query.test.holds(&asked, unanswered)
 }

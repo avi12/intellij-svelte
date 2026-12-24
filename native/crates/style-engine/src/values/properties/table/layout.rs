@@ -205,7 +205,7 @@ pub(super) const DOCS: &[DocRow] = &[
     (&["margin-inline", "margin-block"], "px (one or two)", "margin on both sides of an axis"),
     (&["inline-size", "min-inline-size", "max-inline-size", "width", "min-width", "max-width"], "px, %, auto", "the preferred, minimum or maximum size"),
     (&["block-size", "min-block-size", "max-block-size", "height", "min-height", "max-height"], "px, auto", "the preferred, minimum or maximum size"),
-    (&["container-type"], "normal, size, inline-size", "makes the element a container that its descendants' `@container` rules measure"),
+    (&["container-type"], "normal, size, inline-size, scroll-state", "makes the element a container that its descendants' `@container` rules measure, or ask where it is scrolled"),
     (&["container-name"], "names, none", "names the container, for `@container name (...)`"),
     (&["container"], "name / type", "the name and the type of a container in one"),
     (&["aspect-ratio"], "ratio, auto", "sizes the other side from a width or a height in px (a box with neither is warned)"),

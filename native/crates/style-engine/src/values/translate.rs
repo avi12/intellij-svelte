@@ -85,7 +85,7 @@ pub(crate) const TEXT_ALIGNS: &[&str] = &["start", "center", "end", "left", "rig
 
 pub(crate) const WHITE_SPACES: &[&str] = &["normal", "pre-wrap", "pre", "nowrap"];
 
-const CONTAINER_TYPES: &[&str] = &["normal", "size", "inline-size"];
+const CONTAINER_TYPES: &[&str] = &["normal", "size", "inline-size", "scroll-state"];
 
 const ALIGNMENT_ALIASES: [(&str, &str); 3] = [
     ("flex-start", "start"),

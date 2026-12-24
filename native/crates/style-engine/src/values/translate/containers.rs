@@ -9,23 +9,33 @@ use crate::values::translate::CONTAINER_TYPES;
 use crate::values::value::split_value;
 use crate::values::Translation;
 
-/// `container-type`: `normal` is no container.
+const SCROLL_STATE: &str = "scroll-state";
+
+/// `container-type`: `normal` is no container; a size and `scroll-state` may stand together.
 pub(crate) fn container_type(value: &str) -> Translation {
     let lower = js_trim(value).to_lowercase();
-    if !CONTAINER_TYPES.contains(&lower.as_str()) {
+    let words = split_value(&lower);
+    let is_known = words
+        .iter()
+        .all(|word| CONTAINER_TYPES.contains(&word.as_str()));
+    let is_alone = words.len() == 1;
+    let is_pair =
+        words.len() == 2 && words.iter().filter(|word| *word == SCROLL_STATE).count() == 1;
+    let is_normal = words.iter().any(|word| word == "normal");
+    let is_readable = is_known && (is_alone || (is_pair && !is_normal));
+    if !is_readable {
         return Err(format!(
             "\"{value}\" is not supported (supported: {})",
             CONTAINER_TYPES.join(", ")
         ));
     }
 
-    let is_normal = lower == "normal";
     single(
         engine::CONTAINER_TYPE,
         if is_normal {
             WireValue::Null
         } else {
-            WireValue::Text(lower)
+            WireValue::Text(words.join(" "))
         },
     )
 }

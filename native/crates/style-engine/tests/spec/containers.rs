@@ -7,8 +7,11 @@ use serde_json::Value;
 use style_engine::cascade::BoxSize;
 use style_engine::cascade::ComputedStyle;
 use style_engine::cascade::Containment;
+use style_engine::engine::Engine;
+use style_engine::engine::Source;
 use style_engine::environment::Environment;
 use style_engine::media::parse_container_query;
+use style_engine::selectors::parts::HostState;
 use style_engine::stylesheet::parse_stylesheet;
 use style_engine::values::explain_declaration;
 
@@ -67,6 +70,10 @@ fn a_container_query_reads_names_range_syntax_and_block_size() {
     assert!(holds(plain, 500.0, 100.0));
     assert!(!holds(plain, 800.0, 100.0));
     assert!(holds("not (block-size < 10px)", 301.0, 20.0));
+    contains(
+        &refusal("scroll-state(stuck: top)"),
+        "is not something the IDE says (it says scrollable and scrolled)",
+    );
     contains(
         &refusal("(hover)"),
         "a container query cannot ask \"hover\"",
@@ -289,4 +296,72 @@ fn aspect_ratio_sizes_the_missing_side_and_a_box_with_neither_is_warned() {
     );
     contains(&explained("aspect-ratio", "wide"), "is not a ratio");
     assert_eq!(explain_declaration("aspect-ratio", "auto 4 / 3"), None);
+}
+
+#[test]
+fn a_scroll_state_query_asks_where_a_scroll_pane_can_go_and_went() {
+    let css = ".list { container-type: scroll-state }
+        @container scroll-state(scrollable: top) { .row { padding-top: 1px } }
+        @container scroll-state((scrollable: bottom) and (scrolled: block-end)) { .row { padding-left: 2px } }
+        @container scroll-state(scrolled: none) { .row { margin-top: 3px } }
+        @container not scroll-state(scrollable) { .row { margin-left: 4px } }";
+    let mut engine = Engine::new();
+    engine.set_stylesheets(&[Source {
+        file: "a.css",
+        css,
+        scope: None,
+    }]);
+    let shown = serde_json::json!([
+        {"op": "create", "id": 1, "tag": "scroll-pane"},
+        {"op": "set", "id": 1, "name": "class", "value": "list"},
+        {"op": "create", "id": 2, "tag": "label"},
+        {"op": "set", "id": 2, "name": "class", "value": "row"},
+        {"op": "children", "id": 1, "children": [2]},
+        {"op": "surface", "surface": "tool", "children": [1]}
+    ]);
+    engine.apply(serde_json::from_value(shown).unwrap());
+    let first = engine.flush();
+    assert_eq!(first.states_wanted, [1]);
+    assert_eq!(
+        first.styles,
+        [(2, Some("{\"marginTop\":3,\"marginLeft\":4}".to_owned()))]
+    );
+    engine.set_states(
+        1,
+        &[
+            HostState::ScrollableTop,
+            HostState::ScrollableBottom,
+            HostState::ScrolledBottom,
+        ],
+    );
+    assert_eq!(
+        engine.flush().styles,
+        [(2, Some("{\"paddingTop\":1,\"paddingLeft\":2}".to_owned()))]
+    );
+}
+
+#[test]
+fn a_container_type_may_be_a_size_with_a_scroll_state() {
+    for value in [
+        "size scroll-state",
+        "scroll-state inline-size",
+        "scroll-state",
+    ] {
+        assert_eq!(
+            explain_declaration("container-type", value),
+            None,
+            "{value}"
+        );
+    }
+
+    for value in [
+        "normal scroll-state",
+        "size inline-size",
+        "scroll-state scroll-state",
+    ] {
+        assert!(
+            explain_declaration("container-type", value).is_some(),
+            "{value}"
+        );
+    }
 }

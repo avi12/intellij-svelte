@@ -5,6 +5,8 @@ use std::collections::BTreeSet;
 use style_engine::selectors::parts::HostState;
 use style_engine::values::registry;
 
+// The last state a new one follows: `HostState::ScrolledLeft`.
+const HOST_STATE_COUNT: usize = 11;
 const PARTS_TS: &str = include_str!("../../../../../src/protocol/names/parts.ts");
 
 // The text in double quotes on each line that `is_wanted` picks.
@@ -36,10 +38,14 @@ fn the_parts_agree() {
 #[test]
 fn the_engine_reads_every_host_state() {
     let list = block(PARTS_TS, "export const HOST_STATES = [", "] as const;");
-    let json = format!("{}]", &list[list.find('[').unwrap()..]);
-    let states: Vec<HostState> = serde_json::from_str(&json).unwrap();
-    assert_eq!(
-        states,
-        [HostState::Hover, HostState::Active, HostState::Focus]
-    );
+    let names = quoted(list, |line| line.contains('"'));
+    let read = |name: &&str| serde_json::from_value::<HostState>(serde_json::json!(name));
+    let states: Vec<HostState> = names.iter().map(read).map(Result::unwrap).collect();
+    // Each is one of the engine's own, and none of the engine's own is left out.
+    let written: BTreeSet<String> = states
+        .iter()
+        .map(|state| serde_json::to_string(state).unwrap())
+        .collect();
+    assert_eq!(written.len(), names.len());
+    assert_eq!(names.len(), HOST_STATE_COUNT);
 }

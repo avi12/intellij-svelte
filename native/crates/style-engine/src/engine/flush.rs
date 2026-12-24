@@ -118,6 +118,15 @@ impl Engine {
 
         self.report(&computation, out);
         let style = computation.style;
+        let is_scroll_asked = style
+            .containers
+            .first()
+            .is_some_and(|first| first.id == id && first.is_scroll_state);
+        let is_newly_asked = is_scroll_asked && self.watched.insert(id);
+        if is_newly_asked {
+            out.states_wanted.push(id);
+        }
+
         let is_own_container = style
             .containers
             .first()

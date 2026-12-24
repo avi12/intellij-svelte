@@ -2,6 +2,7 @@
 
 use crate::javascript::number::js_trim;
 use crate::media::feature::{supported_features, Feature, Kind};
+use crate::media::scroll::ScrollTest;
 use crate::media::style::StyleTest;
 use crate::media::{Amount, Comparison, ContainerQuery, CustomMedia, MediaQuery, Operand, Test};
 use crate::stylesheet::supports;
@@ -50,6 +51,8 @@ enum Query<'a> {
     Container,
     /// What the parentheses of `style()` hold.
     Style,
+    /// What the parentheses of `scroll-state()` hold.
+    Scroll,
     /// A condition of an `if()`.
     Branch,
 }
@@ -62,7 +65,7 @@ impl Query<'_> {
                 .iter()
                 .find(|(written, _)| name.eq_ignore_ascii_case(written))
                 .and_then(|(_, answer)| Feature::named(answer)),
-            Self::Style | Self::Branch => None,
+            Self::Style | Self::Scroll | Self::Branch => None,
         }
     }
 
@@ -76,9 +79,7 @@ impl Query<'_> {
         }
 
         let supported = CONTAINER_FEATURES.map(|(written, _)| written).join(", ");
-        format!(
-            "a container query cannot ask \"{name}\" (it asks {supported}, style() and scroll-state())"
-        )
+        format!("a container query cannot ask \"{name}\" (it asks {supported}, style() and scroll-state())")
     }
 }
 
@@ -294,9 +295,10 @@ fn feature_test(text: &str, query: Query<'_>) -> Result<Test, String> {
         }
     }
 
-    let is_style = matches!(query, Query::Style);
-    if is_style {
-        return style_test(text);
+    match query {
+        Query::Style => return style_test(text),
+        Query::Scroll => return scroll_test(text),
+        _ => {}
     }
 
     if text.contains(OPERATOR_STARTS) {
@@ -346,12 +348,16 @@ fn operand_test(token: &str, query: Query<'_>) -> Result<Test, String> {
                 return style_condition(inner);
             }
 
+            if let Some(inner) = call_argument(token, "scroll-state") {
+                return scroll_condition(inner);
+            }
+
             Err(format!(
                 "\"{token}\" is not something a container query asks (it asks a size in parentheses, style() or scroll-state())"
             ))
         }
-        Query::Style => Err(format!(
-            "\"{token}\" inside style() needs parentheses of its own"
+        Query::Style | Query::Scroll => Err(format!(
+            "\"{token}\" inside style() or scroll-state() needs parentheses of its own"
         )),
         Query::Branch => if_operand(token),
     }
@@ -379,6 +385,23 @@ fn if_operand(token: &str) -> Result<Test, String> {
         query.to_owned()
     };
     parse_media_query(&written).map(Test::Media)
+}
+
+// `scrollable: top`, `scrolled`, inside `scroll-state()`.
+fn scroll_test(text: &str) -> Result<Test, String> {
+    let (name, value) = text
+        .split_once(':')
+        .map_or((text, None), |(name, value)| (name, Some(js_trim(value))));
+    ScrollTest::read(js_trim(name), value).map(Test::Scroll)
+}
+
+fn scroll_condition(inner: &str) -> Result<Test, String> {
+    let inner = js_trim(inner);
+    if is_condition(inner) {
+        return condition_test(&words(inner), Query::Scroll);
+    }
+
+    scroll_test(inner)
 }
 
 fn style_condition(inner: &str) -> Result<Test, String> {

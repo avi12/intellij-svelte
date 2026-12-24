@@ -51,6 +51,7 @@ fn containers_of(recorded: &Value) -> Vec<cascade::ContainerRef> {
         } else {
             cascade::Containment::Size
         },
+        is_scroll_state: false,
         units: Units::default(),
         style: None,
     };
