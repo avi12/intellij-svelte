@@ -8,6 +8,8 @@ import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 
 import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
+import { bundledSyntax } from "./javascript/bundled-syntax.ts";
+import { TEXT_QUERY, textModule } from "./javascript/text-imports.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 import { loadSvelteSettings, type SvelteSettings } from "./svelte/svelte-settings.ts";
 
@@ -18,6 +20,9 @@ const QUERY = /[?#].*$/u;
 // Not `.css`, so no CSS plugin of Vite takes the module for a stylesheet.
 const STYLESHEET_MODULE_SUFFIX = ".css.js";
 const JAVASCRIPT_SUFFIX = ".js";
+// A name of its own beside the file's, so no plugin of Vite reads the text of a `.json` as JSON
+const TEXT_MODULE_SUFFIX = ".text.js";
+const SCRIPT = /\.[cm]?[jt]sx?$/u;
 const COMPONENT_SUFFIX = ".svelte";
 
 /**
@@ -66,6 +71,14 @@ export function intellijSvelte() {
         return normalizePath(STYLESHEETS_FILE);
       }
 
+      if (source.endsWith(TEXT_QUERY)) {
+        const file = await this.resolve(source.slice(0, -TEXT_QUERY.length), importer, {
+          ...options,
+          skipSelf: true
+        });
+        return file && !file.external ? `${file.id.replace(QUERY, "")}${TEXT_MODULE_SUFFIX}` : null;
+      }
+
       // A `.css` import becomes a module that registers the stylesheet, not a file Vite emits.
       if (!isStylesheetFile(source)) {
         return null;
@@ -78,6 +91,10 @@ export function intellijSvelte() {
       return resolved && !resolved.external ? `${resolved.id.replace(QUERY, "")}${JAVASCRIPT_SUFFIX}` : null;
     },
     load(id) {
+      if (id.endsWith(TEXT_MODULE_SUFFIX)) {
+        return textModule(readFileSync(id.slice(0, -TEXT_MODULE_SUFFIX.length), "utf8"));
+      }
+
       const asset = assetModule({
         id,
         ...project
@@ -113,7 +130,18 @@ export function intellijSvelte() {
       }
 
       if (!isSvelteFile(filename)) {
-        return null;
+        const code = SCRIPT.test(filename)
+          ? await bundledSyntax({
+              code: source,
+              filename
+            })
+          : undefined;
+        return code === undefined
+          ? null
+          : {
+              code,
+              map: null
+            };
       }
 
       const isPreprocessed = filename.endsWith(COMPONENT_SUFFIX) && settings?.hasConfig();
@@ -131,14 +159,19 @@ export function intellijSvelte() {
         this.error(`${filename}: ${processed.error}`);
       }
 
+      const compiled = compileSvelte({
+        filename,
+        source: processed?.code ?? source,
+        compilerOptions: processed?.compilerOptions,
+        sourcemap: processed?.map,
+        onWarning: message => this.warn(message)
+      });
       return {
-        code: compileSvelte({
-          filename,
-          source: processed?.code ?? source,
-          compilerOptions: processed?.compilerOptions,
-          sourcemap: processed?.map,
-          onWarning: message => this.warn(message)
-        }),
+        code:
+          (await bundledSyntax({
+            code: compiled,
+            filename: `${filename}${JAVASCRIPT_SUFFIX}`
+          })) ?? compiled,
         map: null
       };
     }
