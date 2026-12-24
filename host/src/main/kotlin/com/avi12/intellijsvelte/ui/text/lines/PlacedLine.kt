@@ -16,6 +16,9 @@ internal class PlacedPiece(
 ) {
   val right: Double
     get() = left + width
+
+  /** The same piece in another place. */
+  fun at(left: Double) = PlacedPiece(look, left, width, layout, letters, isUpright)
 }
 
 /** The pieces of a line beside each other, with where the text in it starts and how wide it is. */
@@ -23,7 +26,10 @@ internal class LinePieces(
   val pieces: List<PlacedPiece>,
   val left: Double,
   val width: Double
-)
+) {
+  /** The same pieces further to the right. */
+  fun movedBy(distance: Double) = LinePieces(pieces.map { it.at(it.left + distance) }, left + distance, width)
+}
 
 /** A line with everything in its place, in pixels from the top left of the text. */
 internal class PlacedLine(

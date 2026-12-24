@@ -40,6 +40,24 @@ internal class TextFlow(
 
   fun at(width: Double): PlacedText = natural.takeIf { isAsNatural(width) } ?: place(width)
 
+  /** The text in a box this wide, each line in the room [free] leaves it there. */
+  fun beside(
+    width: Double,
+    free: FreeRoom
+  ): PlacedText {
+    val maker = maker(width)
+    val above = rules.trim?.let(setup.heights::trims)?.first ?: 0.0
+    val filling = FreeLines(letters.text.length, maker, free, width, setup.heights.strut.height, above)
+    val lines =
+      filling.fill(0.0, rules.clamp ?: Int.MAX_VALUE) { line ->
+        val span = line.span
+        val end = endOf(line.room.end.isCut, maker.widthOf(span.start, span.end), line.room.inner)
+        val content = placer.place(span, maker.visibleEnd(span.start, span.end), line.room.copy(end = end))
+        PlacedLine(span, content.movedBy(line.insets.left), line.top, setup.heights.of(content.pieces))
+      }
+    return placed(lines, width, width, lines.last().span.end < letters.text.length)
+  }
+
   // Nothing changes at a width the text does not fill, unless its lines go to the far side of it
   private fun isAsNatural(width: Double): Boolean {
     val isSpread = rules.lastAlign != null || rules.fit != null || setup.align != LineAlign.START

@@ -68,6 +68,13 @@ internal class LineMaker(
     return start + text.substring(start, end).trimEnd { it in hanging }.length
   }
 
+  /** The line that starts at [start], after [hyphens] lines that end in one. */
+  fun lineFrom(
+    start: Int,
+    room: Double?,
+    hyphens: Int
+  ): LineSpan = next(start, room, rules.hyphenation.mostLines?.let { hyphens < it } ?: true)
+
   private fun fill(width: Double?): List<LineSpan> {
     val lines = ArrayList<LineSpan>()
     var start = 0
@@ -76,8 +83,7 @@ internal class LineMaker(
     while (isLeft) {
       val isAfterBreak = lines.lastOrNull()?.isForced == true
       val room = width?.let { it - indent.of(lines.size, isAfterBreak) }
-      val canHyphenate = rules.hyphenation.mostLines?.let { hyphens < it } ?: true
-      val line = next(start, room, canHyphenate)
+      val line = lineFrom(start, room, hyphens)
       hyphens = (hyphens + 1).takeIf { line.isHyphenated } ?: 0
       lines.add(line)
       start = line.end

@@ -40,7 +40,8 @@ internal class StyledTextView(
   // A component that has a width already asks how tall its text is at that width
   private fun heightNow(): Double {
     val width = TextRoom.widthOf(owner) ?: return text.naturalHeight
-    return text.heightAt(width.toDouble())
+    val beside = (text as? StyledText)?.beside?.at(width.toDouble())
+    return beside?.height ?: text.heightAt(width.toDouble())
   }
 
   override fun paint(

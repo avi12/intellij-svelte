@@ -36,7 +36,7 @@ internal class LinePlacer(
     val left = spread.leftOf(room, width - hang.total) - hungLeft
     val markLeft = left.takeIf { isRightToLeft } ?: (left + width - markWidth)
     val lettersLeft = left + (markWidth.takeIf { isRightToLeft } ?: 0.0)
-    val pieces = row(logical, lettersLeft, growing, extra) + listOfNotNull(placedMark?.movedTo(markLeft))
+    val pieces = row(logical, lettersLeft, growing, extra) + listOfNotNull(placedMark?.at(markLeft))
     return LinePieces(pieces, left, width)
   }
 
@@ -119,8 +119,6 @@ internal class LinePlacer(
     val layout = atoms.layoutOf(mark, look, isRightToLeft)
     return PlacedPiece(look, 0.0, layout.advance.toDouble(), layout, IntRange.EMPTY)
   }
-
-  private fun PlacedPiece.movedTo(left: Double) = PlacedPiece(look, left, width, layout, letters, isUpright)
 
   // How much of the line is left once its mark has room
   private fun cutEnd(

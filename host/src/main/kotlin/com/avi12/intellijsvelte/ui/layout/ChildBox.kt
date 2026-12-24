@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.layout
 import com.avi12.intellijsvelte.ui.layout.flex.AxisMargins
 import com.avi12.intellijsvelte.ui.style.Size
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.text.TextMeasures
 import java.awt.Rectangle
 import kotlin.math.roundToInt
 
@@ -63,6 +64,7 @@ internal class ChildBox(
 
   override fun place(bounds: Rectangle) {
     component.bounds = bounds
+    TextMeasures.takeAllRoom(component)
   }
 }
 

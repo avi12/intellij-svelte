@@ -49,6 +49,9 @@ internal class StyledText(
   private val flow: TextFlow = flowOf()
   private var last: Pair<Double, PlacedText>? = null
 
+  /** Its lines beside what floats, null for a text that stays one box there. */
+  val beside = BesideText.of(source, flow, initial)
+
   override val naturalWidth: Double
     get() =
       if (isVertical) {
@@ -91,10 +94,11 @@ internal class StyledText(
     return (line.top + line.baseline * line.scale - placed.trimmedTop).takeIf { !isVertical }
   }
 
-  override val isFilling: Boolean = writing != null || rules.fit != null || rules.lastAlign != null
+  override val isFilling: Boolean
+    get() = writing != null || rules.fit != null || rules.lastAlign != null || beside?.free != null
 
   override fun isCutAt(width: Double): Boolean {
-    val placed = placedAt(width)
+    val placed = beside?.at(width) ?: placedAt(width)
     return placed.isCut || placed.lines.any { it.width > width + 1 }
   }
 
@@ -107,7 +111,7 @@ internal class StyledText(
     val painter = TextPainter(style.ornaments, color, isVertical)
     val isAcross = writing == null
     if (isAcross) {
-      painter.paint(g, placedAt(width), initial)
+      painter.paint(g, beside?.at(width) ?: placedAt(width), initial)
       return
     }
     val placed = TextTurn.ordered(placedAt(height), width, writing)

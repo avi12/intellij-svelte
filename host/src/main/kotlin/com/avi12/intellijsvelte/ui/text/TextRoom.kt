@@ -25,6 +25,12 @@ internal object TextRoom {
     return (width - edge.left - edge.right - iconRoom(owner)).coerceAtLeast(1)
   }
 
+  /** How far the text is from the left edge of its component. */
+  fun leftOf(owner: JComponent): Int {
+    val isIconFirst = owner.componentOrientation.isLeftToRight
+    return owner.insets.left + (iconRoom(owner).takeIf { isIconFirst } ?: 0)
+  }
+
   /** How tall the text may be now, or null for a component that has no height yet. */
   fun heightOf(owner: JComponent): Int? {
     val edge = owner.insets

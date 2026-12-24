@@ -42,8 +42,9 @@ internal class FloatArrangement(
     val placer = FloatPlacer(content.width, gap)
     for (index in items.indices) {
       val bounds = placer.place(boxOf(index, content.width))
+      val top = bounds.y
       bounds.translate(content.x, content.y)
-      children[index].arrange(bounds, false)
+      flowingIn(index, content.width)?.place(bounds, placer.bands, top) ?: children[index].arrange(bounds, false)
     }
   }
 
@@ -81,6 +82,11 @@ internal class FloatArrangement(
     return widest
   }
 
+  private fun flowingIn(
+    index: Int,
+    room: Int
+  ): FlowingChild? = items[index].takeIf { it.style.flow.float == null }?.let { FlowingChild.of(it, room, measures) }
+
   private fun boxOf(
     index: Int,
     room: Int
@@ -98,20 +104,17 @@ internal class FloatArrangement(
       }
     val outline = flowStyle.shape?.let { FloatOutlines(items[index], it, room, measures) }
     return FloatedBox(
-      floats =
-        side?.let {
-          when {
-            it.isLeft(isRightToLeft) -> FloatedBox.Side.LEFT
-            else -> FloatedBox.Side.RIGHT
-          }
-        },
+      float = side?.let { SideFloat(sideOf(it)) { size -> outline?.of(size) } },
       clears = sidesOf(flowStyle.clear),
       width = width,
       least = child.leastAt(null).width,
       heightAt = { child.sizeAt(it).height },
-      outlineAt = { size -> outline?.of(size) }
+      flowingAt = flowingIn(index, room)?.let { it::heightIn }
     )
   }
+
+  private fun sideOf(float: FlowSide): FloatedBox.Side =
+    FloatedBox.Side.LEFT.takeIf { float.isLeft(isRightToLeft) } ?: FloatedBox.Side.RIGHT
 
   private fun sidesOf(clear: FlowSide?): Set<FloatedBox.Side> {
     clear ?: return emptySet()
