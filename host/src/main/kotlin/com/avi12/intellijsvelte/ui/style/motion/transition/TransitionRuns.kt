@@ -1,14 +1,17 @@
 package com.avi12.intellijsvelte.ui.style.motion.transition
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.motion.Members
 import com.avi12.intellijsvelte.ui.style.motion.blend.Movement
+import com.avi12.intellijsvelte.ui.style.motion.blend.PathPoint
 import com.avi12.intellijsvelte.ui.style.motion.blend.Resting
+import com.avi12.intellijsvelte.ui.style.motion.blend.Route
 import kotlin.math.abs
 
 /** One style key on its way: since when, and what a change back would undo. */
 private data class TransitionRun(
-  val movement: Movement,
+  val route: Route,
   val transition: Transition,
   val started: Double,
   /** Where this run would be going back to, and how much of its time a run that goes back takes. */
@@ -17,7 +20,7 @@ private data class TransitionRun(
 ) {
   fun shareAt(now: Double): Double = transition.progressAt(now - started)
 
-  fun valueAt(now: Double): JsonValue = movement.value(shareAt(now))
+  fun valueAt(now: Double): JsonValue = route.value(shareAt(now))
 
   fun isDoneAt(now: Double): Boolean = transition.isDoneAt(now - started)
 }
@@ -29,7 +32,10 @@ internal class StyleChange(
   val transitions: Transitions,
   val oklabKeys: Set<String>,
   val resting: Resting
-)
+) {
+  /** What a key goes through on its way, when that is no straight line. */
+  fun pathOf(key: String): List<PathPoint> = Route.pathOf(key, after[StyleKey.TRANSITION_PATHS])
+}
 
 /**
  * The transitions of one element under way, as CSS Transitions runs them: a change of a style key starts one, another
@@ -72,7 +78,7 @@ internal class TransitionRuns {
     val transition = change.transitions.of(key) ?: return null
     val target = change.after[key]
     val running = runs[key]?.takeUnless { it.isDoneAt(now) }
-    val isGoingOn = running != null && running.movement.to == target
+    val isGoingOn = running != null && running.route.movement.to == target
     if (isGoingOn) {
       return running
     }
@@ -82,20 +88,23 @@ internal class TransitionRuns {
       return null
     }
     val movement = Movement(key, current, target, key in change.oklabKeys, change.resting)
+    // What is turned on its way comes from somewhere the style engine knows nothing of
+    val path = change.pathOf(key).takeIf { running == null }
+    val route = Route(movement, path.orEmpty())
     val isBack = running != null && running.reversingFrom == target
     val run =
       if (isBack) {
-        reversed(running, movement, transition, now)
+        reversed(running, route, transition, now)
       } else {
-        TransitionRun(movement, transition, now, reversingFrom = current)
+        TransitionRun(route, transition, now, reversingFrom = current)
       }
-    val canMove = run.transition.whole > 0 && (movement.isSmooth || transition.isDiscreteAllowed)
+    val canMove = run.transition.whole > 0 && (route.isSmooth || transition.isDiscreteAllowed)
     return run.takeIf { canMove }
   }
 
   private fun reversed(
     running: TransitionRun,
-    movement: Movement,
+    route: Route,
     transition: Transition,
     now: Double
   ): TransitionRun {
@@ -107,7 +116,7 @@ internal class TransitionRuns {
         millis = transition.millis * passed,
         delayMillis = (delay * passed).takeIf { isStartedAhead } ?: delay
       )
-    return TransitionRun(movement, shortened, now, reversingFrom = running.movement.to, shortening = passed)
+    return TransitionRun(route, shortened, now, reversingFrom = running.route.movement.to, shortening = passed)
   }
 
   /** What the keys under way show at [now], over what the style says. */

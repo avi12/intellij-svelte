@@ -98,6 +98,7 @@ internal data class Members(
     private val ofMotion =
       setOf(
         StyleKey.TRANSITIONS,
+        StyleKey.TRANSITION_PATHS,
         StyleKey.KEYFRAMES,
         StyleKey.STARTING_STYLE,
         StyleKey.INTERPOLATE_SIZE,

@@ -78,6 +78,19 @@ internal class AnimationRuns {
     timelines: Timelines
   ): Members = runs.fold(style) { shown, run -> run.over(shown, now, resting, timelines) }
 
+  /** [style] once every animation that ends has: one that never does shows nothing. */
+  fun ended(
+    style: Members,
+    resting: Resting
+  ): Members =
+    runs
+      .filter {
+        it.animation.timing.end
+          .isFinite()
+      }.fold(style) { shown, run ->
+        run.copy(clock = PlayClock(0.0)).over(shown, run.animation.timing.end, resting, Timelines.None)
+      }
+
   /** How long nothing changes after [now], or null when no time will change anything. */
   fun restAfter(now: Double): Double? = runs.mapNotNull { it.restAfter(now) }.minOrNull()
 }

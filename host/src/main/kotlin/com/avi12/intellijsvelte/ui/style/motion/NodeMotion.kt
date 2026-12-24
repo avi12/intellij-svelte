@@ -117,7 +117,7 @@ internal class NodeMotion {
   }
 
   /** What is left when every motion is over, for a user who asks for none. */
-  fun end(resting: Resting): Members = animations.over(target, Double.MAX_VALUE, resting, Timelines.None)
+  fun end(resting: Resting): Members = animations.ended(target, resting)
 }
 
 internal val Members.isHidden: Boolean

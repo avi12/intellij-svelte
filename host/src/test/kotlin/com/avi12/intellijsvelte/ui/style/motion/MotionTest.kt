@@ -299,4 +299,31 @@ class MotionTest {
         .appearance.borderRadius
     )
   }
+
+  @Test
+  fun `a transition goes along the path a custom property takes`() {
+    val moving = "\"transitions\":[\"all 100 $LINEAR 0\"]"
+    val path = "\"transitionPaths\":{\"color\":[[0.5,\"#ffff00\"]]}"
+    val timeline =
+      Timeline(
+        0.0 to "{\"color\":\"#ff0000\",$moving}",
+        0.0 to "{\"color\":\"#00ff00\",$moving,$path}",
+        // The next style says nothing of the way, which goes on
+        20.0 to "{\"color\":\"#00ff00\",$moving}"
+      )
+    assertEquals(0xFFFFFF00.toInt(), timeline.style(50.0).color)
+    assertEquals(0xFF00FF00.toInt(), timeline.style(100.0).color)
+  }
+
+  @Test
+  fun `a user who wants no motion sees what is left of it`() {
+    fun endOf(style: String): Int? {
+      val motion = NodeMotion()
+      motion.change(Members.of(JsonReader(style).readDocument()), 0.0, Resting())
+      return motion.end(Resting()).toStyle().width
+    }
+    assertEquals(100, endOf(animated("\"width\":7,\"animationFill\":\"forwards\",")))
+    assertEquals(7, endOf(animated("\"width\":7,")))
+    assertEquals(7, endOf(animated("\"width\":7,\"animationIterations\":\"infinite\",")))
+  }
 }

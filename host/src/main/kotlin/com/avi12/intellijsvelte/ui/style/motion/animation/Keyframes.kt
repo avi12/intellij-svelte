@@ -1,11 +1,8 @@
 package com.avi12.intellijsvelte.ui.style.motion.animation
 
-import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.json.doubleOrNull
-import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
@@ -14,7 +11,9 @@ import com.avi12.intellijsvelte.ui.style.motion.Members
 import com.avi12.intellijsvelte.ui.style.motion.PartKey
 import com.avi12.intellijsvelte.ui.style.motion.blend.Composition
 import com.avi12.intellijsvelte.ui.style.motion.blend.Movement
+import com.avi12.intellijsvelte.ui.style.motion.blend.PathPoint
 import com.avi12.intellijsvelte.ui.style.motion.blend.Resting
+import com.avi12.intellijsvelte.ui.style.motion.blend.Route
 import com.avi12.intellijsvelte.ui.style.motion.timing.Easing
 import com.avi12.intellijsvelte.ui.style.motion.timing.Moment
 
@@ -25,12 +24,6 @@ internal data class Keyframe(
   val range: String?,
   val offset: Double,
   val values: JsonObject
-)
-
-/** Where a value is on its way to the next step, when it does not go straight: [share] of the way, and the value there. */
-internal data class PathPoint(
-  val share: Double,
-  val value: JsonValue
 )
 
 /** What a step says of one style key. */
@@ -83,27 +76,7 @@ internal data class KeyframeTrack(
       return to
     }
     val share = (start.easing ?: defaults.easing).progress((percent - start.offset) / span, moment.isBefore)
-    return along(start, from, to, share, defaults.resting)
-  }
-
-  private fun along(
-    start: KeyframePoint,
-    from: JsonValue,
-    to: JsonValue,
-    share: Double,
-    resting: Resting
-  ): JsonValue {
-    val stops = listOf(PathPoint(0.0, from)) + start.path + PathPoint(1.0, to)
-    val isBeforeStart = share < 0
-    val nearest = 1.takeIf { isBeforeStart } ?: stops.lastIndex
-    val next = stops.indexOfFirst { it.share > share }.takeIf { it > 0 } ?: nearest
-    val (before, after) = stops[next - 1] to stops[next]
-    val span = after.share - before.share
-    val isThere = span <= 0
-    if (isThere) {
-      return after.value
-    }
-    return Movement(key, before.value, after.value, start.isOklab, resting).value((share - before.share) / span)
+    return Route(Movement(key, from, to, start.isOklab, defaults.resting), start.path).value(share)
   }
 }
 
@@ -124,7 +97,7 @@ internal data class Keyframes(
     step: JsonObject
   ): KeyframePoint? {
     val value = step.members[key] ?: return null
-    val path = pathOf(key, step.member(StyleKey.PATHS))
+    val path = Route.pathOf(key, step.member(StyleKey.PATHS))
     return KeyframePoint(
       offset,
       value,
@@ -133,25 +106,6 @@ internal data class Keyframes(
       path = path,
       isOklab = key in step.member(StyleKey.OKLAB_COLORS).stringsOrEmpty()
     )
-  }
-
-  // What reads a moving custom property in a part comes with the whole of `parts`
-  private fun pathOf(
-    key: String,
-    paths: JsonValue
-  ): List<PathPoint> {
-    val own = paths.member(key).itemsOrEmpty().mapNotNull(::pathPointOf)
-    val isOfPart = PartKey.split(key).first != null
-    val shared = paths.member(StyleKey.PARTS).itemsOrEmpty().takeIf { isOfPart }
-    return own +
-      shared.orEmpty().mapNotNull(::pathPointOf).map {
-        it.copy(value = Members.of(JsonObject(mapOf(StyleKey.PARTS to it.value)))[key])
-      }
-  }
-
-  private fun pathPointOf(point: JsonValue): PathPoint? {
-    val (share, value) = (point as? JsonArray)?.items?.takeIf { it.size == 2 } ?: return null
-    return PathPoint(share.doubleOrNull() ?: return null, value)
   }
 
   private fun isOfStep(key: String): Boolean = key == StyleKey.PATHS || Members.isOfMotion(key)
