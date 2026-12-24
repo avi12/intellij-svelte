@@ -7,10 +7,11 @@
 //! - `__vite_ssr_import__(specifier, meta)` resolves to the module's exports. `meta` is left out
 //!   for `import "x"` and `import * as ns`; else it holds `importedNames` (`"default"` for a
 //!   default import) and, when the import has attributes, `attributes`.
-//! - `__vite_ssr_dynamic_import__(specifier)` stands for `import(specifier)`.
+//! - `__vite_ssr_dynamic_import__(specifier, options)` stands for `import(specifier, options)`: the
+//!   options are the author's own, and their `with` is for the evaluator to pass on.
 //! - `__vite_ssr_exportName__(name, () => value)` defines a live export; `__vite_ssr_exportAll__(exports)`
 //!   copies the exports of `export * from`, but `default`.
-//! - `__vite_ssr_import_meta__` stands for `import.meta`.
+//! - `__vite_ssr_import_meta__` stands for `import.meta`, its `resolve` included.
 //! - `__vite_ssr_exports__` is the module's exports object; the helpers above write to it.
 //! - `__vite_ssr_forward__(name, function)` answers what calls the newest version of a top-level
 //!   function (`forward.rs`).

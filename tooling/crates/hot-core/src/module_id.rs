@@ -127,12 +127,15 @@ impl ModuleId {
     /// itself: all but what an import asks about, and TypeScript, whose types no runtime strips
     /// under `node_modules`.
     pub(crate) fn is_imported_by_host(&self) -> bool {
-        let is_typescript = self
-            .as_path()
+        self.is_dependency() && !self.has_query() && !self.is_typescript()
+    }
+
+    /// Whether the file's name says it holds types to strip.
+    pub(crate) fn is_typescript(&self) -> bool {
+        self.as_path()
             .extension()
             .and_then(|found| found.to_str())
-            .is_some_and(|extension| TYPESCRIPT.contains(&extension));
-        self.is_dependency() && !self.has_query() && !is_typescript
+            .is_some_and(|extension| TYPESCRIPT.contains(&extension))
     }
 
     /// Whether the module is an installed dependency.

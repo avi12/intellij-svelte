@@ -35,8 +35,17 @@ pub struct Defines {
     config: Option<ReplaceGlobalDefinesConfig>,
     /// The `import.meta.env` variables a define names, which win over the environment, as in Vite.
     env_names: Box<[String]>,
-    /// The package whose JSX runtime `.tsx` files import, as the `tsconfig.json` names it.
-    jsx_import_source: Option<String>,
+    typescript: TypeScriptSettings,
+}
+
+/// What the project's `tsconfig.json` says of how `TypeScript` becomes `JavaScript`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct TypeScriptSettings {
+    /// The package whose JSX runtime `.tsx` files import (`jsxImportSource`).
+    pub(crate) jsx_import_source: Option<String>,
+    /// Whether an import stays although no code uses it, for what its module does
+    /// (`verbatimModuleSyntax`); only a type's own goes.
+    pub(crate) is_verbatim: bool,
 }
 
 impl Defines {
@@ -56,7 +65,7 @@ impl Defines {
             .map(|config| Self {
                 config: Some(config),
                 env_names,
-                jsx_import_source: None,
+                typescript: TypeScriptSettings::default(),
             })
             .map_err(|diagnostics| {
                 let reasons: Vec<String> = diagnostics.iter().map(ToString::to_string).collect();
@@ -64,15 +73,15 @@ impl Defines {
             })
     }
 
-    /// The `jsxImportSource` of the project, which every transform shares like the replacements.
-    pub(crate) fn jsx_import_source(&self) -> Option<&str> {
-        self.jsx_import_source.as_deref()
+    /// What the project's `tsconfig.json` asks, which every transform shares like the replacements.
+    pub(crate) const fn typescript(&self) -> &TypeScriptSettings {
+        &self.typescript
     }
 
-    /// Takes the project's `jsxImportSource`; returns whether it differs.
-    pub(crate) fn set_jsx_import_source(&mut self, source: Option<String>) -> bool {
-        let is_new = self.jsx_import_source != source;
-        self.jsx_import_source = source;
+    /// Takes what the project's `tsconfig.json` asks; returns whether it differs.
+    pub(crate) fn set_typescript(&mut self, settings: TypeScriptSettings) -> bool {
+        let is_new = self.typescript != settings;
+        self.typescript = settings;
         is_new
     }
 

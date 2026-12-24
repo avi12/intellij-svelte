@@ -227,6 +227,34 @@ fn a_file_asked_about_in_a_way_of_the_hosts_goes_to_the_compiler_with_its_query(
 }
 
 #[test]
+fn an_import_no_code_uses_stays_when_the_tsconfig_says_so() {
+    let source = "import { helper } from \"./side\"; import type { Gone } from \"./gone\"; import { type Kind } from \"./kind\"; export {};";
+    let project = Project::new(&[
+        ("main.ts", source),
+        ("side.ts", "export const helper = 1;"),
+        ("kind.ts", ""),
+    ]);
+    let mut store = ModuleStore::new(&project.config());
+    let main = project.id("main.ts");
+    load(&mut store, &main).unwrap();
+    assert!(!store.module(&main).unwrap().code.contains("side"));
+    project.write(
+        "tsconfig.json",
+        r#"{"compilerOptions":{"verbatimModuleSyntax":true}}"#,
+    );
+    let mut store = ModuleStore::new(&project.config());
+    load(&mut store, &main).unwrap();
+    let code = store.module(&main).unwrap().code;
+    assert!(
+        code.contains("side.ts") && code.contains("kind.ts"),
+        "{code}"
+    );
+    assert!(!code.contains("gone"), "{code}");
+    project.write("tsconfig.json", "{}");
+    assert!(store.refresh(true).contains(&main));
+}
+
+#[test]
 fn tsx_is_a_script_whose_jsx_runtime_the_tsconfig_names() {
     let project = Project::new(&[
         ("main.ts", ""),

@@ -93,7 +93,7 @@ impl ModuleStore {
     pub(crate) fn new(config: &Config) -> Self {
         let resolver = ProjectResolver::new(config);
         let mut defines = config.defines.clone();
-        defines.set_jsx_import_source(resolver.jsx_import_source());
+        defines.set_typescript(resolver.typescript());
         Self {
             resolver,
             expander: Expander::new(
@@ -214,8 +214,8 @@ impl ModuleStore {
         }
         self.resolver.clear_cache();
         self.expander.refresh(&self.profile);
-        let jsx = self.resolver.jsx_import_source();
-        let is_jsx_new = self.defines.set_jsx_import_source(jsx);
+        let typescript = self.resolver.typescript();
+        let is_typescript_new = self.defines.set_typescript(typescript);
         let mut different = self.failed.clone();
         for (id, entry) in &mut self.entries {
             entry.is_stale = true;
@@ -230,9 +230,9 @@ impl ModuleStore {
                 let again = self.resolver.resolve(id, specifier);
                 matches!(again, Ok(target) if rewrite_of(&target) != *rewritten)
             });
-            let is_tsx = id.as_path().extension().is_some_and(|found| found == "tsx");
+            let is_stripped_otherwise = is_typescript_new && id.is_typescript();
             let is_read_otherwise =
-                is_expanded_otherwise || is_resolved_otherwise || (is_jsx_new && is_tsx);
+                is_expanded_otherwise || is_resolved_otherwise || is_stripped_otherwise;
             if is_read_otherwise {
                 different.insert(id.clone());
             }

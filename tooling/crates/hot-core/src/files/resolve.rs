@@ -8,7 +8,7 @@ use oxc_resolver::{
 };
 use url::Url;
 
-use crate::config::{Config, Mapping};
+use crate::config::{Config, Mapping, TypeScriptSettings};
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
@@ -94,10 +94,16 @@ impl ProjectResolver {
         }
     }
 
-    /// The `jsxImportSource` of the project's `tsconfig.json`.
-    pub(crate) fn jsx_import_source(&self) -> Option<String> {
-        let found = self.inner.resolve_tsconfig(self.root.join(TSCONFIG)).ok()?;
-        found.compiler_options.jsx_import_source.clone()
+    /// What the project's `tsconfig.json` says of its scripts, its defaults when there is none.
+    pub(crate) fn typescript(&self) -> TypeScriptSettings {
+        let Ok(found) = self.inner.resolve_tsconfig(self.root.join(TSCONFIG)) else {
+            return TypeScriptSettings::default();
+        };
+        let options = &found.compiler_options;
+        TypeScriptSettings {
+            jsx_import_source: options.jsx_import_source.clone(),
+            is_verbatim: options.verbatim_module_syntax.unwrap_or_default(),
+        }
     }
 
     /// Forgets what was read from disk, after files changed.

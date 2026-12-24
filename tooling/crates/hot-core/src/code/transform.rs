@@ -81,7 +81,12 @@ pub(crate) fn transform(
             .into_scoping();
         if is_typescript {
             let mut options = TransformOptions::default();
-            options.jsx.import_source = defines.jsx_import_source().map(str::to_owned);
+            let settings = defines.typescript();
+            options
+                .jsx
+                .import_source
+                .clone_from(&settings.jsx_import_source);
+            options.typescript.only_remove_type_imports = settings.is_verbatim;
             let transformed = Transformer::new(&allocator, id.as_path(), &options)
                 .build_with_scoping(scoping, &mut program);
             if !transformed.diagnostics.is_empty() {
