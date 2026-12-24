@@ -73,6 +73,11 @@ internal object ElementSpace {
         step.length?.let { Matrix4.perspective(scaled(it)) } ?: Matrix4.NONE
       }
 
+      // Its panel puts the place in its stead before it is painted
+      is TransformStep.Along -> {
+        Matrix4.NONE
+      }
+
       is TransformStep.Matrix -> {
         Matrix4.written(step.values, scaled(1.0))
       }

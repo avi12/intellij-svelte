@@ -84,7 +84,7 @@ internal object TransformBlend {
       }
 
       // A step of space is no matrix of the plane
-      is TransformStep.RotateAround, is TransformStep.Perspective -> {
+      is TransformStep.RotateAround, is TransformStep.Perspective, is TransformStep.Along -> {
         null
       }
     }

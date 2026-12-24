@@ -24,7 +24,7 @@ internal class PlanePainter(
   private val paint: ElementPaint
 ) {
   val painter = ElementPainter(child, paint)
-  private val transform = paint.effects.transform
+  private val transform = paint.effects.transform.along(container, child)
 
   // One picture of an element is flat, so what is in it cannot stand out of it
   private val isPreserved = transform.isPreserved && !paint.isFlattened && EffectsPainter.hasEffects(child)

@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.box.BoxArea
+import com.avi12.intellijsvelte.ui.style.motion.path.MotionPath
 
 private const val MATRIX_NUMBERS = 6
 private const val MATRIX_3D_NUMBERS = 16
@@ -52,6 +53,11 @@ internal sealed interface TransformStep {
   /** How far the eye is, null being as far as it gets. */
   data class Perspective(
     val length: Double?
+  ) : TransformStep
+
+  /** `offset-path`: where the element is on it, which only its panel knows. */
+  data class Along(
+    val path: MotionPath
   ) : TransformStep
 
   companion object {
@@ -126,12 +132,10 @@ internal data class Transform(
 
   companion object {
     fun parse(json: JsonValue): Transform {
+      fun stepsOf(key: String) = json.member(key).itemsOrEmpty().mapNotNull(TransformStep::of)
       // The order the web applies them in
-      val keys = listOf(StyleKey.TRANSLATE, StyleKey.ROTATE, StyleKey.SCALE, StyleKey.TRANSFORM)
-      val steps =
-        keys.flatMap { key ->
-          json.member(key).itemsOrEmpty().mapNotNull(TransformStep::of)
-        }
+      val single = listOf(StyleKey.TRANSLATE, StyleKey.ROTATE, StyleKey.SCALE).flatMap(::stepsOf)
+      val steps = single + listOfNotNull(MotionPath.of(json)?.let(TransformStep::Along)) + stepsOf(StyleKey.TRANSFORM)
       val origin = json.member(StyleKey.TRANSFORM_ORIGIN)
       return Transform(
         steps = steps,
