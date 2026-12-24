@@ -7,7 +7,7 @@ private const val NORMAL_WIDTH = 100.0
 
 // How the makers of fonts name the faces of a weight and of a width, which Java lists as families of their own
 private val WEIGHT_NAMES =
-  linkedMapOf(
+  mapOf(
     100 to listOf("Thin", "Hairline"),
     200 to listOf("ExtraLight", "Extra Light", "UltraLight"),
     300 to listOf("Light"),
@@ -21,7 +21,7 @@ private val WEIGHT_NAMES =
     950 to listOf("ExtraBlack", "Extra Black")
   )
 private val WIDTH_NAMES =
-  linkedMapOf(
+  mapOf(
     50.0 to listOf("Compressed", "UltraCondensed"),
     62.5 to listOf("ExtraCondensed", "Extra Condensed"),
     75.0 to listOf("Condensed", "Cond", "Narrow"),

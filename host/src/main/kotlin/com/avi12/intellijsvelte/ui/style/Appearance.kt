@@ -1,17 +1,17 @@
 package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.length.Length
 
 internal enum class ScrollbarWidth(
   val wireName: String
 ) {
   AUTO("auto"),
   THIN("thin"),
-  NONE("none"),
+  NONE("none")
 }
 
 /** `text-align`: where one line of text sits; `left` and `right` hold in a right-to-left locale too. */
@@ -22,10 +22,8 @@ internal enum class TextAlign(
   CENTER("center"),
   END("end"),
   LEFT("left"),
-  RIGHT("right"),
+  RIGHT("right")
 }
-
-private val UNWRAPPED = setOf("pre", "nowrap")
 
 /** A part of a component a stylesheet reaches with a pseudo-element; mirrors `Part` in `src/protocol/names/parts.ts`. */
 internal enum class Part(
@@ -105,9 +103,9 @@ internal data class Appearance(
   val scrollbarWidth: ScrollbarWidth? = null,
   val isUnderlined: Boolean? = null,
   val isStruckThrough: Boolean? = null,
-  val letterSpacing: Double? = null,
-  val textAlign: TextAlign? = null,
-  val isWrapping: Boolean? = null
+  /** A share is of the font's size. */
+  val letterSpacing: Length? = null,
+  val textAlign: TextAlign? = null
 ) {
   /** Whether the font has to carry a decoration or a spacing. */
   val hasFontAttributes: Boolean
@@ -132,9 +130,8 @@ internal data class Appearance(
           },
         isUnderlined = json.member(StyleKey.TEXT_DECORATION).stringOrNull()?.let { it == "underline" },
         isStruckThrough = json.member(StyleKey.TEXT_DECORATION).stringOrNull()?.let { it == "line-through" },
-        letterSpacing = json.member(StyleKey.LETTER_SPACING).doubleOrNull(),
-        textAlign = TextAlign.entries.firstOrNull { it.wireName == json.member(StyleKey.TEXT_ALIGN).stringOrNull() },
-        isWrapping = json.member(StyleKey.WHITE_SPACE).stringOrNull()?.let { it !in UNWRAPPED }
+        letterSpacing = Length.of(json.member(StyleKey.LETTER_SPACING)),
+        textAlign = TextAlign.entries.firstOrNull { it.wireName == json.member(StyleKey.TEXT_ALIGN).stringOrNull() }
       )
     }
   }

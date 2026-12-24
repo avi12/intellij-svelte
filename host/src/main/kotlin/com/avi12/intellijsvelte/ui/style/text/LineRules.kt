@@ -15,7 +15,7 @@ internal enum class WrapStyle(
 ) : Named {
   STABLE("stable"),
   BALANCE("balance"),
-  PRETTY("pretty"),
+  PRETTY("pretty")
 }
 
 internal enum class WordBreak(
@@ -23,7 +23,7 @@ internal enum class WordBreak(
 ) : Named {
   BREAK_ALL("break-all"),
   KEEP_ALL("keep-all"),
-  BREAK_WORD("break-word"),
+  BREAK_WORD("break-word")
 }
 
 internal enum class LineStrictness(
@@ -32,7 +32,7 @@ internal enum class LineStrictness(
   LOOSE("loose"),
   NORMAL("normal"),
   STRICT("strict"),
-  ANYWHERE("anywhere"),
+  ANYWHERE("anywhere")
 }
 
 /** Where a line of a wrapped text sits, and whether its gaps grow to fill it. */
@@ -44,7 +44,7 @@ internal enum class LineAlign(
   END("end"),
   LEFT("left"),
   RIGHT("right"),
-  JUSTIFY("justify"),
+  JUSTIFY("justify")
 }
 
 internal enum class Justification(
@@ -52,7 +52,7 @@ internal enum class Justification(
 ) : Named {
   NONE("none"),
   WORDS("inter-word"),
-  CHARACTERS("inter-character"),
+  CHARACTERS("inter-character")
 }
 
 /** `text-overflow`: what stands at the end of a line that is cut; null is the ellipsis a component cuts with. */
@@ -76,7 +76,11 @@ internal data class Indent(
   val length: Length,
   val isHanging: Boolean = false,
   val isEachLine: Boolean = false
-)
+) {
+  /** Whether it is a length before one line, which the component's border has room for, as an input's does. */
+  val isPlain: Boolean
+    get() = length is Length.Linear && length.percent == 0.0 && !isHanging && !isEachLine
+}
 
 /** `vertical-align`: a place in a box taller than the text, or how far the text is raised. */
 internal sealed interface VerticalAlign {
@@ -175,9 +179,12 @@ internal data class LineRules(
       return space.isWrapping ?: (isAskingForLines || isAskingForBreaks)
     }
 
-  /** Whether the host lays the lines out: a place in a taller box is one the component itself has. */
+  /** Whether the host lays the lines out: a place in a taller box and a plain indent the component itself has. */
   val isDrawn: Boolean
-    get() = copy(vertical = vertical.takeIf { it !is VerticalAlign.Place }) != LineRules()
+    get() {
+      val own = copy(vertical = vertical.takeIf { it !is VerticalAlign.Place }, indent = indent?.takeIf { !it.isPlain })
+      return own != LineRules()
+    }
 
   companion object {
     fun parse(json: JsonValue): LineRules {
@@ -229,9 +236,7 @@ internal data class LineRules(
     private fun indent(json: JsonValue): Indent? {
       val length = Length.of(json.member(StyleKey.TEXT_INDENT)) ?: return null
       val modes = json.words(StyleKey.TEXT_INDENT_MODE)
-      // A plain indent of one line is room the component's border has, which an input has too
-      val isPlain = length is Length.Linear && length.percent == 0.0 && modes.isEmpty()
-      return Indent(length, "hanging" in modes, "each-line" in modes).takeIf { !isPlain }
+      return Indent(length, "hanging" in modes, "each-line" in modes)
     }
 
     private fun tab(json: JsonValue): TabSize? {

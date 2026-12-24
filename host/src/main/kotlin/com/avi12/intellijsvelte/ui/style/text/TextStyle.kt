@@ -8,7 +8,7 @@ internal enum class TextDirection(
   override val wireName: String
 ) : Named {
   LTR("ltr"),
-  RTL("rtl"),
+  RTL("rtl")
 }
 
 /** `unicode-bidi`, for the keywords that change how one text is ordered. */
@@ -39,7 +39,7 @@ internal enum class WritingMode(
   VERTICAL_RL("vertical-rl", isRightward = false, isSideways = false),
   VERTICAL_LR("vertical-lr", isRightward = true, isSideways = false),
   SIDEWAYS_RL("sideways-rl", isRightward = false, isSideways = true),
-  SIDEWAYS_LR("sideways-lr", isRightward = true, isSideways = true, isUpward = true),
+  SIDEWAYS_LR("sideways-lr", isRightward = true, isSideways = true, isUpward = true)
 }
 
 internal enum class TextOrientation(
@@ -47,7 +47,7 @@ internal enum class TextOrientation(
 ) : Named {
   MIXED("mixed"),
   UPRIGHT("upright"),
-  SIDEWAYS("sideways"),
+  SIDEWAYS("sideways")
 }
 
 /** What the stylesheets say of a text beyond its color and the family, the size and the weight of its font. */

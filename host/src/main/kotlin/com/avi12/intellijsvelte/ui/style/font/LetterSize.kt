@@ -26,7 +26,7 @@ internal object LetterSize {
     font: Font,
     adjust: SizeAdjust
   ): Font {
-    // `from-font` keeps the text's own font as it is
+    // `from-font` is the measure of the text's own font, which is known only to the letters of another one
     val wanted = adjust.ratio ?: return font
     val own = ratioOf(font, adjust.metric)
     return font.takeIf { own <= 0 } ?: font.deriveFont((font.size2D * wanted / own).toFloat())

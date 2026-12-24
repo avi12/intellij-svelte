@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.ui.style.ScrollbarWidth
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.TextAlign
 import com.avi12.intellijsvelte.ui.style.box.Corners
+import com.avi12.intellijsvelte.ui.style.length.Length
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -30,12 +31,10 @@ class PaintLooksTest {
       parse("""{"textAlign":"center","letterSpacing":1.5,"textDecoration":"line-through","whiteSpace":"nowrap"}""")
         .appearance
     assertEquals(TextAlign.CENTER, appearance.textAlign)
-    assertEquals(1.5, appearance.letterSpacing)
+    assertEquals(Length.Linear(1.5), appearance.letterSpacing)
     assertEquals(true, appearance.isStruckThrough)
     assertEquals(false, appearance.isUnderlined)
-    assertEquals(false, appearance.isWrapping)
     assertTrue(parse("""{"letterSpacing":1}""").hasFont)
-    assertNull(Style().appearance.isWrapping)
   }
 
   @Test

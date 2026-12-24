@@ -94,7 +94,12 @@ internal object TextFonts {
     file: String,
     settings: FontSettings,
     look: Look
-  ): Font? = FontFiles.load(file, FontEdit.of(settings))?.deriveFont(flagsOf(look), look.size)
+  ): Font? {
+    val edit = FontEdit.of(settings, AxisLook(weight = null, size = cssSize(look)), FontFiles.axesOf(file))
+    return FontFiles.load(file, edit)?.deriveFont(flagsOf(look), look.size)
+  }
+
+  private fun cssSize(look: Look): Double = look.size / JBUI.scale(1f).toDouble()
 
   private fun loaded(
     face: FaceFile,
@@ -103,11 +108,14 @@ internal object TextFonts {
   ): Font? {
     val size = (look.size * face.sizeAdjust).toFloat()
     face.locals.firstOrNull(FontFamilies::isInstalled)?.let { return Font(it, flagsOf(look), 1).deriveFont(size) }
-    val edit = FontEdit.of(settings)
-    val font = face.file?.let { FontFiles.load(it, edit) } ?: return null
+    val file = face.file ?: return null
+    val axes = AxisLook(look.weight.coerceIn(face.weights).toDouble(), cssSize(look), face.variations)
+    val font = FontFiles.load(file, FontEdit.of(settings, axes, FontFiles.axesOf(file))) ?: return null
     // A face that is bold already is not made bolder
     val isBoldMissing = settings.synthesis.hasBold && face.weights.last < BOLD_FROM
-    val flags = flagsOf(look.copy(weight = look.weight.takeIf { isBoldMissing } ?: REGULAR))
+    val canLean = settings.synthesis.hasSlant || face.isItalic
+    val weight = look.weight.takeIf { isBoldMissing } ?: REGULAR
+    val flags = flagsOf(look.copy(weight = weight, isItalic = look.isItalic && canLean))
     return FontFeatures.apply(font.deriveFont(flags, size), face.features)
   }
 

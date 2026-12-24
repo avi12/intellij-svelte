@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.style
 
+import com.avi12.intellijsvelte.ui.style.length.LengthBasis
 import com.intellij.util.ui.JBUI
 import java.awt.Font
 import java.awt.font.TextAttribute
@@ -21,9 +22,8 @@ internal object FontAttributes {
       attributes[TextAttribute.STRIKETHROUGH] = TextAttribute.STRIKETHROUGH_ON
     }
     // Swing counts tracking in ems of the font, CSS in pixels
-    appearance.letterSpacing?.let {
-      attributes[TextAttribute.TRACKING] = (it * JBUI.pixScale(1f) / font.size2D).toFloat()
-    }
+    val spacing = appearance.letterSpacing?.on(LengthBasis(font.size2D.toDouble(), JBUI.pixScale(1f).toDouble()))
+    spacing?.let { attributes[TextAttribute.TRACKING] = (it / font.size2D).toFloat() }
     if (attributes.isEmpty()) {
       return font
     }

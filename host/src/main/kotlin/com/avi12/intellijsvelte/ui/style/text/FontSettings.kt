@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.style.text
 
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
@@ -9,6 +10,8 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.ui.style.StyleKey
+import com.avi12.intellijsvelte.ui.style.motion.blend.HALF_WAY
+import com.avi12.intellijsvelte.ui.style.motion.blend.Mix
 
 /** `font-variant-caps`: the features of a font that has the letters, and which letters become small capitals. */
 internal enum class FontCaps(
@@ -24,7 +27,7 @@ internal enum class FontCaps(
   PETITE("petite-caps", listOf("pcap=1"), isSmall = true),
   ALL_PETITE("all-petite-caps", listOf("pcap=1", "c2pc=1"), isSmall = true, isAllSmall = true),
   UNICASE("unicase", listOf("unic=1")),
-  TITLING("titling-caps", listOf("titl=1")),
+  TITLING("titling-caps", listOf("titl=1"))
 }
 
 /** `font-variant-position`. */
@@ -33,14 +36,14 @@ internal enum class FontPosition(
   val feature: String
 ) : Named {
   SUB("sub", "subs=1"),
-  SUPER("super", "sups=1"),
+  SUPER("super", "sups=1")
 }
 
 internal enum class EmojiLook(
   override val wireName: String
 ) : Named {
   TEXT("text"),
-  EMOJI("emoji"),
+  EMOJI("emoji")
 }
 
 internal enum class TextRendering(
@@ -48,7 +51,7 @@ internal enum class TextRendering(
 ) : Named {
   SPEED("optimizespeed"),
   LEGIBILITY("optimizelegibility"),
-  GEOMETRIC("geometricprecision"),
+  GEOMETRIC("geometricprecision")
 }
 
 /** `font-synthesis`: what may be made from another face. */
@@ -69,7 +72,50 @@ internal data class SizeAdjust(
 internal data class FontPalette(
   val index: Int?,
   val isForDark: Boolean = false,
-  val colors: Map<Int, Int> = emptyMap()
+  val colors: Map<Int, Int> = emptyMap(),
+  /** Set for two palettes in one, which has nothing of the above. */
+  val mix: PaletteMix? = null
+) {
+  companion object {
+    fun of(json: JsonValue): FontPalette? {
+      val named = json.stringOrNull()
+      val sides = json.member("mix").itemsOrEmpty()
+      val isMix = sides.size == 2
+      return when {
+        named != null -> FontPalette(index = 0.takeIf { named == "normal" }, isForDark = named == "dark")
+        isMix -> FontPalette(index = null, mix = mixOf(json, sides))
+        json is JsonObject -> ofRule(json)
+        else -> null
+      }
+    }
+
+    private fun mixOf(
+      json: JsonValue,
+      sides: List<JsonValue>
+    ): PaletteMix {
+      val (from, to) = sides.map { of(it) ?: FontPalette(index = 0) }
+      val share = json.member("share").doubleOrNull() ?: HALF_WAY
+      return PaletteMix(from, to, Mix(share, json.member("isOklab").booleanOrNull() == true))
+    }
+
+    // An `@font-palette-values`
+    private fun ofRule(json: JsonObject): FontPalette {
+      val base = json.member("base")
+      val colors =
+        json.member("colors").itemsOrEmpty().mapNotNull { item ->
+          val pair = item.itemsOrEmpty().mapNotNull { it.intOrNull() }
+          pair.takeIf { it.size == 2 }?.let { it.first() to it.last() }
+        }
+      return FontPalette(base.intOrNull(), base.stringOrNull() == "dark", colors.toMap())
+    }
+  }
+}
+
+/** `palette-mix()`: every color of one palette on its way to that of another. */
+internal data class PaletteMix(
+  val from: FontPalette,
+  val to: FontPalette,
+  val mix: Mix
 )
 
 /** A face of an `@font-face`, as the style engine chose it for the text. */
@@ -82,7 +128,8 @@ internal data class FaceFile(
   val metrics: FaceMetrics,
   val sizeAdjust: Double,
   val features: List<String>,
-  val variations: List<String>
+  val variations: List<String>,
+  val isItalic: Boolean = false
 ) {
   companion object {
     fun of(json: JsonValue): FaceFile? {
@@ -99,7 +146,8 @@ internal data class FaceFile(
         metrics = FaceMetrics(share("ascent"), share("descent"), share("lineGap")),
         sizeAdjust = share("sizeAdjust") ?: 1.0,
         features = json.member("features").stringsOrEmpty(),
-        variations = json.member("variations").stringsOrEmpty()
+        variations = json.member("variations").stringsOrEmpty(),
+        isItalic = json.member("isItalic").booleanOrNull() == true
       )
     }
 
@@ -129,7 +177,8 @@ internal data class FontSettings(
   val slant: Double? = null,
   /** Every feature by its tag, as `smcp=1`; the later one of a tag wins. */
   val features: List<String> = emptyList(),
-  val variations: List<String> = emptyList(),
+  /** `font-variation-settings`: where a variable font is on its axes, by their tags. */
+  val variations: Map<String, Double> = emptyMap(),
   val caps: FontCaps? = null,
   val position: FontPosition? = null,
   val emoji: EmojiLook? = null,
@@ -148,7 +197,8 @@ internal data class FontSettings(
   val isDrawn: Boolean
     get() {
       val isMixed = faces.any { it.ranges.isNotEmpty() || it.metrics != FaceMetrics() }
-      return isMixed || caps?.isSmall == true || position != null || emoji != null
+      val isPrecise = rendering == TextRendering.GEOMETRIC
+      return isMixed || isPrecise || caps?.isSmall == true || position != null || emoji != null
     }
 
   companion object {
@@ -170,7 +220,7 @@ internal data class FontSettings(
         width = json.member(StyleKey.FONT_WIDTH).doubleOrNull(),
         slant = json.member(StyleKey.FONT_SLANT).doubleOrNull(),
         features = FEATURE_KEYS.flatMap { json.member(it).stringsOrEmpty() },
-        variations = json.member(StyleKey.FONT_VARIATIONS).stringsOrEmpty(),
+        variations = axes(json.member(StyleKey.FONT_VARIATIONS)),
         caps = json.named(StyleKey.FONT_CAPS, FontCaps.entries),
         position = json.named(StyleKey.FONT_POSITION, FontPosition.entries),
         emoji = json.named(StyleKey.FONT_EMOJI, EmojiLook.entries),
@@ -184,32 +234,19 @@ internal data class FontSettings(
             hasSmallCaps = isAllowed(StyleKey.FONT_SYNTHESIS_CAPS),
             hasPositions = isAllowed(StyleKey.FONT_SYNTHESIS_POSITION)
           ),
-        palette = palette(json.member(StyleKey.FONT_PALETTE)),
+        palette = FontPalette.of(json.member(StyleKey.FONT_PALETTE)),
         isOpticallySized = isAllowed(StyleKey.FONT_OPTICAL_SIZING)
       )
+    }
+
+    private fun axes(json: JsonValue): Map<String, Double> {
+      val members = (json as? JsonObject)?.members.orEmpty()
+      return members.mapNotNull { (tag, value) -> value.doubleOrNull()?.let { tag to it } }.toMap()
     }
 
     private fun sizeAdjust(json: JsonValue): SizeAdjust? {
       val parts = json.member(StyleKey.FONT_SIZE_ADJUST).stringOrNull()?.split(' ') ?: return null
       return SizeAdjust(parts.first(), parts.last().toDoubleOrNull())
-    }
-
-    private fun palette(json: JsonValue): FontPalette? {
-      val named = json.stringOrNull()
-      val isNamed = named != null
-      if (isNamed) {
-        return FontPalette(index = null, isForDark = named == "dark")
-      }
-      if (json !is JsonObject) {
-        return null
-      }
-      val base = json.member("base")
-      val colors =
-        json.member("colors").itemsOrEmpty().mapNotNull { item ->
-          val pair = item.itemsOrEmpty().mapNotNull { it.intOrNull() }
-          pair.takeIf { it.size == 2 }?.let { it.first() to it.last() }
-        }
-      return FontPalette(base.intOrNull(), base.stringOrNull() == "dark", colors.toMap())
     }
   }
 }
