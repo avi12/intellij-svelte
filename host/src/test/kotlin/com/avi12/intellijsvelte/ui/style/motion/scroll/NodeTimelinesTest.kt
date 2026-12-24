@@ -6,6 +6,10 @@ import com.avi12.intellijsvelte.ui.OnUiThread
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
+import com.avi12.intellijsvelte.ui.style.ScrollPadding
+import com.avi12.intellijsvelte.ui.style.ScrollStyle
+import com.avi12.intellijsvelte.ui.style.length.Length
 import com.avi12.intellijsvelte.ui.style.motion.MotionFrames
 import com.avi12.intellijsvelte.ui.style.motion.StyleMotions
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -113,5 +117,16 @@ class NodeTimelinesTest {
     assertEquals(listeners + 1, scroller.viewport.changeListeners.size)
     set(card, """{"width":3}""")
     assertEquals(listeners, scroller.viewport.changeListeners.size)
+  }
+
+  @Test
+  fun `the room a pane keeps at its ends takes the visible part in`() {
+    val area = ScrollArea(JPanel(null).apply { preferredSize = Dimension(100, 500) })
+    area.scrollBy(ScrollStyle(padding = ScrollPadding(top = Length.Linear(20.0), bottom = Length.Linear(10.0))))
+    area.viewport.setSize(100, 100)
+    val inside = JPanel().apply { setBounds(0, 200, 100, 40) }
+    (area.viewport.view as JPanel).add(inside)
+    val geometry = checkNotNull(LiveTimeline(area.viewport, isVertical = true, inside).geometry())
+    assertEquals(110.0 to 220.0, geometry.endsOf(ScrollRange()))
   }
 }

@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.style.motion.scroll
 
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.intellij.ui.scale.JBUIScale
 import java.awt.Component
 import java.awt.Container
@@ -32,9 +33,16 @@ internal data class LiveTimeline(
       port = visible,
       pixel = JBUIScale.scale(1f).toDouble(),
       subject = subject?.let { passingIn(view as? Container, it) ?: return null },
-      inset = inset
+      inset = ViewInset(inset.start ?: padding.start, inset.end ?: padding.end)
     )
   }
+
+  // An inset of `auto` is the room the scroller keeps at its ends
+  private val padding: ViewInset
+    get() {
+      val kept = (port.parent as? ScrollArea)?.scrolling?.padding ?: return ViewInset()
+      return ViewInset(kept.top, kept.bottom).takeIf { isVertical } ?: ViewInset(kept.left, kept.right)
+    }
 
   private fun passingIn(
     view: Container?,
