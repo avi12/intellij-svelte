@@ -1,60 +1,53 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { parseArgs } from "node:util";
-
-import { z } from "zod";
 
 import { isCssDataType } from "#src/css/custom-properties/data-types.js";
 
-// Which value types each standard CSS property takes, from mdn-data: a property's syntax is followed through the
-// named productions it uses (never into a function's arguments, which take their own types) and every value type
-// met on the way is kept, so `border-radius` takes lengths and percentages and `border` a length and a color.
+import { CSS_NAME, mdnProperties, mdnSyntaxes, standardProperties, standardTypes } from "./grammar/sources.ts";
+import { grammarParts, PartKind } from "./grammar/tokens.ts";
+
+// Which value types each CSS property takes, from the grammars of the standards (@webref/css) and of mdn-data, which
+// has the vendors' own properties and the old ones: a property's syntax is followed through the named productions it
+// uses (never into a function's arguments, which take their own types) and every value type met on the way is kept, so
+// `border-radius` takes lengths and percentages and `border` a length and a color. A type either source gives counts:
+// what a property does not take is said to a user as a mistake.
 
 const OUTPUT = "src/css/custom-properties/generated/property-types.ts";
-const require = createRequire(import.meta.url);
-const syntaxesSchema = z.record(z.string(), z.object({ syntax: z.string() }));
-const propertiesSchema = z.record(z.string(), z.object({ syntax: z.string() }));
-const REFERENCE = /<(?<quote>')?(?<name>[a-z-]+(?:\(\))?)\k<quote>?(?:\s*\[[^\]]*\])?>/gu;
-const INLINE_FUNCTION = /[a-z-]+\([^()]*\)/gu;
 // A shorthand of the four sides, such as `margin` or `border-width`: one to four values, top, right, bottom, left
 const FOUR_SIDES = "{1,4}";
 
-function readJson(name: string) {
-  const file: string = require.resolve(name);
-  const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
-  return parsed;
+/** Types a property takes that its grammar does not say, with why. */
+const UNWRITTEN: Readonly<Record<string, readonly string[]>> = {
+  // SVG 2 lets a length without a unit be a number in user units, and says so in prose beside the grammar; WebKit's
+  // `perspective` took a number of px, and browsers still read the prefixed one so
+  number: ["-webkit-perspective", "baseline-shift", "cx", "cy", "r", "rx", "ry", "x", "y"]
+};
+
+function syntaxesOf(property: string) {
+  return [standardProperties.get(property)?.syntax, mdnProperties[property]?.syntax].filter(
+    syntax => syntax !== undefined && syntax !== ""
+  );
 }
 
-function withoutInlineFunctions(syntax: string) {
-  let current = syntax;
-  let previous = "";
-  while (current !== previous) {
-    previous = current;
-    current = current.replaceAll(INLINE_FUNCTION, "");
-  }
-
-  return current;
+function productionsOf(type: string) {
+  return [standardTypes.get(type)?.syntax, mdnSyntaxes[type]?.syntax].filter(
+    syntax => syntax !== undefined && syntax !== ""
+  );
 }
 
-function reachedTypes({
-  syntax,
-  syntaxes,
-  properties
-}: {
-  syntax: string;
-  syntaxes: Readonly<Record<string, { syntax: string }>>;
-  properties: Readonly<Record<string, { syntax: string }>>;
-}) {
-  const found = new Set<string>();
+/** The value types a property takes, and whether it takes a word too. */
+function valuesOf(property: string) {
+  const found = new Set(Object.keys(UNWRITTEN).filter(type => UNWRITTEN[type]?.includes(property) === true));
   const seen = new Set<string>();
-  const pending = [syntax];
-  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
-    for (const match of withoutInlineFunctions(next).matchAll(REFERENCE)) {
-      const name = match.groups?.["name"] ?? "";
-      const isProperty = match.groups?.["quote"] !== undefined;
-      const key = `${isProperty ? "'" : ""}${name}`;
-      const isFunctionOrSeen = name.endsWith("()") || seen.has(key);
-      if (isFunctionOrSeen) {
+  const pending = syntaxesOf(property);
+  let hasKeywords = false;
+  for (const syntax of pending) {
+    for (const { kind, name, isArgument } of grammarParts(syntax ?? "")) {
+      hasKeywords ||= kind === PartKind.KEYWORD && !isArgument;
+      const isReference = kind === PartKind.TYPE || kind === PartKind.PROPERTY;
+      const key = `${kind} ${name}`;
+      const isSkipped = !isReference || isArgument || name.endsWith("()") || seen.has(key);
+      if (isSkipped) {
         continue;
       }
 
@@ -64,41 +57,48 @@ function reachedTypes({
         found.add(name);
       }
 
-      const production = isProperty ? properties[name] : syntaxes[name];
-      if (production !== undefined) {
-        pending.push(production.syntax);
-      }
+      pending.push(...(kind === PartKind.PROPERTY ? syntaxesOf(name) : productionsOf(name)));
     }
   }
 
-  return [...found].toSorted();
+  return {
+    types: [...found].toSorted(),
+    hasKeywords
+  };
+}
+
+function setModule({ name, description, members }: { name: string; description: string; members: readonly string[] }) {
+  return [
+    `/** ${description} */`,
+    `export const ${name}: ReadonlySet<string> = new Set(${JSON.stringify(members)});`,
+    ""
+  ];
 }
 
 /** The generated module's text. */
 export function cssValueTypesModule() {
-  const syntaxes = syntaxesSchema.parse(readJson("mdn-data/css/syntaxes.json"));
-  const properties = propertiesSchema.parse(readJson("mdn-data/css/properties.json"));
-  const names = Object.keys(properties).toSorted();
-  const types = names.map(name => {
-    const reached = reachedTypes({
-      syntax: properties[name]?.syntax ?? "",
-      syntaxes,
-      properties
-    });
-    return `  ${JSON.stringify(name)}: ${JSON.stringify(reached.join(" "))}`;
-  });
-  const fourSided = names.filter(name => properties[name]?.syntax.includes(FOUR_SIDES) === true);
+  const names = [...new Set([...standardProperties.keys(), ...Object.keys(mdnProperties)])]
+    .filter(name => CSS_NAME.test(name) && syntaxesOf(name).length > 0)
+    .toSorted();
+  const types = names.map(name => `  ${JSON.stringify(name)}: ${JSON.stringify(valuesOf(name).types.join(" "))}`);
   return [
-    "// Generated by scripts/css-keywords/gen-css-value-types.ts from mdn-data: run bun run gen:css-value-types",
+    "// Generated by scripts/css-keywords/gen-css-value-types.ts from @webref/css and mdn-data: run bun run gen:css-value-types",
     "",
-    '/** The value types each standard property takes, space-separated, `""` for keywords only. */',
+    '/** The value types each property takes, space-separated, `""` for keywords only. */',
     "export const PROPERTY_TYPES: Readonly<Record<string, string>> = {",
     `${types.join(",\n")}`,
     "};",
     "",
-    "/** The properties that take one to four values, one per side or corner, such as `margin`. */",
-    `export const FOUR_SIDED: ReadonlySet<string> = new Set(${JSON.stringify(fourSided)});`,
-    ""
+    ...setModule({
+      name: "FOUR_SIDED",
+      description: "The properties that take one to four values, one per side or corner, such as `margin`.",
+      members: names.filter(name => syntaxesOf(name).some(syntax => syntax?.includes(FOUR_SIDES) === true))
+    }),
+    ...setModule({
+      name: "WITHOUT_KEYWORDS",
+      description: "The properties that take no word of their own, so an identifier is never a value of them.",
+      members: names.filter(name => !valuesOf(name).hasKeywords)
+    })
   ].join("\n");
 }
 
