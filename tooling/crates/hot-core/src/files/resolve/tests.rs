@@ -24,6 +24,8 @@ fn project() -> Project {
         ),
         ("src/nested/node_modules/kit/other.js", ""),
         ("src/nested/deep.ts", ""),
+        ("src/twin.js", ""),
+        ("src/twin.ts", ""),
     ])
 }
 
@@ -145,4 +147,15 @@ fn tsx_files_resolve_without_their_extension() {
         let expected = Target::Project(project.id("src/View.tsx"));
         assert_eq!(found.unwrap(), expected, "{specifier}");
     }
+}
+
+#[test]
+fn a_written_js_file_that_exists_is_not_replaced_by_its_typescript_twin() {
+    let project = project();
+    let resolver = ProjectResolver::new(&project.config());
+    let main = project.id("src/main.ts");
+    let found = resolver.resolve(&main, "./twin.js").unwrap();
+    assert_eq!(found, Target::Project(project.id("src/twin.js")));
+    let found = resolver.resolve(&main, "./format.js").unwrap();
+    assert_eq!(found, Target::Project(project.id("src/format.ts")));
 }

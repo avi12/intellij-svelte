@@ -104,7 +104,9 @@ pub fn strip_types(id: &ModuleId, source: &str) -> Result<String> {
         Some("ts" | "mts") => code::transform::Language::TypeScript,
         _ => code::transform::Language::JavaScript,
     };
-    code::transform::transform(id, source, language, &Defines::default(), None)
+    // A map is written only where something is rewritten: keeping every specifier is such a rewrite
+    let mut keep = |specifier: &str| Ok(specifier.to_owned());
+    code::transform::transform(id, source, language, &Defines::default(), Some(&mut keep))
 }
 
 /// Serves a project to the host: reads its messages from `input`, one JSON value per line, and

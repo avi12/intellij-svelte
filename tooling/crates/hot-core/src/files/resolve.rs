@@ -13,11 +13,12 @@ use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
 const EXTENSIONS: [&str; 6] = [".ts", ".tsx", ".js", ".mts", ".mjs", ".json"];
-/// TypeScript lets an import name the JavaScript file its source will become.
+/// TypeScript lets an import name the JavaScript file its source will become; a file that exists under the written
+/// name wins, as in Vite.
 const EXTENSION_ALIASES: [(&str, &[&str]); 3] = [
-    (".js", &[".ts", ".tsx", ".js"]),
-    (".jsx", &[".tsx", ".jsx"]),
-    (".mjs", &[".mts", ".mjs"]),
+    (".js", &[".js", ".ts", ".tsx"]),
+    (".jsx", &[".jsx", ".tsx"]),
+    (".mjs", &[".mjs", ".mts"]),
 ];
 const KEPT_SCHEMES: [&str; 2] = ["node:", "data:"];
 const TSCONFIG: &str = "tsconfig.json";

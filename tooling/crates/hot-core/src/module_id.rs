@@ -48,9 +48,17 @@ impl Query {
     /// with `?`.
     pub(crate) fn parse(text: &str) -> Option<Self> {
         let mut parts = text.trim_start_matches(QUERY_START).split('&');
+        // `?worker&url` asks for a worker's address, which the bundler answers, not for the file's own
+        let is_worker = parts.clone().any(|part| WORKER_HOSTS.contains(&part));
+        if is_worker {
+            return None;
+        }
         parts.find_map(|part| Self::ALL.into_iter().find(|query| query.name() == part))
     }
 }
+
+/// The queries that make an import a worker, whose other parts are the worker's.
+const WORKER_HOSTS: [&str; 2] = ["worker", "sharedworker"];
 
 /// An absolute file path written with forward slashes, with the import's query after it, if it
 /// had one: `?raw`, `?text` and `?url` are the server's to answer, any other is the host's compiler's.
@@ -154,5 +162,18 @@ impl ModuleId {
 impl fmt::Display for ModuleId {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::module_id::Query;
+
+    #[test]
+    fn a_worker_import_keeps_its_other_parts_for_the_bundler() {
+        assert_eq!(Query::parse("?worker&url"), None);
+        assert_eq!(Query::parse("?url&sharedworker"), None);
+        assert_eq!(Query::parse("?v=1&url"), Some(Query::Url));
+        assert_eq!(Query::parse("?v=1&text"), Some(Query::Text));
     }
 }
