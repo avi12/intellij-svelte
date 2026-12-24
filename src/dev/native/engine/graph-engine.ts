@@ -1,13 +1,16 @@
 import { readFileSync } from "node:fs";
 import type { LoadFnOutput, LoadHookContext, ResolveFnOutput, ResolveHookContext } from "node:module";
+import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { init, parse } from "es-module-lexer";
 
 import * as moduleFormats from "#src/dev/native/module-format.js";
 import type { PushedModule, RuntimeMessage } from "#src/dev/native/protocol.js";
+import * as language from "#src/polyfills/table.js";
 
 import { codeOfCompiled, evaluateModule, importsOfFunctionModule } from "./evaluate/evaluate.ts";
+import { resolveRequest } from "./evaluate/meta-resolve.ts";
 import { type GraphState, type ModuleVersion, PREAMBLE, VERSION_QUERY } from "./graph-state.ts";
 import { createHotContext } from "./hot.ts";
 
@@ -17,8 +20,9 @@ import { createHotContext } from "./hot.ts";
 
 const EXTERNAL_PREFIX = "external:";
 const DEPENDENCY_CONDITIONS = ["development", "browser", "svelte", "module", "import", "default"];
-/** `node:`, `intellij-svelte:`: a specifier with a scheme is not the server's to send (a drive letter is one letter). */
-const URL_SPECIFIER = /^[a-z][\w+.-]+:/iu;
+
+/** What the lexer reads for the part of a specifier that the code computes; no file name on Windows has it. */
+const COMPUTED_PART = "*";
 
 /** The part of a module's `import.meta` the preamble hands over. */
 interface HotMeta {
@@ -35,17 +39,23 @@ export interface GraphContext {
 
 function projectImportsOf(code: string) {
   const [imports] = parse(code);
-  // `external:` has a scheme too, so it is left out with the rest.
-  return imports.flatMap(({ specifier }) => (specifier && !URL_SPECIFIER.test(specifier) ? [specifier] : []));
+  // The server writes a project module as its absolute path: what is still relative, or a pattern, is a template that
+  // the code fills in as it runs. `external:` has a scheme too, so it is left out with the rest.
+  return imports.flatMap(({ specifier }) => {
+    const isProject = typeof specifier === "string" && path.isAbsolute(specifier) && !specifier.includes(COMPUTED_PART);
+    return isProject ? [specifier] : [];
+  });
 }
 
 /**
- * Makes the lexer ready, which the first graph needs once.
+ * Makes ready what the first graph needs once: the lexer, and the methods of the language this Node lacks, which a build
+ * brings along.
  *
  * @example
  *   await initializeEngine();
  */
 export async function initializeEngine() {
+  language.installPolyfills();
   await init();
 }
 
@@ -219,6 +229,15 @@ export function resolveHook({
   hook: ResolveHookContext;
   nextResolve: (specifier: string, context?: Partial<ResolveHookContext>) => ResolveFnOutput;
 }) {
+  const asked = resolveRequest(specifier);
+  if (asked !== undefined) {
+    return nextResolve(asked.wanted, {
+      ...hook,
+      parentURL: asked.parentURL,
+      conditions: DEPENDENCY_CONDITIONS
+    });
+  }
+
   const isProjectParent = hook.parentURL?.includes(VERSION_QUERY) ?? false;
   const version = isProjectParent ? context.state.versions.get(specifier) : undefined;
   const isExternal = specifier.startsWith(EXTERNAL_PREFIX);

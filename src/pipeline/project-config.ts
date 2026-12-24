@@ -1,6 +1,7 @@
 // The project's `intellij-svelte.config.ts` and what follows from it alone, for every command that reads it.
 
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -9,6 +10,8 @@ import { z } from "zod";
 import { configSchema, type ResolvedConfig } from "#src/entrypoints/options.js";
 import { warnRename } from "#src/migrations/warn.js";
 import { CONFIG_FILE } from "#src/pipeline/host/host-contract.js";
+import { installPolyfills } from "#src/polyfills/table.js";
+import { languageHooks } from "#src/vite/javascript/language-hooks.js";
 
 export const HOST_FOLDER = "host";
 // The config is the file's default, as `export default defineConfig(...)`; the named `config` of before is read too
@@ -29,8 +32,10 @@ const packageSchema = z.object({ version: z.string() });
  *   const config = await loadConfig(process.cwd());
  */
 export async function loadConfig(root: string) {
+  installPolyfills();
   const file = path.join(root, CONFIG_FILE);
-  const parsed = configModuleSchema.safeParse(await import(pathToFileURL(file).href));
+  const hooks = registerHooks(languageHooks());
+  const parsed = configModuleSchema.safeParse(await import(pathToFileURL(file).href).finally(() => hooks.deregister()));
   if (!parsed.success) {
     throw new Error(`${file} must \`export default defineConfig(...)\`: ${z.prettifyError(parsed.error)}`);
   }

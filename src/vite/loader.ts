@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { stylesheetModule, STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
 
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
+import { languageHooks } from "./javascript/language-hooks.ts";
+import { TEXT_QUERY } from "./javascript/text-imports.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 import { resolveSvelte } from "./svelte/svelte-resolve.ts";
 import { loadSvelteSettingsSync } from "./svelte/svelte-settings.ts";
@@ -63,6 +65,7 @@ function createPreprocessor() {
  */
 export function svelteHooks() {
   const preprocess = createPreprocessor();
+  const language = languageHooks();
   const hooks: RegisterHooksOptions = {
     resolve(specifier, context, nextResolve) {
       return specifier === STYLESHEETS_SPECIFIER
@@ -70,9 +73,23 @@ export function svelteHooks() {
             url: pathToFileURL(STYLESHEETS_FILE).href,
             shortCircuit: true
           }
-        : resolveSvelte(specifier, context, nextResolve);
+        : language.resolve(specifier, context, (wanted, given) =>
+            resolveSvelte(
+              wanted,
+              {
+                ...context,
+                ...given
+              },
+              nextResolve
+            )
+          );
     },
     load(url, context, nextLoad) {
+      const isText = url.endsWith(TEXT_QUERY);
+      if (isText) {
+        return language.load(url, context, nextLoad);
+      }
+
       if (isStylesheetFile(url)) {
         const file = fileURLToPath(url);
         const { code, warnings } = stylesheetModule({
@@ -90,7 +107,7 @@ export function svelteHooks() {
       }
 
       if (!isSvelteFile(url)) {
-        const loaded = nextLoad(url, context);
+        const loaded = language.load(url, context, nextLoad);
         const isPatched = isPatchedRuntime(url) && loaded.source != null;
         return isPatched
           ? {

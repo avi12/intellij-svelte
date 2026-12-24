@@ -16,6 +16,9 @@ import {
 } from "#src/dev/native/engine/graph-state.js";
 import { createHotContext } from "#src/dev/native/engine/hot.js";
 import type { RuntimeMessage } from "#src/dev/native/protocol.js";
+import * as textImports from "#src/vite/javascript/text-imports.js";
+
+import { resolveFrom } from "./meta-resolve.ts";
 
 // Runs a module the server sent in the function format (`tooling/crates/hot-core/.../function_format.rs`): the code is
 // the body of an async function, called with the helpers below. A version that nothing holds is freed, which Node's own
@@ -79,12 +82,11 @@ function importNative({
   return attributes === undefined ? import(url) : import(url, { with: attributes });
 }
 
-const metaSchema = z.object({ attributes: z.record(z.string(), z.string()).optional() });
-
-function attributesOf(meta: unknown) {
-  const parsed = metaSchema.safeParse(meta);
-  return parsed.success ? parsed.data.attributes : undefined;
-}
+const attributesSchema = z.record(z.string(), z.string()).optional();
+/** What goes with a static import, which the server wrote. */
+const metaSchema = z.object({ attributes: attributesSchema }).optional();
+/** The options of an `import()`, which the author wrote. */
+const optionsSchema = z.object({ with: attributesSchema }).optional();
 
 function isModuleFunction(value: unknown): value is ModuleFunction {
   return typeof value === "function";
@@ -213,6 +215,11 @@ async function execute({
     url: version.url,
     filename: filePath,
     dirname: filePath.slice(0, Math.max(filePath.lastIndexOf("/"), filePath.lastIndexOf("\\"))),
+    resolve: (specifier: string) =>
+      resolveFrom({
+        specifier: String(specifier),
+        parentUrl: version.url
+      }),
     hot: createHotContext({
       id: version.id,
       registrations: version,
@@ -225,28 +232,47 @@ async function execute({
   // `import()` in a handler, the getters of `export *`) holds what this closure holds, so the versions that first
   // imported this one, and all they hold, would live as long as this version does, also after they are replaced
   let importing = chain;
-  async function importer(...request: [specifier: string, meta?: unknown]) {
-    const [written, importMeta] = request;
+  async function load({ written, attributes }: { written: string; attributes: Record<string, string> | undefined }) {
     // A specifier the code computes is as the author wrote it, so a relative one starts at this module's folder
     const specifier = written.startsWith(".") ? path.resolve(meta.dirname, written).replaceAll("\\", "/") : written;
     const isProject =
       state.versions.has(specifier) || !(URL_SPECIFIER.test(specifier) || specifier.startsWith(EXTERNAL_PREFIX));
-    return isProject
-      ? importProject({
-          context,
-          id: specifier,
-          chain: importing
-        }).then(first =>
-          liveNamespace({
-            state,
-            id: specifier,
-            first
-          })
-        )
-      : importNative({
-          specifier,
-          attributes: attributesOf(importMeta)
-        });
+    if (!isProject) {
+      return importNative({
+        specifier,
+        attributes
+      });
+    }
+
+    // The server names the text of a file it was told of; a path the code computed is named here
+    const id = textImports.asksForText(attributes) ? `${specifier}${textImports.TEXT_QUERY}` : specifier;
+    const first = await importProject({
+      context,
+      id,
+      chain: importing
+    });
+    return liveNamespace({
+      state,
+      id,
+      first
+    });
+  }
+
+  function importer(...request: [specifier: string, meta?: unknown]) {
+    const [written, importMeta] = request;
+    return load({
+      written,
+      attributes: metaSchema.parse(importMeta)?.attributes
+    });
+  }
+
+  // Anything can be asked for, as `import(new URL(...))` does
+  async function dynamicImporter(...request: [specifier: unknown, options?: unknown]) {
+    const [written, options] = request;
+    return load({
+      written: String(written),
+      attributes: optionsSchema.parse(options)?.with
+    });
   }
 
   const compiled = compile({
@@ -259,7 +285,7 @@ async function execute({
   try {
     await compiled(
       importer,
-      importer,
+      dynamicImporter,
       exports,
       (...definition: [string, () => unknown]) => {
         const [name, read] = definition;
