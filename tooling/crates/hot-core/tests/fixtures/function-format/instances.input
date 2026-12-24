@@ -1,0 +1,10 @@
+import Base from "/project/base.js";
+class Own { constructor(a) { this.a = a } }
+class Late extends Base {
+  constructor() {
+    const start = () => super(1)
+    start()
+    this.inner = class extends Own { constructor() { super(2) } }
+  }
+}
+class Bare extends Base {}

@@ -1,0 +1,10 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/base.js", {"importedNames":["default"]});if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(false);if(waiting)await waiting;}
+class Own { constructor(a) {__vite_ssr_tracked__(this,"Own",false); this.a = a; } };typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Own", Own, false, undefined);
+class Late extends __vite_ssr_import_0__.default {
+  constructor() {
+    const start = () => __vite_ssr_tracked__(super(1),"Late",false);
+    start();
+    this.inner = class extends Own { constructor() { super(2); } };
+  }
+};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Late", Late, false, undefined);
+class Bare extends __vite_ssr_import_0__.default {constructor(){__vite_ssr_tracked__(super(...arguments),"Bare",false);}};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Bare", Bare, false, undefined);function __vite_ssr_tracked__(instance,name,isPrivate){typeof __vite_ssr_track__==="function"&&__vite_ssr_track__(instance,name,isPrivate);return instance;}

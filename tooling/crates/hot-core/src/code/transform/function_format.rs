@@ -31,6 +31,7 @@ mod classes;
 mod default_export;
 mod fields;
 mod forward;
+mod instances;
 mod module_goal;
 mod ready;
 mod statements;
@@ -381,6 +382,10 @@ pub(crate) fn to_function_format(id: &ModuleId, source: &str, reach: Reach) -> R
     let header = format!("{}{}{ready}", converter.exports, converter.imports);
     let mut edits = converter.edits;
     edits.extend(module_goal::edits(source, &semantic, &parsed.program));
+    let is_evaluator = reach == Reach::Evaluator;
+    if is_evaluator {
+        edits.extend(classes::instances_of(&parsed.program));
+    }
     edits.extend(statements::terminators(source, &parsed.program));
     let is_tracking = reach == Reach::Evaluator;
     if is_tracking {

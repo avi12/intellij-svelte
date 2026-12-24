@@ -45,13 +45,13 @@ fn a_top_level_class_tells_the_evaluator_of_its_instances_and_its_newest_version
         "class Panel { #secret = 1; title = \"one\"; }
 class Plain { name = 1; }",
     );
-    // Tracked as each instance is built, and flagged when it holds a #private member
+    // Tracked by a call in the constructor, so no field shows on the instance and a frozen base class is no hindrance, and flagged when it holds a #private member
     assert!(
-        converted.contains("__vite_ssr_track__(this,\"Panel\",true)"),
+        converted.contains("__vite_ssr_tracked__(this,\"Panel\",true)"),
         "{converted}"
     );
     assert!(
-        converted.contains("__vite_ssr_track__(this,\"Plain\",false)"),
+        converted.contains("__vite_ssr_tracked__(this,\"Plain\",false)"),
         "{converted}"
     );
     // Its public field is filled in on an instance that lacks it, from its own initializer

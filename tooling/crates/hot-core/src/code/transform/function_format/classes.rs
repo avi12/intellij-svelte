@@ -15,19 +15,13 @@ use oxc::ast::ast::{
 };
 use oxc::span::{GetSpan, Span};
 
-use crate::code::transform::function_format::{fields, quoted};
+use crate::code::transform::function_format::{fields, instances, quoted};
 use crate::code::transform::Edit;
 
-/// What the evaluator passes for a class as its instance is built.
-const TRACK: &str = "__vite_ssr_track__";
 /// What the evaluator passes for the newest version of a class.
 const CLASS: &str = "__vite_ssr_class__";
-/// The key of the field of each instance that tells the evaluator of it, shared by every evaluator.
-const INSTANCE_KEY: &str = "Symbol.for(\"vscode-svelte.instance\")";
 /// What the instance is called where its fields are filled in: a name that no initializer means.
 const INSTANCE: &str = "__vite_ssr_instance__";
-/// The key of the static method that fills in public fields an instance lacks.
-const FIELDS_KEY: &str = "Symbol.for(\"vscode-svelte.fields\")";
 /// What the functions that fill in fields are called, before the number of the class.
 const FILLER: &str = "__vite_ssr_fields_";
 
@@ -77,6 +71,15 @@ fn filler(source: &str, class: &Class<'_>, edits: &[Edit], name: &str) -> Option
     })
 }
 
+/// The edits that tell the evaluator of the instances of each top-level class.
+pub(super) fn instances_of(program: &Program<'_>) -> Vec<Edit> {
+    let classes = top_level_classes(program).into_iter();
+    classes
+        .filter_map(|class| Some((class, class.id.as_ref()?)))
+        .flat_map(|(class, id)| instances::edits(class, &quoted(&id.name), has_private(class)))
+        .collect()
+}
+
 /// The edits that make each top-level class known to the evaluator, by the other `edits`, which are
 /// sorted: a copy of an initializer is made of what it became. None when a class is not where the
 /// source is.
@@ -91,16 +94,11 @@ pub(super) fn tracking(source: &str, program: &Program<'_>, edits: &[Edit]) -> O
         let is_private = has_private(class);
         let filler_name = format!("{FILLER}{i_class}__");
         let filler = filler(source, class, edits, &filler_name)?;
-        let (fill, given) = if filler.is_empty() {
-            (String::new(), "undefined")
+        let given = if filler.is_empty() {
+            "undefined"
         } else {
-            (format!("{filler_name}({INSTANCE});"), &*filler_name)
+            &filler_name
         };
-        let body_start = class.body.span.start.saturating_add(1);
-        let field = format!(
-            "[{INSTANCE_KEY}]=typeof {TRACK}===\"function\"?{TRACK}(this,{name},{is_private}):undefined;static [{FIELDS_KEY}]({INSTANCE}){{{fill}}}"
-        );
-        found.push((Span::new(body_start, body_start), field));
         found.push((
             Span::new(class.span.end, class.span.end),
             format!(
@@ -110,7 +108,8 @@ pub(super) fn tracking(source: &str, program: &Program<'_>, edits: &[Edit]) -> O
         ));
         fillers.push_str(&filler);
     }
-    if let Some(last) = program.body.last() {
+    if let Some(last) = program.body.last().filter(|_| !found.is_empty()) {
+        fillers.push_str(&instances::declaration());
         let end = last.span().end;
         found.push((Span::new(end, end), fillers));
     }

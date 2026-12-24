@@ -1,15 +1,15 @@
 __vite_ssr_exportName__("Panel", () => Panel);__vite_ssr_exportName__("default", () => Shell);const __vite_ssr_import_0__ = await __vite_ssr_import__("./base.js", {"importedNames":["base"]});if(typeof __vite_ssr_ready__==="function"){const waiting=__vite_ssr_ready__(false);if(waiting)await waiting;}
-class Panel {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Panel",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){__vite_ssr_fields_0__(__vite_ssr_instance__);}
+class Panel {constructor(){__vite_ssr_tracked__(this,"Panel",false);}
   title = "one";
   count = this.title.length;
   render() { return this.title; }
 };typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Panel", Panel, false, __vite_ssr_fields_0__);
-class Derived extends __vite_ssr_import_0__.base {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Derived",true):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){__vite_ssr_fields_1__(__vite_ssr_instance__);}
+class Derived extends __vite_ssr_import_0__.base {
   #secret = 1;
   extra = 2;
-  constructor() { super(); }
+  constructor() { __vite_ssr_tracked__(super(),"Derived",true); }
 };typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Derived", Derived, true, __vite_ssr_fields_1__);
-class Shell {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Shell",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){__vite_ssr_fields_2__(__vite_ssr_instance__);}
+class Shell {constructor(){__vite_ssr_tracked__(this,"Shell",false);}
   label;
 };typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Shell", Shell, false, __vite_ssr_fields_2__);
-const Anonymous = class {};function __vite_ssr_fields_0__(__vite_ssr_instance__){if(!("title" in __vite_ssr_instance__)){__vite_ssr_instance__["title"]=(function(){return ("one");}).call(__vite_ssr_instance__);}if(!("count" in __vite_ssr_instance__)){__vite_ssr_instance__["count"]=(function(){return (this.title.length);}).call(__vite_ssr_instance__);}}function __vite_ssr_fields_1__(__vite_ssr_instance__){if(!("extra" in __vite_ssr_instance__)){__vite_ssr_instance__["extra"]=(function(){return (2);}).call(__vite_ssr_instance__);}}function __vite_ssr_fields_2__(__vite_ssr_instance__){if(!("label" in __vite_ssr_instance__)){__vite_ssr_instance__["label"]=(function(){return undefined;}).call(__vite_ssr_instance__);}}
+const Anonymous = class {};function __vite_ssr_fields_0__(__vite_ssr_instance__){if(!("title" in __vite_ssr_instance__)){__vite_ssr_instance__["title"]=(function(){return ("one");}).call(__vite_ssr_instance__);}if(!("count" in __vite_ssr_instance__)){__vite_ssr_instance__["count"]=(function(){return (this.title.length);}).call(__vite_ssr_instance__);}}function __vite_ssr_fields_1__(__vite_ssr_instance__){if(!("extra" in __vite_ssr_instance__)){__vite_ssr_instance__["extra"]=(function(){return (2);}).call(__vite_ssr_instance__);}}function __vite_ssr_fields_2__(__vite_ssr_instance__){if(!("label" in __vite_ssr_instance__)){__vite_ssr_instance__["label"]=(function(){return undefined;}).call(__vite_ssr_instance__);}}function __vite_ssr_tracked__(instance,name,isPrivate){typeof __vite_ssr_track__==="function"&&__vite_ssr_track__(instance,name,isPrivate);return instance;}
