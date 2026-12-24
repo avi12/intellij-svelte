@@ -6,6 +6,7 @@ import { intellijSvelte } from "#src/vite/plugin.js";
 
 import { bundlerResolve } from "./aliases.ts";
 import { VIRTUAL_ENTRY } from "./entry-module.ts";
+import { polyfillPrelude } from "./polyfill-prelude.ts";
 
 const RESOLVED_PREFIX = "\0";
 
@@ -53,6 +54,21 @@ export async function bundlePlugin({
       }
     }
   };
+  const prelude: Plugin = {
+    name: "intellij-svelte:polyfills",
+    async renderChunk(code) {
+      const before = await polyfillPrelude({
+        code,
+        isMinified
+      });
+      return before === ""
+        ? null
+        : {
+            code: `${before}\n${code}`,
+            map: null
+          };
+    }
+  };
   await build({
     root,
     configFile: false,
@@ -61,9 +77,10 @@ export async function bundlePlugin({
       root,
       alias
     }),
-    plugins: [intellijSvelte(), virtualEntry(entrySource), recorder],
+    plugins: [intellijSvelte(), virtualEntry(entrySource), recorder, prelude],
     build: {
       ssr: true,
+      // What every Node 24 runs stays as it is written; what the language has beside that is in the prelude
       target: "node24",
       outDir,
       write: isWritten,
@@ -74,7 +91,9 @@ export async function bundlePlugin({
         output: {
           format: "es",
           entryFileNames: BUNDLE_FILE,
-          codeSplitting: false
+          codeSplitting: false,
+          // `error.name`, `new.target.name` and a registry by class name read the same in `dev` and in what ships
+          keepNames: true
         }
       }
     }

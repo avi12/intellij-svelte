@@ -28,6 +28,9 @@ const STAGING = "dist-next";
 const REPLACED = "dist-old";
 const BUILD_LOCK = ".build-lock";
 const ALIAS = /(["'])#src\/([^"']+)\1/gu;
+/** The declarations a plugin reads with the package, and those of whole kinds of files, which no module can hold. */
+const LANGUAGE_TYPES = "polyfills/globals.d.ts";
+const TEXT_TYPES = "./text-files.ambient.d.ts";
 // A sibling repository's package that npm does not have: its build ships inside dist/, so the tarball installs alone
 const VENDORED = "pade-ide-bridge";
 const VENDORED_FOLDER = `vendor/${VENDORED}`;
@@ -35,7 +38,8 @@ const VENDORED_IMPORT = new RegExp(`(["'])${VENDORED}\\1`, "gu");
 const VENDORED_FILES = "**/*.{js,d.ts}";
 const VENDORED_TESTS = /\.test\./u;
 const REWRITTEN = "**/*.{js,d.ts,svelte}";
-const SHIPPED_SOURCE = "**/*.svelte";
+// Components, and the declarations of modules that no source is behind, which tsrs copies none of
+const SHIPPED_SOURCE = "**/*.{svelte,ambient.d.ts}";
 const NOT_SHIPPED = /[/\\]fixtures[/\\]/u;
 
 function relativeSpecifier({ file, target }: { file: string; target: string }) {
@@ -69,6 +73,9 @@ function compile() {
       cpSync(path.join(SOURCE, component), path.join(STAGING, component));
     }
   }
+
+  const languageTypes = path.join(STAGING, LANGUAGE_TYPES);
+  writeFileSync(languageTypes, `/// <reference path="${TEXT_TYPES}" />\n${readFileSync(languageTypes, "utf8")}`);
 
   const vendored = path.join("node_modules", VENDORED, "dist");
   for (const file of globSync(VENDORED_FILES, { cwd: vendored })) {

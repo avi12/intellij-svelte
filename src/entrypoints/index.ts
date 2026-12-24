@@ -178,3 +178,5 @@ export type {
 export { DebugOutputCategory } from "#src/protocol/areas/execution/debug.js";
 export type { RunDebugger } from "#src/pipeline/kinds/execution/run-definition.js";
 export * from "./deprecated.ts";
+// The language as TypeScript will know it: every plugin's config imports this module, so its code checks as it runs
+export type * from "#src/polyfills/globals.js";
