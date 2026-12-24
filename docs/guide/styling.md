@@ -32,58 +32,128 @@ Layout, spacing, color and responsiveness are CSS, never props: a component's `<
   array or object value works, as `clsx` reads it; the scope class travels with it)
 - A `.css` file imported with `import "./shared.css"` (from a `.svelte` or `.ts` file) or `@import "./shared.css"` is
   global to the plugin, like the web; it registers once however many files import it, is replaced live by a hot update,
-  and reports by file, selector and property like a `<style>`
+  and reports by file, selector and property like a `<style>`.
+  `@import "./shared.css" layer(base) supports(gap: 1px) (width > 400px)` loads it under a layer, a condition or a media
+  query, as a sheet of its own
 - Modern CSS: native nesting (`&`, nested rules, nested `@media`), `@media` with range syntax, `and`, `or`, `not`, `@layer`,
-  `:is()`, `:where()`, `:has()`, `:not()` with selector lists, `@container`, `@scope`, `aspect-ratio`, custom properties with `var()` fallbacks, `calc()`, `min()`, `max()`,
-  `clamp()` over px, `light-dark()`, every web color (the names, `hsl()`, `hwb()`, `lab()`,
-  `lch()`, `oklab()`, `oklch()`, `color()`, `color-mix()` in any of those spaces, relative colors such as
-  `hsl(from var(--accent) h s calc(l - 10))`), one side of a border (`border-left`, `border-inline-start`), and the logical properties (`padding-inline`, `margin-block`,
-  `inline-size`...); `position` (`relative`, `absolute`) with `inset`, `z-index`, `order`, `flex-wrap` and grid areas.
-  `position: fixed`/`sticky` and `overflow: visible`/`scroll`/`auto` do nothing and warn (use the scroll pane element
-  to scroll), as do `backdrop-filter`, `mix-blend-mode` and the 3D properties, which Swing cannot paint
-- Backgrounds, transforms and filters are painted by the panel an element is in, so they show within its bounds. A
-  `transform` changes only the picture: the layout and the mouse keep the element where it is. A background picture is a
-  file of the plugin or a base64 `data:` URI (png, jpeg, gif, bmp, svg; an SVG is drawn at its own size, then scaled);
-  inputs, lists, trees and tables fill their own background, so put a picture on a panel around them
-- `transition` and `@keyframes` move sizes, margins, paddings, colors, `font-size`, `opacity`, `transform` (with
-  `translate`, `rotate`, `scale` and `transform-origin`), `filter` and `background-position` and `background-size`;
-  `background-image` swaps half way, as do two transforms or filters whose functions do not pair up. `@starting-style`
-  (around rules or inside one) is what an element moves from when it first shows, and each time `display: none` ends
-- `@media` features: `width`, `height`, `aspect-ratio`, `orientation`, `resolution`, `prefers-color-scheme`,
-  `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`, `forced-colors`, `hover`, `pointer` (and `any-`),
-  `color`, `monochrome`, `color-gamut`, `scripting`, `update`, `display-mode`; `matchMedia()` reads the same evaluator. The
-  host reports the theme, the surface size and, on connect and on every change, the rest (`environmentChanged`): `resolution`
-  is the IDE's scale, `prefers-contrast` and `forced-colors` follow a high contrast theme (the IDE's, or Windows' own),
-  `hover` and `pointer` are a mouse, `color` is the screen's bits per channel, and `prefers-reduced-motion` is
-  Windows' "Animation effects" switch. No platform API tells `prefers-reduced-transparency` (nor, off Windows, reduced
-  motion), so a query on it (and on anything else the platform cannot answer) matches nothing and the first one logs a warning naming the feature
-- `@container`: `container-type` (`size` or `inline-size`), `container-name` and the `container` shorthand make an element a
-  container; `@container (width > 400px)` and `@container card (400px <= inline-size)` ask the nearest ancestor container
-  (the nearest with that name), with the range syntax, `and`, `or` and `not`. The host reports the size of each
+  `:is()`, `:where()`, `:has()`, `:not()` with selector lists, `@container`, `@scope`, `aspect-ratio`, custom properties
+  with `var()` fallbacks, `all` and the CSS-wide keywords on every property, `@custom-media`, `@function` with your own
+  `--functions()`, `if()`, `attr()` with a type, `env()`, `sibling-index()` and `sibling-count()`, one side of a border
+  (`border-left`, `border-inline-start`), and the logical properties (`padding-inline`, `margin-block`, `inline-size`...)
+- Math and color: every math function (`calc()`, `min()`, `max()`, `clamp()`, `round()`, `mod()`, `rem()`, `abs()`,
+  `sign()`, `sin()` to `atan2()`, `pow()`, `sqrt()`, `hypot()`, `log()`, `exp()`, `progress()`, `calc-mix()`) in any
+  unit, with percentages where the property takes them, `random()` and `random-item()`, `light-dark()` for colors and
+  images, and every web color: the names, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()`,
+  `color-mix()`, `contrast-color()`, `alpha()`, and relative colors such as `hsl(from var(--accent) h s calc(l - 10))`
+- `currentcolor` is the element's own `color`, or the text color the theme gives that component when no rule sets one.
+  The system colors are the IDE theme's own and follow a theme change: `Canvas` and `CanvasText` (a tool window), `Field`
+  and `FieldText`, `ButtonFace`, `ButtonText` and `ButtonBorder`, `AccentColor` and `AccentColorText` (the default
+  button), `LinkText`, `GrayText`, `Highlight`, `SelectedItem` and `Mark`
+- A calculation is never out of range: `padding: calc(1px - 4px)` is 0 and `z-index: calc(5 / 2)` is 3. A plain
+  `padding: -3px` still fails the build
+- `random(1px, 8px)` draws once for each element, property and place in the value, and keeps it when the element is styled
+  again; `random(--name, 1px, 8px)` shares one draw between all that use the name, and `element-scoped` or
+  `property-scoped` narrow it. Each run of the IDE draws anew
+- `initial` gives a property the value CSS starts from, so `background: initial` takes a button's native fill away;
+  `revert` gives the native look back; a function that has nothing to give (`var(--missing)`) leaves the property `unset`
+- Layout: `position` (`relative`, `absolute`, `fixed`, `sticky`) with `inset` in px, %, `calc()` or `anchor()`,
+  `z-index`, `order`, `flex-wrap`, whole grids with `subgrid` and `grid-lanes`, `columns`, `float` and anchor
+  positioning. `fixed` is placed in the whole surface (the tool window, dialog, popup or tab), and `sticky` holds inside
+  the nearest scroll pane. An element can be placed only by an anchor of the same surface: a popup cannot name an anchor
+  in the window it opened from
+- `overflow: auto` and `scroll` put scroll bars on a panel, each axis on its own; the padding scrolls with the content.
+  `overflow: visible` warns: Swing cuts every element at its own bounds. `overflow: hidden` with a `border-radius` cuts
+  the content to the rounded corners
+- Every size includes the padding and the border (`box-sizing: border-box`), also without a reset; write `content-box` for
+  the web's default. The margins of stacked children add up; they do not collapse
+- A width in px gives way when its panel is narrower, so nothing is cut; `min-width`, a percentage, a size by content or
+  `unsafe` before an alignment keeps it. What does not fit stays at the start, where it can be seen; `unsafe center` and
+  `unsafe end` let it go past both edges
+- A percent height is a share of a panel whose height is not its content's: one that has a height, grows or is stretched,
+  or fills the tool window
+- `aspect-ratio: 16 / 9` sizes the side the style leaves out, from the one it sets or the one the layout gives, and never
+  cuts the content
+- `display: inline-block`, `inline-flex` and `inline-grid` put neighbours of a block panel on lines that wrap, on one
+  baseline, at the side `text-align` names. `visibility: hidden` keeps the element's room, and what is visible inside it
+  still shows
+- `zoom` scales lengths and fonts; the native parts of a control, such as the box of a check box, keep their size.
+  `content-visibility: auto`, `contain: layout`, `paint` and `style` change nothing you can see: every panel already lays
+  out and paints by itself
+- In a panel with `columns` a child always stays whole in one column. The lines of a label go around a `float` when the
+  label wraps (`white-space: normal`) and has no width or height of its own; anything else stays one box beside the float
+- `overlay` does nothing and warns: a popup is a window of its own, so let its content move before you close it
+- Backgrounds, borders, shadows, masks, `clip-path`, transforms (3D too), filters and blend modes are painted by the panel
+  an element is in, so they show within its bounds. A `transform` or a `clip-path` changes only the picture: the layout
+  and the mouse keep the element where it is. `mix-blend-mode` and `backdrop-filter` see the backgrounds of the panels
+  around the element and what its own panel painted before it. A background picture is a file of the plugin or a base64
+  `data:` URI (png, jpeg, gif, bmp, svg; an SVG is drawn at the size it is shown); inputs, lists, trees and tables fill
+  their own background, so put a picture on a panel around them
+- `fill`, `stroke`, `stroke-width` and the like on an `SvgImage` restyle its drawing; the shapes inside it are not
+  elements, so what belongs to one shape (`cx`, `d`, `marker`) is written in the SVG
+- `transition` and `@keyframes` move every property. Numbers, lengths (px, percentages and `calc()` with each other),
+  colors, lists, transforms, filters and gradients are blended; what has nothing between, such as a picture, flips half
+  way in keyframes and at once in a transition, or half way with `allow-discrete`. `display` with `allow-discrete` keeps
+  the element until its transition ends. `@starting-style` (around rules or inside one) is what an element moves from when
+  it first shows, and each time `display: none` ends
+- A size moves to and from `auto` with `interpolate-size: allow-keywords`; it is inherited, so set it once on the root. A
+  `flex-basis` of `auto` still changes at once
+- `animation-timeline: scroll()` runs an animation by how far the scroll pane around the element is scrolled, `view()` by
+  how far the element is through its visible part; `scroll-timeline` and `view-timeline` name one, and `timeline-scope`
+  on an element around both lets another element use the name. `animation-trigger` with `timeline-trigger` plays an
+  animation as an element comes into view. No timer runs for them
+- `offset-path` moves the picture of an element along a path, measured in the box of the panel it is in; like `transform`
+  it changes neither the layout nor the mouse
+- View transitions cannot be had: nothing here calls `document.startViewTransition()`
+- `@media` features: every feature of the web, among them `width`, `height`, `aspect-ratio`, `orientation`,
+  `resolution`, `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`,
+  `inverted-colors`, `forced-colors`, `hover`, `pointer` (and `any-`), `color`, `monochrome`, `color-gamut`, `scripting`,
+  `update`, `display-mode`, `device-width`, `device-height`, `device-aspect-ratio`, `grid`, `overflow-block`,
+  `overflow-inline`, `dynamic-range`, `video-dynamic-range`, `device-posture`, the viewport segments, and `calc()` in a
+  value; `matchMedia()` reads the same evaluator. The host reports the theme, the surface size and, on connect and on
+  every change, the rest (`environmentChanged`): `resolution` is the IDE's scale, `prefers-contrast` and `forced-colors`
+  follow a high contrast theme (the IDE's, or Windows' own), `hover` and `pointer` are a mouse, and `color` is the
+  screen's bits per channel. `prefers-reduced-motion`, `prefers-reduced-transparency` and `inverted-colors` are read from
+  Windows' own switches; on macOS and Linux nothing tells them, so a query on them matches nothing and the first one
+  logs a warning naming the feature
+- `@container`: `container-type` (`size`, `inline-size` or `scroll-state`), `container-name` and the `container`
+  shorthand make an element a container; `@container (width > 400px)` and `@container card (400px <= inline-size)` ask
+  the nearest that can answer (the nearest with that name): a query on the height passes over an `inline-size`
+  container. The range syntax, `and`, `or` and `not` work. `@container card { }` asks for the name alone.
+  `style(--theme: warm)`, `style(--gap > 10px)` and `style(color: red)` ask the style of the nearest element (or the one
+  with the name). With `container-type: scroll-state`, `scroll-state(scrollable: top)` and `scroll-state(scrolled:
+  bottom)` ask a scroll pane, and `scroll-state(stuck: top)` a sticky element. The host reports the size of each
   container (only those, not every element) and the styles are resolved again when it changes; until it has, a container
-  query matches nothing. An `inline-size` container has no height to ask. `style()` container queries warn
+  query matches nothing
 - `@property --name { syntax: "<length>"; inherits: false; initial-value: 4px }` gives a custom property a value where
-  nothing sets it, keeps it from inheriting, and drops (with a warning) a value its syntax does not allow. A custom
-  property does not move over a `transition`
+  nothing sets it, keeps it from inheriting, and a value its syntax does not allow leaves the property unset, with a
+  warning. A custom property with an `@property` moves over a `transition` and in `@keyframes`, and takes along
+  everything that reads it, children included
 - `url()` names a file of the plugin, beside the stylesheet (`url("./dot.svg")`) or in `public/`
   (`url("/dot.svg")`): a build writes it into the plugin, and under `dev` an edit of the file shows at once. A path that
   names no file fails the build, saying where it looked
 - `@font-face { font-family: Mine; src: url("./mine.ttf") }` loads a font of the plugin, with a `font-weight` and a
-  `font-style` per file; `font-family: Mine` then uses the closest one. TrueType and OpenType only (`.ttf`, `.otf`):
-  Swing cannot read `woff`, which warns
-- `:has()` takes a descendant, child or sibling selector (`.card:has(> .title)`, `.label:has(+ input)`). `@scope (.card)` and
-  `@scope (.card) to (.limit)` scope the rules inside it, with `:scope` for the root; `@scope` inside a rule and without
-  a root warn
-- `aspect-ratio: 16 / 9` sizes the side that has no size from the one in px; a box with neither warns
-  (a feature the IDE cannot answer is a warning naming it, and matches nothing)
+  `font-style` per file; `font-family: Mine` then uses the closest one. TrueType, OpenType, WOFF and WOFF2 files work,
+  several per family with their own `unicode-range`, weight or width range. A variable font moves along its axes
+  (`font-weight`, `font-width`, `font-variation-settings`) when it has TrueType outlines and ships with the plugin. A font
+  whose letters are pictures, SVG drawings or gradient layers warns: ship one with flat color layers (COLR version 0)
+- `:has()` takes a descendant, child or sibling selector (`.card:has(> .title)`, `.label:has(+ input)`). `@scope (.card)`
+  and `@scope (.card) to (.limit)` scope the rules inside it, with `:scope` for the root; `@scope { }` starts at the root
+  of the surface, `@scope to (.limit)` has only a limit, and an `@scope` may be inside a rule, where `&` is that rule, or
+  inside another; the rule of the nearest root wins
 - Units: every length unit is written in px before a property reads it, also inside `calc()`, `min()`, `max()`, `clamp()`
   and a `var()`'s value: `in`, `cm`, `mm`, `Q`, `pt`, `pc` at 96px per inch; `em`, `ex`, `ch`, `cap`, `ic`, `lh` (and the
   root's `rem`, `rex`, `rch`, `rcap`, `ric`, `rlh`) from the font size, `em` in `font-size` being the parent's and the
-  IDE's 13px font when none is set (`ex` and `ch` are half an em, `cap` 0.7, `lh` 1.2, as the font's own metrics are not
-  read); `vw`, `vh`, `vi`, `vb`, `vmin`, `vmax` (and their `s`, `l`, `d` forms, all the same in an IDE) from the surface
-  (tool window, dialog, page) and `cqw`, `cqh`, `cqi`, `cqb`, `cqmin`, `cqmax` from the nearest container, or the surface
-  when there is none. They are resolved again when the surface, a container or the font size changes. `%` stays where a
-  property reads it; `ms` and `s` are times. A `@media` length may be in px, the absolute units or `em`/`rem` (13px)
+  IDE's 13px font when none is set (`ch`, `ex`, `cap` and `ic` read the measures of the UI's font and of the editor's,
+  which is what `monospace` is; another family takes the UI font's. `lh` is the height of the element's line, and `1rem`
+  on the root is its own font size); `vw`, `vh`, `vi`, `vb`, `vmin`, `vmax` (and their `s`, `l`, `d` forms, all the same
+  in an IDE) from the surface (tool window, dialog, page) and `cqw`, `cqh`, `cqi`, `cqb`, `cqmin`, `cqmax` from the
+  nearest container, or the surface when there is none. They are resolved again when the surface, a container or the
+  font size changes. `%` stays where a property reads it, also inside a calculation (`calc(100% - 2em)`); times, angles,
+  resolutions and `fr` are calculated with in the same way. A `@media` length may be in px, the absolute units or
+  `em`/`rem` (13px)
+- `@supports (gap: 1em)`, `not`, `and`, `or`, `selector(...)`, `at-rule(@container)`, `font-format(opentype)` and
+  `font-tech(...)` ask the engine once, when the sheet is read: a declaration it applies is supported, one it does not
+  (`box-decoration-break`) is not and its block is skipped without a warning
 - `@supports (gap: 1em)`, `not`, `and`, `or` and `selector(...)` ask the engine once, when the sheet is read: a
   declaration it applies is supported, one it does not (`backdrop-filter`) is not and its block is skipped without a warning
 - The editor and `svelte-check` read `<style>` with Svelte's plain compiler, which cannot see that `<Panel class="row">`
@@ -100,24 +170,27 @@ export default {
 };
 ```
 
-A rule that matches no instance still warns `css_unused_selector`
-
 - Selectors: tag, `.class`, `#id`, `*`, `:root` (the root of the tool window), the states `:disabled`, `:enabled`,
   `:hover`, `:active`, `:focus`, `:focus-visible` (the same as `:focus`: an IDE shows the focus however it came),
-  `:focus-within`, `:checked`, `:indeterminate`, the positions `:first-child`, `:last-child`, `:only-child`,
-  `:first-of-type`, `:last-of-type`, `:only-of-type`, `:empty` (no child and no text), `:nth-child()`, `:nth-last-child()`, `:nth-of-type()` and
-  `:nth-last-of-type()` (`odd`, `even`, `3`, `2n+1`; not `of S`), attribute tests (`[value]`, `[aria-selected="true"]`,
-  `=`, `^=`, `$=`, `*=`, `~=`, `|=`), the pseudo-elements below, `:not()`, and the descendant (` `), child (`>`) and
-  sibling (`+`, `~`) combinators; an element is restyled when its siblings change. The cascade is by `!important`,
-  specificity and order, and `style="..."` wins
+  `:focus-within`, `:checked`, `:indeterminate`, the form pseudo-classes, `:open`, `:modal`, `:popover-open`, `:link`,
+  `:default`, `:lang()`, `:dir()`, the positions `:first-child`, `:last-child`, `:only-child`, `:first-of-type`,
+  `:last-of-type`, `:only-of-type`, `:empty` (no child and no text), `:nth-child()`, `:nth-last-child()`, `:nth-of-type()`
+  and `:nth-last-of-type()` (`odd`, `even`, `3`, `2n+1`, and `2n of .row`), attribute tests (`[value]`,
+  `[aria-selected="true"]`, `=`, `^=`, `$=`, `*=`, `~=`, `|=`, and `[name="value" i]`), escaped names (`.md\:flex`), the
+  pseudo-elements below, `:not()`, and the descendant (` `), child (`>`) and sibling (`+`, `~`) combinators; an element
+  is restyled when its siblings change. The cascade is by `!important`, specificity and order, and `style="..."` wins
+- `:invalid` is a field with `isRequired` that is empty, a number out of its range or off its `step`, and a dialog with an
+  `error` or an invalid field inside; `:user-invalid` waits until the user has changed the field and left it
 - `@media`: `prefers-color-scheme`, the features above, and `width` and `height` (`(width <= 600px)`, or `min-` and `max-`) of the
   tool window or page, in CSS pixels; custom properties and `var()` work and inherit
 - A component with no `display` stacks its children; the host resolves `class`, `style`, theme and size changes as they
   happen, and a window that is resized re-evaluates its `@media` rules
-- A declaration the host would drop (a property such as `flex-wrap`, or a value it cannot read) fails the build, naming
-  the file, the selector and the property, and under `dev` the previous version stays on screen. In a dependency's
-  stylesheet, and for a vendor's own property (`-webkit-...`), it is a warning. A theme's `<style>` is
-  read by the theme engine instead
+- A declaration the host would drop (a property such as `flow`, or a value it cannot read) fails the build, naming
+  the file, the selector and the property, and under `dev` the previous version stays on screen; so does a typo in a
+  declaration inside `@keyframes`. In a dependency's stylesheet, and for a vendor's own property (`-webkit-...`), it is a
+  warning. A theme's `<style>` is read by the theme engine instead
+- A selector nothing in an IDE can match (`:visited`) is left out of its list with a warning that says why; the others of
+  the rule still apply
 - Anything else (a selector such as `:visited`, an `@keyframes`) is a warning naming the file and the rule, when the
   plugin is built and when it runs, and has no effect
 
@@ -505,40 +578,47 @@ tab:checked {
   (`::-moz-progress-bar` is the fill too), `::placeholder` on the text inputs (`search-field` too), `::selection` on the text inputs,
   `list` and `table` (the selected row); a part reads `background-color` and `border-radius` (the progress parts),
   `color`, `font-style` and `font-weight` (the placeholder), or `color` and `background-color` (the selection)
-- `::before` and `::after` generate `content` (strings, `attr(name)`, `open-quote`, `close-quote`; `counter()` and
-  `url()` warn). On a `panel` each is a box of its own, first or last in it, that takes the text, font, color, background,
-  size, margin and border properties a `label` does; on `label`, `link`, `button`, `check-box` and `radio` the content
-  joins the component's own text and is drawn as that text is, so only `content` is read there
+- `::before`, `::after` and `::marker` generate `content`: strings, `attr()`, `counter()`, `counters()`, quotes, `url()`
+  and gradients, with an alternative text after a slash. On a `panel` each is a box of its own; on a `label`, `link`,
+  `button`, `check-box` or `radio` it joins the text and reads the look of letters (color, font, decoration, stroke), not
+  a size, a border or a margin. A picture alone as the `content` of such a component takes the place of its text
+- `::backdrop` (`background-color`, on `dialog` and `popup`), `::checkmark` (`color`, on `check-box`), `::picker(select)`
+  (`background-color`, `color`) and `::picker-icon` (`color`, `display: none`), both on `combo-box`
 - A property reads only on the components that have it, and a rule that names another is a warning naming the rule
 - A component keeps its native look wherever nothing is set. `color` or `background-color` alone keeps the native
-  outline; `border`, `border-radius` or `border: none` replaces it (the radius rounds the outline, the background
-  stays square except on a `button`), and `padding` beside a native outline is a minimum
+  outline; `border`, `border-radius` or `border: none` replaces it (the radius rounds the outline and the background), and `padding` beside a native outline is a minimum
 
-| Properties                                                                | Components                                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `color`, `background-color`, `font`, `font-*`, `letter-spacing`, `cursor` | every component that shows text; the font ones and `color` inherit                                                                                                                                                                                                        |
-| `border`, `border-width`, `border-color`, `border-radius`                 | `panel`, `button`, `label`, `link`, `check-box`, `switch`, `radio`, `combo-box`, `list`, `tree`, `table`, `scroll-pane`, `tabs`, `slider`, `progress-bar`, `html-pane`, `svg-image`, the text inputs and `search-field`; `border-color` is also the line of a `separator` |
-| `text-align`                                                              | `label`, `link`, `button`, `check-box`, `radio`, `text-field`, `password-field`, `number-field`, `search-field`                                                                                                                                                           |
-| `text-decoration`                                                         | the same, and `text-area`                                                                                                                                                                                                                                                 |
-| `white-space`                                                             | `text-area`                                                                                                                                                                                                                                                               |
-| `caret-color`, `::placeholder`                                            | `text-field`, `password-field`, `number-field`, `text-area`, `search-field`                                                                                                                                                                                               |
-| `::selection`                                                             | the text inputs, `list`, `table`                                                                                                                                                                                                                                          |
-| `accent-color`                                                            | `progress-bar`, `check-box`, `combo-box` (the highlighted row)                                                                                                                                                                                                            |
-| `scrollbar-color`, `scrollbar-width`                                      | `scroll-pane`, `list`, `text-area`                                                                                                                                                                                                                                        |
+| Properties                                                                                                | Components                                                                                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `color`, `background-color`, `font`, `font-*`, `letter-spacing`, `cursor`                                 | every component that shows text; the font ones and `color` inherit, and so do `text-align`, `white-space`, `direction`, `writing-mode` and the other text properties, as on the web; buttons, combo boxes and inputs keep their own `text-align`, and a `text-area` its own wrapping |
+| `border`, `border-width`, `border-color`, `border-radius`, `border-style`, the four sides, `corner-shape` | `panel`, `button`, `label`, `link`, `check-box`, `switch`, `radio`, `combo-box`, `list`, `tree`, `table`, `scroll-pane`, `tabs`, `slider`, `progress-bar`, `html-pane`, `svg-image`, the text inputs and `search-field`; `border-color` is also the line of a `separator`            |
+| `text-align`                                                                                              | `label`, `link`, `button`, `check-box`, `radio`, `text-field`, `password-field`, `number-field`, `search-field`                                                                                                                                                                      |
+| `text-decoration`                                                                                         | the same, `text-area`, and `panel` for the labels, links, check boxes and radios in it                                                                                                                                                                                               |
+| `white-space`, `text-wrap`, `overflow-wrap`, `word-break`, `line-clamp`, `text-overflow`                  | `label`, `link`, `button`, `check-box`, `radio`; a `text-area` reads the wrapping ones                                                                                                                                                                                               |
+| `caret-color`, `caret`, `caret-shape`, `caret-animation`, `ime-mode`, `::placeholder`                     | `text-field`, `password-field`, `number-field`, `text-area`, `search-field`                                                                                                                                                                                                          |
+| `::selection`                                                                                             | the text inputs, `list`, `table`                                                                                                                                                                                                                                                     |
+| `accent-color`                                                                                            | `progress-bar`, `check-box`, `radio`, `slider`, `combo-box` (the highlighted row); it inherits                                                                                                                                                                                       |
+| `scrollbar-color`, `scrollbar-width`                                                                      | `scroll-pane`, `list`, `tree`, `table`, `text-area` and a panel with `overflow: auto`; `scrollbar-color` inherits                                                                                                                                                                    |
 
 The host paints or writes what Swing has no setting for:
 
-- `opacity`, `box-shadow`, `outline` and `text-shadow` are painted by the panel the element is in, so a shadow or an
-  outline shows within that panel: give it `padding` for the room. `opacity` also moves with `transition` and
-  `@keyframes`
+- `opacity`, `box-shadow`, `outline`, `text-shadow`, `border-image`, `mask`, `clip-path`, `filter`, `backdrop-filter`,
+  `mix-blend-mode` and transforms are painted by the panel the element is in, so a shadow or an outline shows within
+  that panel: give it `padding` for the room
 - `text-transform` and `word-spacing` change only what is shown: the value your code reads stays as written
-- `line-height` sizes the box of a one-line component and every line of a `text-area`; `text-indent` adds room before
-  a one-line component's text
+- `line-height` sizes the box of a one-line component and every line of a `text-area`; `text-indent` indents the first
+  line of a text, with `hanging` and `each-line`
+- A label is one line and ends in an ellipsis until its style asks for lines: `white-space: normal`, `text-wrap: balance`
+  or `line-clamp: 2`
+- `hyphens: auto` breaks only at soft hyphens (`&shy;`), as a browser does without the dictionary of a language
+- `text-size-adjust` changes nothing, as in a desktop browser: only a phone enlarges text by itself
+- In a panel with columns `break-before: column` starts a new one and `avoid` keeps a child with the one before it; a
+  component is never cut in two
 
 Where Swing cannot do one on a component, it warns and says why:
 
 - `text-transform`, `word-spacing`: not on the text inputs (the shown text is the value), nor on `list`, `tree`,
-  `table`, `combo-box`, `tabs` and `html-pane`, which draw their own text. A negative `word-spacing` is refused
+  `table`, `combo-box`, `tabs` and `html-pane`, which draw their own text
 - `text-shadow`: on `label`, `link`, `check-box` and `radio`; a `button` or an input paints its background and text
   together, so nothing can go between them
 - `text-indent`: not on a `text-area` (only the first line would need it)
@@ -548,7 +628,18 @@ Where Swing cannot do one on a component, it warns and says why:
 - `text-align` on a `text-area`: a plain text area lays every line out from the start
 - `::selection` on a `tree`: the IDE's theme paints a tree's selected row
 
-- The mouse cursor follows the component's kind (an arrow on panels and buttons, a hand on a `link`, the text cursor on the text inputs, so nothing inherits an editor's I-beam); `button { cursor: pointer }` overrides it, as on the web
+- The mouse cursor follows the component's kind (an arrow on panels and buttons, a hand on a `link`, the text cursor on the text inputs, so nothing inherits an editor's I-beam); `button { cursor: pointer }` overrides it, as on the web. Every `cursor` keyword works, and `url()` takes a png, jpeg, gif, bmp or svg with the point that clicks: `cursor: url("pen.svg") 2 14, crosshair`. End the list with a keyword
+- Scroll snapping, `scroll-padding`, `overscroll-behavior`, `scroll-behavior` and `scrollbar-gutter` go on what scrolls: a
+  scroll pane, a panel with `overflow: auto`, a list, a tree, a table or a text area. `scroll-snap-type` is only for the
+  first two. `scroll-margin`, `scroll-snap-align` and `scroll-initial-target` go on what is inside
+- `overflow-anchor: auto` keeps what the user looks at in place when something above it grows. Unlike on the web it is
+  off until a stylesheet asks for it
+- `color-scheme: dark` on an element makes `light-dark()` and the system colors in it take their dark side, whatever
+  theme the IDE has, and gives labels, buttons, inputs and lists their dark colors. Switches, sliders, tabs and scroll
+  bars keep the IDE's theme
+- `user-select: text` makes a label's text selectable; `auto` is the IDE's way, where inputs and HTML can be selected and
+  labels cannot
+- `interactivity: inert` keeps the pointer and the keyboard out of an element; a screen reader still finds it
 - A `button` with a `background-color`, a border or a radius is painted by the host (the theme's own button look has
   none of them), with a padding of 4px and 12px when the rule gives none; `color` reads in every state
 
@@ -566,3 +657,8 @@ engine does not support with the build's own message and a quick fix that remove
 through `intellij-svelte/css`. To install it, run `node dist/cli/main.js build --root examples/css-completion --ide "<IDE folder>"`, then in the
 IDE open Settings, Plugins, the gear, Install Plugin from Disk, and pick the zip from
 `.intellij-svelte/host/build/distributions`.
+
+### What of the web's CSS works
+
+[CSS support](../css-support.md) says what of the web's CSS works, feature by feature, and why not where it does not.
+[JavaScript support](../javascript-support.md) does the same for JavaScript

@@ -42,7 +42,7 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 - `--no-hot-fields` leaves the host's classes as built
 - The binary is downloaded for your platform from the GitHub release on first need (or `intellij-svelte fetch`), else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
   built elsewhere
-- Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw` and `?url`
+- Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw`, `?text` and `?url`
   (a file path); Vite's other import queries, and alias patterns, `base` or an object `query` in `import.meta.glob`,
   are not supported ([PROTOCOL.md](../../tooling/PROTOCOL.md#differences-from-vite))
 - The loop that watches and rebuilds is a native program too (`host-hot`, under its supervisor `intellij-dev`; each is
@@ -51,6 +51,13 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 - In a linked framework, an edit of the dev crates builds and swaps in `intellij-dev`, `host-hot`, `svelte-hot` and
   `web-hot` while `dev` runs; a rebuilt compiler (`src/dev/native/compiler/`) applies at the next
   compile. The rest of `src/dev/native`, apart from the engine in `engine/`, holds the link to the IDE and applies when `dev` starts again
+- Write any finished JavaScript, in every kind of file: [JavaScript support](../javascript-support.md) lists it, with what
+  a plugin brings along for an older Node and the few exceptions
+- The text of a file is an import: `import query from "./find.sql" with { type: "text" }`; an edit of the file is hot
+  swapped like any other
+- Open what has to be closed with `using` in the function that uses it. At the top of a component's `<script>` it is an
+  error, since the setup ends before the component is drawn: hold it with `const` and close it in
+  `$effect(() => () => value[Symbol.dispose]())`
 - Vite is used only to build: `build`, `prepare`'s production bundle, and reading the entrypoints' options
 
 ### The test IDE
