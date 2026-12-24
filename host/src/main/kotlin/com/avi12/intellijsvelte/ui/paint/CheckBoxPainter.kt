@@ -22,8 +22,6 @@ private const val HALF = 0.5f
 
 // The three points of the tick, in the box's 16 units
 private val TICK = listOf(4f to 8.5f, 7f to 11.5f, 12f to 5f)
-private val BOX_LINE = JBColor.namedColor("Component.borderColor", JBColor(0x9AA0A6, 0x6F737A))
-private val BOX_DISABLED = JBColor(0xD0D0D0, 0x4A4D50)
 private val BOX_SELECTED = JBColor.namedColor("Checkbox.Background.Selected", JBColor(0x3574F0, 0x3574F0))
 
 /** The box of a check box in the accent color: a filled square with a tick when selected, an outline when not. */
@@ -50,12 +48,12 @@ private class AccentIcon(
       val box = RoundRectangle2D.Float(x + HALF, y + HALF, size, size, corner, corner)
       val isEnabled = button.isEnabled
       if (button.model.isSelected) {
-        pen.color = accent.takeIf { isEnabled } ?: BOX_DISABLED
+        pen.color = accent.takeIf { isEnabled } ?: MARK_DISABLED
         pen.fill(box)
         tick(pen, x, y)
         return
       }
-      pen.color = BOX_LINE.takeIf { isEnabled } ?: BOX_DISABLED
+      pen.color = MARK_LINE.takeIf { isEnabled } ?: MARK_DISABLED
       pen.draw(box)
     } finally {
       pen.dispose()
@@ -91,21 +89,26 @@ private class AccentCheckBoxUI(
   override fun getDefaultIcon() = accentIcon
 }
 
-/** Swaps a check box between the theme's look and one whose box has the accent color, or whose tick has a color. */
+/**
+ * Swaps a check box between the theme's look, one whose box has the accent color or whose tick has a color, and one with
+ * no mark at all.
+ */
 internal object CheckBoxPainter {
   fun apply(
     box: JCheckBox,
     accent: Int?,
-    mark: Int? = null
+    mark: Int? = null,
+    isBare: Boolean = false
   ) {
-    val isDefaultLook = accent == null && mark == null
+    val isDefaultLook = accent == null && mark == null && !isBare
     if (isDefaultLook) {
       if (box.ui is AccentCheckBoxUI) {
         box.updateUI()
       }
       return
     }
-    box.ui = AccentCheckBoxUI(AccentIcon(accent.orElse(BOX_SELECTED), mark.orElse(Color.WHITE)))
+    val icon = NoMark.takeIf { isBare } ?: AccentIcon(accent.orElse(BOX_SELECTED), mark.orElse(Color.WHITE))
+    box.ui = AccentCheckBoxUI(icon)
     box.isOpaque = false
     box.repaint()
   }

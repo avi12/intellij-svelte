@@ -7,17 +7,19 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedSearchField
+import com.avi12.intellijsvelte.ui.paint.BoxLook
+import com.avi12.intellijsvelte.ui.paint.BoxPainter
 import com.avi12.intellijsvelte.ui.paint.TextInputPaint
 import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Style
-import com.intellij.ui.SearchTextField
 import javax.swing.JComponent
 
 /** The IDE's search search (magnifier, clear and a history list); Enter reports a submit. */
 internal class SearchFieldWidget(
   context: WidgetContext
 ) : Widget() {
-  private val search = SearchTextField(true)
+  private val search = PointedSearchField()
   private val paint = TextInputPaint(search.textEditor)
 
   override val component = search
@@ -40,5 +42,10 @@ internal class SearchFieldWidget(
     }
   }
 
-  override fun styleChanged(style: Style) = paint.apply(TextLook.from(style))
+  override fun styleChanged(style: Style) {
+    paint.apply(TextLook.from(style))
+    // The box around it is painted as any element's is; the outline is the input's own
+    val box = BoxLook.from(Style(interaction = style.interaction))
+    BoxPainter.apply(search.textEditor, box, TEXT_PADDING)
+  }
 }

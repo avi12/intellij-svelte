@@ -17,6 +17,7 @@ internal class TextInputPaint(
   private val selectionForeground = input.selectedTextColor
   private var placeholder = ""
   private var look: TextLook? = null
+  private val caretPaint = CaretPaint(input)
 
   fun setPlaceholder(text: String) {
     placeholder = text
@@ -25,6 +26,7 @@ internal class TextInputPaint(
 
   fun apply(look: TextLook) {
     input.caretColor = look.caret?.let { Color(it, true) } ?: caret
+    caretPaint.apply(look.caretShape, look.isCaretSteady)
     input.selectionColor = look.selectionBackground?.let { Color(it, true) } ?: selectionBackground
     input.selectedTextColor = look.selectionForeground?.let { Color(it, true) } ?: selectionForeground
     this.look = look

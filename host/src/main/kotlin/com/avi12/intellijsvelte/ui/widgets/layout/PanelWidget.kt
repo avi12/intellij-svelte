@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
+import com.avi12.intellijsvelte.ui.interaction.resize.Resizers
 import com.avi12.intellijsvelte.ui.layout.FlexLayout
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.BoxLook
@@ -80,9 +81,10 @@ internal class StyledPanel :
     } else {
       super.paintChildren(g)
     }
+    Resizers.paintGrip(this, g)
   }
 
-  override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this)
+  override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this) || Resizers.isResizable(this)
 
   // Children may lie over each other, so a repaint of one must repaint what lies over it
   override fun isOptimizedDrawingEnabled(): Boolean = (layout as? FlexLayout)?.hasOverlaps != true

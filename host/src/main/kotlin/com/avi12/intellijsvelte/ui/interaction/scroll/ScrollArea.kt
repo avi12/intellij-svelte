@@ -1,9 +1,11 @@
 package com.avi12.intellijsvelte.ui.interaction.scroll
 
 import com.avi12.intellijsvelte.ui.interaction.pointer.isPointerTarget
+import com.avi12.intellijsvelte.ui.interaction.resize.Resizers
 import com.avi12.intellijsvelte.ui.style.ScrollStyle
 import com.intellij.ui.components.JBScrollPane
 import java.awt.Component
+import java.awt.Graphics
 import java.awt.event.MouseWheelEvent
 
 /** A scroll pane that scrolls as its style says: what of the wheel it takes, and where it comes to rest. */
@@ -39,6 +41,14 @@ internal open class ScrollArea(
     x: Int,
     y: Int
   ): Boolean = isPointerTarget(x, y) && super.contains(x, y)
+
+  override fun paintChildren(g: Graphics) {
+    super.paintChildren(g)
+    Resizers.paintGrip(this, g)
+  }
+
+  // What repaints inside would paint over the grip in the corner
+  override fun isPaintingOrigin(): Boolean = super.isPaintingOrigin() || Resizers.isResizable(this)
 
   // Everything inside has its place only now, so what the user looks at is put back before anything is painted
   override fun validateTree() {

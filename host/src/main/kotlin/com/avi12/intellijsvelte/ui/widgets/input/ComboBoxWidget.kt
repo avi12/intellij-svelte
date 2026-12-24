@@ -10,6 +10,8 @@ import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.paint.PickerColors
 import com.avi12.intellijsvelte.ui.paint.PickerRenderer
+import com.avi12.intellijsvelte.ui.style.Display
+import com.avi12.intellijsvelte.ui.style.NativeLook
 import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.Style
 import com.intellij.ui.ComboboxSpeedSearch
@@ -67,7 +69,7 @@ internal class ComboBoxWidget(
     val picker = style.part(Part.PICKER)
     val colors = PickerColors(style.appearance.accentColor, picker.backgroundColor, picker.color)
     component.renderer = defaultRenderer.takeIf { colors.isThemed } ?: PickerRenderer(defaultRenderer, colors)
-    component.arrow.apply(style.part(Part.PICKER_ICON))
+    component.arrow.apply(arrowOf(style))
     // The list shows its own color around and below its rows
     val list = (component.accessibleContext.getAccessibleChild(0) as? ComboPopup)?.list
     list?.background = colors.background?.let { Color(it, true) } ?: UIUtil.getListBackground()
@@ -79,4 +81,11 @@ internal class ComboBoxWidget(
       component.selectedIndex
     }
   }
+}
+
+/** What styles the arrow of a combo box: `::picker-icon`, and nothing of it is left with `appearance: none`. */
+internal fun arrowOf(style: Style): Style {
+  val arrow = style.part(Part.PICKER_ICON)
+  val isArrowless = style.interaction.nativeLook == NativeLook.NONE
+  return arrow.copy(display = Display.NONE).takeIf { isArrowless } ?: arrow
 }

@@ -8,8 +8,10 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedSlider
+import com.avi12.intellijsvelte.ui.paint.SliderPainter
+import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.wire.Field
-import javax.swing.JSlider
 import kotlin.math.roundToInt
 
 private const val DEFAULT_MAX = 100.0
@@ -18,7 +20,7 @@ private const val DEFAULT_MAX = 100.0
 internal class SliderWidget(
   context: WidgetContext
 ) : Widget() {
-  override val component = JSlider()
+  override val component = PointedSlider()
   private var min = 0.0
   private var max = DEFAULT_MAX
   private var step = 1.0
@@ -59,6 +61,8 @@ internal class SliderWidget(
       }
     }
   }
+
+  override fun styleChanged(style: Style) = SliderPainter.apply(component, style.appearance.accentColor)
 
   /** The Swing slider counts whole steps from min. */
   private fun place() {

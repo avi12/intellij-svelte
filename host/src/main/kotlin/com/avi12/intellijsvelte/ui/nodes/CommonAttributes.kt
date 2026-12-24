@@ -1,10 +1,13 @@
 package com.avi12.intellijsvelte.ui.nodes
 
+import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.interaction.resize.Resizers
+import com.avi12.intellijsvelte.ui.paint.LookKeeper
 import com.avi12.intellijsvelte.ui.paint.SharePadding
 import com.avi12.intellijsvelte.ui.style.Showing
 import com.avi12.intellijsvelte.ui.style.StyleApplier
@@ -38,21 +41,25 @@ internal class CommonAttributes(
       Attribute.DRAG_DATA to { node, value -> node.interactions?.setDragData(value) },
       Attribute.DROP_ACCEPT to { node, value -> node.interactions?.setDropAccept(value) },
       Attribute.STYLE to { node, value ->
-        StyleMotions.set(node, value, ::paint)
+        StyleMotions.set(node, Resizers.sized(node.component, value), ::paint)
       }
     )
 
   /** Gives a node's control its style, and its parent's layout the hints the style sets. */
-  fun paint(node: UiNode) {
-    node.style = Showing.painted(node)
-    StyleApplier.apply(node)
-    Tooltips.apply(node)
-    node.widget.styleChanged(node.style)
-    TextBox.apply(node)
-    SharePadding.apply(node.component, node.style.box.padding)
-    Showing.bare(node)
-    onHintsChanged(node)
-  }
+  fun paint(node: UiNode) =
+    LookKeeper.painting(node, ::paint) {
+      node.style = Showing.painted(node)
+      StyleApplier.apply(node)
+      Tooltips.apply(node)
+      node.widget.styleChanged(node.style)
+      TextBox.apply(node)
+      SharePadding.apply(node.component, node.style.box.padding)
+      Showing.bare(node)
+      onHintsChanged(node)
+      Resizers.apply(node.component, node.style) {
+        set(node, Attribute.STYLE, node.attributes[Attribute.STYLE] ?: JsonNull)
+      }
+    }
 
   fun set(
     node: UiNode,

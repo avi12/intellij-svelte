@@ -9,20 +9,25 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.pointer.PointedRadioButton
+import com.avi12.intellijsvelte.ui.paint.RadioPainter
+import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.wire.Field
-import com.intellij.ui.components.JBRadioButton
 
 /** One choice of a group the app keeps: the others uncheck as it sends them their state. */
 internal class RadioWidget(
   context: WidgetContext
 ) : Widget() {
-  override val component = JBRadioButton()
+  override val component = PointedRadioButton()
   override val attributes: Map<String, AttributeSetter>
     get() =
       mapOf(
         Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() },
         Attribute.IS_SELECTED to { component.isSelected = it.booleanOrNull() ?: false }
       )
+
+  override fun styleChanged(style: Style) =
+    RadioPainter.apply(component, style.appearance.accentColor, style.interaction.nativeLook != null)
 
   init {
     component.addActionListener {

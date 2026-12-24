@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.access
 
 import com.avi12.intellijsvelte.ui.Attribute
+import com.avi12.intellijsvelte.ui.style.SpeakAs
 
 /** How loudly a screen reader says a change of a component's text: `live="polite"` waits its turn, `"assertive"` does not. */
 internal enum class LiveMode(
@@ -22,7 +23,9 @@ internal data class AccessibleSources(
   val text: String? = null,
   val placeholder: String? = null,
   val iconName: String? = null,
-  val live: LiveMode? = null
+  val live: LiveMode? = null,
+  /** `speak-as`: how the name is said. */
+  val speakAs: Set<SpeakAs> = emptySet()
 ) {
   /** These with one attribute the app set (or removed, when [value] is null); the attributes that say nothing in words change nothing. */
   fun with(
@@ -48,6 +51,7 @@ internal object AccessibleNames {
   fun name(sources: AccessibleSources) =
     listOf(sources.label, sources.text, sources.tooltip, sources.placeholder, iconWords(sources.iconName))
       .firstNotNullOfOrNull(::spoken)
+      ?.let { Spoken.of(it, sources.speakAs) }
 
   /** The `description`, else the tooltip when it says more than the name does. */
   fun description(sources: AccessibleSources): String? {

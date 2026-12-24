@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.paint
 
+import com.avi12.intellijsvelte.ui.style.CaretShape
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.ScrollbarWidth
@@ -20,7 +21,9 @@ internal data class BoxLook(
   /** Whether the border is painted by the panel around the component: a picture, or one along a shape. */
   val isBorderElsewhere: Boolean = false,
   /** Whether the panel around the component fills it with the color the style asks for. */
-  val isFilledElsewhere: Boolean = false
+  val isFilledElsewhere: Boolean = false,
+  /** `appearance: none`: the native look goes though the style paints nothing in its place. */
+  val isBare: Boolean = false
 ) {
   val hasOutline: Boolean
     get() = borders.isDrawn
@@ -31,11 +34,12 @@ internal data class BoxLook(
 
   /** Whether the style says what the outline is, so the native one goes. */
   val isOutlineAsked: Boolean
-    get() = hasOutline || !corners.isSquare || isBorderless || isBorderElsewhere
+    get() = hasOutline || !corners.isSquare || isBorderless || isBorderElsewhere || isBare
 
   /** Whether the native look has to be replaced by one that paints this box. */
   val isPainted: Boolean
-    get() = background != null || isFilledElsewhere || hasOutline || !corners.isSquare || isBorderElsewhere
+    get() =
+      background != null || isFilledElsewhere || hasOutline || !corners.isSquare || isBorderElsewhere || isBare
 
   val isDefault: Boolean
     get() = !isPainted && !isBorderless && padding == Edges()
@@ -54,7 +58,8 @@ internal data class BoxLook(
         padding = style.padding,
         isBorderElsewhere = box.borderImage != null || box.borderShapes.isNotEmpty(),
         isFilledElsewhere =
-          isBackgroundElsewhere && style.backgroundColor != null && style.effects.backgrounds.isEmpty()
+          isBackgroundElsewhere && style.backgroundColor != null && style.effects.backgrounds.isEmpty(),
+        isBare = style.interaction.nativeLook != null
       )
     }
   }
@@ -65,10 +70,11 @@ internal data class ProgressLook(
   val track: Int?,
   val fill: Int?,
   val trackCorners: Corners = Corners(),
-  val fillCorners: Corners = Corners()
+  val fillCorners: Corners = Corners(),
+  val isBare: Boolean = false
 ) {
   val isDefault: Boolean
-    get() = track == null && fill == null && trackCorners.isSquare && fillCorners.isSquare
+    get() = !isBare && track == null && fill == null && trackCorners.isSquare && fillCorners.isSquare
 
   companion object {
     fun from(style: Style): ProgressLook {
@@ -81,7 +87,8 @@ internal data class ProgressLook(
         trackCorners = corners,
         fillCorners =
           fill.effects.box.corners
-            .takeIf { !it.isSquare } ?: corners
+            .takeIf { !it.isSquare } ?: corners,
+        isBare = style.interaction.nativeLook != null
       )
     }
   }
@@ -113,7 +120,10 @@ internal data class TextLook(
   val selectionForeground: Int?,
   val placeholder: Int?,
   val isPlaceholderItalic: Boolean = false,
-  val isPlaceholderBold: Boolean = false
+  val isPlaceholderBold: Boolean = false,
+  /** Null is the platform's own caret. */
+  val caretShape: CaretShape? = null,
+  val isCaretSteady: Boolean = false
 ) {
   companion object {
     fun from(style: Style): TextLook {
@@ -125,7 +135,9 @@ internal data class TextLook(
         selectionForeground = selection.color,
         placeholder = placeholder.color,
         isPlaceholderItalic = placeholder.isItalic == true,
-        isPlaceholderBold = (placeholder.fontWeight ?: 0) >= BOLD_FROM
+        isPlaceholderBold = (placeholder.fontWeight ?: 0) >= BOLD_FROM,
+        caretShape = style.interaction.caretShape,
+        isCaretSteady = style.interaction.isCaretSteady
       )
     }
   }

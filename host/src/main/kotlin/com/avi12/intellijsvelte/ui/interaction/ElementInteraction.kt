@@ -1,11 +1,14 @@
 package com.avi12.intellijsvelte.ui.interaction
 
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.access.Accessibility
+import com.avi12.intellijsvelte.ui.interaction.keyboard.InputMethods
 import com.avi12.intellijsvelte.ui.interaction.pointer.Inertness
 import com.avi12.intellijsvelte.ui.interaction.pointer.PointerReach
 import com.avi12.intellijsvelte.ui.interaction.pointer.WindowDrag
 import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollArea
 import com.avi12.intellijsvelte.ui.interaction.scroll.ScrollItems
+import com.avi12.intellijsvelte.ui.interaction.selection.TextSelection
 import com.avi12.intellijsvelte.ui.paint.ScrollbarLook
 import com.avi12.intellijsvelte.ui.paint.ScrollbarPainter
 
@@ -22,5 +25,8 @@ internal object ElementInteraction {
       component.scrollBy(interaction.scroll)
       ScrollbarPainter.apply(component, ScrollbarLook.from(node.style))
     }
+    TextSelection.apply(node.widget.control, interaction.userSelect)
+    InputMethods.apply(node.widget.control, interaction.imeMode)
+    Accessibility.speakAs(node, interaction.speakAs)
   }
 }
