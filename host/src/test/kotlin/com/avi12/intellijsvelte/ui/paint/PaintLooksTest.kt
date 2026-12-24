@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.ScrollbarWidth
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.TextAlign
+import com.avi12.intellijsvelte.ui.style.box.Corners
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -78,7 +79,10 @@ class PaintLooksTest {
   @Test
   fun `a progress bar reads its track and fill from the parts, then from background-color and accent-color`() {
     val plain = ProgressLook.from(parse("""{"backgroundColor":"#eeeeee","accentColor":"#0088ff","borderRadius":4}"""))
-    assertEquals(ProgressLook(0xFFEEEEEE.toInt(), 0xFF0088FF.toInt(), 4, 4), plain)
+    assertEquals(
+      ProgressLook(0xFFEEEEEE.toInt(), 0xFF0088FF.toInt(), Corners.uniform(4.0), Corners.uniform(4.0)),
+      plain
+    )
     val parts =
       ProgressLook.from(
         parse(
@@ -86,7 +90,10 @@ class PaintLooksTest {
             "parts":{"track":{"backgroundColor":"#222222","borderRadius":8},"fill":{"backgroundColor":"#00ff00","borderRadius":2}}}"""
         )
       )
-    assertEquals(ProgressLook(0xFF222222.toInt(), 0xFF00FF00.toInt(), 8, 2), parts)
+    assertEquals(
+      ProgressLook(0xFF222222.toInt(), 0xFF00FF00.toInt(), Corners.uniform(8.0), Corners.uniform(2.0)),
+      parts
+    )
     assertTrue(ProgressLook.from(Style()).isDefault)
   }
 

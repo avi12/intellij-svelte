@@ -63,12 +63,12 @@ internal object TransformBlend {
   private fun transformOf(step: TransformStep): AffineTransform? =
     when (step) {
       is TransformStep.Translate -> {
-        val isShare = step.x.isShare || step.y.isShare
-        AffineTransform.getTranslateInstance(step.x.amount, step.y.amount).takeUnless { isShare }
+        val isInPlane = step.x.isLength && step.y.isLength && step.z == 0.0
+        AffineTransform.getTranslateInstance(step.x.amount, step.y.amount).takeIf { isInPlane }
       }
 
       is TransformStep.Scale -> {
-        AffineTransform.getScaleInstance(step.x, step.y)
+        AffineTransform.getScaleInstance(step.x, step.y).takeIf { step.z == 1.0 }
       }
 
       is TransformStep.Rotate -> {
@@ -80,7 +80,12 @@ internal object TransformBlend {
       }
 
       is TransformStep.Matrix -> {
-        AffineTransform(step.values.toDoubleArray())
+        step.values.takeIf { it.size == MATRIX_NUMBERS }?.let { AffineTransform(it.toDoubleArray()) }
+      }
+
+      // A step of space is no matrix of the plane
+      is TransformStep.RotateAround, is TransformStep.Perspective -> {
+        null
       }
     }
 

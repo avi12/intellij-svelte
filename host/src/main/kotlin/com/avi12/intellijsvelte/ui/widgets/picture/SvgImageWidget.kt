@@ -2,18 +2,17 @@ package com.avi12.intellijsvelte.ui.widgets.picture
 
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.stringOrNull
-import com.avi12.intellijsvelte.language.images.ImageIcons
 import com.avi12.intellijsvelte.language.images.ImageSource
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.Widget
-import com.intellij.ui.scale.JBUIScale
+import com.avi12.intellijsvelte.ui.style.Style
 import java.awt.Dimension
 import java.awt.Graphics
 import java.awt.Graphics2D
+import java.awt.Rectangle
 import javax.accessibility.AccessibleContext
 import javax.accessibility.AccessibleRole
-import javax.swing.Icon
 import javax.swing.JComponent
 import kotlin.math.roundToInt
 
@@ -26,6 +25,10 @@ internal class SvgImageWidget : Widget() {
         Attribute.SVG to { component.source = it.stringOrNull()?.let(ImageSource::Svg) },
         Attribute.IS_ANIMATING to { component.isAnimating = it.booleanOrNull() == true }
       )
+
+  override fun styleChanged(style: Style) {
+    component.picture = component.picture.paintedAs(style)
+  }
 }
 
 /**
@@ -34,16 +37,24 @@ internal class SvgImageWidget : Widget() {
  * it asks for follows the width. A picture CSS gives a size asks for that size and fills it, enlarged if need be.
  */
 internal class ScaledPicture : JComponent() {
-  private var natural: Icon? = null
   private var laidOutWidth = 0
 
-  var source: ImageSource? = null
+  /** The picture as a stylesheet paints and fits it. */
+  var picture = StyledSource()
     set(value) {
+      val isOther = value.shown != field.shown
       field = value
-      natural = value?.let(ImageIcons::natural)
-      replay()
+      if (isOther) {
+        replay()
+      }
       revalidate()
       repaint()
+    }
+
+  var source: ImageSource?
+    get() = picture.written
+    set(value) {
+      picture = picture.of(value)
     }
 
   /** Whether the SVG's own animation plays; a still picture is drawn as before. */
@@ -65,7 +76,7 @@ internal class ScaledPicture : JComponent() {
 
   private fun replay() {
     playback?.stop()
-    val svg = (source as? ImageSource.Svg)?.source
+    val svg = (picture.shown as? ImageSource.Svg)?.source
     playback = svg?.takeIf { isAnimating }?.let { SvgPlayback.of(this, it) }
     playback?.start()
   }
@@ -82,13 +93,13 @@ internal class ScaledPicture : JComponent() {
 
   /** The size the picture is drawn at inside a width, in pixels; empty when there is no picture. */
   fun fitted(width: Int): Dimension {
-    val picture = natural ?: return Dimension(0, 0)
+    val icon = picture.natural ?: return Dimension(0, 0)
     val isStyled = isPreferredSizeSet
     var widest = width
     if (!isStyled) {
-      widest = minOf(width, picture.iconWidth)
+      widest = minOf(width, icon.iconWidth)
     }
-    val ratio = picture.iconHeight.toDouble() / picture.iconWidth.coerceAtLeast(1)
+    val ratio = icon.iconHeight.toDouble() / icon.iconWidth.coerceAtLeast(1)
     var tallest = Int.MAX_VALUE
     if (isStyled) {
       tallest = super.getPreferredSize().height
@@ -102,7 +113,10 @@ internal class ScaledPicture : JComponent() {
     if (isPreferredSizeSet) {
       return super.getPreferredSize()
     }
-    return Dimension(1, fitted(width.coerceAtLeast(1)).height.takeIf { natural != null } ?: 0)
+    val edges = insets
+    val room = (width - edges.left - edges.right).coerceAtLeast(1)
+    val tall = fitted(room).height.takeIf { picture.natural != null } ?: 0
+    return Dimension(1, tall + edges.top + edges.bottom)
   }
 
   override fun getMinimumSize(): Dimension {
@@ -133,18 +147,12 @@ internal class ScaledPicture : JComponent() {
     }.also { accessibleContext = it }
 
   override fun paintComponent(graphics: Graphics) {
-    val picture = source ?: return
-    val size = fitted(width)
-    val scale = JBUIScale.scale(1f)
+    val edges = insets
+    val room = Rectangle(edges.left, edges.top, width - edges.left - edges.right, height - edges.top - edges.bottom)
+    val area = Rectangle(room.location, fitted(room.width))
     val canvas = graphics.create() as? Graphics2D ?: return
     try {
-      val playing = playback
-      val isPlaying = playing != null
-      if (isPlaying) {
-        playing.paint(canvas, size.width.toFloat(), size.height.toFloat())
-        return
-      }
-      ImageIcons.icon(picture, size.width / scale, size.height / scale).paintIcon(this, canvas, 0, 0)
+      picture.paint(canvas, picture.fittedInto(room) ?: FittedPicture(area, area), playback)
     } finally {
       canvas.dispose()
     }

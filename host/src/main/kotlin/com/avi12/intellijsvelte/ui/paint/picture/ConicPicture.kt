@@ -1,28 +1,30 @@
-package com.avi12.intellijsvelte.ui.paint.effects
+package com.avi12.intellijsvelte.ui.paint.picture
 
+import com.avi12.intellijsvelte.ui.paint.box.scaled
 import com.avi12.intellijsvelte.ui.style.effects.BackgroundImage
 import com.avi12.intellijsvelte.ui.style.effects.StopLine
+import com.avi12.intellijsvelte.ui.style.effects.between
 import java.awt.image.BufferedImage
 import kotlin.math.ceil
-import kotlin.math.roundToInt
 
-private const val CHANNEL = 255
 private const val HALF_PIXEL = 0.5
-private val SHIFTS = listOf(24, 16, 8, 0)
 
 /** A conic gradient drawn pixel by pixel, as Java has no paint for it. */
 internal object ConicPicture {
+  /** The gradient over a box, [density] pixels of the picture to one of the box; [current] is the color of the text. */
   fun draw(
     gradient: BackgroundImage.Conic,
     width: Double,
-    height: Double
+    height: Double,
+    density: Double,
+    current: Int
   ): BufferedImage {
-    val columns = ceil(width).toInt().coerceAtLeast(1)
-    val rows = ceil(height).toInt().coerceAtLeast(1)
+    val columns = ceil(width * density).toInt().coerceAtLeast(1)
+    val rows = ceil(height * density).toInt().coerceAtLeast(1)
     val image = BufferedImage(columns, rows, BufferedImage.TYPE_INT_ARGB)
-    val centerX = gradient.center.x.of(width, scaled(1.0))
-    val centerY = gradient.center.y.of(height, scaled(1.0))
-    val stops = StopLine.of(gradient.stops, 1.0, 1.0)
+    val centerX = gradient.center.x.of(width, scaled(1.0)) * density
+    val centerY = gradient.center.y.of(height, scaled(1.0)) * density
+    val stops = StopLine.of(gradient.stops, 1.0, 1.0, current)
     val pixels =
       IntArray(columns * rows) {
         val dx = it % columns + HALF_PIXEL - centerX
@@ -41,22 +43,16 @@ internal object ConicPicture {
     position: Double
   ): Int {
     val next = stops.positions.indexOfFirst { it > position }
-    val isNext2 = next == 0
-    if (isNext2) {
+    val isBeforeAll = next == 0
+    if (isBeforeAll) {
       return stops.colors.first()
     }
-    val isNext = next < 0
-    if (isNext) {
+    val isPastAll = next < 0
+    if (isPastAll) {
       return stops.colors.last()
     }
     val start = stops.positions[next - 1]
     val share = (position - start) / (stops.positions[next] - start)
-    val from = stops.colors[next - 1]
-    val to = stops.colors[next]
-    return SHIFTS.fold(0) { color, shift ->
-      val low = from ushr shift and CHANNEL
-      val high = to ushr shift and CHANNEL
-      color or ((low + (high - low) * share).roundToInt() shl shift)
-    }
+    return between(stops.colors[next - 1], stops.colors[next], share)
   }
 }

@@ -8,66 +8,14 @@ import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.media.MediaKind
+import com.avi12.intellijsvelte.media.OrientedPicture
+import com.avi12.intellijsvelte.media.PhotoOrientation
 import com.avi12.intellijsvelte.media.RasterImages
 import java.awt.image.BufferedImage
 import java.util.Base64
 
 private const val SVG_PREFIX = "data:image/svg+xml"
 private const val CORNER_SIDES = 2
-
-/** A length in CSS pixels, or a share (0 to 1) of what it is measured against. */
-internal data class Measure(
-  val amount: Double,
-  val isShare: Boolean
-) {
-  /** The length in pixels, [scale] being the size of a CSS pixel. */
-  fun of(
-    whole: Double,
-    scale: Double
-  ): Double = amount * (whole.takeIf { isShare } ?: scale)
-
-  companion object {
-    val ZERO = Measure(0.0, isShare = false)
-    val HALF = Measure(0.5, isShare = true)
-
-    /** `{amount, isShare}`, as the style engine writes it. */
-    fun of(json: JsonValue): Measure? {
-      val amount = json.member("amount").doubleOrNull() ?: return null
-      return Measure(amount, json.member("isShare").booleanOrNull() ?: false)
-    }
-  }
-}
-
-/** A point of a box, as `x y`. */
-internal data class Point(
-  val x: Measure,
-  val y: Measure
-) {
-  companion object {
-    val TOP_LEFT = Point(Measure.ZERO, Measure.ZERO)
-    val CENTER = Point(Measure.HALF, Measure.HALF)
-
-    /** `{x, y}`, [fallback] where a side is not written. */
-    fun of(
-      json: JsonValue,
-      fallback: Point = CENTER
-    ): Point = Point(Measure.of(json.member("x")) ?: fallback.x, Measure.of(json.member("y")) ?: fallback.y)
-  }
-}
-
-/** A color of a gradient; a null position is spaced between its neighbors. */
-internal data class ColorStop(
-  val color: Int,
-  val position: Measure?
-) {
-  companion object {
-    /** `{color, position}`, the color as ARGB and the position null when it is spaced between its neighbors. */
-    fun of(json: JsonValue): ColorStop? {
-      val color = json.member("color").intOrNull() ?: return null
-      return ColorStop(color, Measure.of(json.member("position")))
-    }
-  }
-}
 
 internal enum class RadialExtent(
   val wireName: String,
@@ -106,45 +54,90 @@ internal sealed interface BackgroundImage {
     val isRepeating: Boolean
   ) : BackgroundImage
 
-  /** A picture from a base64 `data:` URI, decoded when first painted; an SVG is drawn at its own size. */
+  /** A picture from a base64 `data:` URI, decoded when first painted; an SVG is drawn at the size it is shown. */
   data class Picture(
     val uri: String
   ) : BackgroundImage {
-    private val decoded by lazy {
-      runCatching {
-        val bytes = Base64.getDecoder().decode(uri.substringAfter(','))
-        decode(bytes, isVector = uri.startsWith(SVG_PREFIX))
-      }
+    private val bytes by lazy { runCatching { Base64.getDecoder().decode(uri.substringAfter(',')) }.getOrNull() }
+    private val isSvg by lazy { uri.startsWith(SVG_PREFIX) || bytes?.let(RasterImages::kindOf) == MediaKind.SVG }
+
+    /** The picture when it is an SVG, which has no pixels of its own. */
+    val vector by lazy { bytes?.takeIf { isSvg }?.let { runCatching { SvgPicture.of(it) }.getOrNull() } }
+    private val photo by lazy {
+      val stored = bytes?.takeIf { !isSvg }?.let { runCatching { RasterImages.read(it) }.getOrNull() }
+      stored?.let { OrientedPicture(it, bytes?.let(PhotoOrientation::of) ?: PhotoOrientation.UPRIGHT) }
     }
 
-    /** Null when the data does not decode to a picture. */
-    fun bitmap(): BufferedImage? = decoded.getOrNull()
-
-    private fun decode(
-      bytes: ByteArray,
-      isVector: Boolean
-    ): BufferedImage? {
-      val isSvgByContent = RasterImages.kindOf(bytes) == MediaKind.SVG
-      val isSvg = isVector || isSvgByContent
-      if (isSvg) {
-        return SvgBitmap.draw(bytes)
-      }
-      return RasterImages.read(bytes)
-    }
+    /** The pixels of the picture, those of an SVG at its own size; null when the data does not decode to one. */
+    fun bitmap(isOriented: Boolean = true): BufferedImage? =
+      vector?.at() ?: photo?.let { shot -> shot.upright.takeIf { isOriented } ?: shot.stored }
   }
+
+  /** One color everywhere, a part of a `cross-fade()`. */
+  data class Plain(
+    val color: Int
+  ) : BackgroundImage
+
+  /** `image-set()`: the same picture for screens of several densities. */
+  data class Choice(
+    val options: List<Option>
+  ) : BackgroundImage {
+    data class Option(
+      val image: BackgroundImage,
+      val density: Double
+    )
+
+    /** The one with enough pixels for a screen of [scale] device pixels to a CSS pixel, the sharpest when none has. */
+    fun pick(scale: Double): Option? =
+      options.filter { it.density >= scale }.minByOrNull { it.density } ?: options.maxByOrNull { it.density }
+  }
+
+  /** `cross-fade()`: several pictures over each other, each showing its share. */
+  data class Mixed(
+    val parts: List<Pair<BackgroundImage, Double>>
+  ) : BackgroundImage
+
+  /** `filter()`: a picture with its colors changed. */
+  data class Changed(
+    val image: BackgroundImage,
+    val filters: List<Filter>
+  ) : BackgroundImage
 
   companion object {
     /** One layer as the style engine writes it, by its `kind`; `null` (`none`) and anything unknown is null. */
     fun of(json: JsonValue): BackgroundImage? {
-      val stops = json.member("stops").itemsOrEmpty().mapNotNull(ColorStop::of)
+      val stops = json.member("stops").itemsOrEmpty().map(ColorStop::of)
       val isRepeating = json.member("isRepeating").booleanOrNull() ?: false
       return when (json.member("kind").stringOrNull()) {
         "linear" -> linear(json, stops, isRepeating)
         "radial" -> radial(json, stops, isRepeating)
         "conic" -> Conic(json.member("from").doubleOrNull() ?: 0.0, Point.of(json.member("center")), stops, isRepeating)
         "url" -> json.member("uri").stringOrNull()?.let(::Picture)
+        "color" -> json.member("color").intOrNull()?.let(::Plain)
+        "image-set" -> choice(json)
+        "cross-fade" -> mixed(json)
+        "filter" -> changed(json)
         else -> null
       }
+    }
+
+    private fun choice(json: JsonValue) =
+      Choice(
+        json.member("options").itemsOrEmpty().mapNotNull { option ->
+          of(option.member("image"))?.let { Choice.Option(it, option.member("resolution").doubleOrNull() ?: 1.0) }
+        }
+      )
+
+    private fun mixed(json: JsonValue) =
+      Mixed(
+        json.member("parts").itemsOrEmpty().mapNotNull { part ->
+          of(part.member("image"))?.let { it to (part.member("share").doubleOrNull() ?: 0.0) }
+        }
+      )
+
+    private fun changed(json: JsonValue): Changed? {
+      val filters = json.member("filters").itemsOrEmpty().mapNotNull(Filter::of)
+      return of(json.member("image"))?.let { Changed(it, filters) }
     }
 
     private fun linear(

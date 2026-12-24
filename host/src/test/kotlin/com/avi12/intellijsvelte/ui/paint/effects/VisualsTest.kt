@@ -42,7 +42,7 @@ class VisualsTest {
     child.isOpaque = false
     child.setBounds(10, 10, 20, 20)
     panel.add(child)
-    EffectsPainter.set(child, ElementPaint(effects(json), radius = 0, isTextOnly = false))
+    EffectsPainter.set(child, ElementPaint(effects(json)))
     val image = BufferedImage(SIDE, SIDE, BufferedImage.TYPE_INT_RGB)
     val pen = image.createGraphics()
     panel.paint(pen)

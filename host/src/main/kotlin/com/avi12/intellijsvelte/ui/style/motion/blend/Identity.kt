@@ -7,10 +7,11 @@ import com.avi12.intellijsvelte.json.JsonString
 import com.avi12.intellijsvelte.json.JsonValue
 
 private const val COLOR = "color"
+private const val PERSPECTIVE = "perspective"
 
 /** The step of a list that does nothing (`scale(1)`, `blur(0)`, a shadow of no color), what a shorter list ends with. */
 internal object Identity {
-  private val oneByDefault = setOf("scale", "brightness", "contrast", "opacity", "saturate")
+  private val oneByDefault = setOf("scale", "scale3d", "brightness", "contrast", "opacity", "saturate")
   private val matrix = listOf(1.0, 0.0, 0.0, 1.0, 0.0, 0.0).map(::JsonNumber)
 
   /** Both lists at one length, or null when an item of the longer one has nothing that does nothing. */
@@ -27,6 +28,11 @@ internal object Identity {
   /** What does nothing in the place of [step], or null when it is not a step of numbers. */
   fun of(step: JsonValue): JsonValue? {
     if (step !is JsonObject) {
+      return null
+    }
+    // An eye as far as it gets has no number that is the distance
+    val isEye = JsonBlend.kindOf(step) == PERSPECTIVE
+    if (isEye) {
       return null
     }
     val resting = 1.0.takeIf { JsonBlend.kindOf(step) in oneByDefault } ?: 0.0

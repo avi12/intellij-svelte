@@ -1,5 +1,6 @@
-package com.avi12.intellijsvelte.ui.paint.effects
+package com.avi12.intellijsvelte.ui.paint.layer
 
+import com.avi12.intellijsvelte.ui.paint.box.scaled
 import com.avi12.intellijsvelte.ui.style.effects.ColorFilterKind
 import com.avi12.intellijsvelte.ui.style.effects.Filter
 import kotlin.math.cos

@@ -1,170 +1,135 @@
 package com.avi12.intellijsvelte.ui.paint.effects
 
-import com.avi12.intellijsvelte.ui.style.effects.BackgroundImage
+import com.avi12.intellijsvelte.ui.paint.box.BoxFrame
+import com.avi12.intellijsvelte.ui.paint.layer.AlphaLayer
+import com.avi12.intellijsvelte.ui.paint.layer.cut
+import com.avi12.intellijsvelte.ui.paint.layer.layerOn
+import com.avi12.intellijsvelte.ui.paint.layer.mask
+import com.avi12.intellijsvelte.ui.paint.picture.LayerPainter
+import com.avi12.intellijsvelte.ui.paint.picture.PicturePainter
+import com.avi12.intellijsvelte.ui.style.box.BlendMode
+import com.avi12.intellijsvelte.ui.style.box.BoxArea
+import com.avi12.intellijsvelte.ui.style.effects.Attachment
 import com.avi12.intellijsvelte.ui.style.effects.BackgroundLayer
-import com.avi12.intellijsvelte.ui.style.effects.BackgroundSize
 import java.awt.Color
 import java.awt.Graphics2D
-import java.awt.Image
-import java.awt.Rectangle
 import java.awt.RenderingHints
 import java.awt.geom.Rectangle2D
-import java.awt.geom.RoundRectangle2D
-import kotlin.math.floor
+import javax.swing.JComponent
 
-private const val SMALLEST_TILE = 1.0
+/** The background of an element: its color, then its `background-image` layers, each cut to its own box. */
+internal class BackgroundPainter(
+  private val child: JComponent,
+  private val paint: ElementPaint,
+  private val frame: BoxFrame
+) {
+  private val box = paint.effects.box
+  private val pictures = PicturePainter(box.pictures, child.foreground.rgb)
 
-private data class Size(
-  val width: Double,
-  val height: Double
-)
+  // One color, or none
+  private val color =
+    listOfNotNull(paint.background?.let { Color(it, true) }, child.foreground.takeIf { box.isColorCurrent }).take(1)
 
-/** The background color and the `background-image` layers of a box, clipped to its rounded corners. */
-internal object BackgroundPainter {
-  fun paint(
-    g: Graphics2D,
-    box: Rectangle,
-    radius: Double,
-    color: Int?,
-    layers: List<BackgroundLayer>
-  ) {
+  fun paint(g: Graphics2D) {
+    val layers = paint.effects.backgrounds
+    val isMixed = layers.any { it.blend != BlendMode.NORMAL }
+    if (isMixed) {
+      mixed(g, layers)
+      return
+    }
     val pen = g.create() as Graphics2D
     try {
       pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-      pen.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-      val outline =
-        RoundRectangle2D.Double(
-          box.x.toDouble(),
-          box.y.toDouble(),
-          box.width.toDouble(),
-          box.height.toDouble(),
-          radius * 2,
-          radius * 2
-        )
-      val isColorSet = color != null
-      if (isColorSet) {
-        pen.color = Color(color, true)
-        pen.fill(outline)
-      }
-      pen.clip(outline)
+      color.forEach { fill(pen, it) }
       // The first layer of the list is on top
-      layers.asReversed().forEach { tiles(pen, box, it) }
+      layers.asReversed().forEach { layer(pen, it) }
     } finally {
       pen.dispose()
     }
   }
 
-  private fun tiles(
+  // The layers mix with each other and the color, not with what is behind the element
+  private fun mixed(
     g: Graphics2D,
-    box: Rectangle,
-    layer: BackgroundLayer
+    layers: List<BackgroundLayer>
   ) {
-    val size = sizeOf(layer, box)
-    val isWidthSMALLESTTILE = size.width < SMALLEST_TILE || size.height < SMALLEST_TILE
-    if (isWidthSMALLESTTILE) {
+    val whole = layerOn(g, frame.rectangle)
+    whole.fill { pen -> color.forEach { fill(pen, it) } }
+    layers.asReversed().forEach { layer ->
+      val own = AlphaLayer(whole.area, whole.density)
+      own.fill { layer(it, layer) }
+      whole.blend(own, layer.blend, 1.0)
+    }
+    whole.draw(g)
+  }
+
+  private fun fill(
+    g: Graphics2D,
+    color: Color
+  ) {
+    val isLetters = box.colorClip == BoxArea.TEXT
+    if (isLetters) {
+      cut(g, BoxArea.TEXT) { pen ->
+        pen.color = color
+        pen.fill(frame.rectangle)
+      }
       return
     }
-    // A share places the same share of the picture on that share of the box
-    val offsetX = layer.position.x.of(box.width - size.width, scaled(1.0))
-    val offsetY = layer.position.y.of(box.height - size.height, scaled(1.0))
-    val lefts = starts(offsetX, size.width, box.width, layer.tiling.isAcross)
-    val tops = starts(offsetY, size.height, box.height, layer.tiling.isDown)
-    for (left in lefts) {
-      for (top in tops) {
-        tile(g, layer.image, Rectangle2D.Double(box.x + left, box.y + top, size.width, size.height))
-      }
-    }
+    g.color = color
+    g.fill(frame.outline(box.colorClip))
   }
 
-  private fun starts(
-    first: Double,
-    length: Double,
-    whole: Int,
-    isRepeating: Boolean
-  ): List<Double> {
-    if (!isRepeating) {
-      return listOf(first)
-    }
-    val start = first - length * floor(first / length + 1)
-    return generateSequence(start) { it + length }
-      .takeWhile { it < whole }
-      .filter { it + length > 0 }
-      .toList()
-  }
-
-  private fun sizeOf(
-    layer: BackgroundLayer,
-    box: Rectangle
-  ): Size {
-    // A gradient has no size of its own, so what is `auto` is the box's
-    val bitmap = (layer.image as? BackgroundImage.Picture)?.bitmap()
-    val own =
-      bitmap?.let { Size(scaled(it.width.toDouble()), scaled(it.height.toDouble())) }
-        ?: Size(box.width.toDouble(), box.height.toDouble())
-    val across = box.width / own.width
-    val down = box.height / own.height
-
-    fun times(by: Double) = Size(own.width * by, own.height * by)
-
-    return when (val size = layer.size) {
-      BackgroundSize.Cover -> {
-        times(maxOf(across, down))
-      }
-
-      BackgroundSize.Contain -> {
-        times(minOf(across, down))
-      }
-
-      is BackgroundSize.Sides -> {
-        val width = size.width?.of(box.width.toDouble(), scaled(1.0))
-        val height = size.height?.of(box.height.toDouble(), scaled(1.0))
-        // A picture with one side written keeps its shape
-        val keptWidth = height?.takeIf { bitmap != null }?.let { own.width * it / own.height }
-        val keptHeight = width?.takeIf { bitmap != null }?.let { own.height * it / own.width }
-        Size(width ?: keptWidth ?: own.width, height ?: keptHeight ?: own.height)
-      }
-    }
-  }
-
-  private fun tile(
+  private fun layer(
     g: Graphics2D,
-    image: BackgroundImage,
-    area: Rectangle2D
+    layer: BackgroundLayer
   ) {
-    val pen = g.create() as Graphics2D
-    try {
-      pen.clip(area)
-      when (image) {
-        is BackgroundImage.Linear -> {
-          pen.paint = GradientPaints.linear(image, area)
-          pen.fill(area)
-        }
-
-        is BackgroundImage.Radial -> {
-          pen.paint = GradientPaints.radial(image, area)
-          pen.fill(area)
-        }
-
-        is BackgroundImage.Conic -> {
-          draw(pen, ConicPicture.draw(image, area.width, area.height), area)
-        }
-
-        is BackgroundImage.Picture -> {
-          image.bitmap()?.let { draw(pen, it, area) }
-        }
-      }
-    } finally {
-      pen.dispose()
-    }
+    val origin = originOf(layer)
+    cut(g, layer.clip) { LayerPainter(pictures).paint(it, layer, origin, frame.rectangle) }
   }
 
-  private fun draw(
+  private fun originOf(layer: BackgroundLayer): Rectangle2D =
+    when (layer.attachment) {
+      Attachment.SCROLL -> frame.area(layer.origin)
+      Attachment.LOCAL -> ScrolledPlaces.contentOf(child) ?: frame.area(layer.origin)
+      Attachment.FIXED -> ScrolledPlaces.windowOf(child)
+    }
+
+  // A straight edge is cut by the pen; any other as softly as it would be drawn
+  private fun cut(
     g: Graphics2D,
-    picture: Image,
-    area: Rectangle2D
+    area: BoxArea,
+    draw: (Graphics2D) -> Unit
   ) {
-    g.translate(area.x, area.y)
-    g.scale(area.width / picture.getWidth(null), area.height / picture.getHeight(null))
-    g.drawImage(picture, 0, 0, null)
+    val isLetters = area == BoxArea.TEXT
+    val outline = frame.outline(area)
+    val isStraight = !isLetters && outline is Rectangle2D
+    if (isStraight) {
+      val pen = g.create() as Graphics2D
+      try {
+        pen.clip(outline)
+        draw(pen)
+      } finally {
+        pen.dispose()
+      }
+      return
+    }
+    val layer = layerOn(g, frame.rectangle)
+    layer.fill(draw)
+    if (isLetters) {
+      layer.mask(letters(layer))
+    } else {
+      layer.cut(outline)
+    }
+    layer.draw(g)
+  }
+
+  private fun letters(like: AlphaLayer): AlphaLayer {
+    val mask = AlphaLayer(like.area, like.density)
+    mask.fill { pen ->
+      pen.translate(child.x, child.y)
+      pen.clipRect(0, 0, child.width, child.height)
+      child.paint(Letters(pen))
+    }
+    return mask
   }
 }

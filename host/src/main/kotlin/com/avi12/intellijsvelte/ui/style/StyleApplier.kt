@@ -86,7 +86,8 @@ internal object StyleApplier {
       control.foreground = foreground ?: look.restoredForeground()
       look.isForegroundStyled = foreground != null
     }
-    val background = style.backgroundColor?.let { Color(it, true) }
+    val background =
+      style.backgroundColor?.let { Color(it, true) } ?: control.foreground.takeIf { style.effects.box.isColorCurrent }
     val shouldSetBackground = background != null || look.isBackgroundStyled
     if (shouldSetBackground) {
       control.background = background ?: look.restoredBackground()

@@ -1,5 +1,6 @@
-package com.avi12.intellijsvelte.ui.paint.effects
+package com.avi12.intellijsvelte.ui.paint.picture
 
+import com.avi12.intellijsvelte.ui.paint.box.scaled
 import com.avi12.intellijsvelte.ui.style.effects.BackgroundImage
 import com.avi12.intellijsvelte.ui.style.effects.StopLine
 import java.awt.Color
@@ -25,7 +26,8 @@ private const val MIDDLE = 0.5
 internal object GradientPaints {
   fun linear(
     gradient: BackgroundImage.Linear,
-    box: Rectangle2D
+    box: Rectangle2D,
+    current: Int
   ): Paint {
     val corner = gradient.corner
     // A corner's gradient line is square to the other diagonal, so it depends on the box's shape
@@ -43,11 +45,13 @@ internal object GradientPaints {
     val dx = sin(angle)
     val dy = -cos(angle)
     val length = maxOf(SMALLEST, abs(box.width * dx) + abs(box.height * dy))
-    val stops = StopLine.of(gradient.stops, length, scaled(1.0))
-    val isStopsSpanLength = stops.span * length < SMALLEST
-    if (isStopsSpanLength) {
-      return Color(stops.colors.last(), true)
+    val written = StopLine.of(gradient.stops, length, scaled(1.0), current)
+    val isOneEdge = written.span * length < SMALLEST
+    val isNothingRepeated = isOneEdge && gradient.isRepeating
+    if (isNothingRepeated) {
+      return Color(written.colors.last(), true)
     }
+    val stops = written.takeUnless { isOneEdge } ?: written.widened()
 
     fun along(position: Double) =
       Point2D.Double(
@@ -66,12 +70,13 @@ internal object GradientPaints {
 
   fun radial(
     gradient: BackgroundImage.Radial,
-    box: Rectangle2D
+    box: Rectangle2D,
+    current: Int
   ): Paint {
     val centerX = gradient.center.x.of(box.width, scaled(1.0))
     val centerY = gradient.center.y.of(box.height, scaled(1.0))
     val (across, down) = radii(gradient, box, Point2D.Double(centerX, centerY))
-    val stops = StopLine.of(gradient.stops, across, scaled(1.0))
+    val stops = StopLine.of(gradient.stops, across, scaled(1.0), current)
     val reach = stops.first + stops.span
     val isReachAcrossSMALLEST = reach * across < SMALLEST
     if (isReachAcrossSMALLEST) {

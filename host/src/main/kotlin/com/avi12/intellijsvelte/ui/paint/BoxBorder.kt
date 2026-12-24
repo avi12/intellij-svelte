@@ -1,17 +1,18 @@
 package com.avi12.intellijsvelte.ui.paint
 
+import com.avi12.intellijsvelte.ui.paint.box.BorderPainter
+import com.avi12.intellijsvelte.ui.paint.box.RoundedBox
+import com.avi12.intellijsvelte.ui.paint.box.widthsOf
 import com.avi12.intellijsvelte.ui.style.Edges
+import com.avi12.intellijsvelte.ui.style.box.BorderLine
 import com.intellij.ui.JBColor
 import com.intellij.util.ui.JBUI
-import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Component
 import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.Insets
-import java.awt.Rectangle
-import java.awt.RenderingHints
-import java.awt.geom.RoundRectangle2D
+import java.awt.geom.Rectangle2D
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
@@ -37,13 +38,12 @@ internal class BoxBorder(
     insets: Insets
   ): Insets {
     val padding = fallbackPadding.takeIf { box.padding == Edges() } ?: box.padding
-    val outline = JBUI.scale(box.borderWidth)
-    val sides = box.sides
+    val lines = widthsOf(box.borders).map { it.toInt() }
     insets.set(
-      JBUI.scale(padding.top) + (sides?.let { JBUI.scale(it.top.width ?: 0) } ?: outline),
-      JBUI.scale(padding.left) + (sides?.let { JBUI.scale(it.left.width ?: 0) } ?: outline),
-      JBUI.scale(padding.bottom) + (sides?.let { JBUI.scale(it.bottom.width ?: 0) } ?: outline),
-      JBUI.scale(padding.right) + (sides?.let { JBUI.scale(it.right.width ?: 0) } ?: outline)
+      JBUI.scale(padding.top) + lines.top,
+      JBUI.scale(padding.left) + lines.left,
+      JBUI.scale(padding.bottom) + lines.bottom,
+      JBUI.scale(padding.right) + lines.right
     )
     return insets
   }
@@ -56,30 +56,27 @@ internal class BoxBorder(
     width: Int,
     height: Int
   ) {
-    if (!box.hasOutline) {
+    val isMissing = !box.hasOutline || box.isBorderElsewhere
+    if (isMissing) {
       return
     }
     val pen = g.create() as Graphics2D
-    val sides = box.sides
-    val isSidesSet = sides != null
-    if (isSidesSet) {
-      SidePainter.paint(pen, sides, Rectangle(x, y, width, height))
-      pen.dispose()
-      return
-    }
+    val area = Rectangle2D.Double(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
+    val text = c?.foreground ?: JBColor.foreground()
     try {
-      pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-      pen.color = box.borderColor?.let { Color(it, true) } ?: JBColor.border()
-      val thickness = JBUI.scale(box.borderWidth).toFloat()
-      pen.stroke = BasicStroke(thickness)
-      val arc = JBUI.scale(box.radius) * 2f
-      pen.draw(
-        RoundRectangle2D.Float(x + thickness / 2, y + thickness / 2, width - thickness, height - thickness, arc, arc)
-      )
+      BorderPainter(pen, RoundedBox.of(area, box.corners), box.borders) { line -> colorOf(line, text) }.paint()
     } finally {
       pen.dispose()
     }
   }
+}
+
+private fun colorOf(
+  line: BorderLine,
+  text: Color
+): Color {
+  val color = line.color ?: return JBColor.border()
+  return color.argb?.let { Color(it, true) } ?: text
 }
 
 private class OriginalBorder(

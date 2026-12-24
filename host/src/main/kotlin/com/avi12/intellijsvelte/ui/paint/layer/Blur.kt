@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.paint.effects
+package com.avi12.intellijsvelte.ui.paint.layer
 
 private const val PASSES = 3
 

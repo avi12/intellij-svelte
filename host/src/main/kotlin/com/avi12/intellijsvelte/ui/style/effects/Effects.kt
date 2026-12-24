@@ -9,6 +9,8 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
+import com.avi12.intellijsvelte.ui.style.box.BoxPaint
+import com.avi12.intellijsvelte.ui.style.box.LineStyle
 
 private const val MEDIUM_OUTLINE = 3.0
 
@@ -40,19 +42,10 @@ internal data class Shadow(
   }
 }
 
-internal enum class OutlineStyle(
-  val wireName: String
-) {
-  NONE("none"),
-  SOLID("solid"),
-  DASHED("dashed"),
-  DOTTED("dotted")
-}
-
 /** A line around a box that takes no room; a null color is the element's text color. */
 internal data class Outline(
   val width: Double,
-  val style: OutlineStyle = OutlineStyle.SOLID,
+  val style: LineStyle = LineStyle.SOLID,
   val color: Int? = null,
   val offset: Double = 0.0
 )
@@ -84,7 +77,9 @@ internal data class Effects(
   val lineHeight: LineHeight? = null,
   val backgrounds: List<BackgroundLayer> = emptyList(),
   val transform: Transform = Transform(),
-  val filters: List<Filter> = emptyList()
+  val eye: Eye? = null,
+  val filters: List<Filter> = emptyList(),
+  val box: BoxPaint = BoxPaint()
 ) {
   /** Whether the shown text differs from the one the app wrote. */
   val isTextRewritten: Boolean
@@ -110,22 +105,23 @@ internal data class Effects(
         lineHeight = LineHeight(pixels, ratio).takeIf { pixels != null || ratio != null },
         backgrounds = BackgroundLayer.parse(json),
         transform = Transform.parse(json),
-        filters = json.member(StyleKey.FILTER).itemsOrEmpty().mapNotNull(Filter::of)
+        eye = Eye.parse(json),
+        filters = json.member(StyleKey.FILTER).itemsOrEmpty().mapNotNull(Filter::of),
+        box = BoxPaint.parse(json)
       )
     }
 
     private fun outline(json: JsonValue): Outline? {
-      val name = json.member(StyleKey.OUTLINE_STYLE).stringOrNull()
-      val style = OutlineStyle.entries.firstOrNull { it.wireName == name }
+      val style = LineStyle.of(json.member(StyleKey.OUTLINE_STYLE))
       val fallback = MEDIUM_OUTLINE.takeIf { style != null } ?: 0.0
       val width = json.member(StyleKey.OUTLINE_WIDTH).doubleOrNull() ?: fallback
-      val isHidden = width <= 0 || style == OutlineStyle.NONE
+      val isHidden = width <= 0 || style?.isDrawn == false
       if (isHidden) {
         return null
       }
       return Outline(
         width = width,
-        style = style ?: OutlineStyle.SOLID,
+        style = style ?: LineStyle.SOLID,
         color = Style.parseColor(json.member(StyleKey.OUTLINE_COLOR).stringOrNull()),
         offset = json.member(StyleKey.OUTLINE_OFFSET).doubleOrNull() ?: 0.0
       )

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.paint
 
+import com.avi12.intellijsvelte.ui.paint.box.RoundedBox
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.intellij.util.ui.GraphicsUtil
 import com.intellij.util.ui.JBUI
@@ -9,7 +10,7 @@ import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.Rectangle
 import java.awt.RenderingHints
-import java.awt.geom.RoundRectangle2D
+import java.awt.geom.Rectangle2D
 import javax.swing.AbstractButton
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -24,7 +25,7 @@ private val BUTTON_PADDING = Edges(4, 12, 4, 12)
 
 /** A button the stylesheet paints: its fill, corners and text color, where the theme's own look has none of them. */
 internal class PaintedButtonUI : BasicButtonUI() {
-  var box = BoxLook(null, 0, null, 0, Edges())
+  var box = BoxLook()
   var foreground: Color? = null
 
   override fun paint(
@@ -39,8 +40,8 @@ internal class PaintedButtonUI : BasicButtonUI() {
       try {
         pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         pen.color = Color(fill, true)
-        val arc = JBUI.scale(box.radius) * 2f
-        pen.fill(RoundRectangle2D.Float(0f, 0f, c.width.toFloat(), c.height.toFloat(), arc, arc))
+        val area = Rectangle2D.Double(0.0, 0.0, c.width.toDouble(), c.height.toDouble())
+        pen.fill(RoundedBox.of(area, box.corners).shape())
       } finally {
         pen.dispose()
       }
@@ -82,11 +83,9 @@ internal class PaintedButtonUI : BasicButtonUI() {
       pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
       pen.color = UIManager.getColor("Component.focusColor") ?: b.foreground
       pen.stroke = BasicStroke(JBUI.scale(FOCUS_RING_WIDTH).toFloat())
-      val inset = JBUI.scale(FOCUS_RING_WIDTH) / 2f
-      val arc = JBUI.scale(box.radius) * 2f
-      pen.draw(
-        RoundRectangle2D.Float(inset, inset, b.width - inset * 2, b.height - inset * 2, arc, arc)
-      )
+      val inset = JBUI.scale(FOCUS_RING_WIDTH) / 2.0
+      val area = Rectangle2D.Double(inset, inset, b.width - inset * 2, b.height - inset * 2)
+      pen.draw(RoundedBox.of(area, box.corners).shape())
     } finally {
       pen.dispose()
     }

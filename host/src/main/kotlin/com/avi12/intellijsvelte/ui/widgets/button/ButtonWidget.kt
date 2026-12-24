@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
+import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
@@ -16,6 +17,7 @@ import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
+import com.avi12.intellijsvelte.ui.style.box.isBackgroundElsewhere
 import com.avi12.intellijsvelte.ui.widgets.WidgetIcon
 import com.avi12.intellijsvelte.ui.widgets.layout.FlexChildren
 import com.intellij.ide.ui.laf.darcula.ui.DarculaButtonUI
@@ -59,7 +61,7 @@ internal class ButtonWidget(
   override fun childHintsChanged(children: List<UiNode>) = flex.refresh()
 
   override fun styleChanged(style: Style) {
-    component.paint(BoxLook.from(style), style.color)
+    component.paint(BoxLook.from(style, style.isBackgroundElsewhere(Tag.BUTTON)), style.color)
     flex.style = style
   }
 }

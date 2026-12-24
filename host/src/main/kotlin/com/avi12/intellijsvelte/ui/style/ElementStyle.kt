@@ -4,8 +4,12 @@ import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
+import com.avi12.intellijsvelte.ui.paint.box.scaled
 import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.paint.effects.ElementPaint
+import com.avi12.intellijsvelte.ui.style.box.BySide
+import com.avi12.intellijsvelte.ui.style.box.SQUARE_FILL
+import com.avi12.intellijsvelte.ui.style.box.isBackgroundElsewhere
 import com.avi12.intellijsvelte.ui.style.effects.Affixes
 import com.avi12.intellijsvelte.ui.style.effects.TextDisplay
 import com.intellij.ui.components.ActionLink
@@ -13,10 +17,12 @@ import java.awt.Color
 import javax.swing.AbstractButton
 import javax.swing.JComponent
 import javax.swing.JLabel
+import javax.swing.JScrollPane
 import javax.swing.JTable
 import javax.swing.JTextArea
 import javax.swing.JTextField
 import javax.swing.JToggleButton
+import javax.swing.JViewport
 import javax.swing.SwingConstants
 
 private const val ORIGINAL_ALIGNMENT = "intellij-svelte.originalAlignment"
@@ -55,7 +61,7 @@ internal object ElementStyle {
     val style = node.style
     val control = node.widget.control
     box(node, style)
-    fill(node.component, control, style)
+    fill(node, style)
     val affixes = Affixes(style.part(Part.BEFORE).content.orEmpty(), style.part(Part.AFTER).content.orEmpty())
     TextDisplay.apply(control, style.effects, affixes)
     paintEffects(node, style)
@@ -80,17 +86,21 @@ internal object ElementStyle {
     }
   }
 
-  // The parent paints the background layers, so the element must not cover them with its own fill
+  // Where the parent paints the background, the element must not cover them with its own fill
   private fun fill(
-    component: JComponent,
-    control: JComponent,
+    node: UiNode,
     style: Style
   ) {
-    val hasPicture = style.effects.backgrounds.isNotEmpty()
-    for (target in setOf(component, control)) {
+    val isElsewhere = style.isBackgroundElsewhere(node.tag)
+    val port = (node.component as? JScrollPane)?.viewport
+    if (isElsewhere) {
+      // A scroll otherwise moves the pixels there are, and the background with them
+      port?.scrollMode = JViewport.SIMPLE_SCROLL_MODE
+    }
+    for (target in setOfNotNull(node.component, port, node.widget.control)) {
       val remembered = target.getClientProperty(ORIGINAL_FILL) as? Fill
       val isRememberedSet = remembered != null
-      if (hasPicture) {
+      if (isElsewhere) {
         val isRememberedMissing = remembered == null
         if (isRememberedMissing) {
           val isFilled = (target as? AbstractButton)?.isContentAreaFilled == true
@@ -112,8 +122,19 @@ internal object ElementStyle {
   ) {
     val control = node.widget.control
     val isTextOnly = control is JLabel || control is JToggleButton || control is ActionLink
-    val radius = style.appearance.borderRadius ?: 0
-    EffectsPainter.set(node.component, ElementPaint(style.effects, radius, isTextOnly, style.backgroundColor))
+    val margin = style.margin
+    EffectsPainter.set(
+      node.component,
+      ElementPaint(
+        effects = style.effects,
+        isTextOnly = isTextOnly,
+        background = style.backgroundColor,
+        isBoxPainted = style.isBackgroundElsewhere(node.tag),
+        isOwnFill = node.tag in SQUARE_FILL,
+        isPositioned = style.placement.isOutOfFlow,
+        margin = BySide(margin.top, margin.right, margin.bottom, margin.left).map { scaled(it.toDouble()) }
+      )
+    )
   }
 
   private fun align(

@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.paint.effects
 
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.ui.paint.layer.Blur
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.effects.Affixes
 import com.avi12.intellijsvelte.ui.style.effects.DisplayText
@@ -34,7 +35,7 @@ class EffectsTest {
     child.background = Color.RED
     child.setBounds(10, 10, 20, 20)
     panel.add(child)
-    EffectsPainter.set(child, ElementPaint(effects, radius = 0, isTextOnly = false))
+    EffectsPainter.set(child, ElementPaint(effects))
     val image = BufferedImage(SIDE, SIDE, BufferedImage.TYPE_INT_RGB)
     val pen = image.createGraphics()
     panel.paint(pen)

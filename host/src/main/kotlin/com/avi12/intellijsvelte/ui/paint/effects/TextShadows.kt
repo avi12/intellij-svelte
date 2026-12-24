@@ -1,5 +1,8 @@
 package com.avi12.intellijsvelte.ui.paint.effects
 
+import com.avi12.intellijsvelte.ui.paint.box.scaled
+import com.avi12.intellijsvelte.ui.paint.layer.layerOn
+import com.avi12.intellijsvelte.ui.paint.layer.tint
 import com.avi12.intellijsvelte.ui.style.effects.Shadow
 import java.awt.AlphaComposite
 import java.awt.Color
@@ -66,7 +69,7 @@ internal object TextShadows {
   ) {
     val blur = scaled(shadow.blur)
     val area = Rectangle(child.bounds).apply { grow(blur.toInt() + 1, blur.toInt() + 1) }
-    val layer = AlphaLayer(area, g.transform.scaleX.coerceAtLeast(1.0))
+    val layer = layerOn(g, area)
     val pen = layer.pen()
     try {
       pen.translate(child.x, child.y)

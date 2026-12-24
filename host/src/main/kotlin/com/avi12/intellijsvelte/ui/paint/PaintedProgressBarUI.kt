@@ -1,12 +1,13 @@
 package com.avi12.intellijsvelte.ui.paint
 
+import com.avi12.intellijsvelte.ui.paint.box.RoundedBox
+import com.avi12.intellijsvelte.ui.style.box.Corners
 import com.intellij.ui.JBColor
-import com.intellij.util.ui.JBUI
 import java.awt.Color
 import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.RenderingHints
-import java.awt.geom.RoundRectangle2D
+import java.awt.geom.Rectangle2D
 import javax.swing.JComponent
 import javax.swing.JProgressBar
 import javax.swing.plaf.basic.BasicProgressBarUI
@@ -26,7 +27,7 @@ private class Bar(
 
 /** A progress bar whose track, fill and corners come from the stylesheet; the theme's colors fill what it leaves out. */
 internal class PaintedProgressBarUI : BasicProgressBarUI() {
-  var look = ProgressLook(null, null, 0, 0)
+  var look = ProgressLook(null, null)
 
   override fun paintDeterminate(
     g: Graphics,
@@ -43,7 +44,7 @@ internal class PaintedProgressBarUI : BasicProgressBarUI() {
     if (track.isEmpty) {
       return
     }
-    fill(g, track, look.track?.let { Color(it, true) } ?: DEFAULT_TRACK, look.trackRadius)
+    fill(g, track, look.track?.let { Color(it, true) } ?: DEFAULT_TRACK, look.trackCorners)
     val amount = getAmountFull(insets, track.width, track.height)
     val hasProgress = amount > 0
     if (hasProgress) {
@@ -53,7 +54,7 @@ internal class PaintedProgressBarUI : BasicProgressBarUI() {
         look.fill?.let {
           Color(it, true)
         } ?: DEFAULT_FILL,
-        look.fillRadius
+        look.fillCorners
       )
     }
   }
@@ -73,13 +74,13 @@ internal class PaintedProgressBarUI : BasicProgressBarUI() {
     if (track.isEmpty) {
       return
     }
-    fill(g, track, look.track?.let { Color(it, true) } ?: DEFAULT_TRACK, look.trackRadius)
+    fill(g, track, look.track?.let { Color(it, true) } ?: DEFAULT_TRACK, look.trackCorners)
     val box = getBox(null) ?: return
     fill(
       g,
       Bar(box.x, box.y, box.width, box.height),
       look.fill?.let { Color(it, true) } ?: DEFAULT_FILL,
-      look.fillRadius
+      look.fillCorners
     )
   }
 
@@ -87,16 +88,14 @@ internal class PaintedProgressBarUI : BasicProgressBarUI() {
     g: Graphics,
     bar: Bar,
     color: Color,
-    radius: Int
+    corners: Corners
   ) {
     val pen = g.create() as Graphics2D
     try {
       pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
       pen.color = color
-      val arc = JBUI.scale(radius) * 2f
-      pen.fill(
-        RoundRectangle2D.Float(bar.x.toFloat(), bar.y.toFloat(), bar.width.toFloat(), bar.height.toFloat(), arc, arc)
-      )
+      val area = Rectangle2D.Double(bar.x.toDouble(), bar.y.toDouble(), bar.width.toDouble(), bar.height.toDouble())
+      pen.fill(RoundedBox.of(area, corners).shape())
     } finally {
       pen.dispose()
     }

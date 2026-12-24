@@ -3,50 +3,60 @@ package com.avi12.intellijsvelte.ui.paint
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.ScrollbarWidth
-import com.avi12.intellijsvelte.ui.style.SideBorders
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.box.Borders
+import com.avi12.intellijsvelte.ui.style.box.Corners
 import com.avi12.intellijsvelte.ui.style.font.BOLD_FROM
 
 // What each painter needs of a resolved style, in plain values: no Swing here, so the mapping is tested alone.
 // A null color means the platform's own; a look that is `isDefault` leaves the native component untouched.
 
-/** The outline, the corners, the padding and the fill of a component's box. */
+/** The border, the corners, the padding and the fill of a component's box. */
 internal data class BoxLook(
-  val background: Int?,
-  val borderWidth: Int,
-  val borderColor: Int?,
-  val radius: Int,
-  val padding: Edges,
-  val isBorderless: Boolean = false,
-  /** Set when the sides differ; each then has its own width. */
-  val sides: SideBorders? = null
+  val background: Int? = null,
+  val borders: Borders = Borders(),
+  val corners: Corners = Corners(),
+  val padding: Edges = Edges(),
+  /** Whether the border is painted by the panel around the component: a picture, or one along a shape. */
+  val isBorderElsewhere: Boolean = false,
+  /** Whether the panel around the component fills it with the color the style asks for. */
+  val isFilledElsewhere: Boolean = false
 ) {
   val hasOutline: Boolean
-    get() = sides?.let { it.widest > 0 } ?: (borderWidth > 0)
+    get() = borders.isDrawn
+
+  /** Whether the style takes the native border away. */
+  val isBorderless: Boolean
+    get() = borders.isAsked && !hasOutline
 
   /** Whether the style says what the outline is, so the native one goes. */
   val isOutlineAsked: Boolean
-    get() = hasOutline || radius > 0 || isBorderless
+    get() = hasOutline || !corners.isSquare || isBorderless || isBorderElsewhere
 
   /** Whether the native look has to be replaced by one that paints this box. */
   val isPainted: Boolean
-    get() = background != null || hasOutline || radius > 0
+    get() = background != null || isFilledElsewhere || hasOutline || !corners.isSquare || isBorderElsewhere
 
   val isDefault: Boolean
     get() = !isPainted && !isBorderless && padding == Edges()
 
   companion object {
-    fun from(style: Style) =
-      BoxLook(
-        // A background picture is painted by the parent, with the color under it
-        background = style.backgroundColor.takeIf { style.effects.backgrounds.isEmpty() },
-        borderWidth = style.appearance.borderWidth ?: 0,
-        borderColor = style.appearance.borderColor,
-        radius = style.appearance.borderRadius ?: 0,
+    /** [isBackgroundElsewhere] says that the panel around the component paints its background, the color included. */
+    fun from(
+      style: Style,
+      isBackgroundElsewhere: Boolean = style.effects.backgrounds.isNotEmpty()
+    ): BoxLook {
+      val box = style.effects.box
+      return BoxLook(
+        background = style.backgroundColor.takeIf { !isBackgroundElsewhere },
+        borders = box.borders,
+        corners = box.corners,
         padding = style.padding,
-        isBorderless = style.appearance.borderWidth == 0 && style.appearance.borderSides == null,
-        sides = style.appearance.borderSides?.over(style.appearance.borderWidth, style.appearance.borderColor)
+        isBorderElsewhere = box.borderImage != null || box.borderShapes.isNotEmpty(),
+        isFilledElsewhere =
+          isBackgroundElsewhere && style.backgroundColor != null && style.effects.backgrounds.isEmpty()
       )
+    }
   }
 }
 
@@ -54,22 +64,24 @@ internal data class BoxLook(
 internal data class ProgressLook(
   val track: Int?,
   val fill: Int?,
-  val trackRadius: Int,
-  val fillRadius: Int
+  val trackCorners: Corners = Corners(),
+  val fillCorners: Corners = Corners()
 ) {
   val isDefault: Boolean
-    get() = track == null && fill == null && trackRadius == 0 && fillRadius == 0
+    get() = track == null && fill == null && trackCorners.isSquare && fillCorners.isSquare
 
   companion object {
     fun from(style: Style): ProgressLook {
       val track = style.part(Part.TRACK)
       val fill = style.part(Part.FILL)
-      val radius = track.appearance.borderRadius ?: style.appearance.borderRadius ?: 0
+      val corners = listOf(track, style).map { it.effects.box.corners }.firstOrNull { !it.isSquare } ?: Corners()
       return ProgressLook(
         track = track.backgroundColor ?: style.backgroundColor,
         fill = fill.backgroundColor ?: style.appearance.accentColor,
-        trackRadius = radius,
-        fillRadius = fill.appearance.borderRadius ?: radius
+        trackCorners = corners,
+        fillCorners =
+          fill.effects.box.corners
+            .takeIf { !it.isSquare } ?: corners
       )
     }
   }
