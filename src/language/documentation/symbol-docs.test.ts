@@ -459,3 +459,71 @@ test("a picture is drawn as an image above the text, which stays in the descript
   assert.ok(html.startsWith(`<img src="data:image/svg+xml;base64,${encoded}"><b>`));
   assert.match(html, /<p>Y\.<\/p>/u);
 });
+
+test("a function or a number in a declaration is documented as a value of the property, and an at-rule by its name", () => {
+  const own = defineSymbolDocs({
+    symbols: [
+      {
+        kind: SymbolKind.CSS_PROPERTY,
+        name: "-x-fill",
+        description: "The fill.",
+        values: [
+          {
+            name: "acrylic",
+            description: "A blurred fill."
+          }
+        ]
+      },
+      {
+        kind: SymbolKind.CSS_VALUE,
+        parent: "-x-fill",
+        name: "mica",
+        description: "The wallpaper's color."
+      },
+      {
+        kind: SymbolKind.CSS_AT_RULE,
+        name: "@tokens",
+        description: "Holds the theme's values."
+      }
+    ]
+  });
+
+  function htmlAt({ css, needle }: { css: string; needle: string }) {
+    return (
+      own.hover({
+        text: css,
+        path: "a.css",
+        offset: css.indexOf(needle) + 1
+      })?.html ?? ""
+    );
+  }
+
+  assert.match(
+    htmlAt({
+      css: "a { -x-fill: acrylic(0.5) }",
+      needle: "acrylic"
+    }),
+    /A blurred fill\..*The fill\./su
+  );
+  assert.match(
+    htmlAt({
+      css: "a { -x-fill: mica(dark) }",
+      needle: "mica"
+    }),
+    /The wallpaper's color\..*The fill\./su
+  );
+  assert.match(
+    htmlAt({
+      css: "a { -x-fill: 12px }",
+      needle: "12px"
+    }),
+    /The fill\./u
+  );
+  assert.match(
+    htmlAt({
+      css: "@tokens { a { color: red } }",
+      needle: "@tokens"
+    }),
+    /Holds the theme's values\./u
+  );
+});

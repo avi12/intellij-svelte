@@ -26,6 +26,9 @@ const SVG_DATA_URL = "data:image/svg+xml;base64,";
 // follows it (`**name: value**`): the picture replaces both
 const LEADING_IMAGE = /^\s*!\[[^\]]*\]\([^)]*\)\s*(?:\*\*[^*\n]+\*\*[^\S\n]*(?:\n\s*|$))?/u;
 
+/** What a value is made of besides its keywords. */
+const CSS_VALUE_PARTS = new Set<SymbolKind>([SymbolKind.CSS_FUNCTION, SymbolKind.CSS_UNIT]);
+
 // The text of a documentation link that names none
 const DEFAULT_DOC_LINK_LABEL = "Documentation";
 
@@ -211,21 +214,41 @@ export function defineSymbolDocs({ symbols = [], resolvers = [], types = {} }: S
     );
   }
 
-  // The docs of a place, its own first; a value closes with its parent's page unless the IDE documents that parent
-  function chain({ context, isParentNative }: { context: SymbolContext; isParentNative: boolean }) {
-    const own = find(context);
-    const isValue = context.kind === SymbolKind.CSS_VALUE || context.kind === SymbolKind.MARKUP_ATTRIBUTE_VALUE;
+  // The docs of a place, its own first; a value closes with its parent's page unless the IDE documents that parent. A
+  // function or a number in a declaration is a value of the property too, under the name it is written with
+  function chain({
+    context,
+    written,
+    isParentNative
+  }: {
+    context: SymbolContext;
+    written: string;
+    isParentNative: boolean;
+  }) {
+    const isPartOfValue = CSS_VALUE_PARTS.has(context.kind) && context.parent !== undefined;
+    const own =
+      find(context) ??
+      (isPartOfValue
+        ? find({
+            ...context,
+            kind: SymbolKind.CSS_VALUE,
+            name: written
+          })
+        : undefined);
+    const isValue =
+      isPartOfValue || context.kind === SymbolKind.CSS_VALUE || context.kind === SymbolKind.MARKUP_ATTRIBUTE_VALUE;
     if (!isValue || context.parent === undefined) {
       return own === undefined ? [] : [own];
     }
 
-    const parentKind = context.kind === SymbolKind.CSS_VALUE ? SymbolKind.CSS_PROPERTY : SymbolKind.MARKUP_ATTRIBUTE;
+    const isInMarkup = context.kind === SymbolKind.MARKUP_ATTRIBUTE_VALUE;
+    const parentKind = isInMarkup ? SymbolKind.MARKUP_ATTRIBUTE : SymbolKind.CSS_PROPERTY;
     const parent = find({
       kind: parentKind,
       name: context.parent,
       parent: context.owner
     });
-    const named = parent?.values?.find(({ name }) => name === context.name);
+    const named = parent?.values?.find(({ name }) => name === context.name || name === written);
     const asValue =
       own ??
       (parent === undefined || named === undefined
@@ -268,6 +291,7 @@ export function defineSymbolDocs({ symbols = [], resolvers = [], types = {} }: S
 
       const docs = chain({
         context,
+        written: text.slice(context.start, context.end),
         isParentNative: isNative
       });
       const isBareAttribute = docs.length === 0 && isAttribute && context.owner !== undefined;
