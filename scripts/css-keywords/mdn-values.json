@@ -24,6 +24,13 @@
     "right": "Are keywords indicating in which direction the reflection is to happen.",
     "left": "Are keywords indicating in which direction the reflection is to happen."
   },
+  "-webkit-mask-box-image": {
+    "none": "Used to specify that a border box is to have no mask image.",
+    "repeat": "The mask image is repeated as many times as is necessary to span the border box.",
+    "stretch": "The mask image is stretched to contain the border box exactly.",
+    "round": "The mask image is stretched somewhat and repeated such that there is no partial mask image at the end of the border box.",
+    "space": "The mask image is repeated as many times as possible without stretching."
+  },
   "-webkit-mask-composite": {
     "clear": "Overlapping pixels in the source mask image and the destination mask image are cleared.",
     "copy": "The source mask image replaces the destination mask image.",
@@ -73,11 +80,11 @@
     "end": "The items are packed flush to each other against the end edge of the alignment container in the cross axis.",
     "flex-start": "The items are packed flush to each other against the edge of the alignment container depending on the flex container's cross-start side.",
     "flex-end": "The items are packed flush to each other against the edge of the alignment container depending on the flex container's cross-end side.",
-    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the boxes in its baseline-sharing group.",
     "space-between": "The items are evenly distributed within the alignment container along the cross axis.",
     "space-around": "The items are evenly distributed within the alignment container along the cross axis.",
     "space-evenly": "The items are evenly distributed within the alignment container along the cross axis.",
-    "stretch": "If the combined size of the items along the cross axis is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the…",
+    "stretch": "If the combined size of the items along the cross axis is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by max-height/max-width (or equivalent functionality), so that the combined size exactly…",
     "safe": "Used alongside an alignment keyword.",
     "unsafe": "Used alongside an alignment keyword."
   },
@@ -104,7 +111,7 @@
     "flex-start": "The cross-start margin edge of the flex item is flushed with the cross-start edge of the line.",
     "flex-end": "The cross-end margin edge of the flex item is flushed with the cross-end edge of the line.",
     "center": "The flex item's margin box is centered within the line on the cross-axis.",
-    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the boxes in its baseline-sharing group.",
     "stretch": "If the item's cross-size is auto, the used size is set to the length necessary to be as close to filling the container as possible, respecting the item's width and height limits.",
     "anchor-center": "In the case of anchor-positioned elements, aligns the item to the center of the associated anchor element in the block direction.",
     "safe": "If the size of the item overflows the alignment container, the item is instead aligned as if the alignment mode were start.",
@@ -210,7 +217,7 @@
   "background-attachment": {
     "fixed": "The background is fixed relative to the viewport.",
     "local": "The background is fixed relative to the element's contents.",
-    "scroll": "The background is fixed relative to the element itself and does not scroll with its contents. (It is effectively attached to the element's border.)"
+    "scroll": "The background is fixed relative to the element itself and does not scroll with its contents."
   },
   "background-clip": {
     "border-box": "The background extends to the outside edge of the border (but underneath the border in z-ordering).",
@@ -278,6 +285,9 @@
   "border-image-width": {
     "auto": "The width of the border is made equal to the intrinsic width or height (whichever is applicable) of the corresponding border-image-slice."
   },
+  "border-shape": {
+    "none": "Specifies that no border shape is defined."
+  },
   "border-style": {
     "none": "Like the hidden keyword, displays no border.",
     "hidden": "Like the none keyword, displays no border.",
@@ -337,8 +347,8 @@
     "page": "Forces a page break right after the principal box.",
     "left": "Forces one or two page breaks right after the principal box, whichever will make the next page into a left page.",
     "right": "Forces one or two page breaks right after the principal box, whichever will make the next page into a right page.",
-    "recto": "Forces one or two page breaks right after the principal box, whichever will make the next page into a recto page. (A recto page is a right page in a left-to-right spread or a left page in a right-to-left spread.)",
-    "verso": "Forces one or two page breaks right after the principal box, whichever will make the next page into a verso page. (A verso page is a left page in a left-to-right spread or a right page in a right-to-left spread.)",
+    "recto": "Forces one or two page breaks right after the principal box, whichever will make the next page into a recto page.",
+    "verso": "Forces one or two page breaks right after the principal box, whichever will make the next page into a verso page.",
     "avoid-column": "Avoids any column break right after the principal box.",
     "column": "Forces a column break right after the principal box.",
     "avoid-region": "Avoids any region break right after the principal box.",
@@ -353,8 +363,8 @@
     "page": "Forces a page break right before the principal box.",
     "left": "Forces one or two page breaks right before the principal box, whichever will make the next page into a left page.",
     "right": "Forces one or two page breaks right before the principal box, whichever will make the next page into a right page.",
-    "recto": "Forces one or two page breaks right before the principal box, whichever will make the next page into a recto page. (A recto page is a right page in a left-to-right spread or a left page in a right-to-left spread.)",
-    "verso": "Forces one or two page breaks right before the principal box, whichever will make the next page into a verso page. (A verso page is a left page in a left-to-right spread or a right page in a right-to-left spread.)",
+    "recto": "Forces one or two page breaks right before the principal box, whichever will make the next page into a recto page.",
+    "verso": "Forces one or two page breaks right before the principal box, whichever will make the next page into a verso page.",
     "avoid-column": "Avoids any column break right before the principal box.",
     "column": "Forces a column break right before the principal box.",
     "avoid-region": "Avoids any region break right before the principal box.",
@@ -409,6 +419,11 @@
     "nonzero": "For every point in the clipping mask's box, a ray is drawn in a random direction.",
     "even-odd": "For every point in the clipping mask's box, a ray is drawn in a random direction."
   },
+  "color-interpolation": {
+    "auto": "Indicates that the user agent can choose either the sRGB or linearRGB spaces for color interpolation.",
+    "sRGB": "Indicates that color interpolation should occur in the sRGB color space.",
+    "linearRGB": "Indicates that color interpolation should occur in the linearized RGB color space as described in the sRGB specification."
+  },
   "color-interpolation-filters": {
     "linearRGB": "Indicates that color interpolation should occur in the linearized RGB color space as described in the sRGB specification.",
     "sRGB": "Indicates that color interpolation should occur in the gamma-encoded sRGB color space.",
@@ -432,6 +447,38 @@
   },
   "column-height": {
     "auto": "The initial value."
+  },
+  "column-rule-break": {
+    "none": "There are no breaks in column rules when they intersect row gaps; rather, a continuous column rule is painted the whole height of the container, from edge to edge.",
+    "normal": "In grid and flex containers, behaves as none.",
+    "intersection": "Column rules always break when they intersect row gaps, with column rule segments starting and ending at container and gap edges."
+  },
+  "column-rule-inset": {
+    "overlap-join": "Specifies that the junction segment should extend across the row-rule, resolving to half the row-gap value plus half the used row-rule-width value."
+  },
+  "column-rule-inset-cap": {
+    "overlap-join": "Resolves to 0."
+  },
+  "column-rule-inset-cap-end": {
+    "overlap-join": "Resolves to 0."
+  },
+  "column-rule-inset-cap-start": {
+    "overlap-join": "Resolves to 0."
+  },
+  "column-rule-inset-junction": {
+    "overlap-join": "Specifies that the junction segment should extend across the row-rule, resolving to half the row-gap value plus half the used row-rule-width value."
+  },
+  "column-rule-inset-junction-end": {
+    "overlap-join": "Specifies that the junction segment should extend across the row-rule, resolving to half the row-gap value plus half the used row-rule-width value."
+  },
+  "column-rule-inset-junction-start": {
+    "overlap-join": "Specifies that the junction segment should extend across the row-rule, resolving to half the row-gap value plus half the used row-rule-width value."
+  },
+  "column-rule-visibility-items": {
+    "all": "The column rule should be painted in all gap segments, regardless of whether adjacent areas contain an item.",
+    "around": "The column rule should be painted in a gap segment if at least one of the two adjacent areas is occupied by an item.",
+    "between": "The column rule should be painted in a gap segment if both adjacent areas are occupied by items.",
+    "normal": "With grid containers, behaves the same as all."
   },
   "column-span": {
     "none": "The element does not span multiple columns.",
@@ -543,12 +590,12 @@
     "inline-grid-lanes": "The element behaves like an inline-level element and lays out its content using grid lanes layout."
   },
   "dominant-baseline": {
-    "auto": "If this property is applied to a element, then the computed value depends on the value of the attribute.",
-    "alphabetic": "The baseline-identifier for the dominant-baseline is set to be alphabetic, the derived baseline-table is constructed using the alphabetic baseline-table in the font, and the baseline-table font-size is changed to the…",
+    "auto": "If this property is applied to a text element, then the computed value depends on the value of the writing-mode attribute.",
+    "alphabetic": "The baseline-identifier for the dominant-baseline is set to be alphabetic, the derived baseline-table is constructed using the alphabetic baseline-table in the font, and the baseline-table font-size is changed to the value of the element's font-size SVG attribute or the CSS font-size, if set.",
     "central": "The baseline-identifier for the dominant-baseline is set to be central.",
-    "hanging": "The baseline-identifier for the dominant-baseline is set to be hanging, the derived baseline-table is constructed using the hanging baseline-table in the font, and the baseline-table font-size is changed to the value of…",
-    "ideographic": "The baseline-identifier for the dominant-baseline is set to be ideographic, the derived baseline-table is constructed using the ideographic baseline-table in the font, and the baseline-table font-size is changed to the…",
-    "mathematical": "The baseline-identifier for the dominant-baseline is set to be mathematical, the derived baseline-table is constructed using the mathematical baseline-table in the font, and the baseline-table font-size is changed to…",
+    "hanging": "The baseline-identifier for the dominant-baseline is set to be hanging, the derived baseline-table is constructed using the hanging baseline-table in the font, and the baseline-table font-size is changed to the value of the font-size SVG attribute of font-size CSS property on this element.",
+    "ideographic": "The baseline-identifier for the dominant-baseline is set to be ideographic, the derived baseline-table is constructed using the ideographic baseline-table in the font, and the baseline-table font-size is changed to the value of the value of the element's font-size SVG attribute or the CSS font-size, if set.",
+    "mathematical": "The baseline-identifier for the dominant-baseline is set to be mathematical, the derived baseline-table is constructed using the mathematical baseline-table in the font, and the baseline-table font-size is changed to the value of the value of the element's font-size SVG attribute or the CSS font-size, if set.",
     "middle": "The baseline-identifier for the dominant-baseline is set to be middle.",
     "text-bottom": "The line-under edge is used as the baseline, which is usually the bottom edge of the font's em box.",
     "text-top": "The line-over edge is used as the baseline, which is usually the top edge of the font's em box."
@@ -783,7 +830,14 @@
   "forced-color-adjust": {
     "auto": "The element's colors are adjusted by the user agent in forced colors mode.",
     "none": "The element's colors are not automatically adjusted by the user agent in forced colors mode.",
-    "preserve-parent-color": "In forced colors mode, if the color property inherits from its parent (i.e., there is no cascaded value or the cascaded value is currentColor, inherit, or another keyword that inherits from the parent), then it computes…"
+    "preserve-parent-color": "In forced colors mode, if the color property inherits from its parent (i.e., there is no cascaded value or the cascaded value is currentColor, inherit, or another keyword that inherits from the parent), then it computes to the used color of its parent's color property."
+  },
+  "frame-sizing": {
+    "auto": "The initial value.",
+    "content-width": "The <iframe> element's width is set to the layout width of its embedded document.",
+    "content-height": "The <iframe> element's height is set to the layout height of its embedded document.",
+    "content-inline-size": "The <iframe> element's inline-size is set to the layout size of its embedded document in the inline direction.",
+    "content-block-size": "The <iframe> element's block-size is set to the layout size of its embedded document in the block direction."
   },
   "gap": {
     "normal": "Sets the gap to 1em in multi-column layouts and to 0 in all other contexts."
@@ -850,6 +904,9 @@
   "hyphenate-limit-chars": {
     "auto": "Specifies the user agent to choose appropriate values for the current layout."
   },
+  "hyphenate-limit-lines": {
+    "no-limit": "There is no limit on the number of consecutive hyphenated lines."
+  },
   "hyphens": {
     "none": "Words are not broken at line breaks, even if characters inside the words suggest line break points.",
     "manual": "Default value.",
@@ -905,7 +962,7 @@
     "space-between": "The items are evenly distributed within the alignment container along the main axis.",
     "space-around": "The items are evenly distributed within the alignment container along the main axis.",
     "space-evenly": "The items are evenly distributed within the alignment container along the main axis.",
-    "stretch": "If the combined size of the items along the main axis is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints…",
+    "stretch": "If the combined size of the items along the main axis is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by max-height/max-width (or equivalent functionality), so that the combined size exactly…",
     "safe": "If the item overflows the alignment container, then the item is aligned as if the alignment mode is start.",
     "unsafe": "Even if the item overflows the alignment container, the desired alignment will be implemented."
   },
@@ -920,8 +977,8 @@
     "center": "The items are packed flush to each other toward the center of the alignment container.",
     "left": "The items are packed flush to each other toward the left edge of the alignment container.",
     "right": "The items are packed flush to each other toward the right edge of the alignment container in the appropriate axis.",
-    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
-    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by…",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the boxes in its baseline-sharing group.",
+    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by max-height/max-width (or equivalent functionality), so that the combined size exactly fills the alignment…",
     "anchor-center": "In the case of anchor-positioned elements, aligns the items to the center of the associated anchor element in the inline direction.",
     "safe": "If the size of the item overflows the alignment container, the item is instead aligned as if the alignment mode were start.",
     "unsafe": "Regardless of the relative sizes of the item and alignment container, the given alignment value is honored.",
@@ -939,8 +996,8 @@
     "center": "The items are packed flush to each other toward the center of the alignment container.",
     "left": "The items are packed flush to each other toward the left edge of the alignment container.",
     "right": "The items are packed flush to each other toward the right edge of the alignment container in the appropriate axis.",
-    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
-    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by…",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the boxes in its baseline-sharing group.",
+    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by max-height/max-width (or equivalent functionality), so that the combined size exactly fills the alignment…",
     "anchor-center": "In the case of anchor-positioned elements, aligns the item to the center of the associated anchor element in the inline direction.",
     "safe": "If the size of the item overflows the alignment container, the item is instead aligned as if the alignment mode were start.",
     "unsafe": "Regardless of the relative sizes of the item and alignment container, the given alignment value is honored."
@@ -956,13 +1013,16 @@
     "loose": "Break text using the least restrictive line break rule.",
     "normal": "Break text using the most common line break rule.",
     "strict": "Break text using the most stringent line break rule.",
-    "anywhere": "There is a soft wrap opportunity around every typographic character unit, including around any punctuation character or preserved white spaces, or in the middle of words, disregarding any prohibition against line…"
+    "anywhere": "There is a soft wrap opportunity around every typographic character unit, including around any punctuation character or preserved white spaces, or in the middle of words, disregarding any prohibition against line breaks, even those introduced by characters with the GL, WJ, or ZWJ character class or mandated by the…"
   },
   "line-clamp": {
     "none": "Specifies that content is not clamped."
   },
   "line-height": {
     "normal": "Depends on the user agent."
+  },
+  "link-parameters": {
+    "none": "No link parameters are specified."
   },
   "list-style": {
     "none": "No list style is used."
@@ -1254,7 +1314,7 @@
   "overflow-wrap": {
     "normal": "Lines may only break at normal word break points (such as a space between two words).",
     "anywhere": "To prevent overflow, an otherwise unbreakable string of characters — like a long word or URL — may be broken at any point if there are no otherwise-acceptable break points in the line.",
-    "break-word": "The same as the anywhere value, with normally unbreakable words allowed to be broken at arbitrary points if there are no otherwise acceptable break points in the line, but soft wrap opportunities introduced by the word…"
+    "break-word": "The same as the anywhere value, with normally unbreakable words allowed to be broken at arbitrary points if there are no otherwise acceptable break points in the line, but soft wrap opportunities introduced by the word break are NOT considered when calculating min-content intrinsic sizes."
   },
   "overflow-x": {
     "visible": "Overflow content is not clipped and may be visible outside the element's padding box on left and right edges.",
@@ -1332,6 +1392,9 @@
   "paint-order": {
     "normal": "Paint the different items in normal paint order."
   },
+  "path-length": {
+    "none": "No author path length is specified and the user agent's own computed path length is used for all path-related calculations."
+  },
   "perspective": {
     "none": "Indicates that no perspective transform is to be applied."
   },
@@ -1344,10 +1407,10 @@
     "left": "The items are packed flush to each other toward the left edge of the alignment container.",
     "right": "The items are packed flush to each other toward the right edge of the alignment container in the appropriate axis.",
     "space-between": "The items are evenly distributed within the alignment container.",
-    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the boxes in its baseline-sharing group.",
     "space-around": "The items are evenly distributed within the alignment container.",
     "space-evenly": "The items are evenly distributed within the alignment container.",
-    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by…",
+    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by max-height/max-width (or equivalent functionality), so that the combined size exactly fills the alignment…",
     "safe": "Used alongside an alignment keyword.",
     "unsafe": "Used alongside an alignment keyword."
   },
@@ -1359,8 +1422,8 @@
     "flex-start": "The cross-start margin edge of the flex item is flushed with the cross-start edge of the line.",
     "flex-end": "The cross-end margin edge of the flex item is flushed with the cross-end edge of the line.",
     "center": "The flex item's margin box is centered within the line on the cross-axis.",
-    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
-    "stretch": "If the combined size of the items along the cross axis is less than the size of the alignment container and the item is auto-sized, its size is increased equally (not proportionally), while still respecting the…",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the boxes in its baseline-sharing group.",
+    "stretch": "If the combined size of the items along the cross axis is less than the size of the alignment container and the item is auto-sized, its size is increased equally (not proportionally), while still respecting the constraints imposed by max-height/max-width (or equivalent functionality), so that the combined size of all…",
     "anchor-center": "In the case of anchor-positioned elements, aligns the item to the center of the associated anchor element in the block and inline direction."
   },
   "pointer-events": {
@@ -1381,7 +1444,7 @@
     "relative": "The element is positioned according to the normal flow of the document, and then offset relative to itself based on the values of top, right, bottom, and left.",
     "absolute": "The element is removed from the normal document flow, and no space is created for the element in the page layout.",
     "fixed": "The element is removed from the normal document flow, and no space is created for the element in the page layout.",
-    "sticky": "The element is positioned according to the normal flow of the document, and then offset relative to its nearest scrolling ancestor and containing block (nearest block-level ancestor), including table-related elements,…"
+    "sticky": "The element is positioned according to the normal flow of the document, and then offset relative to its nearest scrolling ancestor and containing block (nearest block-level ancestor), including table-related elements, based on the values of top, right, bottom, and left."
   },
   "position-anchor": {
     "normal": "If position-area is none, it behaves as none.",
@@ -1413,7 +1476,7 @@
   },
   "print-color-adjust": {
     "economy": "The user agent is allowed to make adjustments to the element as it deems appropriate and prudent in order to optimize the output for the device it's being rendered for.",
-    "exact": "The element's content has been specifically and carefully crafted to use colors, images, and styles in a thoughtful and/or important way, such that being altered by the browser might actually make things worse rather…"
+    "exact": "The element's content has been specifically and carefully crafted to use colors, images, and styles in a thoughtful and/or important way, such that being altered by the browser might actually make things worse rather than better."
   },
   "quotes": {
     "none": "Specifies that the open-quote and close-quote values of the content property produce no quotation marks, as if no-open-quote and no-close-quote were set, respectively.",
@@ -1446,6 +1509,38 @@
   "row-gap": {
     "normal": "For multi-column layout, resolves to 1em; otherwise 0."
   },
+  "row-rule-break": {
+    "none": "There are no breaks in row rules when they intersect column gaps; rather, a continuous row rule is painted the whole width of the container, from edge to edge.",
+    "normal": "In grid, flex containers, and multi-col layout, behaves as none.",
+    "intersection": "Row rules always break when they intersect column gaps, with row rule segments starting and ending at container and gap edges."
+  },
+  "row-rule-inset": {
+    "overlap-join": "Specifies that the junction segment should extend across the column-rule, resolving to half the column-gap value plus half the used column-rule-width value."
+  },
+  "row-rule-inset-cap": {
+    "overlap-join": "Resolves to 0."
+  },
+  "row-rule-inset-cap-end": {
+    "overlap-join": "Resolves to 0."
+  },
+  "row-rule-inset-cap-start": {
+    "overlap-join": "Resolves to 0."
+  },
+  "row-rule-inset-junction": {
+    "overlap-join": "Specifies that the junction segment should extend across the column-rule, resolving to half the column-gap value plus half the used column-rule-width value."
+  },
+  "row-rule-inset-junction-end": {
+    "overlap-join": "Specifies that the junction segment should extend across the column-rule, resolving to half the column-gap value plus half the used column-rule-width value."
+  },
+  "row-rule-inset-junction-start": {
+    "overlap-join": "Specifies that the junction segment should extend across the column-rule, resolving to half the column-gap value plus half the used column-rule-width value."
+  },
+  "row-rule-visibility-items": {
+    "all": "The row rule should be painted in all gap segments, regardless of whether adjacent areas contain an item.",
+    "around": "The row rule should be painted in a gap segment if at least one of the two adjacent areas is occupied by an item.",
+    "between": "The row rule should be painted in a gap segment if both adjacent areas are occupied by items.",
+    "normal": "Behaves the same as all."
+  },
   "ruby-align": {
     "start": "Is a keyword indicating that the ruby will be aligned with the start of the base text.",
     "center": "Is a keyword indicating that the ruby will be aligned at the middle of the base text.",
@@ -1458,10 +1553,31 @@
     "none": "Behaves as spaces; a legacy alias kept for backwards compatibility."
   },
   "ruby-position": {
-    "over": "!Over example Is a keyword indicating that the ruby has to be placed over the main text for horizontal scripts and right to it for vertical scripts.",
-    "under": "!Under example Is a keyword indicating that the ruby has to be placed under the main text for horizontal scripts and left to it for vertical scripts.",
+    "over": "Is a keyword indicating that the ruby has to be placed over the main text for horizontal scripts and right to it for vertical scripts.",
+    "under": "Is a keyword indicating that the ruby has to be placed under the main text for horizontal scripts and left to it for vertical scripts.",
     "alternate": "Is a keyword indicating that the ruby alternates between over and under, when there are multiple levels of annotation.",
     "inter-character": "Is a keyword indicating that the ruby annotation is placed to the right of the base text characters."
+  },
+  "rule-break": {
+    "none": "There are no breaks where row and column rules intersect; rather, a single continuous decoration is painted from one end of each gap to the other.",
+    "normal": "In flex and grid containers, behaves as none.",
+    "intersection": "Rules always break when they intersect a gap, with rule segments starting and ending at container and gap edges."
+  },
+  "rule-inset-cap": {
+    "overlap-join": "Resolves to 0."
+  },
+  "rule-inset-junction": {
+    "overlap-join": "Specifies that the junction segment should extend across the row-rule, resolving to half the row-gap value plus half the used row-rule-width value."
+  },
+  "rule-overlap": {
+    "row-over-column": "Specifies that row rules are painted over column rules.",
+    "column-over-row": "Specifies that column rules are painted over row rules."
+  },
+  "rule-visibility-items": {
+    "all": "Rules should be painted in all gap segments, regardless of whether adjacent areas contain an item.",
+    "around": "A rule should be painted in a gap segment if at least one of the two adjacent areas is occupied by an item.",
+    "between": "A rule should be painted in a gap segment only if both adjacent areas are occupied by items.",
+    "normal": "With grid containers, behaves the same as all."
   },
   "rx": {
     "auto": "When set or defaulting to auto, the rx value equals the absolute length value used for ry."
@@ -1592,7 +1708,7 @@
     "round": "Indicates that a round corner is to be used to join path segments.",
     "arcs": "(Unsupported.) Indicates that an arcs corner is to be used to join path segments.",
     "crop": "(Unsupported.) Indicates the corner should extend past the join point by the minimum amount necessary to form a convex corner.",
-    "fallback": "(Unsupported; at risk.) behaves identically to crop bevel when the value is exceeded."
+    "fallback": "(Unsupported; at risk.) behaves identically to crop bevel when the stroke-miterlimit value is exceeded."
   },
   "table-layout": {
     "auto": "The automatic table layout algorithm is used.",
@@ -1645,7 +1761,7 @@
     "all": "Attempts to typeset all consecutive characters within the box horizontally, such that they take up the space of a single character within the vertical line of the box."
   },
   "text-decoration-inset": {
-    "auto": "The browser chooses a start and end inset amount to ensure that, if two decorated text boxes appear side-by-side, the appearance of a gap is created between their text decorations so they do not appear to have a single…"
+    "auto": "The browser chooses a start and end inset amount to ensure that, if two decorated text boxes appear side-by-side, the appearance of a gap is created between their text decorations so they do not appear to have a single text decoration."
   },
   "text-decoration-line": {
     "none": "Produces no text decoration.",
@@ -1701,13 +1817,21 @@
     "triangle": "Display triangles as marks.",
     "sesame": "Display sesames as marks."
   },
+  "text-fit": {
+    "none": "The default value.",
+    "grow": "The text node's rendered font size is scaled up until it exactly fits inside its containing box's inline dimension.",
+    "shrink": "The text node's rendered font size is scaled down until it exactly fits inside its containing box's inline dimension.",
+    "consistent": "All of the lines of the text node are scaled using the same scaling factor.",
+    "per-line": "All of the lines of the text node are scaled with their own scaling factor.",
+    "per-line-all": "All of the lines of the text node are scaled with their own scaling factor, including the last line and lines that end in a forced break."
+  },
   "text-indent": {
     "each-line": "Indentation affects the first line of the block container as well as each line after a forced line break, but does not affect lines after a soft wrap break.",
     "hanging": "Inverts which lines are indented."
   },
   "text-justify": {
     "none": "The text justification is turned off.",
-    "auto": "The browser chooses the best type of justification for the current situation based on a balance between performance and quality, but also on what is most appropriate for the language of the text (e.g., English, CJK…",
+    "auto": "The browser chooses the best type of justification for the current situation based on a balance between performance and quality, but also on what is most appropriate for the language of the text (e.g., English, CJK languages, etc.).",
     "inter-word": "The text is justified by adding space between words (effectively varying word-spacing), which is most appropriate for languages that separate words using spaces, like English or Korean.",
     "inter-character": "The text is justified by adding space between characters (effectively varying letter-spacing), which is most appropriate for languages like Japanese.",
     "distribute": "Exhibits the same behavior as inter-character; this value is kept for backwards compatibility."
@@ -1736,7 +1860,7 @@
   "text-spacing-trim": {
     "normal": "Sets CJK full-width opening punctuation characters to be full-width at the start of each line.",
     "space-all": "All CJK full-width punctuation characters are set to be full-width.",
-    "space-first": "Behaves as normal, except that CJK full-width opening punctuation characters are set to be full-width at the start of the first line of the text's block container, and the start of every subsequent line coming after an…",
+    "space-first": "Behaves as normal, except that CJK full-width opening punctuation characters are set to be full-width at the start of the first line of the text's block container, and the start of every subsequent line coming after an explicit line break such as a newline character.",
     "trim-start": "Behaves as normal, except that CJK full-width opening punctuation characters are set to be half-width at the start of each line."
   },
   "text-transform": {
@@ -1781,6 +1905,20 @@
   },
   "timeline-trigger": {
     "none": "Specifies that the element does not create a trigger, resetting all four longhand properties to their default values."
+  },
+  "timeline-trigger-activation-range-end": {
+    "normal": "The default value."
+  },
+  "timeline-trigger-activation-range-start": {
+    "normal": "The default value."
+  },
+  "timeline-trigger-active-range-end": {
+    "auto": "Specifies the value of the timeline-trigger-activation-range-end property.",
+    "normal": "Specifies the end, or 100%, of the normal range."
+  },
+  "timeline-trigger-active-range-start": {
+    "auto": "Specifies the value of the timeline-trigger-activation-range-start property.",
+    "normal": "Specifies the start, or 0%, of the normal range."
   },
   "timeline-trigger-name": {
     "none": "Specifies that the element does not define any scroll-triggered animation triggers."
@@ -1856,6 +1994,12 @@
     "isolate-override": "This keyword applies the isolation behavior of the isolate keyword to the surrounding content and the override behavior of the bidi-override keyword to the inner content.",
     "plaintext": "This keyword makes the elements directionality calculated without considering its parent bidirectional state or the value of the direction property."
   },
+  "user-modify": {
+    "read-only": "Default value.",
+    "read-write": "The user is able to read and write contents.",
+    "read-write-plaintext-only": "Same as read-write, but rich text formatting will be lost.",
+    "write-only": "The user is able to edit the content, but not to read it."
+  },
   "user-select": {
     "none": "The text of the element and its sub-elements is not selectable.",
     "auto": "The used value of auto is determined as follows:",
@@ -1888,6 +2032,10 @@
   "view-transition-name": {
     "match-element": "The browser automatically assigns a unique name to the selected element.",
     "none": "The selected element will not participate in a separate snapshot, unless it has a parent element with a view-transition-name set, in which case it will be snapshotted as part of that element."
+  },
+  "view-transition-scope": {
+    "none": "The initial value.",
+    "all": "Limits the discoverability of elements to snapshot during a view transition to the subtree of the element on which this property is set."
   },
   "visibility": {
     "visible": "The element box is visible.",
@@ -1926,6 +2074,10 @@
   "word-spacing": {
     "normal": "The normal inter-word spacing, as defined by the current font and/or the browser."
   },
+  "wrap-inside": {
+    "auto": "Lines can break at any allowed break point inside the box, as determined by the line-breaking rules in effect.",
+    "avoid": "Line breaks inside the box are avoided."
+  },
   "writing-mode": {
     "horizontal-tb": "For ltr scripts, content flows horizontally from left to right.",
     "vertical-rl": "For ltr scripts, content flows vertically from top to bottom, and the next vertical line is positioned to the left of the previous line.",
@@ -1943,6 +2095,6 @@
   },
   "zoom": {
     "normal": "Render the element at its normal size; equal to zoom: 1.",
-    "reset": "Resets the value to zoom: 1 and prevents the element from being (de)magnified if the user applies non-pinch-based zooming (e.g., by pressing <kbd>Ctrl</kbd> \\- <kbd>-</kbd> or <kbd>Ctrl</kbd> \\+ <kbd>+</kbd> keyboard…"
+    "reset": "Resets the value to zoom: 1 and prevents the element from being (de)magnified if the user applies non-pinch-based zooming (e.g., by pressing <kbd>Ctrl</kbd> \\- <kbd>-</kbd> or <kbd>Ctrl</kbd> \\+ <kbd>+</kbd> keyboard shortcuts) to the document."
   }
 }

@@ -1,34 +1,35 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { parseArgs } from "node:util";
 
-import { z } from "zod";
+import { cssData, membersOf, pageOf } from "#scripts/web-data/browser-data.ts";
+import { SymbolKind } from "#src/language/documentation/symbol-kind.js";
 
+import { describeKeyword } from "./describe.ts";
+import { keywordsOf } from "./grammar/keywords.ts";
+import { CSS_NAME, mdnSyntaxes, propertyNames } from "./grammar/sources.ts";
+import { MDN_CSS } from "./mdn-text.ts";
 import { NAMED_COLORS } from "./named-colors.ts";
-import { roleOf } from "./roles.ts";
+import { propertyPage } from "./pages.ts";
+import { describedSymbols } from "./symbols/symbols.ts";
+import { cssUnits, undescribedUnits } from "./symbols/units.ts";
 
 // Writes the table the host documents every CSS keyword value from, so each row of a CSS value completion has a page
-// with a link, whether a plugin suggests it or only the IDE does:
+// with a link, whether a plugin suggests it or only the IDE does, and the pages of CSS functions, at-rules,
+// pseudo-classes, pseudo-elements and units:
 //   bun run gen:css-keywords           regenerate
 //   bun run gen:css-keywords --check   fail when the file is not what the data gives
-// Sources: the browser CSS data of @vscode/web-custom-data (keywords, their descriptions, the MDN page of each
-// property) and the named colours of mdn-data.
+// Sources: the packages of grammar/sources.ts and what gen:css-keywords:fetch wrote down of MDN's text. A bump of a
+// package brings the new names; what no source words is named by the error, and gets a sentence in roles/ or symbols/.
 
 const OUTPUT = "host/src/main/resources/intellij-svelte/css-keywords.json";
-const MDN_CSS = "https://developer.mozilla.org/docs/Web/CSS/";
 const NAMED_COLOR_URL = `${MDN_CSS}named-color`;
-const KEYWORD = /^-?[a-z][a-z0-9-]*$/iu;
-const SYNTAX_REFERENCE = /^<([a-z][a-z0-9-]*)>$/u;
-const SYNTAX_DEPTH = 4;
-const SYNTAX_SEPARATORS = /[\s|&[\]?*+#!,(){}/]+/u;
-// Syntaxes that are not keyword lists of a property: colours have their own table
-const COLOR_SYNTAXES = new Set(["color", "color-base", "named-color", "deprecated-system-color"]);
-const GLOBAL_KEYWORDS = {
+const GLOBAL_KEYWORDS: Readonly<Record<string, string>> = {
   inherit: "Takes the value its parent element has.",
   initial: "Takes the property's initial value, the one the CSS specification names for it.",
   unset: "Acts as inherit for a property that inherits, and as initial for one that does not.",
   revert: "Rolls the property back to the value the previous cascade origin gives it.",
-  "revert-layer": "Rolls the property back to the value the previous cascade layer gives it."
+  "revert-layer": "Rolls the property back to the value the previous cascade layer gives it.",
+  "revert-rule": "Rolls the property back to the value it has without the rule this is written in."
 };
 const COLOR_EXTRAS = {
   transparent: {
@@ -40,70 +41,11 @@ const COLOR_EXTRAS = {
     url: `${MDN_CSS}color_value#currentcolor_keyword`
   }
 };
-// "the foo CSS property enables ...": what follows the subject
-const SUMMARY_SUBJECT =
-  /^(?:the\s+)?\S+\s+(?:CSS\s+)?(?:shorthand\s+)?property\s+(?:is\s+a\s+shorthand\s+that\s+)?(\S.*)$/iu;
-// What the browser data says of a value when it has nothing to say
-const EMPTY_DESCRIPTION = /^(?:the\s+)?(?:default|initial)\s+value\.?$/iu;
-const MAX_SENTENCE = 160;
-const MAX_SIBLINGS = 4;
-const APPEARANCE_PROPERTY = /(?:^|-)appearance$/u;
-const MDN_VALUES = "scripts/css-keywords/mdn-values.json";
-// The sides and axes a longhand is named by: border-top-style and border-style take the same keywords
-const SIDE_TOKENS = new Set(["top", "right", "bottom", "left", "block", "inline", "start", "end"]);
-const VENDOR_PREFIX = /^-(?:webkit|moz|ms|o)-/u;
 
-const require = createRequire(import.meta.url);
-const cssDataSchema = z.object({
-  properties: z.array(
-    z.object({
-      name: z.string(),
-      description: z.string().optional(),
-      values: z
-        .array(
-          z.object({
-            name: z.string(),
-            description: z.string().optional()
-          })
-        )
-        .default([]),
-      references: z.array(z.object({ url: z.string() })).default([])
-    })
-  )
-});
-const syntaxesSchema = z.record(z.string(), z.object({ syntax: z.string() }));
-const mdnPropertiesSchema = z.record(z.string(), z.object({ syntax: z.string() }));
-
-// The bare keywords a syntax lists, following the syntaxes it names (not the colour ones), so a property the browser
-// data gives no value list still has its keywords.
-function syntaxKeywords({ syntax, syntaxes }: { syntax: string; syntaxes: Record<string, { syntax: string }> }) {
-  const found: string[] = [];
-  const pending = [
-    {
-      text: syntax,
-      depth: SYNTAX_DEPTH
-    }
-  ];
-  for (const { text, depth } of pending) {
-    for (const token of text.split(SYNTAX_SEPARATORS)) {
-      const name = SYNTAX_REFERENCE.exec(token)?.[1];
-      const isKeyword = name === undefined && KEYWORD.test(token);
-      if (isKeyword) {
-        found.push(token);
-      }
-
-      const referenced = name === undefined ? undefined : syntaxes[name]?.syntax;
-      const isFollowed = referenced !== undefined && !COLOR_SYNTAXES.has(name ?? "") && depth > 0;
-      if (isFollowed) {
-        pending.push({
-          text: referenced,
-          depth: depth - 1
-        });
-      }
-    }
-  }
-
-  return found;
+/** A sentence and the page it links to. */
+interface Page {
+  description: string;
+  url: string;
 }
 
 // The keywords of a plain `a | b | c` syntax.
@@ -111,289 +53,110 @@ function alternatives(syntax: string | undefined) {
   return (syntax ?? "")
     .split("|")
     .map(each => each.trim())
-    .filter(each => KEYWORD.test(each));
+    .filter(each => CSS_NAME.test(each));
 }
 
-function readJson(id: string) {
-  return JSON.parse(readFileSync(require.resolve(id), "utf8"));
+/** What the data has a name of and nothing words, each as `kind: name`. */
+export function undescribed() {
+  const keywords = propertyNames().flatMap(property =>
+    valueKeywords(property)
+      .filter(
+        keyword =>
+          describeKeyword({
+            property,
+            keyword
+          }) === undefined
+      )
+      .map(keyword => `${property}: ${keyword}`)
+  );
+  const symbols = describedSymbols()
+    .filter(({ description, url }) => description === "" || url === "")
+    .map(({ kind, name }) => `${kind}: ${name}`);
+  const globals = membersOf(cssData.types["global_keywords"])
+    .filter(([name]) => GLOBAL_KEYWORDS[name] === undefined)
+    .map(([name]) => `global keyword: ${name}`);
+  return [...keywords, ...symbols, ...globals, ...undescribedUnits().map(name => `${SymbolKind.CSS_UNIT}: ${name}`)];
 }
 
-const mdnValuesSchema = z.record(z.string(), z.record(z.string(), z.string()));
-
-// A property without its vendor prefix, sides and axes: the family its keywords are shared with.
-function familyOf(name: string) {
-  return name
-    .replace(VENDOR_PREFIX, "")
-    .split("-")
-    .filter(part => !SIDE_TOKENS.has(part))
-    .join("-");
+/** The keywords of a property, without the ones every property takes. */
+function valueKeywords(property: string) {
+  return [...keywordsOf(property).keys()].filter(keyword => GLOBAL_KEYWORDS[keyword] === undefined);
 }
 
-// What MDN says of a keyword of a property: its own page first, then the unprefixed one, then a sibling of the same
-// family (border-top-style takes border-style's words); with the property whose page says it.
-function mdnDescription({
-  property,
-  keyword,
-  mdnValues
-}: {
-  property: string;
-  keyword: string;
-  mdnValues: Record<string, Record<string, string>>;
-}) {
-  const unprefixed = property.replace(VENDOR_PREFIX, "");
-  const family = familyOf(property);
-  const candidates = [
-    property,
-    unprefixed,
-    ...Object.keys(mdnValues).filter(name => name !== property && familyOf(name) === family)
-  ];
-  for (const page of candidates) {
-    const description = mdnValues[page]?.[keyword];
-    if (description !== undefined) {
-      return {
-        description,
-        page
-      };
+/** A property's page and its keywords, each with its sentence and, when MDN has one, the page its anchor is on. */
+function propertyEntry(property: string) {
+  const values: Record<string, string> = {};
+  const anchors: Record<string, string> = {};
+  for (const keyword of valueKeywords(property)) {
+    const text = describeKeyword({
+      property,
+      keyword
+    });
+    values[keyword] = text?.description ?? "";
+
+    if (text?.page !== undefined) {
+      anchors[keyword] = text.page === property ? "" : text.page;
     }
   }
 
-  // A shorthand takes the word of the one longhand that has it (background: repeat is background-repeat's repeat)
-  const longhands = Object.keys(mdnValues).filter(
-    name => name.startsWith(`${unprefixed}-`) && mdnValues[name]?.[keyword] !== undefined
-  );
-  const only = longhands.length === 1 ? longhands[0] : undefined;
-  if (only === undefined) {
-    return undefined;
-  }
-
   return {
-    description: mdnValues[only]?.[keyword] ?? "",
-    page: only
+    url: propertyPage(property),
+    values,
+    ...(Object.keys(anchors).length > 0 ? { anchors } : {})
   };
 }
 
-// The named syntaxes a property's syntax is built from (<content-distribution>), without the plain value types.
-const PLAIN_SYNTAXES = new Set([
-  "length",
-  "percentage",
-  "length-percentage",
-  "number",
-  "integer",
-  "string",
-  "url",
-  "time",
-  "angle",
-  "image",
-  "color",
-  "custom-ident",
-  "dashed-ident",
-  "flex",
-  "resolution",
-  "ratio",
-  "position",
-  "basic-shape",
-  "shape-box",
-  "easing-function"
-]);
+/** The pages of the names that are no property and no keyword, by the kind `symbolAt` gives them and by name. */
+function namePages() {
+  const kinds: Record<string, Record<string, Page>> = {};
+  const units = cssUnits().map(unit => ({
+    kind: SymbolKind.CSS_UNIT,
+    ...unit
+  }));
+  for (const { kind, name, description, url } of [...describedSymbols(), ...units]) {
+    const pages = (kinds[kind] ??= {});
+    pages[name] = {
+      description,
+      url
+    };
+  }
 
-function syntaxReferences(syntax: string) {
-  return new Set(
-    [...syntax.matchAll(/<([a-z][a-z0-9-]*)>/gu)]
-      .map(([, name]) => name ?? "")
-      .filter(name => !PLAIN_SYNTAXES.has(name))
-  );
+  return kinds;
 }
 
-// What MDN says of the keyword in the property that shares the most words with this one and a named syntax with it
-// (justify-items takes justify-content's <content-position> words), or nothing: a keyword is never borrowed by
-// its name alone.
-function similarDescription({
-  property,
-  keyword,
-  mdnValues,
-  syntaxOf
-}: {
-  property: string;
-  keyword: string;
-  mdnValues: Record<string, Record<string, string>>;
-  syntaxOf: (name: string) => string;
-}) {
-  const own = syntaxReferences(syntaxOf(property));
-  const words = new Set(property.replace(VENDOR_PREFIX, "").split("-"));
-  function shared(name: string) {
-    return name.split("-").filter(word => words.has(word)).length;
+/**
+ * The table: by property its MDN page, its keywords' descriptions and the ones that have an anchor on a page; the
+ * global keywords; the named colours and their page; and the pages of functions, at-rules, pseudos and units.
+ */
+export function cssKeywordTable() {
+  const gaps = undescribed();
+  if (gaps.length > 0) {
+    throw new Error(`No description of ${gaps.join(", ")}: add it to scripts/css-keywords/roles/ or symbols/`);
   }
 
-  const best = Object.keys(mdnValues)
-    .filter(
-      name =>
-        mdnValues[name]?.[keyword] !== undefined &&
-        shared(name) > 0 &&
-        [...syntaxReferences(syntaxOf(name))].some(reference => own.has(reference))
-    )
-    .toSorted((left, right) => shared(right) - shared(left) || left.localeCompare(right))[0];
-  if (best === undefined) {
-    return undefined;
-  }
-
+  const properties = propertyNames()
+    .map(name => [name, propertyEntry(name)] as const)
+    .filter(([, { values }]) => Object.keys(values).length > 0);
+  const colors = alternatives(mdnSyntaxes["named-color"]?.syntax);
+  const system = alternatives(mdnSyntaxes["system-color"]?.syntax);
+  const globals = cssData.types["global_keywords"];
   return {
-    description: mdnValues[best]?.[keyword] ?? "",
-    page: best
-  };
-}
-
-// A last description for a keyword neither source words: its role in the property, from the property's own summary.
-function derivedDescription({
-  property,
-  keyword,
-  summary,
-  siblings
-}: {
-  property: string;
-  keyword: string;
-  summary: string;
-  siblings: string[];
-}) {
-  const global = Object.entries(GLOBAL_KEYWORDS).find(([name]) => name === keyword)?.[1];
-  if (global !== undefined) {
-    return global;
-  }
-
-  const role = roleOf({
-    property,
-    keyword
-  });
-  if (role !== undefined) {
-    return role;
-  }
-
-  const isWidget = APPEARANCE_PROPERTY.test(property);
-  if (isWidget) {
-    return `Draws the element as the platform's ${keyword.replace(VENDOR_PREFIX, "").replaceAll("-", " ")} widget.`;
-  }
-
-  const rest = SUMMARY_SUBJECT.exec(summary)?.[1];
-  const about = firstSentence(rest ?? summary);
-  if (about === "") {
-    return siblings.length === 0
-      ? `Sets ${property} to ${keyword}.`
-      : `Sets ${property} to ${keyword}; the other keywords are ${siblings.slice(0, MAX_SIBLINGS).join(", ")}.`;
-  }
-
-  const lead = rest === undefined ? `${property}: ` : "This property ";
-  return `Sets ${property} to ${keyword}. ${lead}${about.charAt(0).toLowerCase()}${about.slice(1)}.`;
-}
-
-// A description with something to say: not empty, not just "The default value."
-function usable(description: string | undefined) {
-  const text = description ?? "";
-  return EMPTY_DESCRIPTION.test(text) ? "" : text;
-}
-
-// The first sentence of [text], without its full stop.
-function firstSentence(text: string) {
-  const sentence = /^(.+?)(?:[.!?](?:\s|$)|$)/u.exec(text)?.[1] ?? text;
-  if (sentence.length <= MAX_SENTENCE) {
-    return sentence;
-  }
-
-  const clause = sentence.split(/,| by | where | so that /u)[0] ?? sentence;
-  return clause.length > MAX_SENTENCE ? clause.slice(0, MAX_SENTENCE).replace(/\s+\S*$/u, "") : clause;
-}
-
-// The table: by property its MDN page, its keywords' descriptions and the ones that have an anchor on a page, plus
-// the global keywords, the named colours and their page.
-function cssKeywordTable() {
-  const { properties } = cssDataSchema.parse(readJson("@vscode/web-custom-data/data/browsers.css-data.json"));
-  const syntaxes = syntaxesSchema.parse(readJson("mdn-data/css/syntaxes.json"));
-  const mdn = mdnPropertiesSchema.parse(readJson("mdn-data/css/properties.json"));
-  const mdnValues = mdnValuesSchema.parse(JSON.parse(readFileSync(MDN_VALUES, "utf8")));
-  const names = new Set([
-    ...properties.map(({ name }) => name),
-    ...Object.keys(mdn).filter(name => KEYWORD.test(name))
-  ]);
-  const entries = [...names]
-    .map(name => {
-      const known = properties.find(property => property.name === name);
-      const described = Object.fromEntries(
-        (known?.values ?? [])
-          .filter(value => KEYWORD.test(value.name))
-          .map(value => [value.name, value.description ?? ""])
-      );
-      const listed = syntaxKeywords({
-        syntax: mdn[name]?.syntax ?? "",
-        syntaxes
-      });
-      const keywords = [...new Set([...listed, ...Object.keys(described)])];
-      const summary = known?.description ?? "";
-      const anchors: Record<string, string> = {};
-      const values = Object.fromEntries(
-        keywords.map(keyword => {
-          const found = mdnDescription({
-            property: name,
-            keyword,
-            mdnValues
-          });
-          if (found !== undefined) {
-            anchors[keyword] = found.page === name ? "" : found.page;
-          }
-
-          const isUnworded =
-            found === undefined &&
-            roleOf({
-              property: name,
-              keyword
-            }) === undefined;
-          const similar = isUnworded
-            ? similarDescription({
-                property: name,
-                keyword,
-                mdnValues,
-                syntaxOf: other => mdn[other]?.syntax ?? ""
-              })
-            : undefined;
-          const description =
-            usable(described[keyword]) ||
-            usable(found?.description) ||
-            usable(similar?.description) ||
-            derivedDescription({
-              property: name,
-              keyword,
-              summary,
-              siblings: keywords.filter(other => other !== keyword)
-            });
-          return [keyword, description];
-        })
-      );
-      return [
-        name,
-        {
-          url: known?.references[0]?.url ?? `${MDN_CSS}${name}`,
-          values,
-          ...(Object.keys(anchors).length > 0 ? { anchors } : {})
-        }
-      ] as const;
-    })
-    .filter(([, { values }]) => Object.keys(values).length > 0)
-    .toSorted(([left], [right]) => left.localeCompare(right));
-  const hexes = NAMED_COLORS;
-  const colors = alternatives(syntaxes["named-color"]?.syntax);
-  const system = alternatives(syntaxes["system-color"]?.syntax);
-  return {
-    properties: Object.fromEntries(entries),
+    properties: Object.fromEntries(properties),
     globals: Object.fromEntries(
       Object.entries(GLOBAL_KEYWORDS).map(([name, description]) => [
         name,
         {
           description,
-          url: `${MDN_CSS}${name}`
+          url: pageOf(globals?.[name]?.__compat) ?? `${MDN_CSS}${name}`
         }
       ])
     ),
     colors: {
       url: NAMED_COLOR_URL,
       names: colors,
-      hex: Object.fromEntries(colors.flatMap(name => (hexes[name] === undefined ? [] : [[name, hexes[name]]]))),
+      hex: Object.fromEntries(
+        colors.flatMap(name => (NAMED_COLORS[name] === undefined ? [] : [[name, NAMED_COLORS[name]]]))
+      ),
       extras: {
         ...COLOR_EXTRAS,
         ...Object.fromEntries(
@@ -406,11 +169,10 @@ function cssKeywordTable() {
           ])
         )
       }
-    }
+    },
+    names: namePages()
   };
 }
-
-export { cssKeywordTable };
 
 function main() {
   const { values } = parseArgs({

@@ -1,48 +1,18 @@
 import { writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 
-// Reads the "Values" section of every CSS property page of mdn/content and writes what it says of each keyword to
-// scripts/css-keywords/mdn-values.json, which gen-css-keywords.ts reads offline:
+import { CSS_NAME, propertyNames } from "./grammar/sources.ts";
+import { firstSentence, MDN_CSS, plain, readPages } from "./mdn-text.ts";
+import { symbolPages } from "./symbols/symbols.ts";
+
+// Reads what MDN says of CSS and writes it down for gen-css-keywords.ts, which works offline: the "Values" section of
+// every property page (mdn-values.json), and the first sentence of the page of every function, at-rule, pseudo-class
+// and pseudo-element (mdn-names.json):
 //   bun run gen:css-keywords:fetch
-// Run it again to pick up newer MDN text, then run bun run gen:css-keywords.
+// Then run bun run gen:css-keywords.
 
-const RAW = "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/css/reference/properties";
-const OUTPUT = "scripts/css-keywords/mdn-values.json";
-const CONCURRENCY = 16;
-const MAX_LENGTH = 220;
-const KEYWORD = /^-?[a-z][a-z0-9-]*$/iu;
-
-const require = createRequire(import.meta.url);
-
-// A sentence of markdown as plain text: macros, links and emphasis removed.
-function plain(markdown: string) {
-  return markdown
-    .replace(
-      /\{\{\s*(?:css(?:xref|ref)|htmlelement|cssxref|domxref|glossary|htmlattrxref)\(\s*"([^"]*)"(?:\s*,\s*"([^"]*)")?[^}]*\}\}/giu,
-      (_, name, label) =>
-        String(label ?? name)
-          .replace(/&lt;/gu, "<")
-          .replace(/&gt;/gu, ">")
-    )
-    .replace(/\{\{[^}]*\}\}/gu, "")
-    .replace(/\[([^\]]*)\]\([^)]*\)/gu, "$1")
-    .replace(/[`*_]/gu, "")
-    .replace(/&lt;/gu, "<")
-    .replace(/&gt;/gu, ">")
-    .replace(/\s+/gu, " ")
-    .trim();
-}
-
-// The first sentence, cut at the end of a sentence that is not an abbreviation, capped in length.
-function firstSentence(text: string) {
-  const match = /^(.+?[.!?])(?:\s+[A-Z<]|$)/u.exec(text);
-  const sentence = match?.[1] ?? text;
-  if (sentence.length <= MAX_LENGTH) {
-    return sentence;
-  }
-
-  return `${sentence.slice(0, MAX_LENGTH).replace(/\s+\S*$/u, "")}…`;
-}
+const VALUES = "scripts/css-keywords/mdn-values.json";
+const NAMES = "scripts/css-keywords/mdn-names.json";
+const INDENT = "  ";
 
 // keyword -> description of the definition lists of a page ("- `name`" then "  - : text"), up to its description.
 function parseValues(page: string) {
@@ -78,7 +48,7 @@ function parseValues(page: string) {
       const text = item[1] ?? "";
       const inline = /^(.*?)\s:\s(.*)$/u.exec(text);
       const head = inline ? (inline[1] ?? "") : text;
-      names = [...head.matchAll(/`([^`]+)`/gu)].map(([, name]) => name ?? "").filter(name => KEYWORD.test(name));
+      names = [...head.matchAll(/`([^`]+)`/gu)].map(([, name]) => name ?? "").filter(name => CSS_NAME.test(name));
       const isReference = /\{\{|\[/u.test(head);
       names = isReference ? [] : names;
       body = inline ? [inline[2] ?? ""] : [];
@@ -100,28 +70,39 @@ function parseValues(page: string) {
   return found;
 }
 
-async function main() {
-  const mdn: Record<string, unknown> = require("mdn-data/css/properties.json");
-  const names = Object.keys(mdn).filter(name => KEYWORD.test(name));
-  const result: Record<string, Record<string, string>> = {};
-  const queue = [...names];
-  async function worker() {
-    for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
-      const response = await fetch(`${RAW}/${name}/index.md`);
-      if (!response.ok) {
-        continue;
-      }
+/** The first sentence of a page's text, below the title block and the banners of the compatibility macros. */
+function parseSummary(page: string) {
+  const [, , text = ""] = page.split(/^---$/mu);
+  const paragraph = text
+    .split(/\n\s*\n/u)
+    .map(part => plain(part))
+    .find(part => part !== "" && !/^(?:>|#|```)/u.test(part));
+  return paragraph === undefined ? undefined : firstSentence(paragraph);
+}
 
-      const values = parseValues(await response.text());
-      if (Object.keys(values).length > 0) {
-        result[name] = values;
+function write({ file, texts }: { file: string; texts: Record<string, unknown> }) {
+  writeFileSync(file, `${JSON.stringify(texts, null, INDENT)}\n`);
+  console.log(`${file}: ${Object.keys(texts).length} pages`);
+}
+
+async function main() {
+  write({
+    file: VALUES,
+    texts: await readPages({
+      urls: new Map(propertyNames().map(name => [name, `${MDN_CSS}Reference/Properties/${name}`])),
+      read(page) {
+        const values = parseValues(page);
+        return Object.keys(values).length === 0 ? undefined : values;
       }
-    }
-  }
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  const sorted = Object.fromEntries(Object.entries(result).toSorted(([left], [right]) => left.localeCompare(right)));
-  writeFileSync(OUTPUT, `${JSON.stringify(sorted, null, 1)}\n`);
-  console.log(`${Object.keys(sorted).length} properties of ${names.length}`);
+    })
+  });
+  write({
+    file: NAMES,
+    texts: await readPages({
+      urls: symbolPages(),
+      read: parseSummary
+    })
+  });
 }
 
 await main();
