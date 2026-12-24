@@ -39,6 +39,9 @@ const HELPER: &str = "$$classes";
 const CLASSES_KEY: &str = "svelte-hot.classes";
 const SOURCE_MAP_COMMENT: &str = "\n//# sourceMappingURL=";
 
+/// The calls that lock an object, as a class writes them for its own instances.
+const LOCKS: [&str; 3] = ["freeze(this", "seal(this", "preventExtensions(this"];
+
 /// A class a module declares at its top, with the name it is known by.
 struct Declared<'b, 'a> {
     name: &'b str,
@@ -92,6 +95,15 @@ fn classes_of<'b, 'a>(body: &'b [Statement<'a>]) -> Vec<Declared<'b, 'a>> {
     found
 }
 
+/// Whether a class makes its own instances take no new property. A private field is no property, so
+/// it can still be written there, but the symbol it would become could not.
+fn locks_itself(source: &str, class: &Class<'_>) -> bool {
+    let start = usize::try_from(class.span.start).unwrap_or_default();
+    let end = usize::try_from(class.span.end).unwrap_or_default();
+    let text = source.get(start..end).unwrap_or_default();
+    LOCKS.iter().any(|lock| text.contains(lock))
+}
+
 /// The whole module around its rewritten classes. The map's comment has to stay last.
 fn assemble(source: &str, edits: &Edits<'_>, classes: &[Rewritten]) -> serde_json::Result<String> {
     let registry = symbol_of(CLASSES_KEY)?;
@@ -134,7 +146,8 @@ pub fn reachable_classes(source: &str, id: &str) -> Option<String> {
     if is_broken {
         return None;
     }
-    let classes = classes_of(&parsed.program.body);
+    let mut classes = classes_of(&parsed.program.body);
+    classes.retain(|found| !locks_itself(source, found.class));
     if classes.is_empty() {
         return None;
     }

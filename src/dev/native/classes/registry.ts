@@ -21,6 +21,8 @@ interface Shape {
 
 interface Ran extends Registrations {
   name: string | null;
+  /** The function this part made and the instance holds, which is code as a method is, not a value to keep. */
+  made?: unknown;
 }
 
 /** What one instance ran of one class's setup. */
@@ -74,9 +76,10 @@ function takeStatics({
 }) {
   const earlier = new Map(known.shape.statics);
   for (const [name, hash] of shape.statics) {
-    const isUnchanged = earlier.get(name) === hash && Reflect.has(before, name);
+    const property = propertyOf(name);
+    const isUnchanged = earlier.get(name) === hash && Reflect.has(before, property);
     if (isUnchanged) {
-      Reflect.set(after, name, Reflect.get(before, name));
+      Reflect.set(after, property, Reflect.get(before, property));
     }
   }
 
@@ -124,6 +127,12 @@ function isRegistered(ran: Ran) {
   return ran.undos.some(each => each.isHolding?.() ?? true);
 }
 
+/** The function an instance holds under a name, if it holds one. */
+function functionIn({ instance, name }: { instance: object; name: string | null }) {
+  const value: unknown = name === null ? undefined : Reflect.get(instance, propertyOf(name));
+  return typeof value === "function" ? value : undefined;
+}
+
 /**
  * The registry of a development run's classes.
  *
@@ -160,7 +169,19 @@ export function createClassRegistry({
     return setup;
   }
 
-  function runUnit({ setup, hash, name, task }: { setup: Setup; hash: string; name: string | null; task: () => void }) {
+  function runUnit({
+    instance,
+    setup,
+    hash,
+    name,
+    task
+  }: {
+    instance: object;
+    setup: Setup;
+    hash: string;
+    name: string | null;
+    task: () => void;
+  }) {
     const ran: Ran = {
       name,
       undos: [],
@@ -171,6 +192,11 @@ export function createClassRegistry({
       into: ran,
       task
     });
+    ran.made = functionIn({
+      instance,
+      name
+    });
+    return ran;
   }
 
   function bringUp({
@@ -196,7 +222,16 @@ export function createClassRegistry({
         continue;
       }
 
-      if (ran.name !== null && isRegistered(ran)) {
+      // A handler written as a field runs the new text, unless something else was put in its place since
+      const isOwnFunction =
+        ran.made !== undefined &&
+        ran.made ===
+          functionIn({
+            instance,
+            name: ran.name
+          });
+      const isMadeAgain = isOwnFunction || isRegistered(ran);
+      if (ran.name !== null && isMadeAgain) {
         undone.add(ran.name);
       }
 
@@ -229,6 +264,7 @@ export function createClassRegistry({
       try {
         if (typeof again === "function") {
           runUnit({
+            instance,
             setup,
             hash,
             name,
@@ -328,6 +364,7 @@ export function createClassRegistry({
     },
     run(...[instance, key, hash, name, task]: [object, string, string, string | null, () => void]) {
       runUnit({
+        instance,
         setup: setupOf({
           instance,
           key
@@ -339,7 +376,8 @@ export function createClassRegistry({
     },
     field(...[instance, key, hash, name, task]: [object, string, string, string | null, () => unknown]) {
       let value: unknown;
-      runUnit({
+      const ran = runUnit({
+        instance,
         setup: setupOf({
           instance,
           key
@@ -350,6 +388,8 @@ export function createClassRegistry({
           value = task();
         }
       });
+      // The class gives it to the instance once this answers
+      ran.made = typeof value === "function" ? value : undefined;
       return value;
     }
   };

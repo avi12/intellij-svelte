@@ -7,30 +7,56 @@ use crate::classes::rewrite::Rewrite;
 use crate::classes::search::expression_uses_super;
 use crate::classes::HELPER;
 
-/// How a field is written to, and the name its unit says it sets.
+/// How a field is written to again, and the name its unit says it sets.
 struct Target {
     access: String,
-    name: String,
+    name: Option<String>,
 }
+
+impl Target {
+    /// The property `name`, written as `access`.
+    fn named(access: String, name: impl Into<String>) -> Self {
+        let name = Some(name.into());
+        Self { access, name }
+    }
+}
+
+/// What a computed name is held in while its field is made again.
+const COMPUTED_KEY: &str = "$$key";
 
 fn target_of(rewrite: &Rewrite<'_, '_, '_>, property: &PropertyDefinition<'_>) -> Option<Target> {
     match &property.key {
         PropertyKey::PrivateIdentifier(private) => {
             let constant = rewrite.privates.get(private.name.as_str())?;
-            Some(Target {
-                access: format!("this[{constant}]"),
-                name: rewrite.privates.unit_name(private.name.as_str())?,
-            })
+            let access = format!("this[{constant}]");
+            let name = rewrite.privates.unit_name(private.name.as_str())?;
+            Some(Target::named(access, name))
         }
         PropertyKey::StaticIdentifier(identifier) => {
             let name = identifier.name.as_str();
-            Some(Target {
-                access: format!("this.{name}"),
-                name: name.to_owned(),
-            })
+            Some(Target::named(format!("this.{name}"), name))
         }
-        _ => None,
+        // A computed name is known to the running code alone; a quoted or a numeric one goes with it
+        _ => Some(Target {
+            access: format!("this[{COMPUTED_KEY}]"),
+            name: None,
+        }),
     }
+}
+
+/// The body of the method that makes a field again in a living instance.
+fn made_again(
+    rewrite: &Rewrite<'_, '_, '_>,
+    property: &PropertyDefinition<'_>,
+    target: &Target,
+    value: &str,
+) -> String {
+    let assignment = format!("{} = {value};", target.access);
+    if target.name.is_some() {
+        return assignment;
+    }
+    let key = rewrite.edits.slice(property.key.span());
+    format!("const {COMPUTED_KEY} = {key};\nif (!({COMPUTED_KEY} in this)) {assignment}")
 }
 
 /// Marks the initializers of the instance fields.
@@ -53,8 +79,8 @@ pub(super) fn wrap_fields(
         }
         let span = value.span();
         let text = rewrite.edits.original(property.span);
-        let assignment = format!("{} = {};", target.access, rewrite.edits.slice(span));
-        let mark = rewrite.add_unit(text, Some(target.name), &assignment)?;
+        let again = made_again(rewrite, property, &target, &rewrite.edits.slice(span));
+        let mark = rewrite.add_unit(text, target.name, &again)?;
         let open = format!("{HELPER}.field(this, {mark}, () => (");
         rewrite.edits.prepend_right(span.start, &open);
         rewrite.edits.append_left(span.end, "))");

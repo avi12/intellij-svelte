@@ -164,3 +164,56 @@ fn the_registry_is_found_where_the_runtime_puts_it() {
     let contract = include_str!("../../../../../src/dev/native/classes/contract.ts");
     assert_has(contract, &[&format!("CLASSES_KEY = \"{CLASSES_KEY}\"")]);
 }
+
+#[test]
+fn a_field_with_any_kind_of_name_is_made_again_where_it_is_missing() {
+    let code = rewritten(
+        "const key = \"k\"; class Named { \"a b\" = 1; 2 = 2; [key + 1] = 3; [Symbol.for(\"s\")] = 4; }",
+    );
+    assert_has(
+        &code,
+        &[
+            "const $$key = \"a b\";\nif (!($$key in this)) this[$$key] = 1;",
+            "const $$key = 2;\nif (!($$key in this)) this[$$key] = 2;",
+            "const $$key = key + 1;\nif (!($$key in this)) this[$$key] = 3;",
+            "const $$key = Symbol.for(\"s\");\nif (!($$key in this)) this[$$key] = 4;",
+        ],
+    );
+}
+
+/// How many digits the hash of a unit or a static field has.
+const HASH_LENGTH: usize = 12;
+
+#[test]
+fn a_static_field_follows_the_static_block_that_names_it() {
+    let shape = |word: &str| {
+        let code = rewritten(&format!(
+            "class Kept {{ static word = \"{word}\"; static set; static #own = 1; static other = 2; static {{ this.set = Kept.word; Kept.#own += 1; }} }}"
+        ));
+        let start = code.find("statics: ").unwrap();
+        let statics = code[start..].split("] }").next().unwrap().to_owned();
+        assert!(statics.contains("#Symbol.for"), "{statics}");
+        statics
+    };
+    let (before, after) = (shape("old"), shape("new"));
+    let hashes = |text: &str| -> Vec<String> {
+        text.split('"')
+            .filter(|part| {
+                part.len() == HASH_LENGTH && part.chars().all(|digit| digit.is_ascii_hexdigit())
+            })
+            .map(str::to_owned)
+            .collect()
+    };
+    let (before, after) = (hashes(&before), hashes(&after));
+    assert_eq!((before.len(), after.len()), (4, 4));
+    assert_ne!(before[0], after[0]);
+    assert_ne!(before[1], after[1]);
+    assert_ne!(before[2], after[2]);
+    assert_eq!(before[3], after[3]);
+}
+
+#[test]
+fn a_class_that_locks_its_instances_keeps_its_private_fields() {
+    let source = "class Point { #far; constructor() { Object.freeze(this); } far() { return (this.#far ??= 1); } }";
+    assert!(reachable_classes(source, "m").is_none());
+}

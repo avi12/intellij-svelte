@@ -21,9 +21,10 @@ const HASH_BYTES: usize = 6;
 #[derive(Serialize)]
 struct Unit(String, Option<String>);
 
-/// A static field and the hash of its text.
+/// A static field and the hash of the text that gives it its value. The name is spelled as a
+/// unit's is.
 #[derive(Serialize)]
-struct Static<'a>(&'a str, String);
+struct Static(String, String);
 
 /// The class being rewritten.
 pub(super) struct Rewrite<'r, 's, 'a> {
@@ -91,22 +92,88 @@ impl Rewrite<'_, '_, '_> {
     }
 }
 
-fn statics_of<'a>(edits: &Edits<'_>, class: &Class<'a>) -> Vec<Static<'a>> {
-    let named = |member: &ClassElement<'a>| {
-        let ClassElement::PropertyDefinition(property) = member else {
-            return None;
-        };
-        if !property.r#static {
-            return None;
+/// A part of a class that gives its static fields their values.
+struct Giver<'s> {
+    /// The field's name as written; a static block has none.
+    written: Option<String>,
+    is_private: bool,
+    text: &'s str,
+}
+
+impl Giver<'_> {
+    /// Whether the text reads or writes the static field `name`.
+    fn mentions(&self, name: &str) -> bool {
+        let is_read = |mark: char| self.text.contains(&format!("{mark}{name}"));
+        is_read('.') || is_read('#')
+    }
+}
+
+fn givers_of<'s>(edits: &Edits<'s>, class: &Class<'_>) -> Vec<Giver<'s>> {
+    let giver = |member: &ClassElement<'_>| match member {
+        ClassElement::StaticBlock(block) => Some(Giver {
+            written: None,
+            is_private: false,
+            text: edits.original(block.span),
+        }),
+        ClassElement::PropertyDefinition(property) if property.r#static => {
+            let (written, is_private) = match &property.key {
+                PropertyKey::StaticIdentifier(identifier) => (identifier.name.as_str(), false),
+                PropertyKey::PrivateIdentifier(private) => (private.name.as_str(), true),
+                _ => return None,
+            };
+            Some(Giver {
+                written: Some(written.to_owned()),
+                is_private,
+                text: edits.original(property.span),
+            })
         }
-        let name = match &property.key {
-            PropertyKey::StaticIdentifier(identifier) => identifier.name.as_str(),
-            PropertyKey::Identifier(identifier) => identifier.name.as_str(),
-            _ => return None,
-        };
-        Some(Static(name, hash_of(edits.original(property.span))))
+        _ => None,
     };
-    class.body.body.iter().filter_map(named).collect()
+    class.body.body.iter().filter_map(giver).collect()
+}
+
+/// Everything that gives a static field its value: its own text, the static blocks that name it,
+/// and the same of each static field those read.
+fn given_by(field: usize, givers: &[Giver<'_>]) -> String {
+    let mut taken = vec![false; givers.len()];
+    let mut queue = vec![field];
+    while let Some(next) = queue.pop() {
+        let Some(giver) = givers.get(next) else {
+            continue;
+        };
+        let is_known = taken
+            .get_mut(next)
+            .is_none_or(|known| std::mem::replace(known, true));
+        if is_known {
+            continue;
+        }
+        queue.extend(givers.iter().enumerate().filter_map(|(index, other)| {
+            let is_read = other
+                .written
+                .as_ref()
+                .is_some_and(|name| giver.mentions(name));
+            let is_block_of = other.written.is_none()
+                && giver
+                    .written
+                    .as_ref()
+                    .is_some_and(|name| other.mentions(name));
+            (is_read || is_block_of).then_some(index)
+        }));
+    }
+    let texts = givers.iter().zip(taken).filter(|(_, is_taken)| *is_taken);
+    texts.map(|(giver, _)| giver.text).collect()
+}
+
+/// The static fields, which keep their value over an edit until what gives it is another text.
+fn statics_of(edits: &Edits<'_>, privates: &Privates<'_>, class: &Class<'_>) -> Vec<Static> {
+    let givers = givers_of(edits, class);
+    let named = |(index, giver): (usize, &Giver<'_>)| {
+        let written = giver.written.as_deref()?;
+        let name = privates.unit_name(written).filter(|_| giver.is_private);
+        let hash = hash_of(&given_by(index, &givers));
+        Some(Static(name.unwrap_or_else(|| written.to_owned()), hash))
+    };
+    givers.iter().enumerate().filter_map(named).collect()
 }
 
 /// Rewrites the class known as `name` in the module `id`.
@@ -132,7 +199,7 @@ pub(super) fn rewrite_class(
     // marked
     wrap_constructor(&mut rewrite, class)?;
     wrap_fields(&mut rewrite, &class.body)?;
-    let statics = literal(&statics_of(rewrite.edits, class))?;
+    let statics = literal(&statics_of(rewrite.edits, &rewrite.privates, class))?;
     let units = literal(&rewrite.units)?;
     let key = literal(&rewrite.key)?;
     let definition = format!(
