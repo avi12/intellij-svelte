@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.motion.animation.Animation
 import com.avi12.intellijsvelte.ui.style.motion.animation.AnimationRuns
 import com.avi12.intellijsvelte.ui.style.motion.blend.Resting
+import com.avi12.intellijsvelte.ui.style.motion.scroll.Timelines
 import com.avi12.intellijsvelte.ui.style.motion.transition.StyleChange
 import com.avi12.intellijsvelte.ui.style.motion.transition.TransitionRuns
 import com.avi12.intellijsvelte.ui.style.motion.transition.Transitions
@@ -16,7 +17,7 @@ private const val NONE = "none"
 /** What an element shows at one moment, and how long that stays as it is: null for good, zero for one frame. */
 internal data class MotionFrame(
   val members: Members,
-  val rest: Double?,
+  val rest: Double?
 )
 
 /**
@@ -28,6 +29,10 @@ internal class NodeMotion {
   private val animations = AnimationRuns()
   private var target = Members()
   private var isUnstyled = true
+
+  /** Whether a scroller moves the element, or starts what does. */
+  val isScrolled: Boolean
+    get() = animations.isScrolled
 
   /** Whether [next] asks for motion, now or once it changes. */
   fun isMoving(next: Members): Boolean = next.isAskingForMotion || !transitions.isEmpty || !animations.isEmpty
@@ -51,7 +56,7 @@ internal class NodeMotion {
     next: Members,
     now: Double,
     resting: Resting,
-    isSeen: Boolean = true,
+    isSeen: Boolean = true
   ) {
     val before = beforeStyle(next, isSeen)
     val change =
@@ -60,7 +65,7 @@ internal class NodeMotion {
         after = next,
         transitions = Transitions.parse(JsonObject(next.toMap())),
         oklabKeys = (before.oklabKeys + next.oklabKeys).toSet(),
-        resting = resting,
+        resting = resting
       )
     transitions.change(change, now)
     val isGone = next.isHidden && !transitions.isMoving(StyleKey.DISPLAY)
@@ -74,7 +79,7 @@ internal class NodeMotion {
       } else {
         Animation.listOf(next)
       },
-      now,
+      now
     )
     target = next
     isUnstyled = false
@@ -83,7 +88,7 @@ internal class NodeMotion {
   // `@starting-style` is where an element comes from the first time it shows, and each time `display: none` ends
   private fun beforeStyle(
     next: Members,
-    isSeen: Boolean,
+    isSeen: Boolean
   ): Members {
     val isAppearing = isUnstyled || (target.isHidden && !next.isHidden)
     val start = (next[StyleKey.STARTING_STYLE] as? JsonObject).takeIf { isAppearing }
@@ -104,13 +109,15 @@ internal class NodeMotion {
   fun frameAt(
     now: Double,
     resting: Resting,
+    timelines: Timelines = Timelines.None
   ): MotionFrame {
-    val shown = animations.over(target.with(transitions.sample(now)), now, resting)
+    animations.trigger(now, timelines)
+    val shown = animations.over(target.with(transitions.sample(now)), now, resting, timelines)
     return MotionFrame(shown, listOfNotNull(transitions.restAfter(now), animations.restAfter(now)).minOrNull())
   }
 
   /** What is left when every motion is over, for a user who asks for none. */
-  fun end(resting: Resting): Members = animations.over(target, Double.MAX_VALUE, resting)
+  fun end(resting: Resting): Members = animations.over(target, Double.MAX_VALUE, resting, Timelines.None)
 }
 
 internal val Members.isHidden: Boolean

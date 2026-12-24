@@ -45,7 +45,7 @@ class EffectsTest {
 
   private fun BufferedImage.color(
     x: Int,
-    y: Int,
+    y: Int
   ) = Color(getRGB(x, y))
 
   @Test
@@ -54,7 +54,7 @@ class EffectsTest {
       parse(
         """{"opacity":0.5,"boxShadow":[{"x":1,"y":2,"blur":3,"spread":4,"color":-16777216,"isInset":true}],
           "textShadow":[{"x":1,"y":1,"blur":0,"spread":0,"color":null,"isInset":false}],"outlineWidth":2,
-          "outlineOffset":1,"textTransform":"uppercase","wordSpacing":4,"textIndent":8,"lineHeightRatio":1.5}""",
+          "outlineOffset":1,"textTransform":"uppercase","wordSpacing":4,"textIndent":8,"lineHeightRatio":1.5}"""
       ).effects
     assertEquals(0.5, effects.opacity)
     assertEquals(Shadow(1.0, 2.0, 3.0, 4.0, 0xFF000000.toInt(), true), effects.boxShadows.single())

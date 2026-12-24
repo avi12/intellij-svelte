@@ -7,7 +7,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 
 /** `animation-composition`: what a keyframe's value does to the one the element has without it. */
 internal enum class Composition(
-  val wireName: String,
+  val wireName: String
 ) {
   REPLACE("replace"),
   ADD("add"),
@@ -18,7 +18,7 @@ internal enum class Composition(
   fun compose(
     key: String,
     base: JsonValue,
-    value: JsonValue,
+    value: JsonValue
   ): JsonValue {
     val isReplacing = this == REPLACE || JsonBlend.isMissing(base) || JsonBlend.isMissing(value)
     if (isReplacing) {
@@ -35,7 +35,7 @@ internal enum class Composition(
   // One list after the other: a transform on top of a transform, a shadow under a shadow
   private fun lists(
     base: List<JsonValue>,
-    value: List<JsonValue>,
+    value: List<JsonValue>
   ): JsonValue {
     val isPairing = this == ACCUMULATE && base.map(JsonBlend::kindOf) == value.map(JsonBlend::kindOf)
     val paired =
@@ -51,7 +51,7 @@ internal enum class Composition(
 
   private fun stepSum(
     first: JsonValue,
-    second: JsonValue,
+    second: JsonValue
   ): JsonValue? {
     val resting = Identity.of(first) as? JsonObject
     val isStep = first is JsonObject && second is JsonObject && resting != null
@@ -69,14 +69,14 @@ internal enum class Composition(
         } else {
           more?.let { sum(name, value, it) } ?: value
         }
-      },
+      }
     )
   }
 
   private fun sum(
     key: String,
     base: JsonValue,
-    value: JsonValue,
+    value: JsonValue
   ): JsonValue? {
     val isNumber = base is JsonNumber && value is JsonNumber
     if (isNumber) {

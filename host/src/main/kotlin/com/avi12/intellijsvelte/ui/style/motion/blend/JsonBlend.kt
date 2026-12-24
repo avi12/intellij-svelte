@@ -27,7 +27,7 @@ internal object JsonBlend {
     key: String,
     from: JsonValue,
     to: JsonValue,
-    mix: Mix,
+    mix: Mix
   ): JsonValue? {
     val isSame = from == to
     if (isSame) {
@@ -47,7 +47,7 @@ internal object JsonBlend {
     key: String,
     from: JsonValue,
     to: JsonValue,
-    mix: Mix,
+    mix: Mix
   ): JsonValue = blend(key, from, to, mix) ?: to.takeIf { mix.isPastHalf } ?: from
 
   // A color that is not on its own is the bits of its bytes
@@ -55,7 +55,7 @@ internal object JsonBlend {
     key: String,
     from: Double,
     to: Double,
-    mix: Mix,
+    mix: Mix
   ): JsonValue {
     val isColor = key.endsWith(COLOR, ignoreCase = true)
     if (isColor) {
@@ -67,7 +67,7 @@ internal object JsonBlend {
   private fun color(
     from: JsonValue,
     to: JsonValue,
-    mix: Mix,
+    mix: Mix
   ): JsonValue? {
     val start = (from as? JsonString)?.value?.let(ColorBlend::argbOf) ?: return null
     val end = (to as? JsonString)?.value?.let(ColorBlend::argbOf) ?: return null
@@ -78,7 +78,7 @@ internal object JsonBlend {
     key: String,
     from: List<JsonValue>,
     to: List<JsonValue>,
-    mix: Mix,
+    mix: Mix
   ): JsonValue? {
     val isTransform = key == StyleKey.TRANSFORM
     if (isTransform) {
@@ -93,7 +93,7 @@ internal object JsonBlend {
   private fun paired(
     key: String,
     from: List<JsonValue>,
-    to: List<JsonValue>,
+    to: List<JsonValue>
   ): Pair<List<JsonValue>, List<JsonValue>>? {
     val isLayered = ValueBounds.isLayered(key)
     if (!isLayered) {
@@ -110,7 +110,7 @@ internal object JsonBlend {
   fun members(
     from: JsonObject,
     to: JsonObject,
-    mix: Mix,
+    mix: Mix
   ): JsonObject? {
     val isOtherKind = from.member(KIND) != to.member(KIND)
     if (isOtherKind) {
@@ -131,7 +131,7 @@ internal object JsonBlend {
   private fun held(
     owner: JsonObject,
     name: String,
-    value: JsonValue,
+    value: JsonValue
   ): JsonValue {
     val isFilterAmount = name == AMOUNT && kindOf(owner) != HUE_ROTATE
     return JsonNumber(0.0).takeIf { isFilterAmount && value is JsonNumber && value.value < 0 } ?: value

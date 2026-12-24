@@ -11,7 +11,7 @@ import javax.swing.JComponent
 internal class UiNode(
   val id: Int,
   val tag: String,
-  val widget: Widget,
+  val widget: Widget
 ) {
   var parent: UiNode? = null
   var children: List<UiNode> = emptyList()

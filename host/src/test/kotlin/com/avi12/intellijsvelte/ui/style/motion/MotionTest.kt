@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.style.motion
 
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.effects.Filter
@@ -17,7 +18,7 @@ private const val LINEAR = "0 0 1 1"
 
 /** One element's style in time, asked about any moment. */
 private class Timeline(
-  private vararg val styles: Pair<Double, String>,
+  private vararg val styles: Pair<Double, String>
 ) {
   private val resting = Resting()
 
@@ -35,14 +36,14 @@ private class Timeline(
 
 private fun animated(
   members: String,
-  frames: String = """{"0":{"width":0},"100":{"width":100}}""",
+  frames: String = """{"0":{"width":0},"100":{"width":100}}"""
 ) = """{"animationNames":"a","animationDuration":100,"animationEasing":["0","0","1","1"],$members"keyframes":$frames}"""
 
 class MotionTest {
   private fun moving(
     from: String,
     to: String,
-    transitions: String = "all 100 $LINEAR 0",
+    transitions: String = "all 100 $LINEAR 0"
   ) = Timeline(0.0 to """{$from}""", 0.0 to """{$to,"transitions":["$transitions"]}""")
 
   @Test
@@ -74,7 +75,7 @@ class MotionTest {
     val half =
       moving(
         "\"width\":1",
-        "\"opacity\":0,\"paddingLeft\":20,\"boxShadow\":[{\"x\":4,\"y\":0,\"blur\":0,\"spread\":0,\"color\":-65536,\"isInset\":false}]",
+        "\"opacity\":0,\"paddingLeft\":20,\"boxShadow\":[{\"x\":4,\"y\":0,\"blur\":0,\"spread\":0,\"color\":-65536,\"isInset\":false}]"
       ).style(50.0)
     assertEquals(0.5, half.effects.opacity, CLOSE)
     assertEquals(10, half.padding.left)
@@ -90,7 +91,7 @@ class MotionTest {
       Timeline(
         0.0 to "{\"width\":0,$rule}",
         10.0 to "{\"width\":100,$rule}",
-        60.0 to "{\"width\":100,\"height\":7,$rule}",
+        60.0 to "{\"width\":100,\"height\":7,$rule}"
       )
     assertEquals(75, timeline.style(85.0).width)
     assertEquals(100, timeline.style(110.0).width)
@@ -113,7 +114,7 @@ class MotionTest {
       Timeline(
         0.0 to """{"width":0}""",
         0.0 to """{"width":100,"transitions":["all 100 $LINEAR 0"]}""",
-        50.0 to """{"width":100}""",
+        50.0 to """{"width":100}"""
       )
     assertEquals(100, timeline.style(50.0).width)
   }
@@ -125,7 +126,7 @@ class MotionTest {
     val waiting =
       Timeline(
         0.0 to """{"opacity":1}""",
-        0.0 to """{$away,"transitions":[$fade,"display 100 $LINEAR 0 allow-discrete"]}""",
+        0.0 to """{$away,"transitions":[$fade,"display 100 $LINEAR 0 allow-discrete"]}"""
       )
     assertFalse(waiting.style(99.0).isHidden)
     assertEquals(0.5, waiting.style(50.0).effects.opacity, CLOSE)
@@ -149,7 +150,7 @@ class MotionTest {
     val half =
       moving(
         "\"width\":1",
-        "\"rotate\":[{\"kind\":\"rotate\",\"degrees\":90}],\"filter\":[{\"kind\":\"blur\",\"radius\":8}]",
+        "\"rotate\":[{\"kind\":\"rotate\",\"degrees\":90}],\"filter\":[{\"kind\":\"blur\",\"radius\":8}]"
       ).style(50.0).effects
     assertEquals(45.0, (half.transform.steps.single() as TransformStep.Rotate).degrees, CLOSE)
     assertEquals(4.0, (half.filters.single() as Filter.Blurred).radius, CLOSE)
@@ -197,7 +198,7 @@ class MotionTest {
       Timeline(
         0.0 to animated(""),
         40.0 to animated("\"animationPlayState\":\"paused\","),
-        1000.0 to animated(""),
+        1000.0 to animated("")
       )
     assertEquals(40, timeline.style(500.0).width)
     assertNull(timeline.frame(500.0).rest)
@@ -265,5 +266,37 @@ class MotionTest {
     val half = moving("\"widthPercent\":20", "\"widthPercent\":40").frame(50.0).members
     assertEquals(30.0, half.toStyle().widthPercent)
     assertEquals(setOf(StyleKey.WIDTH, StyleKey.TRANSITIONS), half.keys)
+  }
+
+  @Test
+  fun `a part of a component moves by its own lines alone`() {
+    val from = "\"parts\":{\"fill\":{\"backgroundColor\":\"#000000\",\"borderRadius\":0}}"
+    val to = "\"parts\":{\"fill\":{\"backgroundColor\":\"#ffffff\",\"borderRadius\":10}}"
+    val still = moving(from, to).style(50.0).part(Part.FILL)
+    assertEquals(0xFFFFFFFF.toInt(), still.backgroundColor)
+    val half = moving(from, to, "parts.fill.borderRadius 100 $LINEAR 0").style(50.0).part(Part.FILL)
+    assertEquals(0xFFFFFFFF.toInt() to 5, half.backgroundColor to half.appearance.borderRadius)
+  }
+
+  @Test
+  fun `what of a part reads a custom property goes along its path`() {
+    val style = "\"parts\":{\"fill\":{\"borderRadius\":0}},"
+    val path = """"paths":{"parts":[[0.5,{"fill":{"borderRadius":40}}]]}"""
+    val frames = """{"0":{"parts":{"fill":{"borderRadius":0}},$path},"100":{"parts":{"fill":{"borderRadius":10}}}}"""
+    val timeline = Timeline(0.0 to animated(style, frames))
+    assertEquals(
+      20,
+      timeline
+        .style(25.0)
+        .part(Part.FILL)
+        .appearance.borderRadius
+    )
+    assertEquals(
+      25,
+      timeline
+        .style(75.0)
+        .part(Part.FILL)
+        .appearance.borderRadius
+    )
   }
 }

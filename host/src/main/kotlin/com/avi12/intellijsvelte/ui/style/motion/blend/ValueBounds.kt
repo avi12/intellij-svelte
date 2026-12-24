@@ -5,15 +5,27 @@ import kotlin.math.roundToInt
 
 /** What a value of a style key can be, which a curve that overshoots does not know. */
 internal object ValueBounds {
-  private val wholeNumbers = setOf(StyleKey.Z_INDEX, StyleKey.ORDER, StyleKey.FONT_WEIGHT)
-  private val shares = setOf(StyleKey.OPACITY)
+  private val wholeNumbers =
+    setOf(
+      StyleKey.Z_INDEX,
+      StyleKey.ORDER,
+      StyleKey.READING_ORDER,
+      StyleKey.FONT_WEIGHT,
+      StyleKey.COLUMN_COUNT,
+      StyleKey.LINE_CLAMP,
+      StyleKey.GRID_ROW_START,
+      StyleKey.GRID_ROW_END,
+      StyleKey.GRID_COLUMN_START,
+      StyleKey.GRID_COLUMN_END
+    )
+  private val shares = setOf(StyleKey.OPACITY, StyleKey.FILL_OPACITY, StyleKey.STROKE_OPACITY)
   private val aboveZero =
     Regex("padding.*|.*([wW]idth|[hH]eight|[rR]adius|[gG]ap|[sS]ize|[bB]lur|Grow|Shrink)")
-  private val layered = Regex("(background|mask)(?!Color)[A-Z].*")
+  private val layered = Regex("(background|mask)(?!Color|Border)[A-Z].*")
 
   fun hold(
     key: String,
-    number: Double,
+    number: Double
   ): Double =
     when {
       key in shares -> number.coerceIn(0.0, 1.0)

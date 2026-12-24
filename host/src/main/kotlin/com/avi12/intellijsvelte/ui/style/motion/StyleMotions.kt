@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.style.motion
 
 import com.avi12.intellijsvelte.json.JsonNull
+import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonString
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.Tag
@@ -8,6 +9,9 @@ import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.motion.blend.ColorBlend
 import com.avi12.intellijsvelte.ui.style.motion.blend.Resting
+import com.avi12.intellijsvelte.ui.style.motion.scroll.NamedTimelines
+import com.avi12.intellijsvelte.ui.style.motion.scroll.NodeTimelines
+import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.accessibility.ScreenReader
 import java.awt.event.HierarchyEvent
 
@@ -21,7 +25,7 @@ internal object StyleMotions {
   fun set(
     node: UiNode,
     style: JsonValue,
-    restyle: (UiNode) -> Unit,
+    restyle: (UiNode) -> Unit
   ) {
     val driver = node.motion ?: StyleDriver(node, restyle).also { node.motion = it }
     driver.set(Members.of(style))
@@ -31,7 +35,7 @@ internal object StyleMotions {
 /** The style of one node on the screen: it asks [NodeMotion] what each moment shows, and paints that. */
 internal class StyleDriver(
   private val node: UiNode,
-  private val restyle: (UiNode) -> Unit,
+  private val restyle: (UiNode) -> Unit
 ) : FrameRider {
   private val motion = NodeMotion()
   private var target = Members()
@@ -42,10 +46,18 @@ internal class StyleDriver(
   private var isWaiting = false
   private val sizes = SizeProbe(node) { show(it) }
   private val resting = Resting(::restingOf, sizes)
+  private val timelines = NodeTimelines(node, ::scrolled)
+  private var isPainting = false
+
+  /** The timelines and the triggers the style gives a name. */
+  var named = NamedTimelines(target)
+    private set
 
   fun set(next: Members) {
     MotionFrames.leave(this)
+    timelines.release()
     target = next
+    named = NamedTimelines(next)
     shown = null
     isWaiting = false
     if (!motion.isMoving(next)) {
@@ -65,20 +77,40 @@ internal class StyleDriver(
     val isSeen = node.isVisibleAttribute && node.component.parent?.isShowing == true
     motion.change(next, now, resting, isSeen)
     isWaiting = !isSeen
-    val frame = motion.frameAt(now, resting)
+    val frame = motion.frameAt(now, resting, timelines)
     show(frame.members)
     if (isSeen) {
-      frame.rest?.let { MotionFrames.ride(this, it) }
+      ride(frame)
     }
+  }
+
+  // The scrollers of a style may come with the rest of its batch, and are laid out after it, so they are asked again
+  private fun ride(frame: MotionFrame) {
+    val rest = 0.0.takeIf { motion.isScrolled } ?: frame.rest
+    rest?.let { MotionFrames.ride(this, it) }
+  }
+
+  private fun scrolled() {
+    // What a frame shows may move a scroller itself
+    if (isPainting) {
+      return
+    }
+    frame(MotionFrames.now())?.let { MotionFrames.ride(this, it) }
   }
 
   override fun frame(now: Double): Double? {
     if (!node.component.isShowing) {
+      timelines.release()
       return null
     }
-    val frame = motion.frameAt(now, resting)
-    show(frame.members)
-    return frame.rest
+    isPainting = true
+    try {
+      val frame = motion.frameAt(now, resting, timelines)
+      show(frame.members)
+      return frame.rest
+    } finally {
+      isPainting = false
+    }
   }
 
   // What left the screen stops its frames; back on it, an animation is where it would be by now, and what has never
@@ -102,7 +134,7 @@ internal class StyleDriver(
       isWaiting = false
       motion.restart(MotionFrames.now())
     }
-    motion.frameAt(MotionFrames.now(), resting).rest?.let { MotionFrames.ride(this, it) }
+    ride(motion.frameAt(MotionFrames.now(), resting, timelines))
   }
 
   private fun show(members: Members) {
@@ -125,6 +157,10 @@ internal class StyleDriver(
       key == StyleKey.BACKGROUND_COLOR -> {
         val native = colorOf(node.look.restoredBackground().rgb).takeIf { node.look.isOpaque }
         native ?: JsonNull.takeIf { node.tag == Tag.BUTTON }
+      }
+
+      key == StyleKey.FONT_SIZE -> {
+        JsonNumber(node.look.font.size2D / JBUIScale.scale(1f).toDouble())
       }
 
       Resting.isTextColored(key) -> {

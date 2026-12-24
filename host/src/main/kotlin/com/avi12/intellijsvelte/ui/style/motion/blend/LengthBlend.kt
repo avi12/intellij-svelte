@@ -16,13 +16,13 @@ internal object LengthBlend {
   fun blend(
     from: JsonValue,
     to: JsonValue,
-    mix: Mix,
+    mix: Mix
   ): JsonValue? = sameUnit(from, to, mix) ?: length(from, to, mix)
 
   /** Two lengths added, or null when one is none. */
   fun sum(
     first: JsonValue,
-    second: JsonValue,
+    second: JsonValue
   ): JsonValue? {
     val start = Lengths.linearOf(first)
     val end = Lengths.linearOf(second)
@@ -30,11 +30,11 @@ internal object LengthBlend {
     if (isLinear) {
       return Lengths.write(
         Length.Linear(start.pixels + end.pixels, start.percent + end.percent),
-        Lengths.isMeasure(first),
+        Lengths.isMeasure(first)
       )
     }
     return JsonString(
-      "calc(1 * ${Lengths.textOf(first) ?: return null} + 1 * ${Lengths.textOf(second) ?: return null})",
+      "calc(1 * ${Lengths.textOf(first) ?: return null} + 1 * ${Lengths.textOf(second) ?: return null})"
     )
   }
 
@@ -45,7 +45,7 @@ internal object LengthBlend {
   fun measure(
     from: JsonValue,
     to: JsonValue,
-    mix: Mix,
+    mix: Mix
   ): JsonValue? {
     val mixed = length(from, to, mix) ?: return null
     return Lengths.linearOf(mixed)?.let { Lengths.write(it, isMeasure = true) } ?: mixed
@@ -54,7 +54,7 @@ internal object LengthBlend {
   private fun sameUnit(
     from: JsonValue,
     to: JsonValue,
-    mix: Mix,
+    mix: Mix
   ): JsonValue? {
     val (start, unit) = unitOf(from) ?: return null
     val (end, endUnit) = unitOf(to) ?: return null
@@ -69,7 +69,7 @@ internal object LengthBlend {
   private fun length(
     from: JsonValue,
     to: JsonValue,
-    mix: Mix,
+    mix: Mix
   ): JsonValue? {
     val start = Lengths.linearOf(from)
     val end = Lengths.linearOf(to)
@@ -77,7 +77,7 @@ internal object LengthBlend {
     if (isLinear) {
       return Lengths.write(
         Length.Linear(mix.number(start.pixels, end.pixels), mix.number(start.percent, end.percent)),
-        isMeasure = false,
+        isMeasure = false
       )
     }
     val first = Lengths.textOf(from) ?: return null

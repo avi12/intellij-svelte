@@ -4,12 +4,11 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.ui.style.StyleKey
+import com.avi12.intellijsvelte.ui.style.motion.PartKey
 import com.avi12.intellijsvelte.ui.style.motion.timing.Easing
 
 private const val ALLOW_DISCRETE = "allow-discrete"
 
-/** The key of a line that moves every key. */
-private const val ALL_KEYS = "all"
 private const val KEY_SEPARATOR = ','
 
 /** A CSS transition: how long a change takes after its delay, the curve it follows, and whether it waits for a jump. */
@@ -17,7 +16,7 @@ internal data class Transition(
   val millis: Double,
   val delayMillis: Double,
   val easing: Easing,
-  val isDiscreteAllowed: Boolean = false,
+  val isDiscreteAllowed: Boolean = false
 ) {
   /** How long it takes with its delay; nothing moves when that is no time. */
   val whole: Double
@@ -42,13 +41,16 @@ internal data class Transition(
 
 /** What `transition` lists: the later line of a style key wins, and a line may move them all. */
 internal data class Transitions(
-  private val lines: List<Pair<String, Transition>> = emptyList(),
+  private val lines: List<Pair<String, Transition>> = emptyList()
 ) {
   val isEmpty: Boolean
     get() = lines.isEmpty()
 
   /** The transition of [key], or null when it changes at once. */
-  fun of(key: String): Transition? = lines.lastOrNull { it.first == key || it.first == ALL_KEYS }?.second
+  fun of(key: String): Transition? {
+    val all = PartKey.allBeside(key)
+    return lines.lastOrNull { it.first == key || it.first == all }?.second
+  }
 
   companion object {
     /**

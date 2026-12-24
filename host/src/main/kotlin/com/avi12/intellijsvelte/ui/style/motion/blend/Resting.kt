@@ -11,6 +11,7 @@ import com.avi12.intellijsvelte.ui.style.StyleKey
 
 private const val COLOR_SUFFIX = "Color"
 private const val NORMAL_WEIGHT = 400.0
+private const val FULL_WIDTH = 100.0
 private const val CENTER = 0.5
 
 /** The size an element has where its style says none, before a change and after it. */
@@ -29,7 +30,7 @@ internal interface RestingSize {
  */
 internal class Resting(
   private val ofComponent: (key: String) -> JsonValue? = { null },
-  private val sizes: RestingSize? = null,
+  private val sizes: RestingSize? = null
 ) {
   /** Whether [key] is a size that moves to and from `auto`, which is measured only once it is needed. */
   fun isMeasured(key: String): Boolean = key in SIZES && sizes?.isMeasured == true
@@ -37,7 +38,7 @@ internal class Resting(
   /** The measured size of [key] before the change, or after it. */
   fun sizeOf(
     key: String,
-    isAfter: Boolean,
+    isAfter: Boolean
   ): JsonValue? =
     if (isAfter) {
       sizes?.endOf(key)
@@ -48,7 +49,7 @@ internal class Resting(
   /** The stand-in for a missing value of [key], of the kind [other] is. */
   fun of(
     key: String,
-    other: JsonValue,
+    other: JsonValue
   ): JsonValue? {
     val isWord = key in words || ValueBounds.isLayered(key)
     val shown = ofComponent(key) ?: initials[key] ?: zeroOf(other).takeUnless { isWord }
@@ -85,7 +86,7 @@ internal class Resting(
         StyleKey.MIN_HEIGHT,
         StyleKey.MAX_WIDTH,
         StyleKey.MAX_HEIGHT,
-        StyleKey.FLEX_BASIS,
+        StyleKey.FLEX_BASIS
       )
 
     // `auto`, `none` or `normal` where nothing is said: no number to start from
@@ -100,14 +101,31 @@ internal class Resting(
           StyleKey.LINE_HEIGHT,
           StyleKey.LINE_HEIGHT_RATIO,
           StyleKey.ASPECT_RATIO,
+          StyleKey.PERSPECTIVE,
+          StyleKey.COLUMN_COUNT,
+          StyleKey.COLUMN_WIDTH,
+          StyleKey.COLUMN_HEIGHT,
+          StyleKey.LINE_CLAMP,
+          StyleKey.TAB_SIZE,
+          StyleKey.TEXT_DECORATION_THICKNESS,
+          StyleKey.TEXT_UNDERLINE_OFFSET,
+          StyleKey.FONT_SIZE_ADJUST,
+          StyleKey.STROKE_MITERLIMIT
         )
     private val half = JsonObject(mapOf("amount" to JsonNumber(CENTER), "isShare" to JsonBoolean(true)))
+    private val middle = JsonObject(mapOf("x" to half, "y" to half))
     private val initials: Map<String, JsonValue> =
       mapOf(
         StyleKey.OPACITY to JsonNumber(1.0),
         StyleKey.FLEX_SHRINK to JsonNumber(1.0),
         StyleKey.FONT_WEIGHT to JsonNumber(NORMAL_WEIGHT),
-        StyleKey.TRANSFORM_ORIGIN to JsonObject(mapOf("x" to half, "y" to half)),
+        StyleKey.FONT_WIDTH to JsonNumber(FULL_WIDTH),
+        StyleKey.FILL_OPACITY to JsonNumber(1.0),
+        StyleKey.STROKE_OPACITY to JsonNumber(1.0),
+        StyleKey.STROKE_WIDTH to JsonNumber(1.0),
+        StyleKey.TRANSFORM_ORIGIN to middle,
+        StyleKey.PERSPECTIVE_ORIGIN to middle,
+        StyleKey.OFFSET_ROTATE to JsonObject(mapOf("isAlong" to JsonBoolean(true), "degrees" to JsonNumber(0.0)))
       )
 
     /** Whether a key holds the color of a line or a mark, which is the text's where nothing is said. */

@@ -34,8 +34,8 @@ internal class ShownPanel : JPanel(BorderLayout()) {
         HierarchyEvent.HIERARCHY_CHANGED,
         component,
         this,
-        HierarchyEvent.SHOWING_CHANGED.toLong(),
-      ),
+        HierarchyEvent.SHOWING_CHANGED.toLong()
+      )
     )
 }
 

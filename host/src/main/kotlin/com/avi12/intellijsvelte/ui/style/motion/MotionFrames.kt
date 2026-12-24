@@ -35,7 +35,7 @@ internal object MotionFrames {
   /** Asks for a frame of [rider] once [rest] milliseconds are over. */
   fun ride(
     rider: FrameRider,
-    rest: Double,
+    rest: Double
   ) {
     wakes[rider] = now() + rest
     schedule(FRAME_MILLIS)

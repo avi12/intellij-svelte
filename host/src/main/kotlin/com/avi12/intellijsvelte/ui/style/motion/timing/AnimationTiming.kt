@@ -4,7 +4,7 @@ import kotlin.math.floor
 
 /** `animation-direction`: which way each run goes through the keyframes. */
 internal enum class PlayDirection(
-  val wireName: String,
+  val wireName: String
 ) {
   NORMAL("normal"),
   REVERSE("reverse"),
@@ -14,7 +14,7 @@ internal enum class PlayDirection(
 
 /** `animation-fill-mode`: whether the first and the last keyframe hold outside the run. */
 internal enum class FillMode(
-  val wireName: String,
+  val wireName: String
 ) {
   NONE("none"),
   FORWARDS("forwards"),
@@ -35,7 +35,7 @@ internal enum class Phase { BEFORE, ACTIVE, AFTER }
 /** How far through its keyframes an animation is (0 to 1), and whether that is where it waits to start. */
 internal data class Moment(
   val share: Double,
-  val isBefore: Boolean = false,
+  val isBefore: Boolean = false
 )
 
 /** The time of a CSS animation. A null duration is `auto`: no time at all, or the whole of a scroll timeline. */
@@ -44,7 +44,7 @@ internal data class AnimationTiming(
   val delay: Double = 0.0,
   val iterations: Double = 1.0,
   val direction: PlayDirection = PlayDirection.NORMAL,
-  val fill: FillMode = FillMode.NONE,
+  val fill: FillMode = FillMode.NONE
 ) {
   private val run: Double
     get() = duration ?: 0.0
@@ -67,7 +67,7 @@ internal data class AnimationTiming(
   /** The phase at [time], counted from the start of the delay. An animation played backwards is before at its start. */
   fun phaseAt(
     time: Double,
-    isBackwards: Boolean = false,
+    isBackwards: Boolean = false
   ): Phase {
     val isBefore = time < delay || (isBackwards && time == delay)
     val isAfter = time > end || (!isBackwards && time == end)
@@ -78,10 +78,17 @@ internal data class AnimationTiming(
     }
   }
 
+  /** Where in the keyframes a scroll timeline is once it has gone [share] of the way, its very end included. */
+  fun momentOver(share: Double): Moment? {
+    val spread = over(1.0)
+    val isAtEnd = share == spread.end
+    return Moment(spread.finalShare()).takeIf { isAtEnd } ?: spread.momentAt(share)
+  }
+
   /** Where in the keyframes [time] is, or null when the animation shows nothing then. */
   fun momentAt(
     time: Double,
-    isBackwards: Boolean = false,
+    isBackwards: Boolean = false
   ): Moment? =
     when (phaseAt(time, isBackwards)) {
       Phase.BEFORE -> {
@@ -91,7 +98,8 @@ internal data class AnimationTiming(
       Phase.ACTIVE -> {
         val position = (time - delay) / run
         val whole = floor(position)
-        Moment(shareOf(whole.toLong(), position - whole))
+        val isAtEnd = time == end
+        Moment(finalShare().takeIf { isAtEnd } ?: shareOf(whole.toLong(), position - whole))
       }
 
       Phase.AFTER -> {
@@ -117,7 +125,7 @@ internal data class AnimationTiming(
   // How far through the keyframes the [share] of run number [index] is, the direction applied
   private fun shareOf(
     index: Long,
-    share: Double,
+    share: Double
   ): Double {
     val isOdd = index % 2 == 1L
     val isReversed =
@@ -135,13 +143,17 @@ internal data class AnimationTiming(
 internal data class PlayClock(
   val since: Double,
   val local: Double = 0.0,
-  val rate: Double = 1.0,
+  val rate: Double = 1.0
 ) {
   val isPaused: Boolean
     get() = rate == 0.0
 
   val isBackwards: Boolean
     get() = rate < 0
+
+  /** Whether it waits for a trigger, before its start. */
+  val isIdle: Boolean
+    get() = local == Double.NEGATIVE_INFINITY
 
   fun at(now: Double): Double =
     if (isPaused) {
@@ -153,6 +165,11 @@ internal data class PlayClock(
   /** The same moment, going on at [rate] from [now]. */
   fun turned(
     now: Double,
-    rate: Double,
+    rate: Double
   ): PlayClock = PlayClock(now, at(now), rate)
+
+  companion object {
+    /** The time of an animation that has not been started. */
+    val IDLE = PlayClock(since = 0.0, local = Double.NEGATIVE_INFINITY, rate = 0.0)
+  }
 }

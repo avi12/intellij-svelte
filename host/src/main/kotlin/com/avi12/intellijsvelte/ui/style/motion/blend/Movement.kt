@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonString
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.style.StyleKey
+import com.avi12.intellijsvelte.ui.style.motion.PartKey
 
 private const val NONE = "none"
 private const val HIDDEN = "hidden"
@@ -17,29 +18,34 @@ internal data class Movement(
   val from: JsonValue,
   val to: JsonValue,
   val isOklab: Boolean,
-  private val resting: Resting,
+  private val resting: Resting
 ) {
+  private val part = PartKey.split(key).first
+  private val name = PartKey.split(key).second
+
+  // A part of a component is painted, not laid out, so it has no size to measure
+  private val isMeasured: Boolean
+    get() = part == null && resting.isMeasured(name)
   private val start: JsonValue? by lazy { from.takeUnless(::isWord) ?: standIn(to, isEnd = false) }
   private val end: JsonValue? by lazy { to.takeUnless(::isWord) ?: standIn(from, isEnd = true) }
 
   // A size may be a word too (`min-content`), which only a measured one stands in for
-  private fun isWord(value: JsonValue): Boolean =
-    value == JsonNull || (resting.isMeasured(key) && !LengthBlend.isLength(value))
+  private fun isWord(value: JsonValue): Boolean = value == JsonNull || (isMeasured && !LengthBlend.isLength(value))
 
   private fun standIn(
     other: JsonValue,
-    isEnd: Boolean,
+    isEnd: Boolean
   ): JsonValue? =
-    if (resting.isMeasured(key)) {
-      resting.sizeOf(key, isEnd)
+    if (isMeasured) {
+      resting.sizeOf(name, isEnd)
     } else {
-      resting.of(key, other)
+      resting.of(name, other)
     }
 
   /** Whether something lies between the two, so that they move without `allow-discrete`. */
   val isSmooth: Boolean by lazy {
-    val isTurningVisible = key == StyleKey.VISIBILITY && shownBetween != null
-    isTurningVisible || resting.isMeasured(key) || at(Mix(HALF_WAY, isOklab)) != null
+    val isTurningVisible = name == StyleKey.VISIBILITY && shownBetween != null
+    isTurningVisible || isMeasured || at(Mix(HALF_WAY, isOklab)) != null
   }
 
   /** The value [share] of the way; one with nothing between changes half way, or shows all the way when it may hide. */
@@ -63,7 +69,7 @@ internal data class Movement(
     return if (isAtStart) {
       first
     } else {
-      JsonBlend.blend(key, first, end ?: return null, mix)
+      JsonBlend.blend(name, first, end ?: return null, mix)
     }
   }
 
@@ -71,7 +77,7 @@ internal data class Movement(
   private val shownBetween: JsonValue?
     get() {
       val hidden =
-        when (key) {
+        when (name) {
           StyleKey.DISPLAY -> JsonString(NONE)
           StyleKey.VISIBILITY, StyleKey.CONTENT_VISIBILITY -> JsonString(HIDDEN)
           else -> return null

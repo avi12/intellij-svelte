@@ -30,7 +30,7 @@ internal class RevealWidget : Widget() {
 
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,
-    children: List<UiNode>,
+    children: List<UiNode>
   ) {
     component.removeAll()
     children.firstOrNull()?.let { component.add(it.component) }

@@ -47,7 +47,7 @@ internal object Lengths {
   /** The value of a length: a number of px, a text, or a measure. */
   fun write(
     length: Length.Linear,
-    isMeasure: Boolean,
+    isMeasure: Boolean
   ): JsonValue {
     val isPixels = length.percent == 0.0
     val isShare = length.pixels == 0.0
@@ -62,7 +62,7 @@ internal object Lengths {
 
   private fun measureOf(
     amount: Double,
-    isShare: Boolean,
+    isShare: Boolean
   ): JsonValue = JsonObject(mapOf(AMOUNT to JsonNumber(amount), IS_SHARE to JsonBoolean(isShare)))
 
   // No exponent: the readers of a length take digits alone

@@ -17,14 +17,14 @@ class JsonBlendTest {
     key: String,
     from: String,
     to: String,
-    share: Double = 0.5,
+    share: Double = 0.5
   ): JsonValue? = JsonBlend.blend(key, json(from), json(to), Mix(share))
 
   private fun assertHalf(
     expected: String,
     key: String,
     from: String,
-    to: String,
+    to: String
   ) = assertEquals(json(expected), half(key, from, to), "$key: $from to $to")
 
   @Test
@@ -45,7 +45,7 @@ class JsonBlendTest {
       """{"amount":0.25,"isShare":true}""",
       "x",
       """{"amount":0,"isShare":false}""",
-      """{"amount":0.5,"isShare":true}""",
+      """{"amount":0.5,"isShare":true}"""
     )
     assertHalf("\"calc(25% + 5px)\"", "x", """{"amount":10,"isShare":false}""", """{"amount":0.5,"isShare":true}""")
   }
@@ -76,7 +76,7 @@ class JsonBlendTest {
       """[{"kind":"blur","radius":4},{"kind":"brightness","amount":1.5}]""",
       "filter",
       """[{"kind":"blur","radius":8}]""",
-      """[{"kind":"blur","radius":0},{"kind":"brightness","amount":2}]""",
+      """[{"kind":"blur","radius":0},{"kind":"brightness","amount":2}]"""
     )
     assertNull(half("filter", """[{"kind":"blur","radius":8}]""", """[{"kind":"sepia","amount":1}]"""))
   }
@@ -87,7 +87,7 @@ class JsonBlendTest {
       """[{"kind":"linear","angle":45,"stops":[{"color":"#7f0000"}]}]""",
       "backgroundImage",
       """[{"kind":"linear","angle":0,"stops":[{"color":"#000000"}]}]""",
-      """[{"kind":"linear","angle":90,"stops":[{"color":"#fe0000"}]}]""",
+      """[{"kind":"linear","angle":90,"stops":[{"color":"#fe0000"}]}]"""
     )
     assertNull(half("backgroundImage", """[{"kind":"url","uri":"a"}]""", """[{"kind":"url","uri":"b"}]"""))
   }
@@ -101,7 +101,7 @@ class JsonBlendTest {
       listOf(side, side, -side, side, 0.0, 0.0).map {
         "%.3f".format(it)
       },
-      matrix.values.map { "%.3f".format(it) },
+      matrix.values.map { "%.3f".format(it) }
     )
   }
 
@@ -117,7 +117,7 @@ class JsonBlendTest {
       composition: Composition,
       key: String,
       base: String,
-      value: String,
+      value: String
     ) = composition.compose(key, json(base), json(value))
     assertEquals(json("30"), added(Composition.ADD, "width", "10", "20"))
     assertEquals(json("\"calc(50% + 10px)\""), added(Composition.ADD, "width", "10", "\"50%\""))
@@ -125,7 +125,7 @@ class JsonBlendTest {
     val scale = """[{"kind":"scale","x":2,"y":2}]"""
     assertEquals(
       json("""[{"kind":"scale","x":2,"y":2},{"kind":"scale","x":2,"y":2}]"""),
-      added(Composition.ADD, "transform", scale, scale),
+      added(Composition.ADD, "transform", scale, scale)
     )
     assertEquals(json("""[{"kind":"scale","x":3,"y":3}]"""), added(Composition.ACCUMULATE, "transform", scale, scale))
   }
@@ -134,7 +134,7 @@ class JsonBlendTest {
   fun `a value of nothing is at rest where CSS starts`() {
     fun share(
       key: String,
-      to: String,
+      to: String
     ) = Movement(key, JsonNull, json(to), isOklab = false, Resting()).value(0.25)
     assertEquals(json("0.75"), share("opacity", "0"))
     assertEquals(json("5"), share("borderRadius", "20"))

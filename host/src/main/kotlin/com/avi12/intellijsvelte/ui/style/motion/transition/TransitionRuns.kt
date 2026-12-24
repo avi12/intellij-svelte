@@ -13,7 +13,7 @@ private data class TransitionRun(
   val started: Double,
   /** Where this run would be going back to, and how much of its time a run that goes back takes. */
   val reversingFrom: JsonValue,
-  val shortening: Double = 1.0,
+  val shortening: Double = 1.0
 ) {
   fun shareAt(now: Double): Double = transition.progressAt(now - started)
 
@@ -28,7 +28,7 @@ internal class StyleChange(
   val after: Members,
   val transitions: Transitions,
   val oklabKeys: Set<String>,
-  val resting: Resting,
+  val resting: Resting
 )
 
 /**
@@ -55,7 +55,7 @@ internal class TransitionRuns {
   /** Takes a new style over at [now]. */
   fun change(
     change: StyleChange,
-    now: Double,
+    now: Double
   ) {
     val keys = (change.before.keys + change.after.keys + runs.keys).filterNot(Members.Companion::isOfMotion)
     runs =
@@ -67,7 +67,7 @@ internal class TransitionRuns {
   private fun next(
     key: String,
     change: StyleChange,
-    now: Double,
+    now: Double
   ): TransitionRun? {
     val transition = change.transitions.of(key) ?: return null
     val target = change.after[key]
@@ -97,7 +97,7 @@ internal class TransitionRuns {
     running: TransitionRun,
     movement: Movement,
     transition: Transition,
-    now: Double,
+    now: Double
   ): TransitionRun {
     val passed = abs(running.shareAt(now) * running.shortening + (1 - running.shortening)).coerceIn(0.0, 1.0)
     val delay = transition.delayMillis
@@ -105,7 +105,7 @@ internal class TransitionRuns {
     val shortened =
       transition.copy(
         millis = transition.millis * passed,
-        delayMillis = (delay * passed).takeIf { isStartedAhead } ?: delay,
+        delayMillis = (delay * passed).takeIf { isStartedAhead } ?: delay
       )
     return TransitionRun(movement, shortened, now, reversingFrom = running.movement.to, shortening = passed)
   }

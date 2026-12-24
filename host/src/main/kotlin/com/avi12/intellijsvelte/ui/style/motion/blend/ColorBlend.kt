@@ -37,7 +37,7 @@ internal object ColorBlend {
   fun blend(
     from: Int,
     to: Int,
-    mix: Mix,
+    mix: Mix
   ): Int {
     val startAlpha = byte(from, ALPHA_SHIFT) / BYTE
     val endAlpha = byte(to, ALPHA_SHIFT) / BYTE
@@ -62,14 +62,14 @@ internal object ColorBlend {
 
   private fun byte(
     argb: Int,
-    shift: Int,
+    shift: Int
   ): Int = (argb ushr shift) and BYTE_MASK
 
   private fun toByte(share: Double): Int = (share * BYTE).roundToInt().coerceIn(0, BYTE_MASK)
 
   private fun channels(
     argb: Int,
-    isOklab: Boolean,
+    isOklab: Boolean
   ): List<Double> {
     val srgb = listOf(RED_SHIFT, GREEN_SHIFT, 0).map { byte(argb, it) / BYTE }
     return if (isOklab) {

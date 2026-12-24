@@ -11,6 +11,7 @@ import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.motion.Members
+import com.avi12.intellijsvelte.ui.style.motion.PartKey
 import com.avi12.intellijsvelte.ui.style.motion.blend.Composition
 import com.avi12.intellijsvelte.ui.style.motion.blend.Movement
 import com.avi12.intellijsvelte.ui.style.motion.blend.Resting
@@ -23,13 +24,13 @@ private const val FULL = 100.0
 internal data class Keyframe(
   val range: String?,
   val offset: Double,
-  val values: JsonObject,
+  val values: JsonObject
 )
 
 /** Where a value is on its way to the next step, when it does not go straight: [share] of the way, and the value there. */
 internal data class PathPoint(
   val share: Double,
-  val value: JsonValue,
+  val value: JsonValue
 )
 
 /** What a step says of one style key. */
@@ -39,26 +40,26 @@ internal data class KeyframePoint(
   val easing: Easing? = null,
   val composition: Composition? = null,
   val path: List<PathPoint> = emptyList(),
-  val isOklab: Boolean = false,
+  val isOklab: Boolean = false
 )
 
 /** How an animation fills what its keyframes leave open. */
 internal data class KeyframeDefaults(
   val easing: Easing,
   val composition: Composition,
-  val resting: Resting,
+  val resting: Resting
 )
 
 /** One style key through all the steps that say something of it, in order. */
 internal data class KeyframeTrack(
   val key: String,
-  val points: List<KeyframePoint>,
+  val points: List<KeyframePoint>
 ) {
   /** The value of the key at [moment], [base] being what the element has without the animation. */
   fun valueAt(
     moment: Moment,
     base: JsonValue,
-    defaults: KeyframeDefaults,
+    defaults: KeyframeDefaults
   ): JsonValue {
     val percent = moment.share * FULL
     val start = points.lastOrNull { it.offset <= percent } ?: KeyframePoint(0.0, JsonNull)
@@ -71,7 +72,7 @@ internal data class KeyframeTrack(
       return if (isImplicit) {
         base
       } else {
-        (point.composition ?: defaults.composition).compose(key, base, point.value)
+        (point.composition ?: defaults.composition).compose(PartKey.split(key).second, base, point.value)
       }
     }
     val from = valueOf(start)
@@ -90,7 +91,7 @@ internal data class KeyframeTrack(
     from: JsonValue,
     to: JsonValue,
     share: Double,
-    resting: Resting,
+    resting: Resting
   ): JsonValue {
     val stops = listOf(PathPoint(0.0, from)) + start.path + PathPoint(1.0, to)
     val isBeforeStart = share < 0
@@ -108,7 +109,7 @@ internal data class KeyframeTrack(
 
 /** The steps of a `@keyframes` rule. */
 internal data class Keyframes(
-  val steps: List<Keyframe>,
+  val steps: List<Keyframe>
 ) {
   /** The steps by style key; [placeOf] gives the offset in the whole run of a step in a part of a timeline. */
   fun tracks(placeOf: (Keyframe) -> Double? = { it.offset.takeIf { _ -> it.range == null } }): List<KeyframeTrack> {
@@ -120,23 +121,32 @@ internal data class Keyframes(
   private fun pointOf(
     key: String,
     offset: Double,
-    step: JsonObject,
+    step: JsonObject
   ): KeyframePoint? {
     val value = step.members[key] ?: return null
-    val path =
-      step
-        .member(StyleKey.PATHS)
-        .member(key)
-        .itemsOrEmpty()
-        .mapNotNull(::pathPointOf)
+    val path = pathOf(key, step.member(StyleKey.PATHS))
     return KeyframePoint(
       offset,
       value,
       easing = Easing.of(step.member(StyleKey.ANIMATION_EASING).stringsOrEmpty()),
       composition = Composition.of(step.member(StyleKey.ANIMATION_COMPOSITION).stringOrNull()),
       path = path,
-      isOklab = key in step.member(StyleKey.OKLAB_COLORS).stringsOrEmpty(),
+      isOklab = key in step.member(StyleKey.OKLAB_COLORS).stringsOrEmpty()
     )
+  }
+
+  // What reads a moving custom property in a part comes with the whole of `parts`
+  private fun pathOf(
+    key: String,
+    paths: JsonValue
+  ): List<PathPoint> {
+    val own = paths.member(key).itemsOrEmpty().mapNotNull(::pathPointOf)
+    val isOfPart = PartKey.split(key).first != null
+    val shared = paths.member(StyleKey.PARTS).itemsOrEmpty().takeIf { isOfPart }
+    return own +
+      shared.orEmpty().mapNotNull(::pathPointOf).map {
+        it.copy(value = Members.of(JsonObject(mapOf(StyleKey.PARTS to it.value)))[key])
+      }
   }
 
   private fun pathPointOf(point: JsonValue): PathPoint? {
@@ -154,7 +164,7 @@ internal data class Keyframes(
 
     private fun stepOf(
       place: String,
-      values: JsonValue,
+      values: JsonValue
     ): Keyframe? {
       val offset = place.substringAfterLast(' ').toDoubleOrNull() ?: return null
       val range = place.substringBeforeLast(' ', "").ifEmpty { null }

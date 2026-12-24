@@ -17,7 +17,7 @@ internal sealed interface Easing {
    */
   fun progress(
     time: Double,
-    isBefore: Boolean = false,
+    isBefore: Boolean = false
   ): Double
 
   companion object {
@@ -42,11 +42,11 @@ internal data class CubicBezier(
   private val x1: Double,
   private val y1: Double,
   private val x2: Double,
-  private val y2: Double,
+  private val y2: Double
 ) : Easing {
   override fun progress(
     time: Double,
-    isBefore: Boolean,
+    isBefore: Boolean
   ): Double {
     val isInside = time > 0 && time < 1
     if (!isInside) {
@@ -74,7 +74,7 @@ internal data class CubicBezier(
   private fun bezier(
     at: Double,
     first: Double,
-    second: Double,
+    second: Double
   ): Double {
     val rest = 1 - at
     return INNER_POINT_WEIGHT * rest * at * (rest * first + at * second) + at * at * at
@@ -94,7 +94,7 @@ internal data class CubicBezier(
 internal enum class Jump(
   val wireName: String,
   val hasStart: Boolean,
-  val hasEnd: Boolean,
+  val hasEnd: Boolean
 ) {
   START("jump-start", hasStart = true, hasEnd = false),
   END("jump-end", hasStart = false, hasEnd = true),
@@ -105,11 +105,11 @@ internal enum class Jump(
 /** `steps()`. */
 internal data class Steps(
   private val count: Int,
-  private val jump: Jump,
+  private val jump: Jump
 ) : Easing {
   override fun progress(
     time: Double,
-    isBefore: Boolean,
+    isBefore: Boolean
   ): Double {
     val passed = floor(time * count)
     val isAtStep = time * count == passed
@@ -132,11 +132,11 @@ internal data class Steps(
 
 /** `linear()`: straight lines between points, the times of which never go back. */
 internal data class Polyline(
-  private val points: List<Pair<Double, Double>>,
+  private val points: List<Pair<Double, Double>>
 ) : Easing {
   override fun progress(
     time: Double,
-    isBefore: Boolean,
+    isBefore: Boolean
   ): Double {
     val last = points.last()
     val isAlone = points.size == 1

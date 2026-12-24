@@ -9,7 +9,7 @@ private const val CLOSE = 0.001
 class EasingTest {
   private fun at(
     words: String,
-    vararg times: Double,
+    vararg times: Double
   ): List<Double> {
     val easing = checkNotNull(Easing.of(words.split(' '))) { words }
     return times.map { easing.progress(it) }
@@ -17,7 +17,7 @@ class EasingTest {
 
   private fun assertAt(
     words: String,
-    vararg expected: Pair<Double, Double>,
+    vararg expected: Pair<Double, Double>
   ) {
     for ((time, progress) in expected) {
       assertEquals(progress, at(words, time).single(), CLOSE, "$words at $time")

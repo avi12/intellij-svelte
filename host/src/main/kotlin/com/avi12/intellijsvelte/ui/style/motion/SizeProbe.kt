@@ -17,7 +17,7 @@ private const val ALLOW_KEYWORDS = "allow-keywords"
  */
 internal class SizeProbe(
   private val node: UiNode,
-  private val show: (Members) -> Unit,
+  private val show: (Members) -> Unit
 ) : RestingSize {
   private var target = Members()
   private var before: Map<String, JsonValue> = emptyMap()
@@ -61,7 +61,7 @@ internal class SizeProbe(
       StyleKey.MAX_WIDTH to width,
       StyleKey.HEIGHT to height,
       StyleKey.MIN_HEIGHT to height,
-      StyleKey.MAX_HEIGHT to height,
+      StyleKey.MAX_HEIGHT to height
     )
   }
 }
