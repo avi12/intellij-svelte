@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { resolveDocLink, resolveDocLinks } from "./resolve.ts";
+import { memberPagesModule } from "#scripts/web-data/gen-member-pages.ts";
+
+import { mdnLabel, resolveDocLink, resolveDocLinks } from "./resolve.ts";
 
 const vendor = {
   url: "https://learn.example/shape",
@@ -168,5 +171,71 @@ describe("resolveDocLinks", () => {
       }),
       [vendor]
     );
+  });
+});
+
+function memberUrl({ parent, name }: { parent?: string; name: string }) {
+  return resolveDocLinks({
+    subject: {
+      domain: "js",
+      name,
+      ...(parent === undefined ? {} : { parent })
+    }
+  })[0]?.url.replace("https://developer.mozilla.org/docs/Web/", "");
+}
+
+describe("the pages of JavaScript and the web platform", () => {
+  it("a member of a JavaScript object or a web interface links its own page, a new one too", () => {
+    const pages = {
+      "Array.findLast": "JavaScript/Reference/Global_Objects/Array/findLast",
+      "Array.fromAsync": "JavaScript/Reference/Global_Objects/Array/fromAsync",
+      "Map.groupBy": "JavaScript/Reference/Global_Objects/Map/groupBy",
+      "Iterator.zip": "JavaScript/Reference/Global_Objects/Iterator/zip",
+      "Intl.DateTimeFormat": "JavaScript/Reference/Global_Objects/Intl/DateTimeFormat",
+      "Element.setHTML": "API/Element/setHTML",
+      "Element.moveBefore": "API/Element/moveBefore",
+      "Element.querySelector": "API/Element/querySelector",
+      "URL.canParse": "API/URL/canParse_static",
+      "CSS.px": "API/CSS/factory_functions_static"
+    };
+    for (const [member, page] of Object.entries(pages)) {
+      const [parent = "", name = ""] = member.split(".");
+      assert.equal(
+        memberUrl({
+          parent,
+          name
+        }),
+        page,
+        member
+      );
+    }
+  });
+
+  it("a function has its page, an unknown member its object's, and a name of no object none", () => {
+    assert.equal(memberUrl({ name: "structuredClone" }), "API/Window/structuredClone");
+    assert.equal(
+      memberUrl({
+        parent: "Element",
+        name: "nonsense"
+      }),
+      "API/Element"
+    );
+    assert.equal(
+      memberUrl({
+        parent: "myThing",
+        name: "map"
+      }),
+      undefined
+    );
+    assert.equal(memberUrl({ name: "constructor" }), undefined);
+  });
+
+  it("the text of a static member's link has no trace of how its address is built", () => {
+    assert.equal(mdnLabel("https://developer.mozilla.org/docs/Web/API/URL/canParse_static"), "MDN: URL.canParse");
+  });
+
+  it("the pages are what MDN's browser data gives", () => {
+    const file = new URL("generated/member-pages.ts", import.meta.url);
+    assert.ok(readFileSync(file, "utf8") === memberPagesModule(), "run node scripts/web-data/gen-member-pages.ts");
   });
 });
