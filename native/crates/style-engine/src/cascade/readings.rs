@@ -99,6 +99,10 @@ impl Application<'_> {
                     self.apply_one(run, i_found, &mut scratch);
                 }
             }
+
+            if let Some(animated) = self.animated {
+                self.custom.extend(animated.clone());
+            }
         }
 
         self.custom = custom;
