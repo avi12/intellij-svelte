@@ -82,8 +82,11 @@
     // svelte-fw-migrate's own dependencies: its folder has no install, so they resolve from this one
     "magic-string",
     "oxc-parser",
-    // Build data: scripts/css-keywords reads them to generate the CSS keyword table, which ships; the packages never do
+    // Build data: scripts/css-keywords and scripts/html-attributes generate tables from them, which ship; the packages
+    // never do
+    "@mdn/browser-compat-data",
     "@vscode/web-custom-data",
+    "@webref/css",
     "mdn-data",
     // scripts/css-support holds the engine against its list of CSS features
     "web-features",
