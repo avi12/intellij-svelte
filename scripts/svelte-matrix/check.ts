@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
+import { bundledReadingUsing } from "#src/vite/javascript/checked-using.js";
 import { isPatchedRuntime, patchSvelteRuntime } from "#src/vite/runtime-patch.js";
 
 // `bun run check:svelte-matrix`: the runtime patches and the state-swap tests, on the oldest supported Svelte and on
@@ -16,6 +17,8 @@ const ROOT = path.join(import.meta.dirname, "..", "..");
 const SVELTE_ROOT_ENV = "INTELLIJ_SVELTE_SVELTE_ROOT";
 const REGISTER = ["--import", "./scripts/test/register.ts"];
 const STATE_SWAP_TESTS = "src/dev/state/*.test.ts";
+/** Compiles a component that holds `using` with the compiler of a folder. */
+const USING_PROGRAM = "scripts/svelte-matrix/compile-using.ts";
 const INSTALL_ATTEMPTS = 3;
 const REMOVE_RETRIES = 5;
 const PEER_RANGE_SEPARATOR = " - ";
@@ -65,6 +68,21 @@ function installInto({ folder, version }: { folder: string; version: string }) {
   }
 
   throw new Error(`bun install of svelte@${version} failed ${INSTALL_ATTEMPTS} times in ${folder}`);
+}
+
+/** Whether both compilers of an installation read `using`: the one a build imports, and the one `svelte-check` loads. */
+function usingFailures({ svelteFolder, version }: { svelteFolder: string; version: string }) {
+  const { status, stderr } = spawnSync(process.execPath, [...REGISTER, USING_PROGRAM, svelteFolder], {
+    cwd: ROOT,
+    encoding: "utf8"
+  });
+  const bundled = readFileSync(path.join(svelteFolder, "compiler", "index.js"), "utf8");
+  return [
+    ...(status === 0 ? [] : [`Svelte ${version} does not compile \`using\` (src/vite/javascript/using.ts): ${stderr}`]),
+    ...(bundledReadingUsing(bundled) === bundled
+      ? [`Svelte ${version}: src/vite/javascript/checked-using.ts finds no parser to change in compiler/index.js`]
+      : [])
+  ];
 }
 
 /** Applies the patches to every file of one installation that has them. */
@@ -142,6 +160,14 @@ function check(floorRoot: string) {
   const oldest = patchAll(path.join(floorRoot, "node_modules", "svelte"));
   const current = patchAll(installedFolder);
   return [
+    ...usingFailures({
+      svelteFolder: path.join(floorRoot, "node_modules", "svelte"),
+      version: floor
+    }),
+    ...usingFailures({
+      svelteFolder: installedFolder,
+      version: installed
+    }),
     ...oldest.failures,
     ...current.failures,
     ...missingFiles({

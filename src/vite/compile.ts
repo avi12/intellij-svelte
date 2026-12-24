@@ -1,9 +1,10 @@
-import { stripTypeScriptTypes } from "node:module";
-
 import * as bundledCompiler from "svelte/compiler";
 
 import { stylesheetModule } from "#src/css/stylesheet/module.js";
 import { withScopedInstances } from "#src/css/stylesheet/scope-markup.js";
+
+import { stripTypes } from "./javascript/strip-types.ts";
+import { earlyDisposal, readUsing } from "./javascript/using.ts";
 
 const SVELTE_COMPONENT = /\.svelte$/u;
 const SVELTE_MODULE = /\.svelte\.(?:ts|js)$/u;
@@ -36,14 +37,23 @@ function combinedFilter(projectFilter: unknown) {
     isRelevantWarning(warning) && (typeof projectFilter !== "function" || Boolean(projectFilter(warning)));
 }
 
-// A component's `<style>` is not Svelte's: it is a stylesheet of the whole tree, read by the style engine, and Svelte
+// A resource its script would close too early is refused. A component's `<style>` is not Svelte's: it is a stylesheet of the whole tree, read by the style engine, and Svelte
 // would drop the selectors it cannot find an element for (every component of the tree is a component, not an
 // element). It is blanked out, keeping the lines, and registered by the module the component imports.
-function splitStyle({ filename, source, compiler }: { filename: string; source: string; compiler: SvelteCompiler }) {
-  const { css } = compiler.parse(source, {
+function readComponent({ filename, source, compiler }: { filename: string; source: string; compiler: SvelteCompiler }) {
+  const root = compiler.parse(source, {
     filename,
     modern: true
   });
+  const early = earlyDisposal({
+    root,
+    source
+  });
+  if (early !== undefined) {
+    throw new Error(early);
+  }
+
+  const { css } = root;
   if (!css) {
     return {
       markup: source,
@@ -92,9 +102,14 @@ export function compileSvelte({
   compilerOptions?: Readonly<Record<string, unknown>> | undefined;
   sourcemap?: object | undefined;
 }) {
+  const isOwnCompiler = compiler === bundledCompiler;
+  if (isOwnCompiler) {
+    readUsing(import.meta.resolve("svelte/compiler"));
+  }
+
   const isComponent = SVELTE_COMPONENT.test(filename);
   if (isComponent) {
-    const { markup, stylesheet } = splitStyle({
+    const { markup, stylesheet } = readComponent({
       filename,
       source,
       compiler
@@ -138,7 +153,7 @@ export function compileSvelte({
   }
 
   const isTypeScript = TYPESCRIPT_MODULE.test(filename);
-  const javascript = isTypeScript ? stripTypeScriptTypes(source) : source;
+  const javascript = isTypeScript ? stripTypes(source) : source;
   const compiled = compiler.compileModule(javascript, {
     filename,
     generate: "client",

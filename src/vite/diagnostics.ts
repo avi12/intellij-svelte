@@ -1,16 +1,20 @@
 import { resolve } from "node:path";
 
-import { compile } from "svelte/compiler";
+import { compile, parse } from "svelte/compiler";
 import type { PreprocessorGroup, Warning } from "svelte/compiler";
 
 import { withInstancesAsElements } from "#src/css/stylesheet/scope-markup.js";
 import { THEME_FILE } from "#src/css/stylesheet/theme-file.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 
+import { readUsingInChecks } from "./javascript/checked-using.ts";
+import { earlyDisposal, readUsing } from "./javascript/using.ts";
+
 const PREPROCESSOR_NAME = PACKAGE_NAME;
 const UNUSED_SELECTOR = "css_unused_selector";
 const ACCESSIBILITY_WARNING_PREFIX = "a11y_";
 const UNKNOWN_FILE = "component.svelte";
+const USING = /\busing\b/u;
 
 // The `css_unused_selector` messages of a component whose instances are written as the elements the engine's tag
 // selectors name: the selectors that match nothing even then.
@@ -53,9 +57,24 @@ function unusedSelectorMessages({ source, filename }: { source: string; filename
  * @returns The preprocessor and the `warningFilter` to put in the config.
  */
 export function intellijDiagnostics() {
+  readUsing(import.meta.resolve("svelte/compiler"));
+  readUsingInChecks();
   const unused = new Map<string, readonly string[]>();
   const preprocess = {
     name: PREPROCESSOR_NAME,
+    script({ content, markup }) {
+      const early = USING.test(content)
+        ? earlyDisposal({
+            root: parse(markup, { modern: true }),
+            source: markup
+          })
+        : undefined;
+      if (early !== undefined) {
+        throw new Error(early);
+      }
+
+      return undefined;
+    },
     style({ markup, filename }) {
       const name = resolve(filename ?? UNKNOWN_FILE);
       const messages = unusedSelectorMessages({

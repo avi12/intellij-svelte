@@ -8,6 +8,7 @@ import { z } from "zod";
 import { type CompileRequest, NativeMessageType, type RuntimeMessage } from "#src/dev/native/protocol.js";
 import { errorMessage } from "#src/lib/errors.js";
 import type { SvelteCompiler } from "#src/vite/compile.js";
+import { readUsing } from "#src/vite/javascript/using.js";
 import { loadSvelteSettings, type Preprocessed } from "#src/vite/svelte/svelte-settings.js";
 
 import { moduleSource } from "./module-source.ts";
@@ -37,7 +38,9 @@ async function loadProjectCompiler(root: string) {
   const manifestFile = createRequire(path.join(root, "package.json")).resolve("svelte/package.json");
   const manifest: unknown = JSON.parse(await readFile(manifestFile, "utf8"));
   const entry = manifestSchema.parse(manifest).exports["./compiler"].default;
-  const loaded: unknown = await import(pathToFileURL(path.join(path.dirname(manifestFile), entry)).href);
+  const { href } = pathToFileURL(path.join(path.dirname(manifestFile), entry));
+  readUsing(href);
+  const loaded: unknown = await import(href);
   return compilerSchema.parse(loaded);
 }
 
