@@ -1,5 +1,7 @@
 //! Private names become symbols of the module and class, so a later version's method reads an
-//! earlier instance.
+//! earlier instance. A method, and all that is static, is a member with that symbol for a name. A
+//! field of an instance is an accessor of the prototype with it, and its value is kept beside the
+//! instance: a private field is no property, so nothing lists it and a frozen instance has it too.
 
 use oxc::ast::ast::{
     ClassBody, ClassElement, MethodDefinition, PrivateFieldExpression, PrivateInExpression,
@@ -10,6 +12,7 @@ use oxc::span::{GetSpan, Span};
 
 use crate::classes::edits::Edits;
 use crate::classes::literal::symbol_of;
+use crate::classes::HELD;
 
 struct Private<'a> {
     name: &'a str,
@@ -17,6 +20,8 @@ struct Private<'a> {
     constant: String,
     /// The expression that makes the symbol.
     symbol: String,
+    /// Whether it is a field of each instance.
+    is_held: bool,
 }
 
 /// The private names of a class, in the order declared.
@@ -37,6 +42,17 @@ impl Privates<'_> {
         found.map(|private| format!("#{}", private.symbol))
     }
 
+    /// The accessors that read and write the fields of an instance, on one line.
+    pub(super) fn accessors(&self) -> String {
+        let fields = self.0.iter().filter(|private| private.is_held);
+        let access = |private: &Private<'_>| {
+            let own = format!("{HELD}(this)[{}]", private.constant);
+            let constant = &private.constant;
+            format!("get [{constant}]() {{ return {own}; }} set [{constant}]($$value) {{ {own} = $$value; }} ")
+        };
+        fields.map(access).collect()
+    }
+
     /// The declarations of the constants, on one line.
     pub(super) fn declarations(&self) -> String {
         let declare =
@@ -45,11 +61,11 @@ impl Privates<'_> {
     }
 }
 
-/// The key of a member, when it has one.
-fn key_of<'b, 'a>(member: &'b ClassElement<'a>) -> Option<&'b PropertyKey<'a>> {
+/// The key of a member, when it has one, and whether it is a field of each instance.
+fn key_of<'b, 'a>(member: &'b ClassElement<'a>) -> Option<(&'b PropertyKey<'a>, bool)> {
     match member {
-        ClassElement::PropertyDefinition(property) => Some(&property.key),
-        ClassElement::MethodDefinition(method) => Some(&method.key),
+        ClassElement::PropertyDefinition(property) => Some((&property.key, !property.r#static)),
+        ClassElement::MethodDefinition(method) => Some((&method.key, false)),
         _ => None,
     }
 }
@@ -62,7 +78,7 @@ pub(super) fn open_privates<'a>(
 ) -> serde_json::Result<Privates<'a>> {
     let mut privates = Privates::default();
     for member in &body.body {
-        let Some(PropertyKey::PrivateIdentifier(private)) = key_of(member) else {
+        let Some((PropertyKey::PrivateIdentifier(private), is_held)) = key_of(member) else {
             continue;
         };
         let name = private.name.as_str();
@@ -74,6 +90,7 @@ pub(super) fn open_privates<'a>(
                 name,
                 constant,
                 symbol,
+                is_held,
             });
         }
     }
@@ -137,7 +154,9 @@ impl<'a> Visit<'a> for Opener<'_, '_, '_> {
 
     fn visit_property_definition(&mut self, property: &PropertyDefinition<'a>) {
         walk::walk_property_definition(self, property);
-        self.declaration(property.span, &property.key);
+        if property.r#static {
+            self.declaration(property.span, &property.key);
+        }
     }
 
     fn visit_method_definition(&mut self, method: &MethodDefinition<'a>) {

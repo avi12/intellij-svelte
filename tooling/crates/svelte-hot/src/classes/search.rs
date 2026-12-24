@@ -1,7 +1,9 @@
-//! What the rewrite asks of a part of a class: whether it reaches for `super`, or returns.
+//! What the rewrite asks of a part of a class: whether it reaches for `super`, returns, or is only
+//! a value.
 
 use oxc::ast::ast::{
-    ArrowFunctionExpression, Expression, Function, ReturnStatement, Statement, Super,
+    ArrayExpressionElement, ArrowFunctionExpression, Expression, Function, ObjectPropertyKind,
+    ReturnStatement, Statement, Super,
 };
 use oxc::ast_visit::Visit;
 use oxc::syntax::scope::ScopeFlags;
@@ -53,4 +55,39 @@ pub(super) fn returns(statement: &Statement<'_>) -> bool {
     let mut found = Returns::default();
     found.visit_statement(statement);
     found.is_found
+}
+
+/// Whether making the value runs no code of the project's: a literal, a name, and what is made of
+/// those. A function counts inside a list or an object, and not on its own: a living instance is
+/// given the new one when its text changes, which the registry has to hear of.
+pub(super) fn is_inert(expression: &Expression<'_>) -> bool {
+    match expression {
+        Expression::ArrayExpression(list) => list.elements.iter().all(is_inert_element),
+        Expression::BinaryExpression(binary) => is_inert(&binary.left) && is_inert(&binary.right),
+        Expression::ObjectExpression(object) => object.properties.iter().all(is_inert_property),
+        Expression::TemplateLiteral(template) => template.expressions.iter().all(is_inert),
+        Expression::UnaryExpression(unary) => is_inert(&unary.argument),
+        Expression::Identifier(_) => true,
+        _ => expression.is_literal(),
+    }
+}
+
+/// Whether what an object or a list holds is only a value.
+fn is_inert_part(expression: &Expression<'_>) -> bool {
+    expression.is_function() || is_inert(expression)
+}
+
+fn is_inert_element(element: &ArrayExpressionElement<'_>) -> bool {
+    let is_hole = matches!(element, ArrayExpressionElement::Elision(_));
+    is_hole || element.as_expression().is_some_and(is_inert_part)
+}
+
+fn is_inert_property(property: &ObjectPropertyKind<'_>) -> bool {
+    match property {
+        ObjectPropertyKind::ObjectProperty(property) => {
+            property.key.static_name().is_some() && is_inert_part(&property.value)
+        }
+        ObjectPropertyKind::MethodProperty(method) => method.key.static_name().is_some(),
+        ObjectPropertyKind::SpreadProperty(_) => false,
+    }
 }

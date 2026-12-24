@@ -42,8 +42,12 @@ pub(super) struct Rewrite<'r, 's, 'a> {
 
 /// What a rewritten class adds to its module, outside the class itself.
 pub(super) struct Rewritten {
+    /// The class's key.
+    pub(super) key: String,
     /// The constants of its private names, which go first.
     pub(super) constants: String,
+    /// Whether it has private fields, which are kept beside the instance.
+    pub(super) is_holding: bool,
     /// The methods that run its units again, which go last.
     pub(super) again: Vec<String>,
 }
@@ -186,6 +190,7 @@ pub(super) fn rewrite_class(
     let key = format!("{id}#{name}");
     let privates = open_privates(edits, (name, &key), &class.body)?;
     let constants = privates.declarations();
+    let accessors = privates.accessors();
     let mut rewrite = Rewrite {
         edits,
         key,
@@ -201,14 +206,16 @@ pub(super) fn rewrite_class(
     wrap_fields(&mut rewrite, &class.body)?;
     let statics = literal(&statics_of(rewrite.edits, &rewrite.privates, class))?;
     let units = literal(&rewrite.units)?;
-    let key = literal(&rewrite.key)?;
+    let key_text = literal(&rewrite.key)?;
     let definition = format!(
-        ";static {{ {HELPER}.define(this, {key}, {{ units: {units}, statics: {statics} }}); }}"
+        ";{accessors}static {{ {HELPER}.define(this, {key_text}, {{ units: {units}, statics: {statics} }}); }}"
     );
     let closing_brace = class.body.span.end.saturating_sub(1);
     rewrite.edits.append_left(closing_brace, &definition);
     Ok(Rewritten {
+        key: rewrite.key,
         constants,
+        is_holding: !accessors.is_empty(),
         again: rewrite.again,
     })
 }

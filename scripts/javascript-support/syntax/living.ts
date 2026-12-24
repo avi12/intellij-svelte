@@ -82,6 +82,28 @@ export const LIVING_CLASSES: readonly LivingClass[] = [
         : `class Kept { read() { return "${word}"; } }`
   },
   {
+    title: "a class that freezes its instances",
+    text: word =>
+      `class Kept { #word; constructor() { Object.freeze(this); } read() { this.#word = "${word}"; return this.#word; } }`
+  },
+  {
+    title: "a subclass of one that freezes its instances, with a new private field",
+    text: word =>
+      `class Value { constructor() { Object.freeze(this); } } class Kept extends Value { ${word === EDITED_WORD ? '#added = "new";' : ""} read() { return ${word === EDITED_WORD ? "this.#added" : '"old"'}; } }`
+  },
+  {
+    title: "an instance a static field holds, with a new field",
+    text: word =>
+      `class Kept { static shared = new Kept(); ${word === EDITED_WORD ? 'added = "new";' : ""} read() { return ${word === EDITED_WORD ? "Kept.shared.added" : '"old"'}; } }`
+  },
+  {
+    title: "a new field that reads a `const` below a top-level `await`",
+    text: word =>
+      word === EDITED_WORD
+        ? `class Kept { added = later; read() { return this.added; } } await new Promise(resolve => setTimeout(resolve, 5)); const later = "new";`
+        : `class Kept { read() { return "${word}"; } }`
+  },
+  {
     title: "a constructor's statement",
     text: word => `class Kept { constructor() { this.word = "${word}"; } read() { return this.word; } }`,
     isStateKept: true

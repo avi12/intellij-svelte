@@ -5,69 +5,108 @@
 /** The names a disposal goes by: the common method, and the ones `using` and `await using` call. */
 const DISPOSERS = ["dispose", Symbol.dispose, Symbol.asyncDispose] as const;
 
-function holderOf({ instance, name }: { instance: object; name: PropertyKey }) {
-  let holder: object | null = instance;
-  while (holder && !Object.hasOwn(holder, name)) {
+type Method = (...parameters: unknown[]) => unknown;
+
+function isMethod(value: unknown): value is Method {
+  return typeof value === "function";
+}
+
+/** The method a chain of prototypes has under a name, and what holds it. A getter is left alone: reading it runs it. */
+function methodOf({ object, name }: { object: object; name: PropertyKey }) {
+  let holder: object | null = object;
+  while (holder) {
+    const descriptor = Reflect.getOwnPropertyDescriptor(holder, name);
+    if (descriptor) {
+      const method: unknown = descriptor.value;
+      return isMethod(method)
+        ? {
+            holder,
+            method,
+            descriptor
+          }
+        : undefined;
+    }
+
     holder = Reflect.getPrototypeOf(holder);
   }
 
-  return holder;
+  return undefined;
 }
 
 /**
  * Keeps track of which instances were disposed.
  *
- * @returns `watch`, which hears an instance's later calls of its disposal methods, and `has`, which says whether one
- *   was called.
+ * @returns `hear`, which has a class note what its disposal methods are called on, `watch`, which does so for an
+ *   instance whose disposal no class it knows holds, `written`, the function a method was before that, and `has`, which
+ *   says whether an instance was disposed.
  * @example
  *   const disposals = createDisposals();
- *   disposals.watch(instance);
+ *   disposals.hear(Panel.prototype);
  *   instance.dispose();
  *   disposals.has(instance); // true
  */
 export function createDisposals() {
   const disposed = new WeakSet<object>();
-  const heard = new WeakSet<object>();
+  /** The function each one that notes a disposal stands for. */
+  const written = new WeakMap<object, Method>();
 
-  function watchMethod({ instance, name }: { instance: object; name: PropertyKey }) {
-    const holder = holderOf({
-      instance,
+  /** Has `object` note what its method is called on, `instance` when it is called on nothing. */
+  function note({ object, name, instance }: { object: object; name: PropertyKey; instance?: object }) {
+    const found = methodOf({
+      object,
       name
     });
-    // A getter is left alone: reading it here could do anything
-    const method: unknown = holder && Reflect.getOwnPropertyDescriptor(holder, name)?.value;
-    if (typeof method !== "function" || heard.has(method)) {
+    if (!found || written.has(found.method)) {
       return;
     }
 
-    const isOwn = holder === instance;
+    const { holder, method, descriptor } = found;
+    const isOwn = holder === object;
 
-    function listened(this: object, ...parameters: unknown[]) {
-      disposed.add(instance);
-      // Looked up at each call: a later version of the class hands its prototype a new method
-      const prototype = Reflect.getPrototypeOf(instance);
-      const latest: unknown = isOwn || !prototype ? method : Reflect.get(prototype, name);
-      return typeof latest === "function" ? Reflect.apply(latest, this, parameters) : undefined;
+    function noted(this: unknown, ...parameters: unknown[]) {
+      const target = instance ?? this;
+      if (typeof target === "object" && target !== null) {
+        disposed.add(target);
+      }
+
+      // An inherited one is looked up at each call: a later version of its class hands the prototype a new method
+      const inherited: unknown = isOwn ? method : Reflect.get(Reflect.getPrototypeOf(object) ?? holder, name);
+      return isMethod(inherited) ? Reflect.apply(inherited, this, parameters) : undefined;
     }
 
-    heard.add(listened);
-    Reflect.defineProperty(instance, name, {
+    Object.defineProperty(noted, "name", {
+      configurable: true,
+      value: method.name
+    });
+    written.set(noted, method);
+    // A frozen instance refuses it, which is no error of the code that made it
+    Reflect.defineProperty(object, name, {
       configurable: true,
       writable: true,
-      enumerable: false,
-      value: listened
+      enumerable: isOwn && descriptor.enumerable === true,
+      value: noted
     });
   }
 
   return {
-    watch(instance: object) {
+    hear(prototype: object) {
       for (const name of DISPOSERS) {
-        watchMethod({
-          instance,
+        note({
+          object: prototype,
           name
         });
       }
     },
+    watch(instance: object) {
+      for (const name of DISPOSERS) {
+        note({
+          object: instance,
+          name,
+          instance
+        });
+      }
+    },
+    written: (value: unknown) => (isMethod(value) ? (written.get(value) ?? value) : undefined),
     has: (instance: object) => disposed.has(instance)
   };
 }

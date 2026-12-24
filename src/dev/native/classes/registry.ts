@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { errorText } from "#src/lib/errors.js";
 
+import { HELD_KEY } from "./contract.ts";
 import { createDisposals } from "./disposal.ts";
 import { register, type Registrations } from "./registrations.ts";
 
@@ -35,6 +36,8 @@ interface Known {
   versions: Constructor[];
   shape: Shape;
   instances: Set<WeakRef<object>>;
+  /** What each instance ran of the class's setup. */
+  setups: WeakMap<object, Setup>;
 }
 
 const KEPT_STATICS: ReadonlySet<PropertyKey> = new Set(["length", "name", "prototype", Symbol.hasInstance]);
@@ -90,18 +93,38 @@ function takeStatics({
   });
 }
 
-/** Gives an instance a copy of the members it has now, before its class takes new ones. */
+/** Gives an instance a copy of the members it has now, those of its subclass too, before its class takes new ones. */
 function keepAsMade({ instance, versions }: { instance: object; versions: readonly Constructor[] }) {
-  const prototype: object | null = Reflect.getPrototypeOf(instance);
-  // A subclass's instance has the subclass's members, which this version does not replace
-  if (!prototype || !versions.some(each => each.prototype === prototype)) {
-    return;
+  const chain: object[] = [];
+  let prototype = Reflect.getPrototypeOf(instance);
+  while (prototype) {
+    chain.push(prototype);
+    const parent = Reflect.getPrototypeOf(prototype);
+    if (versions.some(each => each.prototype === prototype)) {
+      let kept = parent;
+      for (const each of chain.toReversed()) {
+        kept = Object.create(kept, Object.getOwnPropertyDescriptors(each));
+      }
+
+      Reflect.setPrototypeOf(instance, kept);
+      return;
+    }
+
+    prototype = parent;
+  }
+}
+
+const recordSchema = z.custom<(owner: object) => object>(value => typeof value === "function").optional();
+
+/** Whether an instance holds a value under a name: a private one's is in the record beside it, as the rewrite has it. */
+function isHolding({ instance, name }: { instance: object; name: string }) {
+  const property = propertyOf(name);
+  if (typeof property === "string") {
+    return Reflect.has(instance, property);
   }
 
-  Reflect.setPrototypeOf(
-    instance,
-    Object.create(Reflect.getPrototypeOf(prototype), Object.getOwnPropertyDescriptors(prototype))
-  );
+  const recordOf = recordSchema.parse(Reflect.get(globalThis, Symbol.for(HELD_KEY)));
+  return Object.hasOwn(instance, property) || (recordOf !== undefined && Object.hasOwn(recordOf(instance), property));
 }
 
 /** `instanceof` the newest version holds for an instance of any version. */
@@ -127,17 +150,11 @@ function isRegistered(ran: Ran) {
   return ran.undos.some(each => each.isHolding?.() ?? true);
 }
 
-/** The function an instance holds under a name, if it holds one. */
-function functionIn({ instance, name }: { instance: object; name: string | null }) {
-  const value: unknown = name === null ? undefined : Reflect.get(instance, propertyOf(name));
-  return typeof value === "function" ? value : undefined;
-}
-
 /**
  * The registry of a development run's classes.
  *
  * @param options - What hears of a part of a setup that threw in a living instance, and when the instances are
- *   brought up to date: after the new module has run, since the setup may read what it declares below the class.
+ *   brought up to date once the new module has run to its end: its setup may read what it declares below the class.
  * @returns What the rewritten modules call.
  * @example
  *   Reflect.set(globalThis, Symbol.for(CLASSES_KEY), createClassRegistry());
@@ -150,22 +167,47 @@ export function createClassRegistry({
   later?: (task: () => void) => void;
 } = {}) {
   const classes = new Map<string, Known>();
-  const setups = new WeakMap<object, Map<string, Setup>>();
   const disposals = createDisposals();
+  /** By class, what brings its living instances up to date, until the module that declares it has run. */
+  const updates = new Map<string, () => void>();
   // An instance nothing keeps is forgotten: a class may make thousands before it is edited, or never be
   const collected = new FinalizationRegistry<{
     instances: Known["instances"];
     reference: WeakRef<object>;
   }>(({ instances, reference }) => instances.delete(reference));
 
-  function setupOf({ instance, key }: { instance: object; key: string }) {
-    const byClass = setups.get(instance) ?? new Map<string, Setup>();
-    setups.set(instance, byClass);
-    const setup = byClass.get(key) ?? {
-      parameters: [],
-      ran: new Map<string, Ran>()
+  /** A class as it is known, also before it is defined: a static field may hold an instance of it. */
+  function knownOf(key: string) {
+    const known = classes.get(key) ?? {
+      versions: [],
+      shape: {
+        units: [],
+        statics: []
+      },
+      instances: new Set(),
+      setups: new WeakMap()
     };
-    byClass.set(key, setup);
+    classes.set(key, known);
+    return known;
+  }
+
+  /** The function an instance holds under a name, if it holds one. */
+  function functionIn({ instance, name }: { instance: object; name: string | null }) {
+    return name === null ? undefined : disposals.written(Reflect.get(instance, propertyOf(name)));
+  }
+
+  function setupOf({ instance, key }: { instance: object; key: string }) {
+    const { setups } = knownOf(key);
+    const known = setups.get(instance);
+    if (known) {
+      return known;
+    }
+
+    const setup: Setup = {
+      parameters: [],
+      ran: new Map()
+    };
+    setups.set(instance, setup);
     return setup;
   }
 
@@ -250,7 +292,14 @@ export function createClassRegistry({
       }
 
       // A value the instance holds stays, unless what made it was just taken away
-      const isHeld = !earlier && name !== null && !undone.has(name) && Reflect.has(instance, propertyOf(name));
+      const isHeld =
+        !earlier &&
+        name !== null &&
+        !undone.has(name) &&
+        isHolding({
+          instance,
+          name
+        });
       if (isHeld) {
         setup.ran.set(hash, {
           name,
@@ -279,13 +328,12 @@ export function createClassRegistry({
 
   return {
     define(latest: Constructor, key: string, shape: Shape) {
-      const known = classes.get(key);
-      if (!known) {
-        classes.set(key, {
-          versions: [latest],
-          shape,
-          instances: new Set()
-        });
+      disposals.hear(latest.prototype);
+      const known = knownOf(key);
+      const isFirst = known.versions.length === 0;
+      if (isFirst) {
+        known.versions.push(latest);
+        known.shape = shape;
         return;
       }
 
@@ -326,8 +374,10 @@ export function createClassRegistry({
         versions: known.versions,
         latest
       });
-      later(() => {
-        for (const reference of known.instances) {
+      // Not the ones the new module makes from here on, which run its setup
+      const living = [...known.instances];
+      updates.set(key, () => {
+        for (const reference of living) {
           const instance = reference.deref();
           if (!instance || disposals.has(instance)) {
             known.instances.delete(reference);
@@ -345,21 +395,29 @@ export function createClassRegistry({
         }
       });
     },
+    /** A module ran to its end, so what the setup of its classes reads is there. */
+    ran(keys: readonly string[]) {
+      for (const key of keys) {
+        const update = updates.get(key);
+        updates.delete(key);
+
+        if (update) {
+          later(update);
+        }
+      }
+    },
     made(instance: object, key: string, parameters: ArrayLike<unknown>) {
       setupOf({
         instance,
         key
       }).parameters = parameters;
-      const instances = classes.get(key)?.instances;
-      if (instances) {
-        const reference = new WeakRef(instance);
-        instances.add(reference);
-        collected.register(instance, {
-          instances,
-          reference
-        });
-      }
-
+      const { instances } = knownOf(key);
+      const reference = new WeakRef(instance);
+      instances.add(reference);
+      collected.register(instance, {
+        instances,
+        reference
+      });
       disposals.watch(instance);
     },
     run(...[instance, key, hash, name, task]: [object, string, string, string | null, () => void]) {
@@ -373,6 +431,8 @@ export function createClassRegistry({
         name,
         task
       });
+      // A disposal method the constructor gives its instance
+      disposals.watch(instance);
     },
     field(...[instance, key, hash, name, task]: [object, string, string, string | null, () => unknown]) {
       let value: unknown;

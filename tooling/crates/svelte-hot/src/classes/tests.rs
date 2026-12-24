@@ -3,7 +3,7 @@ use oxc::allocator::Allocator;
 use oxc::parser::Parser;
 use oxc::span::SourceType;
 
-use crate::classes::{finish_module, reachable_classes, CLASSES_KEY};
+use crate::classes::{finish_module, reachable_classes, CLASSES_KEY, HELD_KEY};
 
 const MODULE_ID: &str = "file:///C:/todo/watcher.ts";
 
@@ -24,13 +24,17 @@ fn assert_has(code: &str, parts: &[&str]) {
 
 #[test]
 fn private_names_become_symbols_in_declarations_and_uses() {
-    let code =
-        rewritten("export class A { #a = 1\n #m() { return #a in this && this?.#a + this.#a } }");
+    let code = rewritten(
+        "export class A { #a = go()\n static #s = 1\n #m() { return #a in this && this?.#a + this.#a + A.#s } }",
+    );
     assert_has(
         &code,
         &[
             r#"const $$private$A$a = Symbol.for("file:///C:/todo/watcher.ts#A#a");"#,
-            ";[$$private$A$a] = $$classes.field(this, ",
+            "#a = void (this[$$private$A$a] = $$classes.field(this, ",
+            "get [$$private$A$a]() { return $$held(this)[$$private$A$a]; }",
+            "set [$$private$A$a]($$value) { $$held(this)[$$private$A$a] = $$value; }",
+            "static [$$private$A$s] = 1",
             r##""#Symbol.for(\"file:///C:/todo/watcher.ts#A#a\")""##,
             ";[$$private$A$m]()",
             "$$private$A$a in this",
@@ -70,6 +74,8 @@ fn each_statement_after_super_is_a_unit_that_can_run_again() {
             "] = function (a, ...b) {\nconst c = 1; use(c)\n};",
             // The same text twice is two units
             r#"-1","a"]"#,
+            // Last, once what the statements read has run too
+            "\n$$classes.ran?.([\"file:///C:/todo/watcher.ts#A\"]);",
         ],
     );
 }
@@ -163,6 +169,7 @@ fn a_served_module_is_keyed_by_its_file_url() {
 fn the_registry_is_found_where_the_runtime_puts_it() {
     let contract = include_str!("../../../../../src/dev/native/classes/contract.ts");
     assert_has(contract, &[&format!("CLASSES_KEY = \"{CLASSES_KEY}\"")]);
+    assert_has(contract, &[&format!("HELD_KEY = \"{HELD_KEY}\"")]);
 }
 
 #[test]
@@ -213,7 +220,56 @@ fn a_static_field_follows_the_static_block_that_names_it() {
 }
 
 #[test]
-fn a_class_that_locks_its_instances_keeps_its_private_fields() {
-    let source = "class Point { #far; constructor() { Object.freeze(this); } far() { return (this.#far ??= 1); } }";
-    assert!(reachable_classes(source, "m").is_none());
+fn a_class_with_no_private_field_keeps_nothing_beside_its_instances() {
+    let code = rewritten("class A { static #count = 0; #go() {} a = 1; }");
+    assert!(!code.contains("$$held"), "{code}");
+}
+
+#[test]
+fn a_function_keeps_the_name_of_its_field() {
+    let code =
+        rewritten("class A { go = () => 1; #own = function () {}; named = function a() {} }");
+    assert_has(
+        &code,
+        &[
+            r#"() => (({["go"]:() => 1})["go"]))"#,
+            r##"() => (({["#own"]:function () {}})["#own"]))"##,
+            "() => (function a() {}))",
+            r#"this.go = ({["go"]:() => 1})["go"];"#,
+        ],
+    );
+}
+
+#[test]
+fn what_is_only_a_value_runs_under_no_mark() {
+    let values = [
+        "1",
+        "`a`",
+        "-1",
+        "60 * 1000",
+        "limit",
+        "[]",
+        "[1, , () => go()]",
+        "{ a: 1, b() {} }",
+    ];
+    for value in values {
+        let code = rewritten(&format!("class A {{ a = {value}; }}"));
+        assert!(!code.contains("$$classes.field("), "{code}");
+        assert_has(&code, &[&format!("\nthis.a = {value};\n")]);
+    }
+    let made = [
+        "go()",
+        "new Map()",
+        "() => 1",
+        "this.b",
+        "[...all]",
+        "{ [go()]: 1 }",
+        "{ a: go() }",
+        "{ ...all }",
+        "`${go()}`",
+    ];
+    for value in made {
+        let code = rewritten(&format!("class A {{ a = {value}; }}"));
+        assert_has(&code, &["a = $$classes.field("]);
+    }
 }

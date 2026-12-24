@@ -1,10 +1,11 @@
 //! Makes the classes of a module ones an edit can reach in living instances (the runtime's half is
 //! `src/dev/native/classes/registry.ts`):
 //! - a private name becomes a symbol of the module and class, so a later version's method reads an
-//!   earlier instance
+//!   earlier instance; what a private field holds is kept beside the instance, which shows nothing
+//!   of it and may be frozen
 //! - each field initializer and constructor statement runs under its own mark, and is also a method
 //!   that runs it again
-//! - the class says what it is made of as it is defined
+//! - the class says what it is made of as it is defined, and the module that it ran to its end
 //!
 //! Nothing adds a line before the module's last one, which keeps its source map true.
 
@@ -19,7 +20,7 @@ use oxc::span::SourceType;
 use url::Url;
 
 use crate::classes::edits::Edits;
-use crate::classes::literal::symbol_of;
+use crate::classes::literal::{literal, symbol_of};
 use crate::classes::rewrite::{rewrite_class, Rewritten};
 
 mod constructor;
@@ -39,8 +40,12 @@ const HELPER: &str = "$$classes";
 const CLASSES_KEY: &str = "svelte-hot.classes";
 const SOURCE_MAP_COMMENT: &str = "\n//# sourceMappingURL=";
 
-/// The calls that lock an object, as a class writes them for its own instances.
-const LOCKS: [&str; 3] = ["freeze(this", "seal(this", "preventExtensions(this"];
+/// The name a rewritten module knows the private fields of every instance by.
+const HELD: &str = "$$held";
+/// Where they are: `HELD_KEY` of `src/dev/native/classes/contract.ts`. The first module makes it.
+const HELD_KEY: &str = "svelte-hot.held";
+/// What gives an object the record of its private fields.
+const RECORDS: &str = "((records) => (owner) => { let held = records.get(owner); if (!held) records.set(owner, held = {}); return held; })(new WeakMap())";
 
 /// A class a module declares at its top, with the name it is known by.
 struct Declared<'b, 'a> {
@@ -95,26 +100,30 @@ fn classes_of<'b, 'a>(body: &'b [Statement<'a>]) -> Vec<Declared<'b, 'a>> {
     found
 }
 
-/// Whether a class makes its own instances take no new property. A private field is no property, so
-/// it can still be written there, but the symbol it would become could not.
-fn locks_itself(source: &str, class: &Class<'_>) -> bool {
-    let start = usize::try_from(class.span.start).unwrap_or_default();
-    let end = usize::try_from(class.span.end).unwrap_or_default();
-    let text = source.get(start..end).unwrap_or_default();
-    LOCKS.iter().any(|lock| text.contains(lock))
-}
-
 /// The whole module around its rewritten classes. The map's comment has to stay last.
 fn assemble(source: &str, edits: &Edits<'_>, classes: &[Rewritten]) -> serde_json::Result<String> {
     let registry = symbol_of(CLASSES_KEY)?;
     let constants: String = classes.iter().map(|each| each.constants.as_str()).collect();
+    let is_holding = classes.iter().any(|each| each.is_holding);
+    let held = if is_holding {
+        format!(
+            "const {HELD} = globalThis[{}] ??= {RECORDS};",
+            symbol_of(HELD_KEY)?
+        )
+    } else {
+        String::new()
+    };
     let code = format!(
-        "const {HELPER} = globalThis[{registry}];{constants}{}",
+        "const {HELPER} = globalThis[{registry}];{held}{constants}{}",
         edits.finish()
     );
+    let keys: Vec<&str> = classes.iter().map(|each| each.key.as_str()).collect();
+    // A runtime that started before it heard of this brings its instances up to date at `define`
+    let ran = format!("{HELPER}.ran?.({});", literal(&keys)?);
     let methods: Vec<&str> = classes
         .iter()
         .flat_map(|each| each.again.iter().map(String::as_str))
+        .chain([ran.as_str()])
         .collect();
     let methods = methods.join("\n");
     let map = source
@@ -146,8 +155,7 @@ pub fn reachable_classes(source: &str, id: &str) -> Option<String> {
     if is_broken {
         return None;
     }
-    let mut classes = classes_of(&parsed.program.body);
-    classes.retain(|found| !locks_itself(source, found.class));
+    let classes = classes_of(&parsed.program.body);
     if classes.is_empty() {
         return None;
     }

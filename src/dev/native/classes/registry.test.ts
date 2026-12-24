@@ -221,6 +221,66 @@ export class Kept {
     assert.equal(spent.read(), "old");
   });
 
+  it("hears of a disposal wherever the method is, and runs the newest one", async () => {
+    interface Host {
+      dispose: () => string;
+      starts: number;
+    }
+
+    function code({ word, step }: { word: string; step: number }) {
+      const held = `starts = 0; begin() { this.starts += ${step}; }`;
+      return `
+      class Parent { release() { return "${word}"; } dispose() { return this.release(); } }
+      export class Child extends Parent { ${held} constructor() { super(); this.begin(${step}); } }
+      export class Field { ${held} dispose = () => "${word}"; constructor() { this.begin(${step}); } }
+      export class Assigned {
+        ${held}
+        constructor() { this.begin(${step}); this.dispose = () => "${word}"; }
+      }
+      export class Frozen extends Parent { constructor() { super(); Object.freeze(this); } get starts() { return 1; } }`;
+    }
+
+    type Hosts = Exported<"Child" | "Field" | "Assigned" | "Frozen", Host>;
+    const first = await version<Hosts>({
+      id: "disposed",
+      code: code({
+        word: "old",
+        step: 1
+      })
+    });
+    const classes = [first.Child, first.Field, first.Assigned, first.Frozen];
+    const spent = classes.map(each => new each());
+    const living = classes.map(each => new each());
+    for (const each of spent) {
+      assert.equal(each.dispose(), "old");
+    }
+
+    await version<Hosts>({
+      id: "disposed",
+      code: code({
+        word: "new",
+        step: 10
+      })
+    });
+
+    assert.deepEqual(
+      spent.map(({ starts }) => starts),
+      [1, 1, 1, 1]
+    );
+    assert.deepEqual(
+      living.map(({ starts }) => starts),
+      [11, 11, 11, 1]
+    );
+    assert.deepEqual(
+      living.map(each => each.dispose()),
+      ["new", "new", "new", "new"]
+    );
+    assert.deepEqual(
+      living.map(each => Object.hasOwn(each, "dispose")),
+      [false, true, true, false]
+    );
+  });
+
   it("starts a setup's timer again, once", async () => {
     const restore = trackTimers(() => undefined);
     function code(step: number) {

@@ -1,10 +1,11 @@
 //! Each field initializer runs under its own mark.
 
+use hot_core::name_around;
 use oxc::ast::ast::{ClassBody, ClassElement, PropertyDefinition, PropertyKey};
-use oxc::span::GetSpan;
+use oxc::span::{GetSpan, Span};
 
 use crate::classes::rewrite::Rewrite;
-use crate::classes::search::expression_uses_super;
+use crate::classes::search::{expression_uses_super, is_inert};
 use crate::classes::HELPER;
 
 /// How a field is written to again, and the name its unit says it sets.
@@ -59,7 +60,22 @@ fn made_again(
     format!("const {COMPUTED_KEY} = {key};\nif (!({COMPUTED_KEY} in this)) {assignment}")
 }
 
-/// Marks the initializers of the instance fields.
+/// What the language calls the function a field is given, where the text says the field's name.
+fn function_name(property: &PropertyDefinition<'_>) -> Option<String> {
+    match &property.key {
+        PropertyKey::PrivateIdentifier(private) => Some(format!("#{}", private.name)),
+        key => key.static_name().as_ref()?.as_str().map(str::to_owned),
+    }
+}
+
+/// Puts text around what is at `span`, outside of what is around it already.
+fn surround(rewrite: &mut Rewrite<'_, '_, '_>, span: Span, before: &str, after: &str) {
+    rewrite.edits.prepend_right(span.start, before);
+    rewrite.edits.append_left(span.end, after);
+}
+
+/// Marks the initializers of the instance fields. One that is only a value is made again like any
+/// other but runs under no mark: it registers nothing, and a class may make thousands of instances.
 pub(super) fn wrap_fields(
     rewrite: &mut Rewrite<'_, '_, '_>,
     body: &ClassBody<'_>,
@@ -74,16 +90,25 @@ pub(super) fn wrap_fields(
         let Some(target) = target_of(rewrite, property) else {
             continue;
         };
-        if expression_uses_super(value) {
-            continue;
-        }
         let span = value.span();
-        let text = rewrite.edits.original(property.span);
-        let again = made_again(rewrite, property, &target, &rewrite.edits.slice(span));
-        let mark = rewrite.add_unit(text, target.name, &again)?;
-        let open = format!("{HELPER}.field(this, {mark}, () => (");
-        rewrite.edits.prepend_right(span.start, &open);
-        rewrite.edits.append_left(span.end, "))");
+        let held = matches!(property.key, PropertyKey::PrivateIdentifier(_))
+            .then(|| format!("void ({} = ", target.access));
+        if !expression_uses_super(value) {
+            if let Some(name) = function_name(property) {
+                let (before, after) = name_around(value, &name);
+                surround(rewrite, span, &before, &after);
+            }
+            let text = rewrite.edits.original(property.span);
+            let again = made_again(rewrite, property, &target, &rewrite.edits.slice(span));
+            let mark = rewrite.add_unit(text, target.name, &again)?;
+            if !is_inert(value) {
+                let open = format!("{HELPER}.field(this, {mark}, () => (");
+                surround(rewrite, span, &open, "))");
+            }
+        }
+        if let Some(open) = held {
+            surround(rewrite, span, &open, ")");
+        }
     }
     Ok(())
 }

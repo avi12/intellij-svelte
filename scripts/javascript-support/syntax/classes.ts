@@ -52,6 +52,46 @@ return [made.plain, made["quoted name"], made[label], made[4], "empty" in made, 
     expected: [1, 2, 3, 4, true, 5, "outer", 13]
   },
   {
+    title: "Class fields that use an import, `import()` or `import.meta`",
+    top: `import { one } from "./parts/values.ts";
+class Loader {
+  first = one;
+  page = import.meta.url.slice(0, 5);
+  load = async () => {
+    const { one: loaded } = await import("./parts/values.ts");
+    return loaded;
+  };
+}`,
+    body: `const loader = new Loader();
+return [loader.first, loader.page, await loader.load(), loader.load.name];`,
+    expected: [1, "file:", 1, "load"]
+  },
+  {
+    title: "Private fields of a frozen instance, and what lists an instance",
+    top: `class Value {
+  constructor() {
+    Object.freeze(this);
+  }
+}
+class Money extends Value {
+  #cents = 2;
+  #spend = () => --this.#cents;
+  spend() {
+    return this.#spend();
+  }
+}
+class Purse {
+  label = "purse";
+  #cents = 5;
+  total() {
+    return this.#cents;
+  }
+}`,
+    body: `const purse = new Purse();
+return [new Money().spend(), purse.total(), Reflect.ownKeys(purse), { ...purse }];`,
+    expected: [1, 5, ["label"], { label: "purse" }]
+  },
+  {
     title: "Private methods, getters and setters, their static forms too",
     proposals: [CLASS_FIELDS],
     top: `class Account {
