@@ -32,7 +32,8 @@ internal data class FlowStyle(
   val float: FlowSide? = null,
   val clear: FlowSide? = null,
   /** `column-span: all`: it runs across every column, and the ones before and after it are filled apart. */
-  val isAcrossColumns: Boolean = false
+  val isAcrossColumns: Boolean = false,
+  val shape: FloatShape? = null
 ) {
   companion object {
     fun parse(json: JsonValue): FlowStyle {
@@ -43,7 +44,8 @@ internal data class FlowStyle(
       return FlowStyle(
         float = side(StyleKey.FLOAT)?.takeUnless { it == FlowSide.BOTH },
         clear = side(StyleKey.CLEAR),
-        isAcrossColumns = json.member(StyleKey.COLUMN_SPAN).stringOrNull() == "all"
+        isAcrossColumns = json.member(StyleKey.COLUMN_SPAN).stringOrNull() == "all",
+        shape = FloatShape.parse(json)
       )
     }
   }

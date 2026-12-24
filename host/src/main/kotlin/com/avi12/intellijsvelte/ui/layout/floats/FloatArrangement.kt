@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.layout.floats
 
 import com.avi12.intellijsvelte.ui.layout.Arrangement
 import com.avi12.intellijsvelte.ui.layout.LayoutItem
+import com.avi12.intellijsvelte.ui.layout.Measures
 import com.avi12.intellijsvelte.ui.layout.rowGapIn
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.columns.FlowSide
@@ -15,6 +16,7 @@ import java.awt.Rectangle
 internal class FloatArrangement(
   panel: Style,
   private val items: List<LayoutItem>,
+  private val measures: Measures,
   private val alone: (LayoutItem) -> Arrangement
 ) : Arrangement {
   private val isRightToLeft = panel.box.isRightToLeft
@@ -94,6 +96,7 @@ internal class FloatArrangement(
           room
         ).coerceAtLeast(minOf(child.leastAt(null).width, room))
       }
+    val outline = flowStyle.shape?.let { FloatOutlines(items[index], it, room, measures) }
     return FloatedBox(
       floats =
         side?.let {
@@ -105,7 +108,8 @@ internal class FloatArrangement(
       clears = sidesOf(flowStyle.clear),
       width = width,
       least = child.leastAt(null).width,
-      heightAt = { child.sizeAt(it).height }
+      heightAt = { child.sizeAt(it).height },
+      outlineAt = { size -> outline?.of(size) }
     )
   }
 

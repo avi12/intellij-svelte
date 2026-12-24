@@ -57,5 +57,5 @@ private fun blockOf(
   if (!hasFloats) {
     return FlexArrangement(panel, items, measures)
   }
-  return FloatArrangement(panel, items) { FlexArrangement(panel, listOf(it), measures) }
+  return FloatArrangement(panel, items, measures) { FlexArrangement(panel, listOf(it), measures) }
 }
