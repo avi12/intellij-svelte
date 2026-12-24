@@ -2,11 +2,8 @@ import type { CssCustomProperty } from "#src/css/custom-properties/custom-proper
 import { cssVarFit, VarFit } from "#src/css/custom-properties/fit.js";
 import { customPropertyPage } from "#src/css/custom-properties/page.js";
 import { customPropertyPicture } from "#src/css/custom-properties/picture.js";
-import { varSite } from "#src/css/custom-properties/references.js";
-import { cssValueSite } from "#src/css/previews/context.js";
+import { varNameSite } from "#src/css/custom-properties/references.js";
 import type { CompletionItem } from "#src/protocol/areas/language/completion/completion.js";
-
-const OPEN_VAR = /\bvar\(\s*$/u;
 
 // The order of the rows: a property that fits first, one of unknown type last; one that does not fit is not offered
 const PRIORITY: Readonly<Record<VarFit, number | undefined>> = {
@@ -44,21 +41,16 @@ export function cssVarCompletion({
   offset: number;
   properties: readonly CssCustomProperty[];
 }) {
-  const site = cssValueSite({
+  const site = varNameSite({
     text,
     path,
     offset
   });
-  const open = site === undefined ? undefined : OPEN_VAR.exec(text.slice(site.valueStart, site.replaceStart));
-  if (site === undefined || open === null || open === undefined) {
+  if (site === undefined) {
     return [];
   }
 
-  const { property } = varSite({
-    text,
-    path,
-    offset: site.valueStart + open.index
-  }) ?? { property: undefined };
+  const { property } = site;
   return properties.flatMap(defined => {
     const priority =
       PRIORITY[

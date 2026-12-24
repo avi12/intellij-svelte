@@ -2,37 +2,36 @@ import type { CssCustomProperty } from "#src/css/custom-properties/custom-proper
 import { cssVarFit } from "#src/css/custom-properties/fit.js";
 import { customPropertyPicture } from "#src/css/custom-properties/picture.js";
 import { cssValueSite } from "#src/css/previews/context.js";
-
-const VAR_CALL = /\bvar\(\s*(?<name>--[\w-]*)/gu;
-const PARENTHESIS = /(?<name>[\w-]*)\(|\)/gu;
-const VAR = "var";
+import { cssStatements } from "#src/css/previews/syntax/declarations.js";
+import { varCallsIn } from "#src/css/previews/syntax/var-calls.js";
 
 /**
- * The property a `var()` that opens at `offset` is a value of: the declaration's, while the `var()` sits in the value
- * itself or in another `var()`'s fallback; undefined inside any other function, whose arguments take their own types.
- * No answer at all outside a declaration's value in style.
+ * The `var()` whose name the caret is in, with the property it is a value of: the declaration's, while the `var()`
+ * sits in the value itself, in another `var()`'s fallback or in a branch of `if()`; undefined inside any other
+ * function, whose arguments take their own types. No answer at all outside the name of a `var()` in style.
  */
-export function varSite({ text, path, offset }: { text: string; path: string; offset: number }) {
+export function varNameSite({ text, path, offset }: { text: string; path: string; offset: number }) {
   const site = cssValueSite({
     text,
     path,
     offset
   });
-  if (site === undefined) {
-    return undefined;
-  }
-
-  const open: string[] = [];
-  for (const match of text.slice(site.valueStart, offset).matchAll(PARENTHESIS)) {
-    const name = match.groups?.["name"];
-    if (name === undefined) {
-      open.pop();
-    } else {
-      open.push(name.toLowerCase());
-    }
-  }
-
-  return { property: open.every(name => name === VAR) ? site.property : undefined };
+  const call =
+    site === undefined
+      ? undefined
+      : varCallsIn({
+          text,
+          start: site.valueStart,
+          end: offset
+        }).findLast(({ isClosed }) => !isClosed);
+  const isInName =
+    site !== undefined && call !== undefined && text.slice(call.nameFrom, site.replaceStart).trim() === "";
+  return isInName
+    ? {
+        ...site,
+        property: call.isWholeValue ? site.property : undefined
+      }
+    : undefined;
 }
 
 /**
@@ -64,36 +63,43 @@ export function cssVarReferences({
   properties: readonly CssCustomProperty[];
 }) {
   const byName = new Map(properties.map(property => [property.name, property]));
-  return [...text.matchAll(VAR_CALL)].flatMap(match => {
-    const name = match.groups?.["name"] ?? "";
-    const site = varSite({
+  const calls = cssStatements({
+    text,
+    path
+  }).flatMap(({ property, valueFrom, valueEnd }) =>
+    varCallsIn({
       text,
-      path,
-      offset: match.index
-    });
-    if (site === undefined) {
+      start: valueFrom,
+      end: valueEnd
+    }).map(call => ({
+      ...call,
+      property: call.isWholeValue ? property : undefined
+    }))
+  );
+  return calls.flatMap(({ callStart, name: token, property }) => {
+    if (token === undefined) {
       return [];
     }
 
-    const start = match.index + match[0].length - name.length;
+    const { text: name, start, end } = token;
     const defined = byName.get(name);
     return [
       {
-        callStart: match.index,
+        callStart,
         start,
-        end: start + name.length,
+        end,
         name,
-        property: site.property,
+        property,
         defined,
         fit: cssVarFit({
-          property: site.property,
+          property,
           syntax: defined?.syntax
         }),
         picture:
           defined === undefined
             ? undefined
             : customPropertyPicture({
-                property: site.property ?? name,
+                property: property ?? name,
                 defined
               })
       }

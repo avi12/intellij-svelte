@@ -1,10 +1,12 @@
 import { dirname, isAbsolute, resolve } from "node:path";
 
-import { isInStyle } from "#src/css/previews/context.js";
+import { cssDeclarations } from "#src/css/previews/syntax/declarations.js";
+import { functionsOf, partsOf } from "#src/css/previews/syntax/split.js";
 
-const CURSOR_PROPERTY = /(?<![\w-])cursor\s*:/giu;
-const URL_ITEM =
-  /^\s*url\(\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^)\s]*))\s*\)\s*(?:(?<hotX>-?[\d.]+)\s+(?<hotY>-?[\d.]+))?\s*$/iu;
+const CURSOR_PROPERTY = "cursor";
+const URL_FUNCTION = "url";
+const QUOTED = /^(?<quote>["'])(?<path>[^]*)\k<quote>$/u;
+const HOTSPOT = /^\s*(?<hotX>-?[\d.]+)\s+(?<hotY>-?[\d.]+)\s*$/u;
 const SCHEME = /^[a-z][a-z\d+.-]+:/iu;
 const QUERY = /[?#].*$/u;
 
@@ -27,103 +29,61 @@ interface CursorUrl {
   fallback: string | undefined;
 }
 
-const OPEN = "(";
-const CLOSE = ")";
-const END_CHARACTERS = new Set([";", "}", '"', "'"]);
-
-function depthChange(character: string | undefined) {
-  if (character === OPEN) {
-    return 1;
+// One item of the value, when it is a `url()` and the numbers of its hotspot at most; its places are in the item
+function urlOf(item: string) {
+  const [call] = functionsOf(item);
+  const isUrl = call?.name === URL_FUNCTION && call.start === 0;
+  if (!isUrl) {
+    return undefined;
   }
 
-  return character === CLOSE ? -1 : 0;
-}
-
-function valueEnd({ text, from }: { text: string; from: number }) {
-  let depth = 0;
-  for (let index = from; index < text.length; index++) {
-    const character = text[index] ?? "";
-    depth += depthChange(character);
-    const isEnd = depth <= 0 && END_CHARACTERS.has(character);
-    const isOver = isEnd || depth < 0;
-    if (isOver) {
-      return index;
-    }
-  }
-  return text.length;
-}
-
-function itemsOf(value: string) {
-  const items: {
-    text: string;
-    start: number;
-  }[] = [];
-  let depth = 0;
-  let start = 0;
-  for (const [index, character] of Array.from(value).entries()) {
-    depth += depthChange(character);
-
-    if (character === "," && depth === 0) {
-      items.push({
-        text: value.slice(start, index),
-        start
-      });
-      start = index + 1;
-    }
-  }
-  items.push({
-    text: value.slice(start),
-    start
-  });
-  return items;
+  const after = item.slice(call.end);
+  const { hotX, hotY } = HOTSPOT.exec(after)?.groups ?? {};
+  const isUrlAlone = hotX !== undefined || after.trim() === "";
+  const written = call.args.trim();
+  const path = QUOTED.exec(written)?.groups?.["path"] ?? written;
+  return isUrlAlone
+    ? {
+        path,
+        pathStart: item.indexOf(path, item.indexOf("(") + 1),
+        hotspot:
+          hotX === undefined
+            ? undefined
+            : {
+                x: Number(hotX),
+                y: Number(hotY)
+              }
+      }
+    : undefined;
 }
 
 /** Every `url()` of every `cursor:` declaration in the style parts of a file, in order. */
 export function cursorUrls({ text, path }: { text: string; path: string }) {
   const found: CursorUrl[] = [];
-  for (const declaration of text.matchAll(CURSOR_PROPERTY)) {
-    const valueStart = declaration.index + declaration[0].length;
-    const isStyle = isInStyle({
-      before: text.slice(0, valueStart),
-      path
-    });
-    if (!isStyle) {
-      continue;
-    }
-
-    const value = text.slice(
-      valueStart,
-      valueEnd({
-        text,
-        from: valueStart
-      })
-    );
-    const items = itemsOf(value);
-    const fallback = items.at(-1)?.text.trim();
-    for (const { text: item, start } of items) {
-      const { groups } = URL_ITEM.exec(item) ?? {};
-      if (groups === undefined) {
+  const cursors = cssDeclarations({
+    text,
+    path
+  }).filter(({ property }) => property === CURSOR_PROPERTY);
+  for (const { valueStart, valueEnd } of cursors) {
+    const value = text.slice(valueStart, valueEnd);
+    const items = partsOf({ text: value });
+    const last = items.at(-1)?.text ?? "";
+    const fallback = urlOf(last) === undefined ? last : undefined;
+    for (const { start, end } of items) {
+      const url = urlOf(value.slice(start, end));
+      if (url === undefined) {
         continue;
       }
 
-      const itemStart = valueStart + start + (item.length - item.trimStart().length);
-      const itemEnd = valueStart + start + item.trimEnd().length;
-      const written = groups["double"] ?? groups["single"] ?? groups["bare"] ?? "";
-      const pathStart = valueStart + start + item.indexOf(written, item.indexOf("("));
+      const pathStart = valueStart + start + url.pathStart;
       found.push({
-        start: itemStart,
-        end: itemEnd,
+        start: valueStart + start,
+        end: valueStart + end,
         pathStart,
-        pathEnd: pathStart + written.length,
-        path: written,
-        hotspot:
-          groups["hotX"] === undefined
-            ? undefined
-            : {
-                x: Number(groups["hotX"]),
-                y: Number(groups["hotY"])
-              },
-        fallback: fallback !== undefined && !URL_ITEM.test(fallback) ? fallback : undefined
+        pathEnd: pathStart + url.path.length,
+        path: url.path,
+        hotspot: url.hotspot,
+        fallback
       });
     }
   }

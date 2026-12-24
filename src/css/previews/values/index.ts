@@ -1,31 +1,20 @@
-import { cssValueSite, isInStyle } from "#src/css/previews/context.js";
-import { functionsOf } from "#src/css/previews/values/args.js";
+import { cssValueSite } from "#src/css/previews/context.js";
+import { cssDeclarations } from "#src/css/previews/syntax/declarations.js";
+import { functionsOf } from "#src/css/previews/syntax/split.js";
 import { valuePicture } from "#src/css/previews/values/picture.js";
 
 export { valuePicture } from "#src/css/previews/values/picture.js";
 
-const DECLARATION = /(?<property>[a-z-]+)\s*:\s*(?<value>[^;{}"'\n]+)/giu;
 const EMBED_WIDTH = 64;
 const INLAY_SIZE = 16;
 
-function declarationsIn({ text, path }: { text: string; path: string }) {
-  return [...text.matchAll(DECLARATION)].flatMap(match => {
-    const { property = "", value = "" } = match.groups ?? {};
-    const valueStart = match.index + match[0].length - value.length;
-    const isStyle = isInStyle({
-      before: text.slice(0, valueStart),
-      path
-    });
-    return isStyle
-      ? [
-          {
-            property,
-            value,
-            valueStart
-          }
-        ]
-      : [];
-  });
+function declarationsIn(options: { text: string; path: string }) {
+  return cssDeclarations(options).map(({ property, start, valueStart, valueEnd }) => ({
+    property,
+    start,
+    value: options.text.slice(valueStart, valueEnd),
+    valueStart
+  }));
 }
 
 /**
@@ -45,10 +34,7 @@ export function cssValueHover({ text, path, offset }: { text: string; path: stri
   const declaration = declarationsIn({
     text,
     path
-  }).find(
-    ({ property, valueStart, value }) =>
-      offset >= valueStart - property.length - 1 && offset <= valueStart + value.length
-  );
+  }).find(({ start, valueStart, value }) => offset >= start && offset <= valueStart + value.length);
   if (declaration === undefined) {
     return null;
   }
@@ -60,11 +46,9 @@ export function cssValueHover({ text, path, offset }: { text: string; path: stri
 
   const inside = offset - declaration.valueStart;
   const call = functionsOf(declaration.value).find(({ start, end }) => inside >= start && inside <= end);
-  const start = declaration.valueStart + (call?.start ?? 0);
-  const end = declaration.valueStart + (call?.end ?? declaration.value.length);
   return {
-    start,
-    end,
+    start: declaration.valueStart + (call?.start ?? 0),
+    end: declaration.valueStart + (call?.end ?? declaration.value.length),
     html: `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" width="${EMBED_WIDTH}">`
   };
 }
@@ -148,7 +132,8 @@ const TEMPLATES: readonly (readonly [string, readonly (readonly [string, string]
     "transition-timing-function",
     [
       ["cubic-bezier(0.4, 0, 0.2, 1)", "cubic-bezier()"],
-      ["steps(4, end)", "steps()"]
+      ["steps(4, end)", "steps()"],
+      ["linear(0, 1.2 60%, 0.9 80%, 1)", "linear()"]
     ]
   ]
 ];

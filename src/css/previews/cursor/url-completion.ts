@@ -1,11 +1,12 @@
 import { readdir } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 
-import { isInStyle } from "#src/css/previews/context.js";
 import { CURSOR_EXTENSIONS, loadCursorFile } from "#src/css/previews/cursor/files/load.js";
+import { openDeclaration } from "#src/css/previews/syntax/declarations.js";
 import type { CompletionItem } from "#src/protocol/areas/language/completion/completion.js";
 
-const URL_PATH = /(?<![\w-])cursor\s*:[^;{}]*?url\(\s*(?<quote>["']?)(?<typed>[^"')\s]*)$/iu;
+const CURSOR_PROPERTY = "cursor";
+const URL_PATH = /\burl\(\s*(?<quote>["']?)(?<typed>[^"')\s]*)$/iu;
 const AFTER = /^[^"')\s/]*/u;
 const CURSOR_EXTENSION_SET = new Set<string>(CURSOR_EXTENSIONS);
 const MAX_PICTURES = 40;
@@ -24,14 +25,15 @@ const DETAIL_SIZE = " × ";
  */
 export async function cursorUrlCompletion({ text, path, offset }: { text: string; path: string; offset: number }) {
   const before = text.slice(0, offset);
-  const typed = URL_PATH.exec(before)?.groups?.["typed"];
-  const isInUrl =
-    typed !== undefined &&
-    isInStyle({
-      before,
-      path
-    });
-  if (!isInUrl) {
+  const declaration = openDeclaration({
+    text: before,
+    path
+  });
+  const typed =
+    declaration?.property === CURSOR_PROPERTY
+      ? URL_PATH.exec(before.slice(declaration.valueFrom))?.groups?.["typed"]
+      : undefined;
+  if (typed === undefined) {
     return undefined;
   }
 
