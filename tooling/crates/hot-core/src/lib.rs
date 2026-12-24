@@ -21,6 +21,7 @@ mod server;
 mod session;
 
 pub use cli::outside_folders;
+pub use code::naming::name_around;
 pub use code::slice::FingerprintCache;
 pub use config::{
     canonical, define, Config, Define, Defines, Finish, Mapping, ModuleFormat, Profile,

@@ -56,9 +56,9 @@ class Plain { name = 1; }",
     // Its public field is filled in on an instance that lacks it, from its own initializer
     assert!(converted
         .contains("if(!(\"name\" in __vite_ssr_instance__)){__vite_ssr_instance__[\"name\"]=(function(){return (1);}).call(__vite_ssr_instance__);}"));
-    // And the newest class is told after its declaration
+    // And the newest class is told after its declaration, with whether it has #private members
     assert!(
-        converted.contains("__vite_ssr_class__(\"Panel\", Panel)"),
+        converted.contains("__vite_ssr_class__(\"Panel\", Panel, true, __vite_ssr_fields_0__)"),
         "{converted}"
     );
     // Asking `typeof` first, so an evaluator without the helpers sees no change
@@ -74,9 +74,16 @@ fn no_line_moves() {
         }
         let source = fs::read_to_string(&input).unwrap();
         let converted = convert(&source);
+        // What fills in fields follows the last statement: only a comment may be below it
+        let own = converted.split_once("function __vite_ssr_fields_");
+        let statements = source.split("// After").next().unwrap_or_default();
+        let (expected, found) = match own {
+            Some((own, _)) => (statements.trim_end(), own),
+            None => (&*source, &*converted),
+        };
         assert_eq!(
-            source.matches('\n').count(),
-            converted.matches('\n').count(),
+            expected.matches('\n').count(),
+            found.matches('\n').count(),
             "{}",
             input.display()
         );

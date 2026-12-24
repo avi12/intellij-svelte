@@ -1,0 +1,25 @@
+import base, { limit, make } from "/project/base.js";
+const own = 2;
+export class Loader extends base {
+  root = import.meta.dirname;
+  load = () => import("/project/late.js");
+  options = {
+    limit,
+    of: make(own),
+  };
+  made = class extends base {
+    kind = super.kind;
+    constructor() {
+      super();
+    }
+  };
+  inherited = super.kind;
+}
+class Guarded {
+  #secret = 1;
+  open = () => this.#secret;
+  label = "guarded";
+}
+class Bare {}
+throw new Error("line 26");
+// After everything

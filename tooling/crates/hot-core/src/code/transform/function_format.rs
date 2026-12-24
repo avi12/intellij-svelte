@@ -16,7 +16,7 @@
 //! - `__vite_ssr_forward__(name, function)` answers what calls the newest version of a top-level
 //!   function (`forward.rs`).
 //!
-//! What it never does: resolve a specifier (they stay as the server wrote them), add a line, or
+//! What it never does: resolve a specifier (they stay as the server wrote them), move a line, or
 //! change what a binding means. Every use of an imported name reads the import's namespace, so it
 //! follows a module that exports it later (a cycle) or again (a live binding); a name that a
 //! nearer scope declares again is no use of the import. The exports are defined first, then the
@@ -24,6 +24,7 @@
 //! one that has not finished. Evaluate the body as strict code.
 
 mod classes;
+mod fields;
 mod forward;
 mod statements;
 
@@ -42,7 +43,7 @@ use oxc::parser::Parser;
 use oxc::semantic::{Semantic, SemanticBuilder, SymbolId};
 use oxc::span::{GetSpan, SourceType, Span};
 
-use crate::code::transform::{splice, Edit};
+use crate::code::transform::{sort, splice, Edit};
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
@@ -415,7 +416,10 @@ pub(crate) fn to_function_format(id: &ModuleId, source: &str) -> Result<String> 
     let mut edits = converter.edits;
     edits.extend(specials.edits);
     edits.extend(statements::terminators(source, &parsed.program));
-    edits.extend(classes::tracking(source, &parsed.program));
+    sort(&mut edits);
+    let tracking = classes::tracking(source, &parsed.program, &edits)
+        .ok_or_else(|| failed("bad class position"))?;
+    edits.extend(tracking);
     let body = splice(source, edits).ok_or_else(|| failed("bad edit position"))?;
     let forwarding = forward::forwarding(&parsed.program);
     Ok(format!("{forwarding}{header}{body}"))

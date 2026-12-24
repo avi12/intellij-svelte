@@ -2,6 +2,6 @@ declared = __vite_ssr_forward__("declared", declared);asynchronous = __vite_ssr_
 let { destructured, nested: [inner] } = source();
 function declared() { return first; }
 async function asynchronous() {}
-class Declared {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Declared",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){}};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Declared", Declared);
+class Declared {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Declared",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){}};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Declared", Declared, false, undefined);
 
 var legacy;
