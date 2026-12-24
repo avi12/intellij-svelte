@@ -17,6 +17,9 @@ export const SessionMessageType = {
   SHUTDOWN: "shutdown"
 } as const;
 
+/** `#rrggbb`, or `#rrggbbaa` for a color that lets something through. */
+const HEX_COLOR = /^#[\da-f]{6}(?:[\da-f]{2})?$/u;
+
 /** The version handshake: the first message from each end. */
 const helloSchema = z.object({ version: z.int().positive() });
 
@@ -24,6 +27,15 @@ const helloSchema = z.object({ version: z.int().positive() });
 const themeSchema = z.object({
   isDark: z.boolean(),
   name: z.string()
+});
+
+/** The parts of a font as shares of its size: what the units `ex`, `ch`, `cap`, `ic` and `lh` read. */
+const fontMeasuresSchema = z.object({
+  exHeight: z.number(),
+  zeroWidth: z.number(),
+  capHeight: z.number(),
+  ideographWidth: z.number(),
+  lineHeight: z.number()
 });
 
 /**
@@ -48,6 +60,10 @@ const environmentSchema = z.object({
   locale: z.string().min(1),
   /** Bits per color channel (`color`). */
   colorBits: z.int().nonnegative().nullable(),
+  /** The system colors of CSS (`canvas`, `buttontext`) in the IDE's theme; an older host does not send them. */
+  systemColors: z.record(z.string(), z.string().regex(HEX_COLOR)).optional(),
+  /** How large the parts of the IDE's fonts are, by family (the UI's own under `""`); an older host does not say. */
+  fonts: z.record(z.string(), fontMeasuresSchema).optional(),
   /** `inverted-colors`; an older host does not send it, nor the screen. */
   invertedColors: z.enum(["none", "inverted"]).nullable().optional(),
   /** The main screen in CSS pixels (`device-width`). */
