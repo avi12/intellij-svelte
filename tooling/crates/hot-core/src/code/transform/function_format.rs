@@ -24,8 +24,10 @@
 //! one that has not finished. Evaluate the body as strict code.
 
 mod classes;
+mod default_export;
 mod fields;
 mod forward;
+mod module_goal;
 mod statements;
 
 use std::collections::HashMap;
@@ -33,14 +35,12 @@ use std::fmt::Write;
 
 use oxc::allocator::Allocator;
 use oxc::ast::ast::{
-    Declaration, ExportDeclaration, ExportDefaultDeclarationKind, ExportFromDeclaration,
-    ExportNamedDeclaration, ImportDeclaration, ImportDeclarationSpecifier, ImportExpression,
-    ImportMeta, ModuleExportName, Statement, WithClause,
+    Declaration, ExportDeclaration, ExportFromDeclaration, ExportNamedDeclaration,
+    ImportDeclaration, ImportDeclarationSpecifier, ModuleExportName, Statement, WithClause,
 };
 use oxc::ast::AstKind;
-use oxc::ast_visit::{walk, Visit};
 use oxc::parser::Parser;
-use oxc::semantic::{Semantic, SemanticBuilder, SymbolId};
+use oxc::semantic::{NodeId, Semantic, SemanticBuilder, SymbolId};
 use oxc::span::{GetSpan, SourceType, Span};
 
 use crate::code::transform::{sort, splice, Edit};
@@ -48,11 +48,8 @@ use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
 const IMPORT: &str = "__vite_ssr_import__";
-const DYNAMIC_IMPORT: &str = "__vite_ssr_dynamic_import__";
 const EXPORT_NAME: &str = "__vite_ssr_exportName__";
 const EXPORT_ALL: &str = "__vite_ssr_exportAll__";
-const IMPORT_META: &str = "__vite_ssr_import_meta__";
-const DEFAULT_VALUE: &str = "__vite_ssr_default__";
 
 fn is_identifier(name: &str) -> bool {
     let mut characters = name.chars();
@@ -133,9 +130,7 @@ impl<'a> Converter<'_, 'a> {
             Statement::ExportDeclaration(declaration) => self.export_declaration(declaration),
             Statement::ExportNamedDeclaration(declaration) => self.export_named(declaration),
             Statement::ExportFromDeclaration(declaration) => self.export_from(declaration),
-            Statement::ExportDefaultDeclaration(declaration) => {
-                self.export_default(declaration.span, &declaration.declaration);
-            }
+            Statement::ExportDefaultDeclaration(declaration) => self.export_default(declaration),
             Statement::ExportAllDeclaration(declaration) => {
                 let variable = self.require(
                     declaration.source.value.as_str().unwrap_or_default(),
@@ -220,10 +215,7 @@ impl<'a> Converter<'_, 'a> {
     fn export_declaration(&mut self, declaration: &ExportDeclaration<'a>) {
         // `export ` goes; the declaration stays where it is, which hoists a function
         let inner = &declaration.declaration;
-        self.edits.push((
-            Span::new(declaration.span.start, inner.span().start),
-            String::new(),
-        ));
+        self.blank(Span::new(declaration.span.start, inner.span().start));
         self.declared(inner);
     }
 
@@ -294,87 +286,48 @@ impl<'a> Converter<'_, 'a> {
         }
     }
 
-    fn export_default(&mut self, span: Span, declaration: &ExportDefaultDeclarationKind<'a>) {
-        let named = match declaration {
-            ExportDefaultDeclarationKind::FunctionDeclaration(function) => {
-                function.id.as_ref().map(|id| id.name.to_string())
-            }
-            ExportDefaultDeclarationKind::ClassDeclaration(class) => {
-                class.id.as_ref().map(|id| id.name.to_string())
-            }
-            _ => None,
-        };
-        let prefix = Span::new(span.start, declaration.span().start);
-        if let Some(name) = named {
-            // A named function or class is a declaration, and a declaration hoists
-            self.edits.push((prefix, String::new()));
-            self.export("default", &name);
-            return;
-        }
-        let is_declaration = matches!(
-            declaration,
-            ExportDefaultDeclarationKind::FunctionDeclaration(_)
-                | ExportDefaultDeclarationKind::ClassDeclaration(_)
-        );
-        self.edits
-            .push((prefix, format!("const {DEFAULT_VALUE} = ")));
-        if is_declaration {
-            // A declaration needs no semicolon; the expression it became does
-            self.edits.push((
-                Span::new(declaration.span().end, declaration.span().end),
-                ";".to_owned(),
-            ));
-        }
-        self.export("default", DEFAULT_VALUE);
-    }
-
     /// Replaces every use of every imported name.
     fn uses(&mut self) {
-        let nodes = self.semantic.nodes();
         let mut found = Vec::new();
         for (symbol, value) in &self.bindings {
+            let name = self.semantic.scoping().symbol_name(*symbol);
             for reference in self.semantic.symbol_references(*symbol) {
-                let node = reference.node_id();
-                let span = nodes.get_node(node).kind().span();
-                let text = match nodes.parent_kind(node) {
-                    // An export is defined by its own statement
-                    AstKind::ExportSpecifier(_) => continue,
-                    AstKind::ObjectProperty(property) if property.shorthand => {
-                        let name = self.semantic.scoping().symbol_name(*symbol);
-                        format!("{name}: {value}")
-                    }
-                    AstKind::CallExpression(call) if call.callee.span() == span => {
-                        format!("(0,{value})")
-                    }
-                    AstKind::TaggedTemplateExpression(tagged) if tagged.tag.span() == span => {
-                        format!("(0,{value})")
-                    }
-                    _ => value.clone(),
-                };
-                found.push((span, text));
+                found.extend(read_as(self.semantic, reference.node_id(), name, value));
             }
         }
         self.edits.extend(found);
     }
 }
 
-/// `import.meta` and `import(...)` anywhere in the code.
-struct Specials {
-    edits: Vec<Edit>,
+/// The edit that makes the use of `name` at `node` read `value`; none for an export, which its own
+/// statement defines.
+fn read_as(semantic: &Semantic<'_>, node: NodeId, name: &str, value: &str) -> Option<Edit> {
+    let nodes = semantic.nodes();
+    let span = nodes.get_node(node).kind().span();
+    let parent = nodes.parent_kind(node);
+    let text = match parent {
+        AstKind::ExportSpecifier(_) => return None,
+        AstKind::ObjectProperty(property) if property.shorthand => format!("{name}: {value}"),
+        _ if is_called(semantic, node) => format!("(0,{value})"),
+        _ => value.to_owned(),
+    };
+    Some((span, text))
 }
 
-impl<'a> Visit<'a> for Specials {
-    fn visit_import_meta(&mut self, meta: &ImportMeta) {
-        self.edits.push((meta.span, IMPORT_META.to_owned()));
+/// Whether the name at `node` is what a call or a tagged template calls, in parentheses too: read
+/// as a property, it would be called with the exports it is read from as `this`.
+fn is_called(semantic: &Semantic<'_>, node: NodeId) -> bool {
+    let nodes = semantic.nodes();
+    let mut span = nodes.get_node(node).kind().span();
+    for ancestor in nodes.ancestor_kinds(node) {
+        match ancestor {
+            AstKind::ParenthesizedExpression(parenthesized) => span = parenthesized.span,
+            AstKind::CallExpression(call) => return call.callee.span() == span,
+            AstKind::TaggedTemplateExpression(tagged) => return tagged.tag.span() == span,
+            _ => return false,
+        }
     }
-
-    fn visit_import_expression(&mut self, import: &ImportExpression<'a>) {
-        self.edits.push((
-            Span::new(import.span.start, import.source.span().start),
-            format!("{DYNAMIC_IMPORT}("),
-        ));
-        walk::walk_import_expression(self, import);
-    }
+    false
 }
 
 /// `source`, a module of ES syntax, as the body of an async function in the function format.
@@ -410,11 +363,9 @@ pub(crate) fn to_function_format(id: &ModuleId, source: &str) -> Result<String> 
         converter.statement(statement);
     }
     converter.uses();
-    let mut specials = Specials { edits: Vec::new() };
-    specials.visit_program(&parsed.program);
     let header = format!("{}{}", converter.exports, converter.imports);
     let mut edits = converter.edits;
-    edits.extend(specials.edits);
+    edits.extend(module_goal::edits(source, &semantic, &parsed.program));
     edits.extend(statements::terminators(source, &parsed.program));
     sort(&mut edits);
     let tracking = classes::tracking(source, &parsed.program, &edits)

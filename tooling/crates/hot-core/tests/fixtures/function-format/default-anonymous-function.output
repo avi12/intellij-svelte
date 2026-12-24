@@ -1,1 +1,1 @@
-__vite_ssr_exportName__("default", () => __vite_ssr_default__);const __vite_ssr_default__ = function () { return 1; };
+__vite_ssr_exportName__("default", () => __vite_ssr_default__);Object.defineProperty(__vite_ssr_default__,"name",{value:"default",configurable:true});function  __vite_ssr_default__() { return 1; }

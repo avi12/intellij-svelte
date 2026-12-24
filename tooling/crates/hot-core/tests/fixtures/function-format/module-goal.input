@@ -1,0 +1,15 @@
+import { who } from "/project/who.js";
+export default
+  (function () {});
+(who)();
+((who))`x`;
+const kinds = [typeof arguments, { arguments }, () => arguments];
+function own() {
+  return arguments.length;
+}
+let a = 1, b = 2;
+const isLess = a<!--b;
+const page = import(
+  /* a note */
+  "/project/page.js"
+);

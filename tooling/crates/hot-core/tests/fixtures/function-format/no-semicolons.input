@@ -6,7 +6,7 @@ make().then(done => {
   tag`x${inner}`
   return done
 })
-;make`y`
+;(make)`y`
 const one = 1
 export { one }
 [0]

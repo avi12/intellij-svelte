@@ -1,0 +1,15 @@
+own = __vite_ssr_forward__("own", own);__vite_ssr_exportName__("default", () => __vite_ssr_default__);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/who.js", {"importedNames":["who"]});
+const __vite_ssr_default__ = 
+({["default"]:(function () {})})["default"];
+((0,__vite_ssr_import_0__.who))();
+(((0,__vite_ssr_import_0__.who)))`x`;
+const kinds = [typeof __vite_ssr_arguments__, { arguments: __vite_ssr_arguments__ }, () => __vite_ssr_arguments__];
+function own() {
+  return arguments.length;
+}
+let a = 1, b = 2;
+const isLess = a< !--b;
+const page = __vite_ssr_dynamic_import__("/project/page.js"
+
+
+);

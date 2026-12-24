@@ -2,7 +2,9 @@ __vite_ssr_exportName__("Loader", () => Loader);const __vite_ssr_import_0__ = aw
 const own = 2;
 class Loader extends __vite_ssr_import_0__.default {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Loader",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){__vite_ssr_fields_0__(__vite_ssr_instance__);}
   root = __vite_ssr_import_meta__.dirname;
-  load = () => __vite_ssr_dynamic_import__("/project/late.js");
+  load = () => __vite_ssr_dynamic_import__("/project/late.js"
+
+  );
   options = {
     limit: __vite_ssr_import_0__.limit,
     of: (0,__vite_ssr_import_0__.make)(own),
@@ -21,7 +23,9 @@ class Guarded {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__=
   label = "guarded";
 };typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Guarded", Guarded, true, __vite_ssr_fields_1__);
 class Bare {[Symbol.for("vscode-svelte.instance")]=typeof __vite_ssr_track__==="function"?__vite_ssr_track__(this,"Bare",false):undefined;static [Symbol.for("vscode-svelte.fields")](__vite_ssr_instance__){}};typeof __vite_ssr_class__==="function"&&__vite_ssr_class__("Bare", Bare, false, undefined);
-throw new Error("line 26");function __vite_ssr_fields_0__(__vite_ssr_instance__){if(!("root" in __vite_ssr_instance__)){__vite_ssr_instance__["root"]=(function(){return (__vite_ssr_import_meta__.dirname);}).call(__vite_ssr_instance__);}if(!("load" in __vite_ssr_instance__)){__vite_ssr_instance__["load"]=(function(){return (({["load"]:() => __vite_ssr_dynamic_import__("/project/late.js")})["load"]);}).call(__vite_ssr_instance__);}if(!("options" in __vite_ssr_instance__)){__vite_ssr_instance__["options"]=(function(){return ({
+throw new Error("line 26");function __vite_ssr_fields_0__(__vite_ssr_instance__){if(!("root" in __vite_ssr_instance__)){__vite_ssr_instance__["root"]=(function(){return (__vite_ssr_import_meta__.dirname);}).call(__vite_ssr_instance__);}if(!("load" in __vite_ssr_instance__)){__vite_ssr_instance__["load"]=(function(){return (({["load"]:() => __vite_ssr_dynamic_import__("/project/late.js"
+
+  )})["load"]);}).call(__vite_ssr_instance__);}if(!("options" in __vite_ssr_instance__)){__vite_ssr_instance__["options"]=(function(){return ({
     limit: __vite_ssr_import_0__.limit,
     of: (0,__vite_ssr_import_0__.make)(own),
   });}).call(__vite_ssr_instance__);}if(!("made" in __vite_ssr_instance__)){__vite_ssr_instance__["made"]=(function(){return (({["made"]:class extends __vite_ssr_import_0__.default {

@@ -2,7 +2,9 @@ import base, { limit, make } from "/project/base.js";
 const own = 2;
 export class Loader extends base {
   root = import.meta.dirname;
-  load = () => import("/project/late.js");
+  load = () => import(
+    "/project/late.js"
+  );
   options = {
     limit,
     of: make(own),

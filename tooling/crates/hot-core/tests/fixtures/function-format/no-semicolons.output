@@ -6,7 +6,7 @@ const five = [5];
   (0,__vite_ssr_import_0__.tag)`x${inner}`;
   return done;
 })
-;(0,__vite_ssr_import_0__.make)`y`;
+;((0,__vite_ssr_import_0__.make))`y`;
 const one = 1;
 
 [0];
