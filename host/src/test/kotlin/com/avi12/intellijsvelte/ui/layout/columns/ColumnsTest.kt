@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.layout.columns
 import com.avi12.intellijsvelte.ui.layout.box
 import com.avi12.intellijsvelte.ui.layout.boxes
 import com.avi12.intellijsvelte.ui.layout.laidOut
+import com.avi12.intellijsvelte.ui.style.columns.ColumnBreak
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.awt.Dimension
@@ -72,5 +73,26 @@ class ColumnsTest {
       Dimension(70, 10),
       laidOut(""""columnCount":3,"columnGap":5""", *boxes(3)).panel.preferredSize
     )
+  }
+
+  @Test
+  fun `a child starts a column, or stays with the one before it`() {
+    fun placesOf(vararg styles: String): List<Pair<Int, Int>> {
+      val children = styles.map { box(20, 10) to it }.toTypedArray()
+      return laidOut(""""columnCount":2,"columnGap":0""", children = children).at(100, 100).map { it.x to it.y }
+    }
+    val forced = placesOf("", """"breakBefore":"column"""", "", "")
+    assertEquals(listOf(0 to 0, 50 to 0, 50 to 10, 50 to 20), forced)
+    assertEquals(listOf(0 to 0, 50 to 0, 50 to 10), placesOf(""""breakAfter":"column"""", "", ""))
+    val kept = placesOf("", "", """"breakBefore":"avoid"""", "")
+    assertEquals(listOf(0 to 0, 0 to 10, 0 to 20, 50 to 0), kept)
+  }
+
+  @Test
+  fun `things that cannot be kept together still break`() {
+    val avoided = List(3) { ColumnBreak.AVOIDED }
+    assertEquals(listOf(0..1, 2..3), ColumnFill(List(4) { 10 }, avoided).upTo(20))
+    val forced = ColumnFill(List(4) { 10 }, List(3) { ColumnBreak.FORCED })
+    assertEquals(4, forced.upTo(forced.balancedHeight(2)).size)
   }
 }

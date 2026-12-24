@@ -73,7 +73,8 @@ internal class ColumnRows(
     children: List<LayoutItem>,
     isLast: Boolean
   ): List<List<List<LayoutItem>>> {
-    val fill = ColumnFill(children.map { flow(listOf(it)).sizeAt(grid.width).height })
+    val joints = children.zipWithNext { child, next -> child.style.flow.joinTo(next.style.flow) }
+    val fill = ColumnFill(children.map { flow(listOf(it)).sizeAt(grid.width).height }, joints)
     val isRowed = limits.isWrapping && limits.height != null
     val left = limits.room?.let { (it - top).coerceAtLeast(0) }?.takeIf { !isRowed }
     val most = listOfNotNull(limits.height, left).minOrNull()
