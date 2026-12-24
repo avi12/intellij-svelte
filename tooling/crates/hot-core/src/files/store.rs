@@ -4,10 +4,10 @@
 use std::collections::{BTreeSet, HashMap};
 
 use crate::code::expand::Expander;
-use crate::code::transform::function_format::to_function_format;
+use crate::code::transform::function_format::{to_function_format, Reach};
 use crate::code::transform::interop::is_commonjs;
 use crate::code::transform::{transform, Language};
-use crate::config::{unfinished, Config, Defines, Finish, ModuleFormat, Profile};
+use crate::config::{Config, Defines, Finish, ModuleFormat, Profile};
 use crate::error::{Error, Result};
 use crate::files::barrel::prune;
 use crate::files::digest::digest;
@@ -86,7 +86,7 @@ pub(crate) struct ModuleStore {
     packages: Packages,
     /// The barrels each module's imports were read through.
     barrels: Inputs,
-    finish: Finish,
+    finish: Option<Finish>,
 }
 
 impl ModuleStore {
@@ -110,12 +110,12 @@ impl ModuleStore {
             inputs: Inputs::default(),
             packages: Packages::default(),
             barrels: Inputs::default(),
-            finish: unfinished,
+            finish: None,
         }
     }
 
-    /// The store with every script it builds passed through `finish`.
-    pub(crate) fn finishing(mut self, finish: Finish) -> Self {
+    /// The store with every script it builds passed through `finish`, when there is one.
+    pub(crate) fn finishing(mut self, finish: Option<Finish>) -> Self {
         self.finish = finish;
         self
     }
@@ -309,7 +309,11 @@ impl ModuleStore {
         if self.profile.is_serving_dependencies {
             code = self.pruned(id, code, &mut found.imports);
         }
-        let code = self.formatted(id, (self.finish)(id, code))?;
+        let code = match self.finish {
+            Some(finish) => finish(id, code),
+            None => code,
+        };
+        let code = self.formatted(id, code)?;
         let expansion = expanded.map(|output| Expansion {
             input: text.to_owned(),
             language,
@@ -340,7 +344,13 @@ impl ModuleStore {
     fn formatted(&self, id: &ModuleId, code: String) -> Result<String> {
         match self.module_format {
             ModuleFormat::Esm => Ok(code),
-            ModuleFormat::Function => to_function_format(id, &code),
+            ModuleFormat::Function => {
+                let reach = match self.finish {
+                    Some(_) => Reach::Host,
+                    None => Reach::Evaluator,
+                };
+                to_function_format(id, &code, reach)
+            }
         }
     }
 

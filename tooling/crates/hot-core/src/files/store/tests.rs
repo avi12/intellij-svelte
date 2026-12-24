@@ -130,6 +130,23 @@ fn the_text_attribute_reads_any_file_as_its_text() {
 }
 
 #[test]
+fn a_host_that_reaches_living_instances_itself_has_no_class_tracked() {
+    let project = Project::new(&[("main.ts", "export class Panel { title = 1; }")]);
+    let mut config = project.config();
+    config.module_format = crate::config::ModuleFormat::Function;
+    let main = project.id("main.ts");
+    let served = |finish: Option<crate::config::Finish>| {
+        let mut store = ModuleStore::new(&config).finishing(finish);
+        load(&mut store, &main).unwrap();
+        store.module(&main).unwrap().code.to_owned()
+    };
+    assert!(served(None).contains("__vite_ssr_track__"));
+    let finished = served(Some(|_, code| code));
+    assert!(!finished.contains("vscode-svelte"), "{finished}");
+    assert!(!finished.contains("__vite_ssr_class__"), "{finished}");
+}
+
+#[test]
 fn a_query_answer_takes_the_function_format_the_host_asked_for() {
     let project = Project::new(&[
         ("main.ts", "import a from \"./a.txt?raw\"; export { a };"),

@@ -40,7 +40,7 @@ impl<W: Write> Outbox for Pipe<W> {
 
 pub(crate) fn serve(
     config: Config,
-    finish: Finish,
+    finish: Option<Finish>,
     source: Option<Source>,
     input: impl BufRead + Send + 'static,
     output: impl Write,

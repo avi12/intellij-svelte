@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use crate::code::transform::function_format::to_function_format;
+use crate::code::transform::function_format::{to_function_format, Reach};
 use crate::module_id::ModuleId;
 
 fn fixtures() -> PathBuf {
@@ -10,7 +10,8 @@ fn fixtures() -> PathBuf {
 
 fn convert(source: &str) -> String {
     let id: ModuleId = serde_json::from_str(r#""C:/p/main.js""#).unwrap();
-    to_function_format(&id, source).unwrap_or_else(|error| panic!("{error}: {source}"))
+    to_function_format(&id, source, Reach::Evaluator)
+        .unwrap_or_else(|error| panic!("{error}: {source}"))
 }
 
 /// Every `<name>.input` of the fixtures becomes `<name>.output`; `BLESS=1` writes them, which

@@ -118,7 +118,7 @@ pub fn serve(
     input: impl BufRead + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
-    server::serve(config, config::unfinished, None, input, output)
+    server::serve(config, None, None, input, output)
 }
 
 /// [`serve`], telling the problem feed of the project (`problem-feed`) of the updates that fail
@@ -133,7 +133,7 @@ pub fn serve_telling(
     input: impl BufRead + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
-    server::serve(config, config::unfinished, Some(source), input, output)
+    server::serve(config, None, Some(source), input, output)
 }
 
 /// The problem feed's name of a server program, for those it knows.
@@ -180,7 +180,7 @@ pub fn run(
     profile: Profile,
     arguments: impl IntoIterator<Item = OsString>,
 ) -> ExitCode {
-    run_finishing(program, profile, config::unfinished, arguments)
+    run_program(program, profile, None, arguments)
 }
 
 /// [`run`], with every script passed through `finish` before it is served.
@@ -188,6 +188,15 @@ pub fn run_finishing(
     program: &str,
     profile: Profile,
     finish: Finish,
+    arguments: impl IntoIterator<Item = OsString>,
+) -> ExitCode {
+    run_program(program, profile, Some(finish), arguments)
+}
+
+fn run_program(
+    program: &str,
+    profile: Profile,
+    finish: Option<Finish>,
     arguments: impl IntoIterator<Item = OsString>,
 ) -> ExitCode {
     let mut arguments = arguments.into_iter().peekable();

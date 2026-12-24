@@ -144,13 +144,9 @@ pub struct Profile {
 }
 
 /// The last change of a module's `JavaScript` before it is served, for what only one host needs.
-/// It must give the same code for the same input, or the module counts as edited.
+/// It must give the same code for the same input, or the module counts as edited. A host that has
+/// one reaches the living instances of a class by it, so the function format tracks none for it.
 pub type Finish = fn(&ModuleId, String) -> String;
-
-/// The [`Finish`] of a host that needs none.
-pub(crate) fn unfinished(_: &ModuleId, code: String) -> String {
-    code
-}
 
 /// One project to serve.
 #[derive(Debug)]

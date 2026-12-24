@@ -330,12 +330,21 @@ fn is_called(semantic: &Semantic<'_>, node: NodeId) -> bool {
     false
 }
 
+/// Who hands the living instances of a class its next version.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Reach {
+    /// The evaluator, which the code tells of each instance (`classes.rs`).
+    Evaluator,
+    /// The host, whose own rewrite of the classes tells it.
+    Host,
+}
+
 /// `source`, a module of ES syntax, as the body of an async function in the function format.
 ///
 /// # Errors
 ///
 /// When the code does not parse, or an edit lands where the code is not.
-pub(crate) fn to_function_format(id: &ModuleId, source: &str) -> Result<String> {
+pub(crate) fn to_function_format(id: &ModuleId, source: &str, reach: Reach) -> Result<String> {
     let failed = |message: &str| Error::Transform {
         id: id.to_string(),
         message: message.to_owned(),
@@ -367,10 +376,13 @@ pub(crate) fn to_function_format(id: &ModuleId, source: &str) -> Result<String> 
     let mut edits = converter.edits;
     edits.extend(module_goal::edits(source, &semantic, &parsed.program));
     edits.extend(statements::terminators(source, &parsed.program));
-    sort(&mut edits);
-    let tracking = classes::tracking(source, &parsed.program, &edits)
-        .ok_or_else(|| failed("bad class position"))?;
-    edits.extend(tracking);
+    let is_tracking = reach == Reach::Evaluator;
+    if is_tracking {
+        sort(&mut edits);
+        let tracking = classes::tracking(source, &parsed.program, &edits)
+            .ok_or_else(|| failed("bad class position"))?;
+        edits.extend(tracking);
+    }
     let body = splice(source, edits).ok_or_else(|| failed("bad edit position"))?;
     let forwarding = forward::forwarding(&parsed.program);
     Ok(format!("{forwarding}{header}{body}"))
