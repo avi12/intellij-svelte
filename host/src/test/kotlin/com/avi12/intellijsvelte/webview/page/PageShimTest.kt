@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonString
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.FrameSide
 import com.avi12.intellijsvelte.webview.theme.ThemePalette
 import com.avi12.intellijsvelte.webview.theme.VscodeVariables
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -42,13 +43,21 @@ class PageShimTest {
 
   @Test
   fun `the script is made for one page, with its way to the host, its theme and its height reports`() {
-    val script = PageShim.script("host(payload);", palette.toJson(), true)
+    val script = PageShim.script("host(payload);", palette.toJson(), PageFit.HEIGHT)
     assertTrue(script.contains("function send(signal) { var payload = JSON.stringify(signal); host(payload); }"))
     assertTrue(script.contains("window.acquireVsCodeApi = function"))
     assertTrue(script.contains("\"--ide-background\":\"#1e1f22\""))
     assertTrue(script.contains("if (true) {"))
-    assertTrue(PageShim.script("host(payload);", palette.toJson(), false).contains("if (false) {"))
+    assertTrue(PageShim.script("host(payload);", palette.toJson(), PageFit.NONE).contains("if (false) {"))
     assertFalse(script.contains("/*"), script)
+  }
+
+  @Test
+  fun `the page reports the one side its view follows, the style's before the attribute's`() {
+    fun reports(fit: PageFit) = PageShim.script("host(payload);", palette.toJson(), fit).split("if (true) {").size - 1
+    assertEquals(listOf(0, 1, 1), listOf(PageFit.NONE, PageFit.HEIGHT, PageFit.WIDTH).map(::reports))
+    assertEquals(PageFit.WIDTH, PageFit.of(FrameSide.WIDTH, isAutoHeight = true))
+    assertEquals(PageFit.HEIGHT, PageFit.of(null, isAutoHeight = true))
   }
 
   @Test
@@ -88,6 +97,7 @@ class PageShimTest {
     assertEquals("ready", (message as PageSignal.Message).data.member("type").stringOrNull())
     assertEquals(PageSignal.Message(JsonNull), PageSignal.parse("""{"kind":"message"}"""))
     assertEquals(PageSignal.Height(321), PageSignal.parse("""{"kind":"height","height":320.2}"""))
+    assertEquals(PageSignal.Width(80), PageSignal.parse("""{"kind":"width","width":79.5}"""))
     assertNull(PageSignal.parse("""{"kind":"height","height":-4}"""))
     assertNull(PageSignal.parse("""{"kind":"height","height":"tall"}"""))
     assertNull(PageSignal.parse("""{"kind":"quit"}"""))

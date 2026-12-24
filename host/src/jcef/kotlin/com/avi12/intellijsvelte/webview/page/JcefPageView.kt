@@ -37,7 +37,7 @@ internal class JcefPageView(
   private var server: AssetServer? = null
 
   @Volatile
-  private var isAutoHeight = false
+  private var fit = PageFit.NONE
 
   @Volatile
   private var allowedMedia = 0
@@ -74,12 +74,12 @@ internal class JcefPageView(
 
   override fun load(
     source: WebViewSource,
-    isAutoHeight: Boolean,
+    fit: PageFit,
     allowedMedia: Int
   ) {
     this.allowedMedia = allowedMedia
     synchronized(waiting) { isLoaded = false }
-    this.isAutoHeight = isAutoHeight
+    this.fit = fit
     when (source) {
       is WebViewSource.Remote -> {
         server = null
@@ -112,7 +112,7 @@ internal class JcefPageView(
 
   override fun dispose() = Unit
 
-  private fun shim(): String = PageShim.script(query.inject(PAYLOAD), theme, isAutoHeight) + "\n" + pageScript
+  private fun shim(): String = PageShim.script(query.inject(PAYLOAD), theme, fit) + "\n" + pageScript
 
   private fun pushTheme() {
     theme = IdeTheme.palette().toJson()

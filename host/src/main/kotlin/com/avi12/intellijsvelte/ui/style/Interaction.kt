@@ -61,6 +61,14 @@ internal enum class ImeMode(
   DISABLED("disabled")
 }
 
+/** `frame-sizing`: the side of a web view that follows its page. */
+internal enum class FrameSide(
+  override val wireName: String
+) : WireWord {
+  HEIGHT("height"),
+  WIDTH("width")
+}
+
 /** `speak-as`: how a screen reader says the text. */
 internal enum class SpeakAs(
   override val wireName: String
@@ -92,6 +100,7 @@ internal data class Interaction(
   val caretShape: CaretShape? = null,
   val isCaretSteady: Boolean = false,
   val imeMode: ImeMode? = null,
+  val frameSide: FrameSide? = null,
   val speakAs: Set<SpeakAs> = emptySet(),
   val delays: InterestDelays = InterestDelays(),
   val scroll: ScrollStyle = ScrollStyle()
@@ -109,6 +118,7 @@ internal data class Interaction(
         caretShape = json.word<CaretShape>(StyleKey.CARET_SHAPE),
         isCaretSteady = json.member(StyleKey.CARET_ANIMATION).stringOrNull() == "manual",
         imeMode = json.word<ImeMode>(StyleKey.IME_MODE),
+        frameSide = json.word<FrameSide>(StyleKey.FRAME_SIZING),
         speakAs =
           json
             .member(StyleKey.SPEAK_AS)

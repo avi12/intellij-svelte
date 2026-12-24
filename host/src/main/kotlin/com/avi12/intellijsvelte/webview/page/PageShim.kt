@@ -13,6 +13,7 @@ internal object PageShim {
   private const val SEND = "/*send*/"
   private const val THEME = "/*theme*/"
   private const val AUTO_HEIGHT = "/*autoHeight*/"
+  private const val AUTO_WIDTH = "/*autoWidth*/"
   private const val BRIDGE = "window.intellijSvelte"
   private val HEAD = Regex("<head[^>]*>", RegexOption.IGNORE_CASE)
   private val HTML = Regex("<html[^>]*>", RegexOption.IGNORE_CASE)
@@ -85,6 +86,24 @@ internal object PageShim {
           new ResizeObserver(function () { reportHeight(root.getBoundingClientRect().height); }).observe(root);
         });
       }
+      if ($AUTO_WIDTH) {
+        whenBodied(function () {
+          var root = document.documentElement;
+          var last;
+          function measure() {
+            var before = root.style.width;
+            root.style.width = "max-content";
+            var width = Math.ceil(root.getBoundingClientRect().width);
+            root.style.width = before;
+            if (width === last) { return; }
+            last = width;
+            send({ ${PageSignal.KIND}: "${PageSignal.PAGE_WIDTH}", ${PageSignal.PAGE_WIDTH}: width });
+          }
+          new MutationObserver(measure).observe(document.body, { attributes: true, characterData: true, childList: true, subtree: true });
+          window.addEventListener("load", measure);
+          measure();
+        });
+      }
     })();
     """.trimIndent()
 
@@ -94,12 +113,13 @@ internal object PageShim {
   fun script(
     sendCall: String,
     theme: JsonValue,
-    isAutoHeight: Boolean
+    fit: PageFit
   ): String =
     TEMPLATE
       .replace(SEND, sendCall)
       .replace(THEME, JsonWriter.write(theme))
-      .replace(AUTO_HEIGHT, isAutoHeight.toString())
+      .replace(AUTO_HEIGHT, (fit == PageFit.HEIGHT).toString())
+      .replace(AUTO_WIDTH, (fit == PageFit.WIDTH).toString())
 
   /** [html] with the script as the first thing its page runs: before any script of the page's own. */
   fun inject(

@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.page.MediaDevice
+import com.avi12.intellijsvelte.webview.page.PageFit
 import com.avi12.intellijsvelte.webview.page.PageView
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.windows.PageField
@@ -18,7 +19,7 @@ internal class PageRequest(
   fun loadInto(view: PageView) {
     val invalid = source as? WebViewSource.Invalid
     require(invalid == null) { invalid?.reason.orEmpty() }
-    view.load(source, false, allowedMedia)
+    view.load(source, PageFit.NONE, allowedMedia)
   }
 
   companion object {

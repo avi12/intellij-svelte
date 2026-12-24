@@ -13,8 +13,11 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.style.FrameSide
+import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.page.MediaDevice
+import com.avi12.intellijsvelte.webview.page.PageFit
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
 import com.avi12.intellijsvelte.webview.page.PageViewRequest
@@ -41,6 +44,7 @@ internal class WebViewWidget(
   private var html: String? = null
   private var assetsRoot: String? = null
   private var isAutoHeight = false
+  private var frameSide: FrameSide? = null
   private var allowedMedia = 0
   private var view: PageView? = null
   private var isViewRefused = false
@@ -58,8 +62,17 @@ internal class WebViewWidget(
         Attribute.ASSETS_ROOT to { reloadWith { assetsRoot = it.stringOrNull() } },
         Attribute.IS_AUTO_HEIGHT to { reloadWith { isAutoHeight = it.booleanOrNull() == true } },
         Attribute.ALLOW to { reloadWith { allowedMedia = MediaDevice.maskOf(it) } },
-        Attribute.HEIGHT to { resize(it.intOrNull()) }
+        Attribute.HEIGHT to { resize { contentHeight = it.intOrNull() } }
       )
+
+  override fun styleChanged(style: Style) {
+    val next = style.interaction.frameSide
+    val isChanged = next != frameSide
+    if (isChanged) {
+      panel.contentWidth = null
+      reloadWith { frameSide = next }
+    }
+  }
 
   override fun receive(message: JsonValue) {
     load()
@@ -90,7 +103,7 @@ internal class WebViewWidget(
     when (val source = WebViewSource.resolve(sourceAddress, html, assetsRoot)) {
       is WebViewSource.Empty -> Unit
       is WebViewSource.Invalid -> panel.showNote(StringUtil.escapeXmlEntities(source.reason))
-      else -> pageView()?.load(source, isAutoHeight, allowedMedia)
+      else -> pageView()?.load(source, PageFit.of(frameSide, isAutoHeight), allowedMedia)
     }
   }
 
@@ -99,7 +112,11 @@ internal class WebViewWidget(
     if (isSettled) {
       return view
     }
-    runCatching { openPageView(context.project, PageViewRequest(::signalled)) }
+    // Called on a browser thread: the tree and the layout are the UI thread's
+    val signalled = { signal: PageSignal ->
+      ApplicationManager.getApplication().invokeLater({ handle(signal) }, ModalityState.any())
+    }
+    runCatching { openPageView(context.project, PageViewRequest(signalled)) }
       .fold(::adopt) { refuse(failureOf(it)) }
     return view
   }
@@ -118,23 +135,20 @@ internal class WebViewWidget(
     Disposer.register(context.project.service<HostService>(), opened)
   }
 
-  /** Called on a browser thread: the tree and the layout are the UI thread's. */
-  private fun signalled(signal: PageSignal) =
-    ApplicationManager.getApplication().invokeLater({ handle(signal) }, ModalityState.any())
-
   private fun handle(signal: PageSignal) {
     if (isDisposed) {
       return
     }
     when (signal) {
       is PageSignal.Message -> context.emit(EventName.MESSAGE, jsonObject(PageSignal.DATA to signal.data))
-      is PageSignal.Height -> resize(signal.pixels)
+      is PageSignal.Height -> resize { contentHeight = signal.pixels }
+      is PageSignal.Width -> resize { contentWidth = signal.pixels }
       is PageSignal.Titled -> Unit
     }
   }
 
-  private fun resize(height: Int?) {
-    panel.contentHeight = height
+  private fun resize(change: WebViewPanel.() -> Unit) {
+    panel.change()
     context.notifyParent()
   }
 }

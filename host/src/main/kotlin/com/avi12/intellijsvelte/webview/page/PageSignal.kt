@@ -8,13 +8,17 @@ import com.avi12.intellijsvelte.json.stringOrNull
 import java.awt.Rectangle
 import kotlin.math.ceil
 
-/** What the script injected into a page tells the host: data for the plugin, or how tall the page is. */
+/** What the script injected into a page tells the host: data for the plugin, or how tall or wide the page is. */
 internal sealed interface PageSignal {
   data class Message(
     val data: JsonValue
   ) : PageSignal
 
   data class Height(
+    val pixels: Int
+  ) : PageSignal
+
+  data class Width(
     val pixels: Int
   ) : PageSignal
 
@@ -27,20 +31,22 @@ internal sealed interface PageSignal {
     const val KIND = "kind"
     const val DATA = "data"
     const val HEIGHT = "height"
+    const val PAGE_WIDTH = "width"
     const val MESSAGE = "message"
     const val TITLED = "titled"
     const val LEFT = "x"
     const val TOP = "y"
     const val WIDTH = "w"
     const val BOX_HEIGHT = "h"
-    private const val MAX_HEIGHT = 100_000.0
+    private const val MAX_SIZE = 100_000.0
 
     /** The signal a page sent as JSON text, or null for text that is none: a page is never trusted. */
     fun parse(payload: String): PageSignal? {
       val signal = runCatching { JsonReader(payload).readDocument() }.getOrNull() ?: return null
       return when (signal.member(KIND).stringOrNull()) {
         MESSAGE -> Message(signal.member(DATA))
-        HEIGHT -> heightOf(signal.member(HEIGHT).doubleOrNull())
+        HEIGHT -> sizeOf(signal, HEIGHT)?.let(::Height)
+        PAGE_WIDTH -> sizeOf(signal, PAGE_WIDTH)?.let(::Width)
         TITLED -> titledOf(signal)
         else -> null
       }
@@ -55,9 +61,12 @@ internal sealed interface PageSignal {
       return Titled(Rectangle(left, top, width, height))
     }
 
-    private fun heightOf(pixels: Double?): Height? {
-      val height = pixels ?: return null
-      return Height(ceil(height).toInt()).takeIf { height in 0.0..MAX_HEIGHT }
+    private fun sizeOf(
+      signal: JsonValue,
+      side: String
+    ): Int? {
+      val size = signal.member(side).doubleOrNull() ?: return null
+      return ceil(size).toInt().takeIf { size in 0.0..MAX_SIZE }
     }
   }
 }

@@ -22,8 +22,18 @@ internal class WebViewPanel : JPanel(BorderLayout()) {
       revalidate()
     }
 
+  /** How wide the page is, while the view follows it. */
+  var contentWidth: Int? = null
+    set(value) {
+      field = value
+      revalidate()
+    }
+
   override fun getPreferredSize(): Dimension =
-    Dimension(super.getPreferredSize().width, JBUI.scale(contentHeight ?: DEFAULT_HEIGHT))
+    Dimension(
+      contentWidth?.let(JBUI::scale) ?: super.getPreferredSize().width,
+      JBUI.scale(contentHeight ?: DEFAULT_HEIGHT)
+    )
 
   override fun getMinimumSize(): Dimension = Dimension(0, 0)
 

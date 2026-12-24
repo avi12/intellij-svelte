@@ -14,7 +14,7 @@ internal interface PageView : Disposable {
 
   fun load(
     source: WebViewSource,
-    isAutoHeight: Boolean,
+    fit: PageFit,
     allowedMedia: Int
   )
 
