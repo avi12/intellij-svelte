@@ -79,6 +79,8 @@ pub(crate) fn transform(
     if needs_scoping {
         let mut scoping = SemanticBuilder::new()
             .with_excess_capacity(2.0)
+            // Without it a member that is a text gets a name to be read back by, as a number does
+            .with_enum_eval(is_typescript)
             .build(&program)
             .semantic
             .into_scoping();
@@ -365,6 +367,22 @@ import data from "./d.json" with { type: "json" };
                 "{code}"
             );
         }
+    }
+
+    #[test]
+    fn an_enum_of_texts_holds_its_members_alone() {
+        let source = "export enum Level { High = \"high\", Low = 1, Same = Low + 1 }";
+        let language = Language::TypeScript;
+        let code = transform(&id(), source, language, &Defines::default(), None).unwrap();
+        assert!(code.contains("Level[\"High\"] = \"high\";"), "{code}");
+        assert!(
+            code.contains("Level[Level[\"Low\"] = 1] = \"Low\";"),
+            "{code}"
+        );
+        assert!(
+            code.contains("Level[Level[\"Same\"] = 2] = \"Same\";"),
+            "{code}"
+        );
     }
 
     #[test]
