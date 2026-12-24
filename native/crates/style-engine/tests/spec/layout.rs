@@ -242,6 +242,25 @@ fn overflow_is_said_for_each_axis() {
 }
 
 #[test]
+fn what_only_a_panel_can_do_is_told_to_the_others() {
+    let mut dom = Dom::default();
+    let label = dom.classed("label", "t", None);
+    let problems = |css: &str| {
+        let sheet = format!(".t {{ {css} }}");
+        Styling::from_css(&sheet)
+            .compute(&dom, label)
+            .problems
+            .join("\n")
+    };
+    contains(&problems("overflow: auto"), "put it in a panel");
+    contains(
+        &problems("content-visibility: hidden"),
+        "only a panel has a content",
+    );
+    assert_eq!(problems("overflow: hidden; contain: paint"), "");
+}
+
+#[test]
 fn containment_leaves_the_content_out_of_the_size() {
     reads(
         "contain",

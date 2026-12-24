@@ -148,7 +148,7 @@ impl Application<'_> {
     // Why a declaration that was read does nothing here all the same; `all` is never named.
     fn ignored_on(
         &self,
-        property: &str,
+        (property, value): (&str, &str),
         definition: &Property,
         part: Option<Part>,
     ) -> Option<String> {
@@ -158,7 +158,9 @@ impl Application<'_> {
         }
 
         ignored_reason(definition.keys, definition.applies_to, self.tag, part).or_else(|| {
-            limit_of(property, self.tag).map(|reason| format!("<{}> cannot: {reason}", self.tag))
+            limit_of(property, self.tag)
+                .or_else(|| limit_of(&format!("{property}: {value}"), self.tag))
+                .map(|reason| format!("<{}> cannot: {reason}", self.tag))
         })
     }
 
@@ -247,7 +249,7 @@ impl Application<'_> {
             }
         };
 
-        if let Some(ignored) = self.ignored_on(property, definition, run.part) {
+        if let Some(ignored) = self.ignored_on((property, &resolved), definition, run.part) {
             if !found.is_broad {
                 self.problems
                     .push(format!("{} does nothing: {ignored}", written()));

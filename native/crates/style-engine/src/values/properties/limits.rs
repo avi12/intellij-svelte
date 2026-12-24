@@ -52,14 +52,55 @@ const PICTURED: &[&str] = &[
     "mask-border-source",
 ];
 
+/// The elements with nothing of the app's inside them.
+const LEAVES: &[&str] = &[
+    "label",
+    "link",
+    "check-box",
+    "switch",
+    "radio",
+    "slider",
+    "progress-bar",
+    "separator",
+    "svg-image",
+    "combo-box",
+    "text-field",
+    "password-field",
+    "number-field",
+    "search-field",
+];
+
 type Limit = (
     &'static [&'static str],
     &'static [&'static str],
     &'static str,
 );
 
-/// The properties, the tags and the reason.
-const LIMITS: [Limit; 11] = [
+/// The properties, the tags and the reason. A property may be named with the one value it cannot take, as
+/// `overflow: auto`.
+const LIMITS: [Limit; 13] = [
+    (
+        &[
+            "overflow: auto",
+            "overflow: scroll",
+            "overflow-x: auto",
+            "overflow-x: scroll",
+            "overflow-y: auto",
+            "overflow-y: scroll",
+        ],
+        LEAVES,
+        "it shows all it has: put it in a panel and give that the overflow",
+    ),
+    (
+        &[
+            "contain: size",
+            "contain: inline-size",
+            "contain: strict",
+            "content-visibility: hidden",
+        ],
+        LEAVES,
+        "only a panel has a content to leave out: write it on the panel around it",
+    ),
     (
         PICTURED,
         NO_LAYER,
