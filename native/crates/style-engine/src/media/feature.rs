@@ -159,7 +159,7 @@ const FEATURES: [Feature; FEATURE_COUNT] = features! {
     "device-aspect-ratio" Ratio [] |env| Reading::Number(env.screen_width / env.screen_height);
     "resolution" Resolution [] |env| Reading::Number(env.scale);
     "-webkit-device-pixel-ratio" Number [] |env| Reading::Number(env.scale);
-    "-webkit-transform-3d" Number [] |_env| Reading::Number(0.0);
+    "-webkit-transform-3d" Number [] |_env| Reading::Number(1.0);
     "color" Number [] |env| Reading::Number(f64::from(env.color_bits));
     "color-index" Number [] |_env| Reading::Number(0.0);
     "monochrome" Number [] |_env| Reading::Number(0.0);

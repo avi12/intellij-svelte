@@ -151,7 +151,8 @@ fn stop_position(text: &str, is_conic: bool) -> Option<WireValue> {
     length_percentage(&format!("{share}%")).map(|share| measure(&share))
 }
 
-// One color of a gradient: the text it is mixed by, `None` for the text color, which only the host knows.
+// One color of a gradient as it is written, since a color beyond sRGB blends as itself; `None` for the text color, which
+// only the host knows.
 struct Stop {
     color: Option<String>,
     position: Option<WireValue>,
@@ -174,7 +175,8 @@ fn read_item(item: &str, is_conic: bool) -> Option<Vec<Item>> {
         } else if let Some(position) = stop_position(&word, is_conic) {
             positions.push(position);
         } else {
-            color = Some(Some(parse_color(&word)?));
+            parse_color(&word)?;
+            color = Some(Some(word));
         }
     }
 
@@ -245,7 +247,7 @@ fn written_item(items: &[Item], i_item: usize, how: Interpolation) -> Option<Wir
         Item::Stop(stop) => stop,
     };
     let color = match &stop.color {
-        Some(color) => WireValue::Number(f64::from(argb(color)?)),
+        Some(color) => WireValue::Number(f64::from(argb(&parse_color(color)?)?)),
         None => WireValue::Null,
     };
     let mut entries = vec![

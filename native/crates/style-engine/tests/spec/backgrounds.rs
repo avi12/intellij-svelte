@@ -175,6 +175,17 @@ fn a_gradient_goes_through_another_color_space() {
 }
 
 #[test]
+fn a_color_beyond_what_a_screen_shows_blends_as_itself() {
+    // Its hex is what the screen shows of it, and would bend the way to the next color
+    let written = "color(display-p3 0 1 0)";
+    let ramp = |from: &str| {
+        image(&format!("linear-gradient(in oklab, {from}, blue)"))["stops"][0]["ramp"].clone()
+    };
+    let hex = parse_color(written).unwrap();
+    assert_ne!(ramp(written), ramp(&hex));
+}
+
+#[test]
 fn a_hint_stands_between_two_stops_and_one_stop_is_enough() {
     let stops = image("linear-gradient(red, 30%, currentcolor)")["stops"].clone();
     assert_eq!(

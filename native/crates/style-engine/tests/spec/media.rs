@@ -137,7 +137,7 @@ fn the_rest_of_the_webs_features_are_answered() {
         "(device-posture: continuous) and (horizontal-viewport-segments: 1)",
         "(vertical-viewport-segments = 1) and (not (color-gamut: p3))",
         "(-webkit-min-device-pixel-ratio: 1) and (-webkit-max-device-pixel-ratio: 1.5)",
-        "not (-webkit-transform-3d)",
+        "(-webkit-transform-3d)",
         "not (display-mode: picture-in-picture)",
         "(min-width: calc(10px * 3 + 1em))",
         "only screen and (min-width: 1px)",
