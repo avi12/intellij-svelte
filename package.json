@@ -199,6 +199,7 @@
     "lint": "node scripts/lint/lint.ts",
     "lint:fix": "avi12-lint --fix",
     "gen:web-types": "node scripts/web-types/gen-web-types.ts",
+    "gen:cursors": "node --import ./scripts/test/register.ts scripts/cursors/gen-cursors.ts",
     "gen:css-keywords": "node scripts/css-keywords/gen-css-keywords.ts",
     "gen:css-value-types": "node scripts/css-keywords/gen-css-value-types.ts",
     "gen:css-support": "node --import ./scripts/test/register.ts scripts/css-support/gen-css-support.ts",
