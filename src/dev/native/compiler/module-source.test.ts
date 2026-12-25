@@ -48,6 +48,15 @@ describe("what the compiler answers", () => {
     assert.doesNotMatch(code, /update\(module\.default\)/u);
   });
 
+  it("takes a component whose styles hold a block in a custom property", () => {
+    const css = ".a { --x: { a: b } }";
+    const code = sourceOf({
+      file: "Row.svelte",
+      source: `<p class="a">a</p><style>${css}</style>`
+    });
+    assert.ok(code.includes(JSON.stringify(css)));
+  });
+
   it("exports an asset's path", () => {
     assert.equal(sourceOf({ file: "assets/run.svg" }), `export default "${ROOT}/assets/run.svg";`);
   });

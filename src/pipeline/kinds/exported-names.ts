@@ -5,6 +5,8 @@ import { parse } from "svelte/compiler";
 import { parseAst } from "vite";
 import { z } from "zod";
 
+import { withFilledBlocks } from "#src/vite/svelte/style-blocks.js";
+
 const SVELTE_EXTENSION = ".svelte";
 const DEFAULT_EXPORT = "default";
 const SCRIPT_LANGUAGES: Readonly<Record<string, "ts" | "js">> = {
@@ -72,7 +74,7 @@ export function exportedNames(file: string) {
   try {
     const source = readFileSync(file, "utf8");
     if (extension === SVELTE_EXTENSION) {
-      const body = parse(source, { modern: true }).module?.content.body ?? [];
+      const body = parse(withFilledBlocks(source), { modern: true }).module?.content.body ?? [];
       return new Set([DEFAULT_EXPORT, ...namesOf(body)]);
     }
 

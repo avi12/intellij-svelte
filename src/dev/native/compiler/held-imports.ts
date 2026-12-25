@@ -5,6 +5,7 @@
 import { z } from "zod";
 
 import type { SvelteCompiler } from "#src/vite/compile.js";
+import { withFilledBlocks } from "#src/vite/svelte/style-blocks.js";
 
 const FUNCTIONS: ReadonlySet<string> = new Set([
   "ArrowFunctionExpression",
@@ -95,7 +96,7 @@ function importsOf(statements: readonly Node[]) {
  *   heldImports({ source: "<script>import { a } from './a'; a.start();</script>", compiler }); // Set { "a" }
  */
 export function heldImports({ source, compiler }: { source: string; compiler: SvelteCompiler }) {
-  const program = asNode(compiler.parse(source, { modern: true }).instance?.content);
+  const program = asNode(compiler.parse(withFilledBlocks(source), { modern: true }).instance?.content);
   const statements = nodesIn(program?.["body"]);
   const imports = importsOf(statements);
   const functions = functionsOf(statements);
