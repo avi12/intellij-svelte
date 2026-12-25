@@ -3,11 +3,13 @@ import { test } from "node:test";
 
 import { bundledSyntax } from "./bundled-syntax.ts";
 
-function bundled(code: string) {
-  return bundledSyntax({
+async function bundled(code: string) {
+  const read = await bundledSyntax({
     code,
-    filename: "C:/todo/notes.ts"
+    filename: "C:/todo/notes.ts",
+    tsconfig: {}
   });
+  return read?.code;
 }
 
 test("an import of a text names the text, whichever way it is written", async () => {

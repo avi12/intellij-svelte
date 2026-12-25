@@ -1,5 +1,6 @@
 import { type ESTree, parseSync, transformWithOxc, Visitor } from "vite";
 
+import type { SyntaxConfig } from "./class-fields.ts";
 import { asksForText, TEXT_QUERY } from "./text-imports.ts";
 
 // What the bundler would run otherwise than the development run does. It reads the kind of a file off its name, so
@@ -8,7 +9,6 @@ import { asksForText, TEXT_QUERY } from "./text-imports.ts";
 
 /** The version of the language before `using`, which has the bundler write it as a `try` of the module's own. */
 const BEFORE_USING = "es2025";
-const UNUSED_IMPORT = 'import { unused } from "unused";';
 const TEXT_HINT = /type["'`]?\s*:\s*["'`]text["'`]/u;
 const USING_HINT = /^\s*(?:await\s+)?using\s/mu;
 const USING_KINDS: ReadonlySet<string> = new Set(["using", "await using"]);
@@ -120,24 +120,23 @@ function applied({ code, edits }: { code: string; edits: readonly Edit[] }) {
 }
 
 /**
- * Whether the `tsconfig.json` over a file asks for `verbatimModuleSyntax`. Options given by hand replace that file, and
- * without them it would drop the class fields that have no value, as `class-fields.ts` says.
- */
-async function keepsUnusedImports(filename: string) {
-  const { code } = await transformWithOxc(UNUSED_IMPORT, filename);
-  return code.includes("unused");
-}
-
-/**
  * A module of the plugin as the bundler has to read it to run it as the development run does: imports of a file's text
  * name the text, and what the module holds with `using` is disposed when the module has run.
  *
- * @param options - The module's code, and a file name that says its language.
- * @returns The code, or nothing when the bundler reads it right as it is.
+ * @param options - The module's code, a file name that says its language, and the configuration of `syntaxConfig`.
+ * @returns The code, with a source map when its lines moved, or nothing when the bundler reads it right as it is.
  * @example
- *   const code = await bundledSyntax({ code: source, filename: "C:/todo/notes.ts" });
+ *   const read = await bundledSyntax({ code: source, filename: "C:/todo/notes.ts", tsconfig });
  */
-export async function bundledSyntax({ code, filename }: { code: string; filename: string }) {
+export async function bundledSyntax({
+  code,
+  filename,
+  tsconfig
+}: {
+  code: string;
+  filename: string;
+  tsconfig: SyntaxConfig;
+}) {
   const hasHint = TEXT_HINT.test(code) || USING_HINT.test(code);
   if (!hasHint) {
     return undefined;
@@ -161,17 +160,16 @@ export async function bundledSyntax({ code, filename }: { code: string; filename
     type === "VariableDeclaration" && "kind" in statement ? USING_KINDS.has(String(statement.kind)) : false
   );
   if (isHolding) {
-    const { code: disposing } = await transformWithOxc(named, filename, {
+    const disposing = await transformWithOxc(named, filename, {
       target: BEFORE_USING,
-      tsconfig: {
-        compilerOptions: {
-          useDefineForClassFields: true,
-          verbatimModuleSyntax: await keepsUnusedImports(filename)
-        }
-      }
+      sourceType: "module",
+      tsconfig
     });
-    return disposing;
+    return {
+      code: disposing.code,
+      map: disposing.map
+    };
   }
 
-  return edits.length > 0 ? named : undefined;
+  return edits.length > 0 ? { code: named } : undefined;
 }

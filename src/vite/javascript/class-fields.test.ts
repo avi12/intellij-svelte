@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
 import { bundlePlugin } from "#src/pipeline/bundle/bundle.js";
 import { BUNDLE_FILE } from "#src/pipeline/host/host-contract.js";
 
+const SVELTE = path.dirname(fileURLToPath(import.meta.resolve("svelte/package.json")));
 const SOURCE = `import { suffix } from "@lib/suffix";
 import type { Kept } from "@lib/suffix";
 const heard: string[] = [];
@@ -31,11 +32,13 @@ const seenSchema = z.object({
 async function built({
   context,
   compilerOptions,
-  source = SOURCE
+  source = SOURCE,
+  files = {}
 }: {
   context: TestContext;
   compilerOptions: object;
   source?: string;
+  files?: Readonly<Record<string, string>>;
 }) {
   const root = mkdtempSync(path.join(tmpdir(), "class-fields-"));
   context.after(() =>
@@ -58,6 +61,12 @@ async function built({
       }
     })
   );
+  for (const [name, text] of Object.entries(files)) {
+    writeFileSync(path.join(root, name), text);
+  }
+  mkdirSync(path.join(root, "node_modules"));
+  // A junction, which Windows lets anyone make
+  symlinkSync(SVELTE, path.join(root, "node_modules", "svelte"), "junction");
   const outDir = path.join(root, "out");
   await bundlePlugin({
     root,
@@ -104,4 +113,61 @@ test("a built module that holds a resource has them too", async context => {
     }),
     EXPECTED
   );
+});
+
+const FIELDS_ONLY = "class Panel { empty; named: number = 1 }\nexport const keys = Object.keys(new Panel()).join();\n";
+
+for (const extension of ["mts", "cts"]) {
+  test(`a built .${extension} module has them too`, async context => {
+    const { keys } = await built({
+      context,
+      compilerOptions: {},
+      source: `import { keys } from "./fields.${extension}";\nexport const seen = { keys, heard: 0, size: 2, suffix: "kept" };\n`,
+      files: {
+        [`fields.${extension}`]: FIELDS_ONLY
+      }
+    });
+    assert.equal(keys, "empty,named");
+  });
+}
+
+test("a built module is read with the tsconfig of its own folder", async context => {
+  const seen = await built({
+    context,
+    compilerOptions: {},
+    source: `import { marked, keys } from "./lib/marked.ts";
+export const seen = { keys, heard: marked.length, size: 2, suffix: "kept" };
+`,
+    files: {
+      "lib/tsconfig.json": JSON.stringify({
+        compilerOptions: {
+          experimentalDecorators: true
+        }
+      }),
+      "lib/marked.ts": `export const marked: string[] = [];
+function mark(target: object, name: string) { marked.push(name); }
+class Panel { @mark run() {} empty; }
+export const keys = Object.keys(new Panel()).join();
+`
+    }
+  });
+  assert.deepEqual(seen, {
+    ...EXPECTED,
+    keys: "empty",
+    heard: 1
+  });
+});
+
+test("a built rune module has them too", async context => {
+  const { keys } = await built({
+    context,
+    compilerOptions: {},
+    source: `import { keys } from "./fields.svelte.ts";
+export const seen = { keys, heard: 0, size: 2, suffix: "kept" };
+`,
+    files: {
+      "fields.svelte.ts": FIELDS_ONLY
+    }
+  });
+  assert.equal(keys, "empty,named");
 });

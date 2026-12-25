@@ -9,7 +9,7 @@ import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { bundledSyntax } from "./javascript/bundled-syntax.ts";
-import { classFieldsTsconfig, readTypeScript, standardClassFields } from "./javascript/class-fields.ts";
+import { moduleTypeOf, readTypeScript, syntaxConfig, VITE_READS_NO_TYPESCRIPT } from "./javascript/class-fields.ts";
 import { TEXT_QUERY, textModule } from "./javascript/text-imports.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 import { loadSvelteSettings, type SvelteSettings } from "./svelte/svelte-settings.ts";
@@ -25,6 +25,7 @@ const JAVASCRIPT_SUFFIX = ".js";
 const TEXT_MODULE_SUFFIX = ".text.js";
 const SCRIPT = /\.[cm]?[jt]sx?$/u;
 const COMPONENT_SUFFIX = ".svelte";
+const TSCONFIG_WARNING = "UNSUPPORTED_TSCONFIG_OPTION";
 
 /**
  * The Vite plugin that turns a plugin's sources into what the Node process
@@ -45,19 +46,13 @@ export function intellijSvelte() {
     isBuild: false
   };
   let settings: SvelteSettings | undefined;
-  let tsconfig: string | undefined;
   const warned = new Set<string>();
   const plugin: Plugin = {
     name: PLUGIN_NAME,
     enforce: "pre",
-    config({ root = process.cwd() }, { command }) {
-      tsconfig = classFieldsTsconfig(root);
+    config() {
       return {
-        ...(tsconfig !== undefined &&
-          standardClassFields({
-            tsconfig,
-            isBuild: command === "build"
-          })),
+        ...VITE_READS_NO_TYPESCRIPT,
         resolve: {
           conditions: RESOLVE_CONDITIONS
         },
@@ -139,39 +134,41 @@ export function intellijSvelte() {
       }
 
       if (!isSvelteFile(filename)) {
-        const code = SCRIPT.test(filename)
-          ? await bundledSyntax({
-              code: source,
-              filename
-            })
-          : undefined;
-        const serverTsconfig = project.isBuild ? undefined : tsconfig;
-        const read =
-          serverTsconfig === undefined
-            ? undefined
-            : await readTypeScript({
-                code: code ?? source,
-                filename,
-                tsconfig: serverTsconfig
-              });
-        if (read) {
-          // Most are about the project's configuration, and come again with every file
-          for (const { message } of read.warnings.filter(({ message }) => !warned.has(message))) {
-            warned.add(message);
-            this.warn(message);
-          }
-          return {
-            code: read.code,
-            map: read.map ?? null
-          };
+        if (!SCRIPT.test(filename)) {
+          return null;
         }
 
-        return code === undefined
-          ? null
-          : {
-              code,
-              map: null
-            };
+        const tsconfig = await syntaxConfig({
+          root: project.root,
+          filename
+        });
+        const bundled = await bundledSyntax({
+          code: source,
+          filename,
+          tsconfig
+        });
+        const read = await readTypeScript({
+          code: bundled?.code ?? source,
+          filename,
+          tsconfig,
+          map: bundled?.map
+        });
+        for (const warning of read?.warnings ?? []) {
+          // One about the project's configuration comes again with every file
+          const isNews = warning.code !== TSCONFIG_WARNING || !warned.has(warning.message);
+          if (isNews) {
+            warned.add(warning.message);
+            this.warn(warning);
+          }
+        }
+        const result = read ?? bundled;
+        return result
+          ? {
+              code: result.code,
+              map: result.map ?? null,
+              moduleType: moduleTypeOf(filename)
+            }
+          : null;
       }
 
       const isPreprocessed = filename.endsWith(COMPONENT_SUFFIX) && settings?.hasConfig();
@@ -196,13 +193,19 @@ export function intellijSvelte() {
         sourcemap: processed?.map,
         onWarning: message => this.warn(message)
       });
+      const compiledFile = `${filename}${JAVASCRIPT_SUFFIX}`;
+      const bundled = await bundledSyntax({
+        code: compiled,
+        filename: compiledFile,
+        tsconfig: await syntaxConfig({
+          root: project.root,
+          filename: compiledFile
+        })
+      });
       return {
-        code:
-          (await bundledSyntax({
-            code: compiled,
-            filename: `${filename}${JAVASCRIPT_SUFFIX}`
-          })) ?? compiled,
-        map: null
+        code: bundled?.code ?? compiled,
+        map: null,
+        moduleType: moduleTypeOf(filename)
       };
     }
   };

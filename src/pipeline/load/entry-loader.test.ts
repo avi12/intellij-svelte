@@ -215,6 +215,67 @@ test("an entrypoint imports through the paths of a tsconfig the project's only r
   assert.equal(text, "kept");
 });
 
+const DECORATED = `const marked: string[] = [];
+function mark(target: object, name: string) { marked.push(name); }
+class Panel { @mark run() {} empty; }
+export const seen = { marked, keys: Object.keys(new Panel()).join() };
+`;
+const DECORATORS = tsconfigOf({ experimentalDecorators: true });
+
+for (const { name, files } of [
+  {
+    name: "one the project's refers to",
+    files: {
+      "tsconfig.json": JSON.stringify({
+        files: [],
+        references: [{ path: "./tsconfig.app.json" }]
+      }),
+      "tsconfig.app.json": JSON.stringify({
+        compilerOptions: {
+          composite: true,
+          experimentalDecorators: true
+        },
+        include: ["**/*.ts"]
+      }),
+      "entry.ts": DECORATED
+    }
+  },
+  {
+    name: "that of the module's own folder",
+    files: {
+      "tsconfig.json": tsconfigOf({}),
+      "lib/tsconfig.json": DECORATORS,
+      "lib/panel.ts": DECORATED,
+      "entry.ts": 'export { seen } from "./lib/panel.ts";\n'
+    }
+  }
+]) {
+  test(`a module is read with the tsconfig that applies to it: ${name}`, async context => {
+    const { seen } = await loadEntry({
+      context,
+      files
+    });
+    assert.deepEqual(seen, {
+      marked: ["run"],
+      keys: "empty"
+    });
+  });
+}
+
+test("a module that opens a resource and exports nothing runs, and its errors keep their place", async context => {
+  await assert.rejects(
+    loadEntry({
+      context,
+      files: {
+        "tsconfig.json": tsconfigOf({}),
+        "entry.ts":
+          'interface Gone {\n  a: 1;\n}\nusing held = { [Symbol.dispose]() {} };\nconst size: number = 1;\nthrow new Error("stop");\n'
+      }
+    }),
+    ({ message, stack }: Error) => message === "stop" && /entry\.ts:6:7/u.test(stack ?? "")
+  );
+});
+
 test("an error of an entrypoint names its line and column in the source", async context => {
   await assert.rejects(
     loadEntry({
