@@ -244,7 +244,7 @@
     "@webref/css": "8.8.4",
     "fallow": "3.58.0",
     "globals": "^17.15.0",
-    "lint-config": "github:avi12/lint-config#v0.17.0",
+    "lint-config": "github:avi12/lint-config#v0.17.1",
     "magic-string": "^1.4.5",
     "mdn-data": "2.39.0",
     "oxc-parser": "^0.162.0",

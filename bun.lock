@@ -18,7 +18,7 @@
         "@webref/css": "8.8.4",
         "fallow": "3.58.0",
         "globals": "^17.15.0",
-        "lint-config": "github:avi12/lint-config#v0.17.0",
+        "lint-config": "github:avi12/lint-config#v0.17.1",
         "magic-string": "^1.4.5",
         "mdn-data": "2.39.0",
         "oxc-parser": "^0.162.0",
@@ -693,7 +693,7 @@
 
     "lines-and-columns": ["lines-and-columns@1.2.4", "", {}, "sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg=="],
 
-    "lint-config": ["lint-config@github:avi12/lint-config#988fd07", { "dependencies": { "@eslint-community/eslint-utils": "^4.10.1", "@jridgewell/sourcemap-codec": "^1.6.0", "@stylistic/eslint-plugin": "^5.10.0", "@typescript-eslint/parser": "^8.74.0", "eslint-plugin-jsdoc": "^65.4.2", "eslint-plugin-perfectionist": "^5.12.1", "eslint-plugin-unused-imports": "^4.4.1", "esquery": "^1.7.0", "known-css-properties": "^0.37.0", "nth-check": "^2.1.1", "postcss": "^8.5.33", "postcss-safe-parser": "^7.1.0", "postcss-selector-parser": "^7.2.1", "svelte-eslint-parser": "^1.10.0", "vue-eslint-parser": "^10.4.2" }, "peerDependencies": { "@biomejs/biome": ">=2.0.0", "fallow": ">=2.103.0", "globals": "^17.13.0", "oxfmt": ">=0.78.0", "oxlint": ">=1.90.0", "postcss-html": "^1.8.1", "stylelint": "^17.0.0 || ^18.0.0", "stylelint-config-ccb": "^3.32.0", "svelte": "^5.0.0", "typescript": ">=5.5" }, "optionalPeers": ["@biomejs/biome", "fallow", "globals", "oxfmt", "oxlint", "postcss-html", "stylelint", "stylelint-config-ccb", "svelte", "typescript"], "bin": { "avi12-lint": "./packages/avi12-lint/bin/avi12-lint.js", "avi12-svelte-check": "./packages/avi12-lint/bin/svelte-check.js", "avi12-template-lint": "./packages/template-lint/bin/template-lint.js" } }, "avi12-lint-config-988fd07", "sha512-17k/2Jp8DbmT8kpvXOxdXLj/54kRBi5VQNC9UauVRQM6R1xSCAvvBGiwuLU320uVVx9cS6tm1WT5Ja83WcEA1g=="],
+    "lint-config": ["lint-config@github:avi12/lint-config#db38976", { "dependencies": { "@eslint-community/eslint-utils": "^4.10.1", "@jridgewell/sourcemap-codec": "^1.6.0", "@stylistic/eslint-plugin": "^5.10.0", "@typescript-eslint/parser": "^8.74.0", "eslint-plugin-jsdoc": "^65.4.2", "eslint-plugin-perfectionist": "^5.12.1", "eslint-plugin-unused-imports": "^4.4.1", "esquery": "^1.7.0", "known-css-properties": "^0.37.0", "nth-check": "^2.1.1", "postcss": "^8.5.33", "postcss-safe-parser": "^7.1.0", "postcss-selector-parser": "^7.2.1", "svelte-eslint-parser": "^1.10.0", "vue-eslint-parser": "^10.4.2" }, "peerDependencies": { "@biomejs/biome": ">=2.0.0", "fallow": ">=2.103.0", "globals": "^17.13.0", "oxfmt": ">=0.78.0", "oxlint": ">=1.90.0", "postcss-html": "^1.8.1", "stylelint": "^17.0.0 || ^18.0.0", "stylelint-config-ccb": "^3.32.0", "svelte": "^5.0.0", "typescript": ">=5.5" }, "optionalPeers": ["@biomejs/biome", "fallow", "globals", "oxfmt", "oxlint", "postcss-html", "stylelint", "stylelint-config-ccb", "svelte", "typescript"], "bin": { "avi12-lint": "./packages/avi12-lint/bin/avi12-lint.js", "avi12-svelte-check": "./packages/avi12-lint/bin/svelte-check.js", "avi12-template-lint": "./packages/template-lint/bin/template-lint.js" } }, "avi12-lint-config-db38976", "sha512-QRo0FVYt7hic/JQgI6JDtCf+7GmIqlIAH0cMx87rwY6nsANmg9+oqCnbBA0t1P6EmpPxLzsz5639UYBGDn7Aeg=="],
 
     "locate-character": ["locate-character@3.0.0", "", {}, "sha512-SW13ws7BjaeJ6p7Q6CO2nchbYEc3X3J6WrmTTDto7yMPqVSZTUyY5Tjbid+Ab8gLnATtygYtiDIJGQRRn2ZOiA=="],
 
