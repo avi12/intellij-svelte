@@ -140,6 +140,10 @@ Layout, spacing, color and responsiveness are CSS, never props: a component's `<
   and `@scope (.card) to (.limit)` scope the rules inside it, with `:scope` for the root; `@scope { }` starts at the root
   of the surface, `@scope to (.limit)` has only a limit, and an `@scope` may be inside a rule, where `&` is that rule, or
   inside another; the rule of the nearest root wins
+- A component's `<style>` takes, as a `.css` file does, a rule in `@scope` that starts with a combinator
+  (`@scope (.a) { > p { } }`) and a custom property that holds a block (`--x: { a: b }`). The editor, `svelte-check`
+  and the components of a web view page read `<style>` with Svelte itself, which refuses both: write
+  `:global(:scope) > p` for the first, and move the second to a `.css` file the component imports
 - Units: every length unit is written in px before a property reads it, also inside `calc()`, `min()`, `max()`, `clamp()`
   and a `var()`'s value: `in`, `cm`, `mm`, `Q`, `pt`, `pc` at 96px per inch; `em`, `ex`, `ch`, `cap`, `ic`, `lh` (and the
   root's `rem`, `rex`, `rch`, `rcap`, `ric`, `rlh`) from the font size, `em` in `font-size` being the parent's and the

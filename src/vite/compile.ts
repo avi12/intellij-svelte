@@ -5,6 +5,7 @@ import { withScopedInstances } from "#src/css/stylesheet/scope-markup.js";
 
 import { stripTypes } from "./javascript/strip-types.ts";
 import { earlyDisposal, readUsing } from "./javascript/using.ts";
+import { withFilledBlocks } from "./svelte/style-blocks.ts";
 
 const SVELTE_COMPONENT = /\.svelte$/u;
 const SVELTE_MODULE = /\.svelte\.(?:ts|js)$/u;
@@ -37,11 +38,12 @@ function combinedFilter(projectFilter: unknown) {
     isRelevantWarning(warning) && (typeof projectFilter !== "function" || Boolean(projectFilter(warning)));
 }
 
-// A resource its script would close too early is refused. A component's `<style>` is not Svelte's: it is a stylesheet of the whole tree, read by the style engine, and Svelte
-// would drop the selectors it cannot find an element for (every component of the tree is a component, not an
-// element). It is blanked out, keeping the lines, and registered by the module the component imports.
+// A resource its script would close too early is refused. A component's `<style>` is not Svelte's: it is a stylesheet of
+// the whole tree, read by the style engine, and Svelte would drop the selectors it cannot find an element for (every
+// component of the tree is a component, not an element). It is blanked out, keeping the lines, and
+// registered by the module the component imports.
 function readComponent({ filename, source, compiler }: { filename: string; source: string; compiler: SvelteCompiler }) {
-  const root = compiler.parse(source, {
+  const root = compiler.parse(withFilledBlocks(source), {
     filename,
     modern: true
   });
