@@ -103,7 +103,6 @@
     "lint-config",
     "postcss-html",
     "stylelint-config-ccb",
-    "typescript-eslint",
     "globals"
   ],
   // The DOM shim's members are the DOM's own: Svelte's runtime calls them,

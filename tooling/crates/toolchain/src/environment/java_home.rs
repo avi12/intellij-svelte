@@ -57,12 +57,6 @@ pub fn gradle_java_home(ide_home: Option<&str>) -> Result<Option<String>> {
     Ok(None)
 }
 
-/// A Java's folder (a JSON string) to its major release, or `null`.
-pub fn java_release_json(input: &str) -> Result<String> {
-    let home: String = from_json(input)?;
-    to_json(&java_release(&home)?)
-}
-
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Request {

@@ -30,12 +30,6 @@ pub fn test_ide_folder(input: String) -> Result<String> {
     answer(environment::test_ide_folder_json(&input))
 }
 
-/// A Java's folder to its major release, or `null`.
-#[napi]
-pub fn java_release(input: String) -> Result<String> {
-    answer(environment::java_release_json(&input))
-}
-
 /// `{ javaHome?, ideHome? }` to the folder to set as `JAVA_HOME`, or `null`.
 #[napi]
 pub fn gradle_java_home(input: String) -> Result<String> {

@@ -32,7 +32,7 @@ Ease of use, developer experience and scalability, as in `winui-svelte`: judge e
 
 # Kotlin (`host/`, `tooling/metadata/`)
 
-The same lint stack as `winui-svelte/ide/webstorm`: ktlint 1.8.0 and detekt 1.23.8 with the shared `lint-config` Kotlin presets, run through `./gradlew ktLint` and `bun run lint` (`scripts/lint/lint.ts` finds a Java the checks run on); the repo's `.editorconfig` is identical to winui-svelte's
+The same lint stack as `winui-svelte/ide/webstorm`: the rules of ktlint 1.8.0 and detekt 1.23.8 with the shared `lint-config` Kotlin presets, which `bun run lint` checks with the native `kotlin-lint` (no Java; the first run builds it with cargo) and `./gradlew ktLint` with ktlint itself; the repo's `.editorconfig` is identical to winui-svelte's
 
 - 2-space indent and 120 columns, no wildcard imports, sorted imports, no trailing commas
 - Full-word names; booleans `is`/`has`/`can`/`should`, positive; constants `SCREAMING_SNAKE_CASE`
@@ -62,7 +62,7 @@ The same lint stack as `winui-svelte/ide/webstorm`: ktlint 1.8.0 and detekt 1.23
 
 After each change run `bun run lint` and `bun run test`; after anything that removes or rewires code run `bunx fallow dead-code --root .`
 
-- Never silence a rule to pass: exemptions are file-scoped entries in the config (`.oxlintrc.json`, `eslint.config.js`, `.fallowrc.json`) with their reason, never at the line
+- Never silence a rule to pass: exemptions are file-scoped entries in the config (`.oxlintrc.json`, `.templatelintrc.json`, `.fallowrc.json`) with their reason, never at the line
 - `bun run lint:fix` runs fixers only; JS/TS fixers on your own files are `bunx oxlint --fix <paths>` and `bunx oxfmt <paths>`
 - Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `bun run check:svelte-matrix`, `fallow dead-code`, `bun run gen:manifest --check`, `bun run gen:wire --check`, `bun run gen:contract --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tooling/metadata/` `./gradlew.bat test`, and `bun run verify:examples` (every `examples/*` builds a zip the verifier accepts; `--changed` while iterating)
 

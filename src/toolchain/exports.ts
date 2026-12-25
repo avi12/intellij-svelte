@@ -24,7 +24,6 @@ const toolchainExportsSchema = z.looseObject({
   readProblems: exportedFunction<Step>("readProblems"),
   hotswapVmOptions: exportedFunction<Step>("hotswapVmOptions"),
   testIdeFolder: exportedFunction<Step>("testIdeFolder"),
-  javaRelease: exportedFunction<Step>("javaRelease"),
   gradleJavaHome: exportedFunction<Step>("gradleJavaHome"),
   buildThemes: exportedFunction<Step>("buildThemes"),
   readI18n: exportedFunction<Step>("readI18n"),
