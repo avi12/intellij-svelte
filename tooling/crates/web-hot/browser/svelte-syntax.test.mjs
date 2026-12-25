@@ -91,3 +91,39 @@ test("a page's component opens resources in its functions, and not at the top of
   assert.equal(top.position, "2:2");
   assert.ok(top.error.endsWith("\n2:   using file = open();\n     ^"), top.error);
 });
+
+function answerAboutStyle(css) {
+  return answerAbout({
+    name: "Panel.svelte",
+    source: `<div class="a"><p>a</p></div>\n<style>\n${css}\n</style>`
+  });
+}
+
+test("CSS that is right and that Svelte refuses in a component is refused with what to write instead", async () => {
+  const relative = await answerAboutStyle("@scope (.a) { > p { color: red } }");
+  assert.match(relative.error, /^Invalid selector\n[^]*`:global\(:scope\) > p`[^]*\.css file/u);
+  assert.equal(relative.position, "3:14");
+
+  for (const css of ["p { --x: { a: b } }", "p{--x:{}}", "p { --x: one { a: b } }"]) {
+    const { error } = await answerAboutStyle(css);
+    assert.match(error, /^Expected a valid CSS identifier\n[^]*custom property[^]*\.css file/u, css);
+  }
+});
+
+test("the advised selector compiles, with the class of the component", async () => {
+  const { css, error } = await answerAboutStyle("@scope (.a) { :global(:scope) > p { color: red } }");
+  assert.equal(error, undefined);
+  assert.match(css, /@scope \(\.a\) \{ :scope > p\.svelte-\w+ \{ color: red \} \}/u);
+});
+
+test("CSS that is wrong keeps Svelte's words alone", async () => {
+  for (const css of [
+    "> p { color: red }",
+    "@scope (.a) { p { color: red } } > p { color: red }",
+    "p { color: { a: b } }",
+    ".3b { color: red }"
+  ]) {
+    const { error } = await answerAboutStyle(css);
+    assert.ok(error && !error.includes(".css file"), `${css}: ${error}`);
+  }
+});

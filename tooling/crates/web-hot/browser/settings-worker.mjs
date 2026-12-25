@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
 
 const { CONFIG_NAMES, describeError, digest, HASH_ARGUMENT, mapProperties } = await import(workerData.shared);
-const { readLatestSyntax, refuseEarlyDisposal } = await import(workerData.syntax);
+const { adviseOnStyle, readLatestSyntax, refuseEarlyDisposal } = await import(workerData.syntax);
 readLatestSyntax();
 const SASS = /\.s([ac])ss$/;
 const QUERY = /\?.*$/;
@@ -293,6 +293,17 @@ function createNameScoper({ require, folders, loaded }) {
   };
 }
 
+function compileComponent({ compiler, code, options }) {
+  try {
+    return compiler.compile(code, options);
+  } catch (error) {
+    throw adviseOnStyle({
+      error,
+      source: code
+    });
+  }
+}
+
 function serveSettings({ root, pages, transform }) {
   // A preprocessor that logs must not write into a protocol that runs over stdout
   process.stdout.write = process.stderr.write.bind(process.stderr);
@@ -366,11 +377,15 @@ function serveSettings({ root, pages, transform }) {
       };
     }
 
-    const { ast, js, css, warnings } = compiler.compile(code, {
-      ...settings.compilerOptions,
-      ...options,
-      filename: id,
-      sourcemap: map ?? undefined
+    const { ast, js, css, warnings } = compileComponent({
+      compiler,
+      code,
+      options: {
+        ...settings.compilerOptions,
+        ...options,
+        filename: id,
+        sourcemap: map ?? undefined
+      }
     });
     refuseEarlyDisposal({
       root: ast,

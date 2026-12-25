@@ -37,6 +37,52 @@ export function readLatestSyntax() {
   });
 }
 
+/** Whether CSS ends inside an `@scope`. */
+function isInScope(css) {
+  const from = css.lastIndexOf("@scope");
+  const inner = from === -1 ? "" : css.slice(from);
+  return inner.split("{").length > inner.split("}").length;
+}
+
+/** What to write instead of the CSS that a `.css` file takes and Svelte's own reader of `<style>` does not. */
+const REFUSED_STYLES = [
+  {
+    code: "css_selector_invalid",
+    isAfter: isInScope,
+    after: /^[>+~]/u,
+    advice:
+      "In a component's <style>, Svelte takes no selector that starts with a combinator directly in `@scope`: put `:global(:scope)` before it (`:global(:scope) > p`), or move the rule to a .css file the component imports"
+  },
+  {
+    code: "css_expected_identifier",
+    isAfter: css => /(?:^|[\s;{}/])--(?:\\.|[^\s:;{}/\\])*\s*:$/u.test(css),
+    after: /^[^;{}]*\{/u,
+    advice:
+      "In a component's <style>, Svelte takes no custom property whose value is a block in braces: move the rule to a .css file the component imports"
+  }
+];
+
+/**
+ * Has an error of Svelte's say what to write instead, when it refuses CSS that is right. A page's own build compiles
+ * with Svelte as it is, so the CSS stays refused here too. `source` is the component as the compiler was given it.
+ */
+export function adviseOnStyle({ error, source }) {
+  const [position] = error?.position ?? [];
+  if (position === undefined) {
+    return error;
+  }
+
+  const refused = REFUSED_STYLES.find(
+    ({ code, isAfter, after }) =>
+      code === error.code && isAfter(source.slice(0, position)) && after.test(source.slice(position))
+  );
+  if (refused) {
+    error.message = `${error.message}\n${refused.advice}`;
+  }
+
+  return error;
+}
+
 /** The declaration that opens a resource at the top of a component's script, and where it is, as Svelte counts. */
 function earlyResource({ root, source }) {
   const early = root?.instance?.content.body.find(
