@@ -211,6 +211,12 @@
       "rules": { "house/google-syntax": "off" }
     },
     {
+      // What Vite's `transformWithOxc` gives and takes is typed with the bundler's own types, which the declaration files
+      // cannot name (TS2883): these functions write their return types, which this rule forbids elsewhere.
+      "files": ["src/vite/javascript/class-fields.ts", "src/vite/javascript/bundled-syntax.ts"],
+      "rules": { "house/google-syntax": "off" }
+    },
+    {
       // Recursive functions of the extension shims (the JVM signature reader, the Kotlin and TypeScript type writers, the
       // tree's wire form,
       // answer shapes): TypeScript cannot infer the type of a function that returns itself, so they write their return types.

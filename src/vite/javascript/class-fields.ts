@@ -21,6 +21,9 @@ type TransformOptions = NonNullable<Parameters<typeof transformWithOxc>[2]>;
 /** The configuration a module is read with: a file, or its options when no `tsconfig.json` has a say. */
 export type SyntaxConfig = NonNullable<TransformOptions["tsconfig"]>;
 
+/** What Vite's `transformWithOxc` gives: named here, as the declaration files cannot name the bundler's own types. */
+export type OxcResult = Awaited<ReturnType<typeof transformWithOxc>>;
+
 /**
  * What a Vite config sets so that this plugin reads TypeScript, in a build and in a server alike: Vite's own step reads
  * no file, and the bundler finds no configuration to read one with. Not `oxc: false`, which would also take away the
@@ -79,7 +82,7 @@ function overlayOf({ root, own }: { root: string; own: string }) {
  * @example
  *   const tsconfig = await syntaxConfig({ root: "C:/todo", filename: "C:/todo/notes.ts" });
  */
-export async function syntaxConfig({ root, filename }: { root: string; filename: string }) {
+export async function syntaxConfig({ root, filename }: { root: string; filename: string }): Promise<SyntaxConfig> {
   const isTypeScript = TYPESCRIPT.test(filename);
   // Vite knows which configuration applies to a file, and says it only of a file it reads
   const [own] = isTypeScript ? ((await transformWithOxc("", filename)).tsconfigFilePaths ?? []) : [];
@@ -118,7 +121,7 @@ export async function readTypeScript({
   filename: string;
   tsconfig: SyntaxConfig;
   map?: object | undefined;
-}) {
+}): Promise<OxcResult | undefined> {
   if (!TYPESCRIPT.test(filename)) {
     return undefined;
   }

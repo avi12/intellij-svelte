@@ -1,6 +1,6 @@
 import { type ESTree, parseSync, transformWithOxc, Visitor } from "vite";
 
-import type { SyntaxConfig } from "./class-fields.ts";
+import type { OxcResult, SyntaxConfig } from "./class-fields.ts";
 import { asksForText, TEXT_QUERY } from "./text-imports.ts";
 
 // What the bundler would run otherwise than the development run does. It reads the kind of a file off its name, so
@@ -12,6 +12,12 @@ const BEFORE_USING = "es2025";
 const TEXT_HINT = /type["'`]?\s*:\s*["'`]text["'`]/u;
 const USING_HINT = /^\s*(?:await\s+)?using\s/mu;
 const USING_KINDS: ReadonlySet<string> = new Set(["using", "await using"]);
+
+/** A module as the bundler is to read it. */
+export interface BundledModule {
+  readonly code: string;
+  readonly map?: OxcResult["map"];
+}
 
 interface Edit {
   readonly start: number;
@@ -136,7 +142,7 @@ export async function bundledSyntax({
   code: string;
   filename: string;
   tsconfig: SyntaxConfig;
-}) {
+}): Promise<BundledModule | undefined> {
   const hasHint = TEXT_HINT.test(code) || USING_HINT.test(code);
   if (!hasHint) {
     return undefined;
