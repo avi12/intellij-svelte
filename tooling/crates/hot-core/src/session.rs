@@ -14,12 +14,14 @@ use crate::protocol::{FromHost, RequestId, ToHost};
 mod adopt;
 mod applied;
 mod compile;
+mod failures;
 mod problems;
 mod update;
 
 use adopt::Adopting;
 use applied::Sent;
 use compile::Compiling;
+use failures::Failures;
 pub(crate) use problems::Problems;
 use update::Preparing;
 
@@ -57,6 +59,8 @@ pub(crate) struct Session<O> {
     edited: Vec<String>,
     /// The project folder an applied edit is recorded in; none in tests.
     root: Option<PathBuf>,
+    /// The modules that do not build, as the terminal was told.
+    failures: Failures,
     /// Where a failed update is told too, for coding agents; none in tests.
     problems: Option<Problems>,
 }
@@ -81,6 +85,7 @@ impl<O: Outbox> Session<O> {
             sent: VecDeque::new(),
             edited: Vec::new(),
             root: None,
+            failures: Failures::default(),
             problems: None,
         }
     }
@@ -282,6 +287,7 @@ impl<O: Outbox> Session<O> {
         let Some(module) = self.store.module(id) else {
             return;
         };
+        self.failures.forget(id);
         self.graph.set_imports(id, module.imports);
         // A tsconfig path may lead out of the project, at any time
         self.uncovered.extend(module.imports.iter().cloned());

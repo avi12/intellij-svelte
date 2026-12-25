@@ -313,7 +313,7 @@ impl Page {
         module
             .recv_timeout(FETCH_TIMEOUT)
             .map_err(|_| Error::Module(format!("{id}: the core did not answer")))?
-            .map_err(Error::Module)
+            .map_err(Error::Refused)
     }
 
     fn bump(&self, ids: &[String]) {

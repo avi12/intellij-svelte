@@ -117,7 +117,7 @@ impl<O: Outbox> Session<O> {
         let is_new = match loaded {
             Ok(is_new) => is_new,
             Err(error) => {
-                eprintln!("hot-core: {error}");
+                self.failures.say(id, &error);
                 let message = error.to_string();
                 return self.host.deliver(&ToHost::Failed {
                     request_id,

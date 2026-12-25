@@ -305,7 +305,7 @@ fn stream(
     let events = match events {
         Ok(events) => events,
         Err(error) => {
-            eprintln!("web-hot: {error}");
+            error.report();
             let _ = request.respond(Response::empty(NOT_FOUND));
             return;
         }
@@ -428,7 +428,7 @@ fn module(app: &App, asked: &Asked<'_>) -> Reply {
     match app.serve_module(&page, &id) {
         Ok(code) => Reply::new(JAVASCRIPT, code),
         Err(error) => {
-            eprintln!("web-hot: {error}");
+            error.report();
             Reply::status(FAILED, error.to_string())
         }
     }

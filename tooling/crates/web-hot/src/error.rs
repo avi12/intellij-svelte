@@ -23,6 +23,9 @@ pub(crate) enum Error {
     /// A module that cannot be served.
     #[error("{0}")]
     Module(String),
+    /// A module the core did not give, which it has said on the terminal itself.
+    #[error("{0}")]
+    Refused(String),
     /// Dependencies that cannot be bundled.
     #[error("cannot bundle the dependencies: {0}")]
     Bundle(String),
@@ -37,6 +40,15 @@ pub(crate) enum Error {
         /// Why.
         source: std::io::Error,
     },
+}
+
+impl Error {
+    /// Says on the terminal what no other part of the server has said.
+    pub(crate) fn report(&self) {
+        if !matches!(self, Self::Refused(_)) {
+            eprintln!("web-hot: {self}");
+        }
+    }
 }
 
 /// A result of the server.

@@ -33,7 +33,7 @@ impl<O: Outbox> Session<O> {
                 Err(_) if !module.id.as_path().exists() => {}
                 // The next change sends it again
                 Err(error) => {
-                    eprintln!("hot-core: {error}");
+                    self.failures.say(&module.id, &error);
                     self.unsettled.insert(module.id.clone());
                 }
             }
@@ -52,7 +52,7 @@ impl<O: Outbox> Session<O> {
         match finished {
             Ok(is_new) => self.adopt(id, is_new),
             Err(error) => {
-                eprintln!("hot-core: {error}");
+                self.failures.say(id, &error);
                 self.unsettled.insert(id.clone());
             }
         }

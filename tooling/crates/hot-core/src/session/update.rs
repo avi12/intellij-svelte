@@ -31,6 +31,7 @@ impl<O: Outbox> Session<O> {
         let mut waiting = HashSet::new();
         let mut built = Vec::new();
         for id in propagation.invalidated() {
+            self.failures.forget(id);
             match self.store.load(id) {
                 Ok(Load::Ready { is_new }) => {
                     self.adopt(id, is_new);
@@ -41,7 +42,7 @@ impl<O: Outbox> Session<O> {
                 }
                 // A removed file has no code to send, and that is no failure
                 Err(_) if !id.as_path().exists() => {}
-                Err(error) => eprintln!("hot-core: {error}"),
+                Err(error) => self.failures.say(id, &error),
             }
         }
         let edited = std::mem::take(&mut self.edited);
@@ -62,7 +63,7 @@ impl<O: Outbox> Session<O> {
                 true
             }
             Err(error) => {
-                eprintln!("hot-core: {error}");
+                self.failures.say(id, &error);
                 if matches!(error, Error::CompileTimeout(_)) {
                     self.store.mark_stale(id);
                     self.unanswered.insert(id.clone());
