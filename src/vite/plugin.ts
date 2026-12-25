@@ -9,7 +9,7 @@ import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { bundledSyntax } from "./javascript/bundled-syntax.ts";
-import { standardClassFields } from "./javascript/class-fields.ts";
+import { classFieldsTsconfig, readTypeScript, standardClassFields } from "./javascript/class-fields.ts";
 import { TEXT_QUERY, textModule } from "./javascript/text-imports.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 import { loadSvelteSettings, type SvelteSettings } from "./svelte/svelte-settings.ts";
@@ -45,13 +45,19 @@ export function intellijSvelte() {
     isBuild: false
   };
   let settings: SvelteSettings | undefined;
+  let tsconfig: string | undefined;
+  const warned = new Set<string>();
   const plugin: Plugin = {
     name: PLUGIN_NAME,
     enforce: "pre",
     config({ root = process.cwd() }, { command }) {
+      tsconfig = classFieldsTsconfig(root);
       return {
-        // A server of Vite, such as the one that reads the entrypoints, has no bundler to read TypeScript for it
-        ...(command === "build" && standardClassFields(root)),
+        ...(tsconfig !== undefined &&
+          standardClassFields({
+            tsconfig,
+            isBuild: command === "build"
+          })),
         resolve: {
           conditions: RESOLVE_CONDITIONS
         },
@@ -139,6 +145,27 @@ export function intellijSvelte() {
               filename
             })
           : undefined;
+        const serverTsconfig = project.isBuild ? undefined : tsconfig;
+        const read =
+          serverTsconfig === undefined
+            ? undefined
+            : await readTypeScript({
+                code: code ?? source,
+                filename,
+                tsconfig: serverTsconfig
+              });
+        if (read) {
+          // Most are about the project's configuration, and come again with every file
+          for (const { message } of read.warnings.filter(({ message }) => !warned.has(message))) {
+            warned.add(message);
+            this.warn(message);
+          }
+          return {
+            code: read.code,
+            map: read.map ?? null
+          };
+        }
+
         return code === undefined
           ? null
           : {
