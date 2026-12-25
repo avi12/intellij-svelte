@@ -9,6 +9,7 @@ import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { bundledSyntax } from "./javascript/bundled-syntax.ts";
+import { standardClassFields } from "./javascript/class-fields.ts";
 import { TEXT_QUERY, textModule } from "./javascript/text-imports.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 import { loadSvelteSettings, type SvelteSettings } from "./svelte/svelte-settings.ts";
@@ -47,8 +48,10 @@ export function intellijSvelte() {
   const plugin: Plugin = {
     name: PLUGIN_NAME,
     enforce: "pre",
-    config() {
+    config({ root = process.cwd() }, { command }) {
       return {
+        // A server of Vite, such as the one that reads the entrypoints, has no bundler to read TypeScript for it
+        ...(command === "build" && standardClassFields(root)),
         resolve: {
           conditions: RESOLVE_CONDITIONS
         },

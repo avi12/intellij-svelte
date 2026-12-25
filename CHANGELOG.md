@@ -30,6 +30,8 @@ All notable changes to this project are documented in this file. The format foll
   after a hot swap, in a build and in tests; `docs/javascript-support.md` lists them with the few exceptions
 - `import text from "./note.sql" with { type: "text" }` reads the text of any file, in `dev`, in a build and in
   `intellij-svelte.config.ts`
+- A built plugin keeps the class fields JavaScript has whatever `tsconfig.json` says, as `dev` does: one that named no
+  `target` lost the fields with no value and called a superclass's setters
 - `using` and `await using` work in components and rune modules, those of web pages included. At the top of a component's `<script>` they are an
   error that says what to write instead
 - `Map.prototype.getOrInsert`, `Iterator.concat`, `zip`, `chunks`, `includes` and `join`, `Math.sumPrecise` and base64

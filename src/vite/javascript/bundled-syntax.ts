@@ -8,6 +8,7 @@ import { asksForText, TEXT_QUERY } from "./text-imports.ts";
 
 /** The version of the language before `using`, which has the bundler write it as a `try` of the module's own. */
 const BEFORE_USING = "es2025";
+const UNUSED_IMPORT = 'import { unused } from "unused";';
 const TEXT_HINT = /type["'`]?\s*:\s*["'`]text["'`]/u;
 const USING_HINT = /^\s*(?:await\s+)?using\s/mu;
 const USING_KINDS: ReadonlySet<string> = new Set(["using", "await using"]);
@@ -119,6 +120,15 @@ function applied({ code, edits }: { code: string; edits: readonly Edit[] }) {
 }
 
 /**
+ * Whether the `tsconfig.json` over a file asks for `verbatimModuleSyntax`. Options given by hand replace that file, and
+ * without them it would drop the class fields that have no value, as `class-fields.ts` says.
+ */
+async function keepsUnusedImports(filename: string) {
+  const { code } = await transformWithOxc(UNUSED_IMPORT, filename);
+  return code.includes("unused");
+}
+
+/**
  * A module of the plugin as the bundler has to read it to run it as the development run does: imports of a file's text
  * name the text, and what the module holds with `using` is disposed when the module has run.
  *
@@ -151,7 +161,16 @@ export async function bundledSyntax({ code, filename }: { code: string; filename
     type === "VariableDeclaration" && "kind" in statement ? USING_KINDS.has(String(statement.kind)) : false
   );
   if (isHolding) {
-    return (await transformWithOxc(named, filename, { target: BEFORE_USING })).code;
+    const { code: disposing } = await transformWithOxc(named, filename, {
+      target: BEFORE_USING,
+      tsconfig: {
+        compilerOptions: {
+          useDefineForClassFields: true,
+          verbatimModuleSyntax: await keepsUnusedImports(filename)
+        }
+      }
+    });
+    return disposing;
   }
 
   return edits.length > 0 ? named : undefined;
