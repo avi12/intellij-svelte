@@ -20,6 +20,7 @@ test("a custom property of a component holds a block, which the style engine get
   for (const css of [
     ".a { --x: { a: b }; color: red }",
     ".a{--x:{}}",
+    '.a { --x: { content: "😀" }; color: red }',
     '.a { --x: { a: "}"; b: { c: d } } }',
     ".a { color: red; --x : one { a: b } two; & .b { --y: ({ c: d }) } }"
   ]) {
@@ -46,6 +47,14 @@ test("only the blocks of custom properties are filled, and nothing moves", () =>
     "@media (width > 1px) { .a { color: var(--x) } }"
   ]) {
     assert.equal(withFilledBlocks(styled(css)), styled(css));
+  }
+});
+
+test("a style tag that a comment or a script only names is no style", () => {
+  const css = '.a { --x: { a: b }; content: "c" }';
+  for (const before of ["<!-- <style> isn't -->", "<script>const tag = '<style>;--x: { a }'; // isn't\n</script>"]) {
+    const source = `${before}\n${styled(css)}`;
+    assert.equal(withFilledBlocks(source), `${before}\n${styled(css.replace("{ a: b }", "xxxxxxxx"))}`);
   }
 });
 

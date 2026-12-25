@@ -2,7 +2,9 @@
 // refuses the component, although it is the style engine that reads the `<style>` of the IDE's UI. So Svelte is shown a
 // value it can read, of the same length: what it finds in the rest keeps its place.
 
-const STYLE = /(<style(?:"[^"]*"|'[^']*'|[^"'>])*>)([^]*?)(?=<\/style)/gu;
+/** A component's styles, after what may only name the tag: a comment and a script are passed over whole. */
+const STYLE =
+  /<!--[^]*?-->|<script(?:"[^"]*"|'[^']*'|[^"'>])*>[^]*?<\/script|(<style(?:"[^"]*"|'[^']*'|[^"'>])*>)([^]*?)(?=<\/style)/gu;
 /** What is read whole, as a mark in it is text, or else one character. */
 const TOKEN = /\/\*[^]*?\*\/|"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'|\\[^]|\burl\([^"')]*\)|\S/gu;
 const CUSTOM_PROPERTY = /--(?:\\[^]|[^\s:;{}/\\])*(?:\s|\/\*[^]*?\*\/)*:/uy;
@@ -70,7 +72,7 @@ function fillBlocks(css: string) {
         from: CUSTOM_PROPERTY.lastIndex
       });
       for (const block of blocks) {
-        const filler = css.slice(block.start, block.end).replaceAll(FILLED, FILLER);
+        const filler = css.slice(block.start, block.end).replaceAll(FILLED, found => FILLER.repeat(found.length));
         filled = filled.slice(0, block.start) + filler + filled.slice(block.end);
       }
 
@@ -94,5 +96,7 @@ function fillBlocks(css: string) {
  *   const styles = source.slice(css.content.start, css.content.end);
  */
 export function withFilledBlocks(source: string) {
-  return source.replaceAll(STYLE, (_, tag: string, css: string) => tag + fillBlocks(css));
+  return source.replaceAll(STYLE, (found, tag?: string, css = "") =>
+    tag === undefined ? found : tag + fillBlocks(css)
+  );
 }
