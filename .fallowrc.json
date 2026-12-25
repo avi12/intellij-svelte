@@ -8,11 +8,7 @@
   // The scripts package.json runs build data and tooling; they never ship, so what they import is no runtime dependency
   "supportEntry": ["scripts/**/*.ts"],
   "entry": [
-    "src/index.ts",
-    "src/enums.ts",
     "src/*/index.ts",
-    "src/web-apis/storage/entry.ts",
-    "src/dev/server/entry.ts",
     // Written into a served module by the crate, which includes its text
     "tooling/crates/hot-core/src/code/transform/lower/using.js",
     "tooling/crates/web-hot/browser/client.js",
@@ -28,7 +24,6 @@
     "tooling/crates/web-hot/browser/strip-types.test.mjs",
     "tooling/crates/web-hot/browser/css-module.js",
     "tooling/crates/web-hot/browser/css-module.test.mjs",
-    "src/cli/main.ts",
     "src/dev/native/host.ts",
     // The entry a development run writes imports it by URL (src/pipeline/bundle/development-entry.ts)
     "src/dev/native/boot.ts",
@@ -80,9 +75,6 @@
   "ignorePatterns": ["host/**", "**/.intellij-svelte/**", "src/bridge/generated/**", "examples/*/sample/**"],
   // The typings of examples/java-mini's own Java code, which `intellij-svelte prepare` writes
   "ignoreUnresolvedImports": ["@/.intellij-svelte/java/index.ts"],
-  // Read by path or by name, never imported: avi12-lint loads the Kotlin and
-  // oxfmt presets from their folders, this file extends the fallow preset, and
-  // lint-config/stylelint names postcss-html as its syntax.
   // The Gradle wrapper in host/, which host:check runs from that folder
   "ignoreBinaries": ["gradlew"],
   // pade-ide-bridge is a dev dependency (a tag of avi12/pade) the build copies into dist (scripts/pack/build.ts), so it never installs
@@ -99,11 +91,7 @@
     // scripts/css-support holds the engine against its list of CSS features
     "web-features",
     "pade-ide-bridge",
-    "@ast-grep/cli",
-    "lint-config",
-    "postcss-html",
-    "stylelint-config-ccb",
-    "globals"
+    "@ast-grep/cli"
   ],
   // The DOM shim's members are the DOM's own: Svelte's runtime calls them,
   // the package itself never does.
