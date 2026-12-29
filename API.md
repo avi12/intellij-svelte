@@ -1659,12 +1659,12 @@ the [README](README.md) for the supported selectors, `@media` features and prope
   so a component never measures itself (a wrapping text pane takes its width from `width: 100%`). `align-self`
   (`auto`, `start`/`flex-start`, `center`, `end`/`flex-end`, `stretch`) overrides the parent's `align-items` for one
   child; it does not apply in a grid
-- Motion is CSS and runs in the host, never per frame in the app: `transition: <property> <time> [easing] [delay]` (a
-  list, or `none`) for sizes, margin, padding, `color`, `background-color`, `font-size` and `all`; `animation` and its
-  longhands (`animation-name`, `-duration`, `-delay`, `-timing-function`, `-iteration-count`, `-direction`,
-  `-fill-mode`) with `@keyframes` (`from`, `to`, percentages). A node that is off screen, or a user with a screen reader,
-  takes the style at once. Swing has no opacity or transform, so those do not animate (`transition: opacity` is
-  rejected); one animation per element; Svelte's `transition:`, `in:`, `out:` and `animate:` are not supported (use CSS)
+- Motion is CSS and runs in the host, never per frame in the app: `transition: <property> <time> [easing] [delay]
+  [allow-discrete]` (a list, or `none`) moves a change of any property, `opacity` and `transform` included; `animation`
+  and its longhands run `@keyframes` (`from`, `to`, percentages), several on one element too; `@starting-style` says where
+  an element comes from. A node that is off screen, or a user with a screen reader, takes the style at once. What moves
+  and what does not is in [docs/css-support.md](docs/css-support.md), "Transitions and animations". Svelte's
+  `transition:`, `in:`, `out:` and `animate:` are not supported (use CSS)
 - To add a property: one entry in `PROPERTIES` (what it accepts, which keys it writes, its `translate`), the host's
   `ui/style/StyleKey.kt` and `Style.kt` when it is a new key, and `bun run test`, which keeps the README table in step
 
