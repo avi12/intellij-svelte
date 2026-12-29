@@ -176,7 +176,7 @@ internal class FieldSuggestions(
     list.visibleRowCount = found.size.coerceAtMost(VISIBLE_ROWS)
     list.selectedIndex = found.indexOf(field.text).coerceAtLeast(0)
     val pane = JBScrollPane(list)
-    pane.preferredSize = Dimension(field.width, pane.preferredSize.height)
+    pane.preferredSize = Dimension(widthUnder(field, list, pane), pane.preferredSize.height)
     val next =
       JBPopupFactory
         .getInstance()
