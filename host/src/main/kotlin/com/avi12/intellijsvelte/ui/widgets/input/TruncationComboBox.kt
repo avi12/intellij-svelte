@@ -35,6 +35,12 @@ internal class TruncationComboBox : ComboBox<ComboChoice>() {
     return Dimension(natural.width - widestRow() + rowWidth(chosen), natural.height)
   }
 
+  /**
+   * How wide the look opens the list, as a web `<select>` does. The platform answers with the preferred size, which is
+   * the box's own width once a style sets it, so long rows were cut short.
+   */
+  override fun getMinimumPopupWidth() = contentWidth(this)
+
   override fun contains(
     x: Int,
     y: Int
