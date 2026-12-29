@@ -255,6 +255,13 @@ test("an answer recorded anew replaces its files instead of adding to them", () 
   watch.close();
 });
 
+/** Waits for the notices, as a busy machine runs the watch's timers late; the assertion after it reports one that never came. */
+async function toldTimes({ told, count }: { told: readonly string[]; count: number }) {
+  for (let round = 0; round < 200 && told.length < count; round += 1) {
+    await delay(QUIET_MS);
+  }
+}
+
 test("a file deleted and made again is heard both times", async () => {
   const { watch, told, touch } = startWatch();
   const file = write({
@@ -270,7 +277,10 @@ test("a file deleted and made again is heard both times", async () => {
     directory: folder,
     name: "cycle.png"
   });
-  await delay(QUIET_MS * 4);
+  await toldTimes({
+    told,
+    count: 1
+  });
   assert.deepEqual(told, ["inlays"]);
   // The provider asked again and recorded the missing file
   record({
@@ -282,7 +292,10 @@ test("a file deleted and made again is heard both times", async () => {
     directory: folder,
     name: "cycle.png"
   });
-  await delay(QUIET_MS * 4);
+  await toldTimes({
+    told,
+    count: 2
+  });
   assert.deepEqual(told, ["inlays", "inlays"]);
   watch.close();
 });
