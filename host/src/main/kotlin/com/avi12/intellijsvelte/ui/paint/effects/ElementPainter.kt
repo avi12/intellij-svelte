@@ -151,7 +151,7 @@ internal class ElementPainter(
     ) {
       val pen = g.create(child.x, child.y, child.width, child.height)
       try {
-        child.paint(pen)
+        child.paintUnbuffered(pen)
       } finally {
         pen.dispose()
       }

@@ -222,6 +222,8 @@ All notable changes to this project are documented in this file. The format foll
 
 - A `ComboBox`'s open list is as wide as its widest row also when a style sets the box's width; long rows were cut short
 - The list of a `TextField`'s `suggestions` is as wide as its widest row, not only as wide as the field
+- An element inside one with `opacity`, a filter, a shadow or another painted effect, or beside one, no longer shows parts
+  of what was painted before it, such as a row of a `Reveal` at two places at once
 - Two editors asked at once no longer swap their quick fixes, and two Settings windows no longer switch each other's
   Apply button
 - An extension's cached answer and a log column's commits stay in their own project

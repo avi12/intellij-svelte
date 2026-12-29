@@ -74,7 +74,7 @@ internal object TextShadows {
     try {
       pen.translate(child.x, child.y)
       pen.clipRect(0, 0, child.width, child.height)
-      child.paint(pen)
+      child.paintUnbuffered(pen)
       iconBounds(child)?.let {
         pen.composite = AlphaComposite.Clear
         pen.fill(it)
