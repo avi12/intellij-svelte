@@ -31,6 +31,7 @@ internal class FlexLayout : GridBagLayout() {
         styles.values.any { it.placement.isPositioned || it.hasNegativeMargin || it.display == Display.CONTENTS }
 
   private val height = WrappedHeight()
+  private val kept = KeptSizes()
 
   fun setStyle(
     child: Component,
@@ -47,6 +48,7 @@ internal class FlexLayout : GridBagLayout() {
   }
 
   override fun arrangeGrid(parent: Container) {
+    kept.clear()
     if (!isPlacedAbove(parent)) {
       val measures = Measures()
       spreadDissolved(parent)
@@ -72,9 +74,11 @@ internal class FlexLayout : GridBagLayout() {
     width: Int?,
     measures: Measures
   ): Dimension =
-    parent.around(
-      panel.box.containment.sizeOf(width?.let(parent::contentWidth), arrangementOf(parent, measures)::sizeAt)
-    )
+    keptOf(parent, width, isLeast = false) {
+      parent.around(
+        panel.box.containment.sizeOf(width?.let(parent::contentWidth), arrangementOf(parent, measures)::sizeAt)
+      )
+    }
 
   /** The least the panel's border box can be squeezed to. */
   fun least(
@@ -82,9 +86,26 @@ internal class FlexLayout : GridBagLayout() {
     width: Int?,
     measures: Measures
   ): Dimension =
-    parent.around(
-      panel.box.containment.sizeOf(width?.let(parent::contentWidth), arrangementOf(parent, measures)::leastAt)
-    )
+    keptOf(parent, width, isLeast = true) {
+      parent.around(
+        panel.box.containment.sizeOf(width?.let(parent::contentWidth), arrangementOf(parent, measures)::leastAt)
+      )
+    }
+
+  // The size of a subgrid follows the tracks of the grid around it, which change without it
+  private fun keptOf(
+    parent: Container,
+    width: Int?,
+    isLeast: Boolean,
+    measure: () -> Dimension
+  ): Dimension {
+    val isSubgrid = panel.grid.columns.isSubgrid || panel.grid.rows.isSubgrid
+    return if (isSubgrid) {
+      measure()
+    } else {
+      kept.of(parent, width, isLeast, measure)
+    }
+  }
 
   /** How the panel lays out what is in its flow, by the children's `order`; an absolute one is placed after them. */
   fun arrangementOf(
