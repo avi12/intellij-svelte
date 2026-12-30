@@ -222,6 +222,8 @@ All notable changes to this project are documented in this file. The format foll
 
 - A `ComboBox`'s open list is as wide as its widest row also when a style sets the box's width; long rows were cut short
 - The list of a `TextField`'s `suggestions` is as wide as its widest row, not only as wide as the field
+- A `Reveal` inside another slides as smoothly as one on its own: every frame measured what is in it several times over.
+  A slide no longer skips its start while its content is laid out for the first time
 - An element inside one with `opacity`, a filter, a shadow or another painted effect, or beside one, no longer shows parts
   of what was painted before it, such as a row of a `Reveal` at two places at once
 - Two editors asked at once no longer swap their quick fixes, and two Settings windows no longer switch each other's

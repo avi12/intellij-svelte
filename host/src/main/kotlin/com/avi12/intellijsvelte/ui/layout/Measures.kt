@@ -18,6 +18,23 @@ internal interface HeightForWidth {
   fun heightAt(width: Int): Int
 }
 
+/** A layout that measures its children with the answers of the pass it is asked in, so a panel around it does too. */
+internal interface MeasuredLayout {
+  /** The size of [parent] in a [width], or as wide as it likes when that is null. */
+  fun sizeIn(
+    parent: Container,
+    width: Int?,
+    measures: Measures
+  ): Dimension
+
+  /** The least [parent] can be squeezed to. */
+  fun leastIn(
+    parent: Container,
+    width: Int?,
+    measures: Measures
+  ): Dimension
+}
+
 /**
  * What components ask for by their content alone, whatever their styles say, each asked once in one layout pass: a
  * panel in a panel is measured through its own layout with the same answers, so depth costs nothing.
@@ -31,13 +48,13 @@ internal class Measures {
   /** With as much width as it likes. */
   fun naturalOf(component: Component): Dimension =
     natural.getOrPut(component) {
-      component.flex()?.measure(component as Container, null, this) ?: Unstyled.preferred(component)
+      component.sizeIn(null) ?: Unstyled.preferred(component)
     }
 
   /** The least it can be squeezed to. */
   fun leastOf(component: Component): Dimension =
     least.getOrPut(component) {
-      component.flex()?.least(component as Container, null, this) ?: Unstyled.minimum(component)
+      component.leastIn(null) ?: Unstyled.minimum(component)
     }
 
   fun heightAt(
@@ -45,7 +62,7 @@ internal class Measures {
     width: Int
   ): Int =
     natureAt.getOrPut(component to width) {
-      component.flex()?.measure(component as Container, width, this)?.height
+      component.sizeIn(width)?.height
         ?: wrappedHeight(component, width)
         ?: naturalOf(component).height
     }
@@ -61,7 +78,7 @@ internal class Measures {
     width: Int
   ): Int =
     leastAt.getOrPut(component to width) {
-      component.flex()?.least(component as Container, width, this)?.height
+      component.leastIn(width)?.height
         ?: wrappedHeight(component, width)
         ?: leastOf(component).height
     }
@@ -83,6 +100,16 @@ internal class Measures {
     val content = Dimension(component.contentWidth(width), (height - edge.total(false)).coerceAtLeast(0))
     return flex.arrangementOf(component, this).baselineAt(content, isLast)?.let { it + edge.top }
   }
+
+  private fun Component.sizeIn(width: Int?): Dimension? =
+    flex()?.measure(this as Container, width, this@Measures)
+      ?: measured()?.sizeIn(this as Container, width, this@Measures)
+
+  private fun Component.leastIn(width: Int?): Dimension? =
+    flex()?.least(this as Container, width, this@Measures)
+      ?: measured()?.leastIn(this as Container, width, this@Measures)
+
+  private fun Component.measured() = (this as? Container)?.layout as? MeasuredLayout
 
   // A button with nothing inside is its text and icon, which its look and feel measures
   private fun Component.flex(): FlexLayout? {

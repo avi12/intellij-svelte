@@ -11,12 +11,12 @@ import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.motion.transition.Transition
+import com.avi12.intellijsvelte.ui.widgets.layout.reveal.RevealLayout
+import com.avi12.intellijsvelte.ui.widgets.layout.reveal.RevealSlide
 import com.intellij.util.ui.accessibility.ScreenReader
 import java.awt.Dimension
 import java.awt.Graphics
 import javax.swing.JPanel
-import javax.swing.Timer
-import kotlin.math.roundToInt
 
 /** One child that slides into view and out of it: the box grows to the child's height, clipping what is not in yet. */
 internal class RevealWidget : Widget() {
@@ -33,25 +33,31 @@ internal class RevealWidget : Widget() {
     edits: List<ChildEdit<UiNode>>,
     children: List<UiNode>
   ) {
-    component.removeAll()
-    children.firstOrNull()?.let { component.add(it.component) }
-    component.revalidate()
-    component.repaint()
+    component.hold(children.firstOrNull())
   }
 }
 
-internal class RevealPanel : JPanel(null) {
+internal class RevealPanel : JPanel() {
   private var shownShare = 0.0
-  private var timer: Timer? = null
+  private val sight = RevealLayout { shownShare }
+  private val slide = RevealSlide(this) { show(it) }
 
   var transition: Transition? = null
 
   init {
     isOpaque = false
+    layout = sight
+  }
+
+  fun hold(child: UiNode?) {
+    removeAll()
+    sight.childStyle = { child?.style }
+    child?.let { add(it.component) }
+    show(shownShare)
   }
 
   fun reveal(isOpen: Boolean) {
-    timer?.stop()
+    slide.stop()
     val target = 1.0.takeIf { isOpen } ?: 0.0
     val motion = transition
     // What is not on screen yet starts as it should be; a screen reader's user gets no motion
@@ -60,24 +66,18 @@ internal class RevealPanel : JPanel(null) {
       show(target)
       return
     }
-    val from = shownShare
-    val started = System.nanoTime()
-    timer =
-      Timer(FRAME_MILLIS) {
-        val elapsed = (System.nanoTime() - started) / NANOS_PER_MILLI
-        // A curve may overshoot, and a box has no height under zero
-        show((from + (target - from) * motion.progressAt(elapsed)).coerceAtLeast(0.0))
-        val isFinished = motion.isDoneAt(elapsed)
-        if (isFinished) {
-          timer?.stop()
-        }
-      }.apply { start() }
+    // What comes into view is laid out before it moves
+    show(shownShare, isInView = true)
+    slide.start(shownShare, target, motion)
   }
 
-  private fun show(share: Double) {
+  private fun show(
+    share: Double,
+    isInView: Boolean = share > 0
+  ) {
     shownShare = share
     // A closed one takes no input and no focus
-    components.forEach { it.isVisible = share > 0 }
+    components.forEach { it.isVisible = isInView }
     revalidate()
     repaint()
   }
@@ -98,21 +98,8 @@ internal class RevealPanel : JPanel(null) {
 
   override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this)
 
-  override fun getPreferredSize(): Dimension {
-    val natural = components.firstOrNull()?.preferredSize ?: return Dimension()
-    return Dimension(natural.width, (natural.height * shownShare).roundToInt())
-  }
+  // The sizes a style sets are for the panel around it, and never hold the slide
+  override fun getPreferredSize(): Dimension = sight.preferredLayoutSize(this)
 
   override fun getMinimumSize(): Dimension = preferredSize
-
-  override fun doLayout() {
-    val child = components.firstOrNull() ?: return
-    child.isVisible = shownShare > 0
-    child.setBounds(0, 0, width, child.preferredSize.height)
-  }
-
-  private companion object {
-    const val FRAME_MILLIS = 15
-    const val NANOS_PER_MILLI = 1_000_000.0
-  }
 }
