@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.0.4]
+
 ### Added
 
 - One build runs in the IDEs of today and in windows with several projects or projects without an index, as JetBrains
@@ -220,6 +222,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `flex: 1` with `min-height: 0` in a column that is as tall as its content is as tall as its own content, as on the
+  web; it had no height
+- Tab and Shift+Tab in a `TextArea` move to the next and the previous control, as on the web; Tab typed a tab character
+- `ScrollPane.scrollTo()` and `TextArea.setSelectionRange()` called in an `$effect` no longer make it run again whenever
+  the user scrolls or moves the caret, which put the old position back
+- After a start of the IDE, `dev` swaps the newest host in once the IDE has loaded the plugin. It tried once, before
+  that, and the plugin stayed on "Starting…"
+- `intellij-svelte status` says that a new `dev` run builds, where it showed the end of the run before
 - A `ComboBox`'s open list is as wide as its widest row also when a style sets the box's width; long rows were cut short
 - The list of a `TextField`'s `suggestions` is as wide as its widest row, not only as wide as the field
 - A slide of a `Reveal` costs less layout, also inside another: a frame measured what is in it several times over, and the
@@ -339,7 +349,8 @@ Initial release.
 - `intellij-svelte init`, `dev`, `zip` and `problems` commands, plus an agent-readable `API.md`
 - Showcase and small example plugins under `examples/`
 
-[Unreleased]: https://github.com/avi12/intellij-svelte/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/avi12/intellij-svelte/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/avi12/intellij-svelte/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/avi12/intellij-svelte/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/avi12/intellij-svelte/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/avi12/intellij-svelte/releases/tag/v0.0.1
