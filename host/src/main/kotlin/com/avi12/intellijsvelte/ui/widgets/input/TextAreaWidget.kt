@@ -25,6 +25,8 @@ import javax.swing.KeyStroke
 import javax.swing.text.DefaultEditorKit
 
 internal const val SUBMIT_ACTION = "intellij-svelte.submit"
+private const val NEXT_CONTROL_ACTION = "intellij-svelte.nextControl"
+private const val PREVIOUS_CONTROL_ACTION = "intellij-svelte.previousControl"
 
 internal class TextAreaWidget(
   context: WidgetContext
@@ -53,6 +55,29 @@ internal class TextAreaWidget(
     area.wrapStyleWord = true
     emitInput(area, context)
     submitOnEnter(context)
+    val tab = KeyStroke.getKeyStroke(KeyEvent.VK_TAB, 0)
+    val shiftTab = KeyStroke.getKeyStroke(KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK)
+    bind(tab, NEXT_CONTROL_ACTION) { area.transferFocus() }
+    bind(shiftTab, PREVIOUS_CONTROL_ACTION) { area.transferFocusBackward() }
+  }
+
+  /**
+   * A binding, as Swing sets the traversal keys of a text area again at every theme change and every change of
+   * `isEditable`, and leaves Tab out of them.
+   */
+  private fun bind(
+    stroke: KeyStroke,
+    name: String,
+    onPress: () -> Unit
+  ) {
+    area.inputMap.put(stroke, name)
+    area.actionMap.put(
+      name,
+      object : AbstractAction() {
+        override fun actionPerformed(event: ActionEvent) = onPress()
+      }
+    )
+    claim(stroke)
   }
 
   /** Enter submits when the app listens for it, and is the text area's own new line otherwise. */
@@ -79,7 +104,8 @@ internal class TextAreaWidget(
   }
 
   /**
-   * The IDE runs its keymap before Swing's, and in an area embedded in an editor its Enter would edit the file behind.
+   * The IDE runs its keymap before Swing's, and in an area embedded in an editor its Enter and its Tab would edit the file
+   * behind.
    * A shortcut of the area's own comes first.
    */
   private fun claim(stroke: KeyStroke) {

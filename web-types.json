@@ -19426,7 +19426,7 @@
         },
         {
           "name": "TextArea",
-          "description": "The props of `TextArea`: text over several lines, wrapped to its width. Enter is a new line, unless `onsubmit` is\ngiven: then Enter submits and Shift+Enter is the new line.",
+          "description": "The props of `TextArea`: text over several lines, wrapped to its width. Enter is a new line, unless `onsubmit` is\ngiven: then Enter submits and Shift+Enter is the new line. Tab and Shift+Tab move to the next and the previous\ncontrol, as in a web page.",
           "attributes": [
             {
               "name": "value",

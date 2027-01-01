@@ -51,7 +51,8 @@ export type SliderProps = NumberFieldProps;
 
 /**
  * The props of `TextArea`: text over several lines, wrapped to its width. Enter is a new line, unless `onsubmit` is
- * given: then Enter submits and Shift+Enter is the new line.
+ * given: then Enter submits and Shift+Enter is the new line. Tab and Shift+Tab move to the next and the previous
+ * control, as in a web page.
  */
 export interface TextAreaProps extends WidgetProps {
   /** The text. */
