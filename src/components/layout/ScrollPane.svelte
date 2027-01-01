@@ -19,11 +19,13 @@ Scrolls its child.
 
   /** Scrolls to `top` pixels from the start, as `Element.scrollTo` does: `pane.scrollTo({ top: 0 })`. */
   export function scrollTo({ top }: { top: number }) {
-    scrollTop = Math.round(top);
+    // Reading the state here would make a calling effect run again at every scroll
+    const rounded = Math.round(top);
+    scrollTop = rounded;
     sendToElement({
       element,
       message: {
-        scrollTop
+        scrollTop: rounded
       }
     });
   }

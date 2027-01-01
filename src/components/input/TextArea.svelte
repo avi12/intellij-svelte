@@ -32,9 +32,10 @@ Text over several lines.
    */
   export function setSelectionRange(range: { selectionStart: number; selectionEnd: number }) {
     selection = range;
+    // Not `selection`: reading the state would make a calling effect run again at every move of the caret
     sendToElement({
       element,
-      message: selection
+      message: range
     });
   }
 
