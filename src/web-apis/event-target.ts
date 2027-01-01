@@ -47,8 +47,10 @@ export class HeldEventTarget extends EventTarget {
   }
 
   override removeEventListener(...args: Parameters<EventTarget["removeEventListener"]>) {
-    super.removeEventListener(...args);
-    this.#settle(args[0]);
+    const [type, listener, options] = args;
+    // Node 24 reads `capture` of an object alone here, and keeps the listener when it is given `true`
+    super.removeEventListener(type, listener, typeof options === "boolean" ? { capture: options } : options);
+    this.#settle(type);
   }
 
   override dispatchEvent(event: Event) {

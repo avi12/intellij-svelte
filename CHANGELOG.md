@@ -227,6 +227,8 @@ All notable changes to this project are documented in this file. The format foll
 - Tab and Shift+Tab in a `TextArea` move to the next and the previous control, as on the web; Tab typed a tab character
 - `ScrollPane.scrollTo()` and `TextArea.setSelectionRange()` called in an `$effect` no longer make it run again whenever
   the user scrolls or moves the caret, which put the old position back
+- On Node 24, a capturing listener of `matchMedia` and the other web-shaped targets goes when it is removed with
+  `removeEventListener(type, listener, true)`
 - After a start of the IDE, `dev` swaps the newest host in once the IDE has loaded the plugin. It tried once, before
   that, and the plugin stayed on "Starting…"
 - `intellij-svelte status` says that a new `dev` run builds, where it showed the end of the run before
