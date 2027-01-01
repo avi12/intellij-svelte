@@ -13,7 +13,7 @@ crate-type = ["cdylib"]
 half.workspace = true
 image.workspace = true
 napi = { version = "=3.17.0", default-features = false, features = ["napi8"] }
-napi-derive = "=3.8.0"
+napi-derive = "=3.9.0"
 pollster = "=1.0.3"
 rayon.workspace = true
 serde = { workspace = true }
@@ -22,7 +22,7 @@ thiserror = { workspace = true }
 wgpu = { version = "=31.0.1", default-features = false, features = ["std", "wgsl", "dx12", "metal", "vulkan", "serde"] }
 
 [build-dependencies]
-napi-build = "=2.7.0"
+napi-build = "=2.8.0"
 
 # avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
 [lints.rust]

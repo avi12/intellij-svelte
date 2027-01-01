@@ -15,8 +15,8 @@ hidapi = { version = "=2.6.7", default-features = false, features = ["linux-nati
 image = { workspace = true }
 midir = "=0.11.2"
 napi = { version = "=3.17.0", default-features = false, features = ["napi8"] }
-napi-derive = "=3.8.0"
-nusb = "=0.2.9"
+napi-derive = "=3.9.0"
+nusb = "=0.2.11"
 serialport = { version = "=4.10.1", default-features = false }
 video-preview = { path = "../video-preview", version = "=0.0.1" }
 
@@ -48,10 +48,10 @@ objc2-core-location = { version = "=0.3.2", default-features = false, features =
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSDate", "NSRunLoop"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-zbus = { version = "=5.19.0", features = ["blocking-api"] }
+zbus = { version = "=5.19.2", features = ["blocking-api"] }
 
 [build-dependencies]
-napi-build = "=2.7.0"
+napi-build = "=2.8.0"
 
 # avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
 [lints.rust]
