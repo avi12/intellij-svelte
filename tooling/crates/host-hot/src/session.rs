@@ -255,7 +255,7 @@ impl<'a> Session<'a> {
         // A sandbox that ends is seen
         .chain(has_child.then_some(CHILD_POLL))
         .min()
-            .unwrap_or(IDLE)
+        .unwrap_or(IDLE)
     }
 
     /// Waits for edits until the sandbox IDE, if any, exits, or the run is handed over.
