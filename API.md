@@ -9977,7 +9977,7 @@ Example:
 
 ### `TextAreaProps`
 
-interface. The props of `TextArea`: text over several lines, wrapped to its width. Enter is a new line, unless `onsubmit` is given: then Enter submits and Shift+Enter is the new line.
+interface. The props of `TextArea`: text over several lines, wrapped to its width. Enter is a new line, unless `onsubmit` is given: then Enter submits and Shift+Enter is the new line. Tab and Shift+Tab move to the next and the previous control, as in a web page.
 
 ```ts
 interface TextAreaProps extends WidgetProps {
