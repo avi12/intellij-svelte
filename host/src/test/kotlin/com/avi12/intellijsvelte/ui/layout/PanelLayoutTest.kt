@@ -98,6 +98,17 @@ class PanelLayoutTest {
   }
 
   @Test
+  fun `a child that fills a column is as tall as its content while the column's height is open`() {
+    val filling = content(10, 30) to """{"flexGrow":1,"flexShrink":1,"flexBasis":"0%","minHeight":0}"""
+    val column = panelOf("""{"display":"flex","flexDirection":"column"}""", content(10, 10) to "{}", filling)
+    assertEquals(40, column.preferredSize.height)
+    assertEquals(listOf(10, 30), column.laidOut(100, 40).map { it.height })
+    assertEquals(listOf(10, 90), column.laidOut(100, 100).map { it.height })
+    val fixed = content(10, 30) to """{"flexGrow":1,"flexBasis":0,"minHeight":0}"""
+    assertEquals(0, panelOf("""{"display":"flex","flexDirection":"column"}""", fixed).preferredSize.height)
+  }
+
+  @Test
   fun `a height in percent reads a panel whose height is its own`() {
     val row = panelOf("""{"display":"flex"}""", content(10, 10) to """{"height":"50%"}""", content(10, 10) to "{}")
     assertEquals(listOf(40, 80), row.laidOut(100, 80).map { it.height })

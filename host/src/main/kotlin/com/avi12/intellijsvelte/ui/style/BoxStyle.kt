@@ -9,6 +9,15 @@ import com.avi12.intellijsvelte.ui.style.box.BySide
 import com.avi12.intellijsvelte.ui.style.fields.FieldSizing
 import com.avi12.intellijsvelte.ui.style.length.Length
 
+private const val NO_SHARE = "0%"
+private const val WHOLE = 100.0
+
+/** The basis of `flex: 1`: none of the panel's room, and so the content's size while that room is not known. */
+private val SHARE_OF_NOTHING: Size = Size.Fixed(Length.Sum(listOf(0.0 to Length.Linear(0.0, percent = WHOLE))))
+
+private fun basisOf(json: JsonValue): Size? =
+  SHARE_OF_NOTHING.takeIf { json.stringOrNull() == NO_SHARE } ?: Size.parse(json)
+
 /** The sizes of an axis that are not plain pixels, null for one that is or that is not set. */
 internal data class AxisSizes(
   val preferred: Size? = null,
@@ -89,7 +98,7 @@ internal data class BoxStyle(
       return BoxStyle(
         width = AxisSizes(size(StyleKey.WIDTH), size(StyleKey.MIN_WIDTH), size(StyleKey.MAX_WIDTH)),
         height = AxisSizes(size(StyleKey.HEIGHT), size(StyleKey.MIN_HEIGHT), size(StyleKey.MAX_HEIGHT)),
-        flexBasis = Size.parse(json.member(StyleKey.FLEX_BASIS)),
+        flexBasis = basisOf(json.member(StyleKey.FLEX_BASIS)),
         aspectRatio = json.member(StyleKey.ASPECT_RATIO).doubleOrNull()?.takeIf { it > 0 },
         isContentBox = json.member(StyleKey.BOX_SIZING).stringOrNull() == CONTENT_BOX,
         margin = sides("margin"),
