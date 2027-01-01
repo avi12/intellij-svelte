@@ -387,7 +387,7 @@ fn outcome(
                 renewed,
             }
         }
-        Some(Err(why)) => Failure::of_agent(&why).map_or(Swapped::Refused, Swapped::Failed),
+        Some(Err(why)) => Swapped::Failed(Failure::of_agent(&why)),
         None => Swapped::Failed(Failure::new(
             Reason::AgentSilent,
             format!("no answer in {} s", ANSWER_TIMEOUT.as_secs()),

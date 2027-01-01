@@ -9,8 +9,6 @@ use serde::Deserialize;
 /// How an agent without the partial swap starts its answer when classes cannot be defined.
 const DEFINE_REFUSED: &str = "could not define [";
 const BUILD_FILE: &str = "build.txt";
-/// The one refusal of the agent that is no failure.
-const PLUGIN_NOT_LOADED: &str = "pluginNotLoaded";
 mod cause;
 pub(crate) use cause::Cause;
 
@@ -36,6 +34,8 @@ pub(crate) enum Reason {
     /// The host's Kotlin did not compile: the IDE keeps the host (and `dev` the app) it runs.
     HostBuildFailed,
     HostMoved,
+    /// The IDE runs, but no class of the plugin is loaded yet: the swap is tried again.
+    PluginNotLoaded,
 }
 
 impl Reason {
@@ -55,6 +55,7 @@ impl Reason {
             Self::FrameworkBuildFailed => "the linked intellij-svelte did not build",
             Self::HostBuildFailed => "the host does not compile",
             Self::HostMoved => "the host's classes moved to another package",
+            Self::PluginNotLoaded => "the IDE has not loaded the plugin yet",
         }
     }
 }
@@ -92,6 +93,11 @@ impl Failure {
         self.reason == Reason::HostMoved
     }
 
+    /// Whether the swap only came before the plugin was loaded, so the same one is tried again.
+    pub(crate) fn is_plugin_awaited(&self) -> bool {
+        self.reason == Reason::PluginNotLoaded
+    }
+
     /// Whether some classes arrived and the rest wait: the IDE runs neither the old host nor the new.
     pub(crate) fn is_partial(&self) -> bool {
         self.reason == Reason::ClassesHeld
@@ -125,19 +131,14 @@ impl Failure {
             .collect()
     }
 
-    /// What the agent answered after `failed`; nothing when the plugin is merely not loaded yet,
-    /// which is no failure of the build.
-    pub(crate) fn of_agent(said: &str) -> Option<Self> {
+    /// What the agent answered after `failed`.
+    pub(crate) fn of_agent(said: &str) -> Self {
         let (name, detail) = said.split_once(' ').unwrap_or((said, ""));
-        let is_not_loaded = name == PLUGIN_NOT_LOADED;
-        if is_not_loaded {
-            return None;
-        }
         let parsed = Reason::deserialize(StrDeserializer::<ValueError>::new(name));
-        Some(parsed.map_or_else(
+        parsed.map_or_else(
             |_| Self::new(Reason::RedefinitionFailed, said),
             |reason| Self::new(reason, detail),
-        ))
+        )
     }
 
     /// What failed, in which build, and the exact step.

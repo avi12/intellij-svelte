@@ -17,7 +17,8 @@ impl Reason {
             | Self::ClassesHeld
             | Self::BuildSettingsChanged
             | Self::DescriptorChanged
-            | Self::HostMoved => Cause::Held,
+            | Self::HostMoved
+            | Self::PluginNotLoaded => Cause::Held,
             Self::ApplyFailed
             | Self::AgentUnavailable
             | Self::AgentSilent

@@ -210,6 +210,12 @@ impl Session<'_> {
             // The whole new build is there for the IDE's next start, whatever it takes now
             self.install_once_closed();
         }
+        self.deliver(plan, after, started)
+    }
+
+    /// Gets a host that is built into the running IDE, as far as the IDE takes it.
+    pub(super) fn deliver(&mut self, plan: &Plan, after: Host, started: Instant) -> Result<()> {
+        let is_attached = self.report.plugins_folder.is_some();
         if self
             .said_pending
             .as_ref()
@@ -252,7 +258,11 @@ impl Session<'_> {
             !is_to_apply || is_moved || self.apply_live(&changes, started, waiting.as_ref())?;
         match waiting {
             Some(failure) => {
-                self.say_pending(failure)?;
+                if failure.is_plugin_awaited() {
+                    self.await_plugin(failure);
+                } else {
+                    self.say_pending(failure)?;
+                }
                 self.attempted = Some(after);
             }
             None if is_applied => {

@@ -22,21 +22,18 @@ fn every_answer_of_the_agent_has_its_reason() {
     let cases = [
         ("redefinitionUnsupported", Reason::RedefinitionUnsupported),
         ("redefinitionFailed", Reason::RedefinitionFailed),
+        ("pluginNotLoaded", Reason::PluginNotLoaded),
     ];
     for (name, reason) in cases {
         assert!(AGENT.contains(&format!("\"{name}\"")));
         let said = format!("{name} some detail");
         assert_eq!(
             Failure::of_agent(&said),
-            Some(Failure::new(reason, "some detail"))
+            Failure::new(reason, "some detail")
         );
     }
-    assert_eq!(Failure::of_agent("pluginNotLoaded yet"), None);
     let unknown = Failure::of_agent("java.lang.LinkageError: x");
-    assert_eq!(
-        unknown.map(|found| found.reason),
-        Some(Reason::RedefinitionFailed)
-    );
+    assert_eq!(unknown.reason, Reason::RedefinitionFailed);
 }
 
 #[test]

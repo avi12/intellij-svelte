@@ -12,18 +12,17 @@ use hot_core::FingerprintCache;
 
 use crate::host::changes::{fingerprint, Edits};
 use crate::host::failure::Failure;
-use crate::host::plan::Plan;
 use crate::host::snapshot::{self, Host};
 use crate::jvm::attach::exchange::Exchange;
 use crate::jvm::attach::hot::rewrite_installed;
-use crate::jvm::attach::ide::{ide_started, is_agent_alive, is_ide_running};
+use crate::jvm::attach::ide::is_ide_running;
 use crate::jvm::attach::install::{attach_app, attach_plugin, installed_jar, swap_folder};
 use crate::jvm::attach::swap::forget_handed_of;
 use crate::options::Options;
 use crate::report::Report;
 use crate::watch::debounce::Debouncer;
 use first_prepare::Saves;
-use problem_feed::{Feed, Report as Problem, Source};
+use problem_feed::Feed;
 
 mod app_problems;
 mod assets;
@@ -48,9 +47,9 @@ use handover::{Ended, Run, Sandbox};
 use watching::Watching;
 
 const CLOSE_POLL: Duration = Duration::from_secs(5);
-/// How often the IDE's start is looked at, which lists the machine's processes.
 /// What the app is told of a host whose protocol is not known yet: no app speaks it.
 const UNKNOWN_PROTOCOL: &str = "unknown";
+/// How often the IDE's start is looked at, which lists the machine's processes.
 const RESTART_POLL: Duration = Duration::from_secs(5);
 /// How often a running sandbox's end and the app's output are looked at.
 const CHILD_POLL: Duration = Duration::from_millis(500);
@@ -84,7 +83,7 @@ pub(crate) struct Session<'a> {
     epoch_checked: Instant,
     /// The newest host is to be swapped into an IDE that was running before this run.
     is_resync_due: bool,
-    /// A resync that waits for the restarted IDE's hot-swap agent to answer.
+    /// A resync that waits for the restarted IDE's hot-swap agent to answer, or for the plugin to load.
     awaited_agent: Option<restart::Awaited>,
     /// When the status file was last written, which a heartbeat keeps fresh.
     status_written_at: Instant,
@@ -139,70 +138,6 @@ impl<'a> Session<'a> {
         // What an earlier run left standing is no longer known to be so
         session.problems.recover_sources(&notices::SOURCES);
         session
-    }
-
-    /// When the developer's IDE started, for an attached run.
-    pub(super) fn ide_started(&self) -> Option<std::time::SystemTime> {
-        self.report.plugins_folder.as_ref()?;
-        ide_started(self.report.ide_home.as_deref()?)
-    }
-
-    /// An IDE that restarted loaded the plugin's installed jar again, which may be older than what
-    /// this run last swapped in: the newest build is swapped into it, as an edit would.
-    fn check_ide_restart(&mut self) -> Result<()> {
-        let is_resync = std::mem::take(&mut self.is_resync_due);
-        let is_recent = self.epoch_checked.elapsed() < RESTART_POLL && !is_resync;
-        if is_recent {
-            return Ok(());
-        }
-        self.epoch_checked = Instant::now();
-        let started = self.ide_started();
-        let is_restarted = self
-            .ide_epoch
-            .zip(started)
-            .is_some_and(|(before, now)| now > before)
-            && !is_resync;
-        self.ide_epoch = started.or(self.ide_epoch);
-        let is_swap_due = (is_restarted || is_resync) && self.awaited_agent.is_none();
-        if is_swap_due {
-            self.awaited_agent = Some(restart::Awaited::new());
-            self.running_protocol = Some(UNKNOWN_PROTOCOL.to_owned());
-        }
-        // A run that is new beside an IDE that is not: what that was given before is not known here
-        let is_only_catching_up = is_swap_due && !is_restarted;
-        if is_only_catching_up {
-            println!("The newest host is swapped into the IDE that runs, as far as it is behind");
-        }
-        let is_restart_news = is_swap_due && is_restarted;
-        if is_restart_news {
-            println!("The IDE runs the jar it installed, so the newest host is swapped in");
-            self.problems.raise(&Problem {
-                source: Source::Protocol,
-                cause: problem_feed::Cause::Held,
-                title: "The restarted IDE runs an older host than the build",
-                detail: &skew_detail(),
-            });
-        }
-        let is_alive = self
-            .agent_exchange()
-            .is_none_or(|exchange| is_agent_alive(&exchange));
-        let Some(awaited) = self.awaited_agent.as_mut() else {
-            return Ok(());
-        };
-        match awaited.step(is_alive) {
-            restart::Step::Wait => return Ok(()),
-            restart::Step::SayMissing => {}
-            restart::Step::Swap => self.awaited_agent = None,
-        }
-        let after = snapshot::read(&self.report.host_directory);
-        self.deploy(&Plan::resync(), after, Instant::now())?;
-        self.sync_running_protocol();
-        // Taken whole: the host the IDE runs is the build, so the app's protocol matches again
-        if self.said_pending.is_none() {
-            self.problems
-                .recover(Source::Protocol, problem_feed::Cause::Held);
-        }
-        Ok(())
     }
 
     /// The exchange folder of the attached IDE's hot-swap agent; none for a sandbox run.
@@ -305,7 +240,8 @@ impl<'a> Session<'a> {
     fn sleep_for(&self, debouncer: &Debouncer, has_child: bool) -> Duration {
         let now = Instant::now();
         // The app's output and the records of applied edits wake the loop as they are written
-        let restart_check = self.ide_epoch.map(|_| self.epoch_checked + RESTART_POLL);
+        let is_ide_watched = self.ide_epoch.is_some() || self.awaited_agent.is_some();
+        let restart_check = is_ide_watched.then(|| self.epoch_checked + RESTART_POLL);
         [
             debouncer.deadline(),
             self.install_check,
@@ -398,13 +334,6 @@ impl<'a> Session<'a> {
     }
 }
 
-/// What the feed says when an IDE restarted: the blocked step and what is done about it.
-fn skew_detail() -> String {
-    "The IDE started again and loaded the plugin's installed host, which can be older than the build the app was made for: the app and the host then speak different protocol versions, and the app's hot update is refused.
-Blocked step: the swap of the newest host into the running JVM, which nothing asked for until the IDE's start was noticed.
-Done now: the newest host is swapped in; if classes are held, the held entry names them and a restart runs the whole build".to_owned()
-}
-
 fn gradle_exit(task: GradleTask, code: Option<i32>) -> Error {
     let code = code.map_or_else(|| "a signal".to_owned(), |code| code.to_string());
     Error::Failed(format!("gradle {} exited with {code}", task.name()))
@@ -424,6 +353,8 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     // Watching starts before the first build, so an edit made during it is not lost
     let (mut watching, events) = Watching::start(&report)?;
     let mut session = Session::new(options, report, priority);
+    // The first build takes minutes: until it ends, the status of the run before would stand
+    session.publish_status(problem_feed::Activity::Building, false);
     let sandbox = match (is_sandbox, options.is_adopting) {
         (true, false) => session.enter_sandbox()?,
         (true, true) => Sandbox::Adopted,
@@ -439,16 +370,4 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     assets::sync_all(&session.report);
     let run = Run::new(sandbox, options.is_supervised);
     session.serve(&mut watching, &events, run)
-}
-
-#[cfg(test)]
-mod skew_tests {
-    use crate::session::skew_detail;
-
-    #[test]
-    fn the_skew_entry_names_the_blocked_step_and_what_is_done() {
-        let text = skew_detail();
-        assert!(text.contains("Blocked step: the swap of the newest host"));
-        assert!(text.contains("Done now"));
-    }
 }

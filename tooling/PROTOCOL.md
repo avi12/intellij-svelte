@@ -527,6 +527,9 @@ IDE notices are classified by `Reason::cause` (`host/failure/cause.rs`); a reque
 | `held`              | `ClassesHeld`, `HostMoved`, `ApiMissing`, `RedefinitionUnsupported`, `BuildSettingsChanged`, `DescriptorChanged` | At once: "Hot swap held: restart needed", the structural reason and the one step; cleared when a later swap takes the host                                                                                                       |
 | `internal`          | `ApplyFailed`, `AgentUnavailable`, `AgentSilent`, `ReflectionDenied`, `RedefinitionFailed`, `HostSilent`         | At once: "Dev server problem", cleared like `held`                                                                                                                                                                               |
 
+`PluginNotLoaded` shows none: the agent answers before the IDE has loaded the plugin, so the swap stays due and is tried
+again after 5 s, then after pauses that double up to a minute (`session/restart.rs`).
+
 ## runtime-addon: the Node addon every plugin ships
 
 It holds the style engine (`crates/style-engine`). `src/renderer/engine-styler.ts` buffers the renderer's changes and
