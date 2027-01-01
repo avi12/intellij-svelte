@@ -5,7 +5,7 @@
 //! [`Profile`].
 
 use std::ffi::OsString;
-use std::io::{self, BufRead, Write};
+use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -115,11 +115,7 @@ pub fn strip_types(id: &ModuleId, source: &str) -> Result<String> {
 /// # Errors
 ///
 /// When the project cannot be watched, or `output` can no longer be written.
-pub fn serve(
-    config: Config,
-    input: impl BufRead + Send + 'static,
-    output: impl Write,
-) -> Result<()> {
+pub fn serve(config: Config, input: impl Read + Send + 'static, output: impl Write) -> Result<()> {
     server::serve(config, None, None, input, output)
 }
 
@@ -132,7 +128,7 @@ pub fn serve(
 pub fn serve_telling(
     config: Config,
     source: ProblemSource,
-    input: impl BufRead + Send + 'static,
+    input: impl Read + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
     server::serve(config, None, Some(source), input, output)
@@ -213,12 +209,11 @@ fn run_program(
         })
     } else {
         cli::parse(arguments, profile).and_then(|(config, _)| {
-            let input = io::BufReader::new(io::stdin());
             server::serve(
                 config,
                 finish,
                 problem_source(program),
-                input,
+                io::stdin(),
                 io::stdout().lock(),
             )
         })

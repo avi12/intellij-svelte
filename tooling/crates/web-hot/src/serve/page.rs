@@ -1,7 +1,7 @@
 //! One page: a core of its own, whose entry is the page's module, and the browsers that show it.
 
 use std::collections::{HashMap, HashSet};
-use std::io::{BufReader, Read, Write};
+use std::io::{Read, Write};
 use std::path::Path;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -107,10 +107,10 @@ impl Page {
             state: Mutex::new(state),
         });
         thread::spawn(move || {
-            let input = BufReader::new(ChannelReader {
+            let input = ChannelReader {
                 lines: core_input,
                 left: Vec::new(),
-            });
+            };
             let output = ChannelWriter {
                 lines: core_output,
                 line: Vec::new(),

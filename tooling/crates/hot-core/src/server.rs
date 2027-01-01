@@ -1,6 +1,6 @@
 //! The event loop: reads the host's messages, and turns file changes into updates.
 
-use std::io::{BufRead, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -42,7 +42,7 @@ pub(crate) fn serve(
     config: Config,
     finish: Option<Finish>,
     source: Option<Source>,
-    input: impl BufRead + Send + 'static,
+    input: impl Read + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
     let (sender, events) = mpsc::channel();
@@ -60,7 +60,7 @@ pub(crate) fn serve(
     })?;
     let store = ModuleStore::new(&config).finishing(finish);
     thread::spawn(move || {
-        for line in input.lines() {
+        for line in BufReader::new(input).lines() {
             let Ok(line) = line else { break };
             if sender.send(Event::Host(Some(line))).is_err() {
                 return;
